@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Estudos &amp; Projeto Aplicado — Saúde Pública (SIH/SUS)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2e;
+      --surface-alt: #0f1628;
+      --border: #23304f;
+      --text: #e6ecf8;
+      --muted: #93a4c4;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --primary-text: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --success-soft: rgba(34, 197, 94, 0.14);
+      --warning-soft: rgba(245, 158, 11, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dce3ef;
+      --text: #0f172a;
+      --muted: #52627a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-text: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --accent-soft: rgba(37, 99, 235, 0.10);
+      --success-soft: rgba(22, 163, 74, 0.10);
+      --warning-soft: rgba(217, 119, 6, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .badge-primary { background: var(--primary); color: var(--primary-text); }
+    .badge-success { background: var(--success-soft); color: var(--success); border: 1px solid var(--border); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--border); }
+    .badge-muted { background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); }
+
+    h1 { margin: 0 0 4px; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    h2 { margin: 0; font-size: 16px; font-weight: 600; }
+    h3 { margin: 0; font-size: 14px; font-weight: 600; }
+    .muted { color: var(--muted); font-size: 13px; margin: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      cursor: pointer;
+      font: inherit;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { color: var(--text); border-color: var(--primary); }
+    button.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+    button.danger-confirm {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .progress-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .progress-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 6px; }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-bg.sm { height: 7px; }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #60a5fa);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .bar-fill.success { background: linear-gradient(90deg, #16a34a, #4ade80); }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 9px 14px;
+      font-size: 13px;
+      background: var(--surface);
+    }
+    .hidden { display: none !important; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .subcard {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .subcard.clickable {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .subcard.clickable:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .kpi-value { font-size: 16px; font-weight: 700; margin: 4px 0; }
+
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 12px; font-weight: 600; }
+    tr.highlight { background: var(--accent-soft); }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .check-item:hover { background: var(--surface-alt); }
+    .check-item input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .done-text { text-decoration: line-through; color: var(--muted); }
+
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    label.field-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    pre {
+      margin: 8px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .callout {
+      border-left: 3px solid var(--warning);
+      background: var(--warning-soft);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .callout-title {
+      font-weight: 700;
+      font-size: 13px;
+      margin: 0 0 4px;
+      color: var(--warning);
+    }
+    .toast {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    details.day-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    details.day-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      list-style: none;
+    }
+    details.day-box summary::-webkit-details-marker { display: none; }
+    .day-fields {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .prose-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 13px;
+    }
+    .prose-list li { margin-bottom: 4px; }
+    .readme-document {
+      max-width: 920px;
+      margin: 0 auto;
+      font-size: 14px;
+    }
+    .readme-document h1 {
+      font-size: 24px;
+      margin: 0 0 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .readme-document h2 {
+      font-size: 18px;
+      margin: 26px 0 10px;
+      padding-top: 4px;
+      color: var(--text);
+    }
+    .readme-document h3 {
+      font-size: 15px;
+      margin: 18px 0 8px;
+      color: var(--text);
+    }
+    .readme-document p { margin: 8px 0; }
+    .readme-document ul, .readme-document ol {
+      margin: 8px 0;
+      padding-left: 24px;
+    }
+    .readme-document li { margin: 5px 0; }
+    .readme-document blockquote {
+      margin: 12px 0;
+      padding: 10px 14px;
+      border-left: 3px solid var(--primary);
+      background: var(--accent-soft);
+      color: var(--text);
+      border-radius: 0 8px 8px 0;
+    }
+    .readme-document table {
+      min-width: 0;
+      margin: 10px 0 18px;
+      font-size: 13px;
+    }
+    .readme-document th { background: var(--surface-alt); }
+    .readme-document a { color: var(--primary); }
+    .readme-note {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-alt);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="card">
+      <div class="header-top">
+        <div>
+          <div class="badges">
+            <span class="badge badge-primary">PROJETO APLICADO · SIH/SUS</span>
+            <span class="badge badge-muted mono">2015–2025 · 0–17 ANOS</span>
+            <span class="badge badge-muted">Montes Claros (MG)</span>
+          </div>
+          <h1>Painel Interativo de Estudos · Análise de Dados em Saúde</h1>
+          <p class="muted">
+            Transtornos mentais, episódios depressivos e lesões autoprovocadas (CID-10) ·
+            <strong>DATASUS → Excel → Epidemiologia → Power BI</strong>
+          </p>
+        </div>
+        <div class="btn-row">
+          <button id="themeBtn" type="button">☀️ Tema Claro</button>
+          <button id="resetBtn" type="button">↺ Restaurar padrão</button>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-head">
+          <span><strong>Progresso Geral do Plano</strong> (<span id="totalDoneCount">0</span>/<span id="totalAllCount">0</span> marcos)</span>
+          <span id="totalPctLabel" class="mono" style="color: var(--primary); font-weight: 700;">0%</span>
+        </div>
+        <div class="bar-bg"><div id="totalProgressBar" class="bar-fill" style="width: 0%"></div></div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs" aria-label="Seções do painel">
+      <button data-tab="guide" class="tab-btn">📄 README Completo</button>
+      <button data-tab="overview" class="tab-btn active">📌 Visão Geral</button>
+      <button data-tab="checklist" class="tab-btn">✅ Checklist (4 Semanas)</button>
+      <button data-tab="method" class="tab-btn">🔬 Metodologia &amp; Campos</button>
+      <button data-tab="notes" class="tab-btn">📝 Caderno &amp; Anotações</button>
+      <button data-tab="deliverables" class="tab-btn">📦 Entregáveis &amp; Fontes</button>
+    </nav>
+
+    <!-- TAB 0: README COMPLETO -->
+    <section id="tab-guide" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2>📄 README.md · Leitura integral para avaliação do projeto</h2>
+            <p class="muted" style="margin-top:2px;">Documento central do Plano de Estudos &amp; Projeto Aplicado, incorporado ao painel para consulta contínua.</p>
+          </div>
+          <span class="badge badge-primary">DOCUMENTO COMPLETO</span>
+        </div>
+
+        <article class="readme-document" aria-label="Conteúdo completo do README.md">
+          <h1>Plano de Estudos &amp; Projeto Aplicado: Análise de Dados em Saúde (SIH/SUS)</h1>
+
+          <div class="readme-note">
+            <span>📌</span>
+            <div><strong>Visualizador Interativo (Chrome):</strong> abra o arquivo <a href="./PAINEL_ESTUDOS.html">PAINEL_ESTUDOS.html</a> diretamente no Google Chrome para acompanhar o progresso das 4 semanas, marcar checklists (salvos automaticamente no navegador), auditar os 10 campos do SIH/SUS e aplicar a lente de rigor epidemiológico.</div>
+          </div>
+
+          <h2>1. Propósito e Foco Atual</h2>
+          <ul>
+            <li><strong>Propósito:</strong> Transformar dados públicos de saúde em informações claras e acionáveis para a gestão hospitalar e a saúde pública, unindo minha vivência prática na área da saúde à lógica e à visão tecnológica da minha formação em Java e Inteligência Artificial (em fase final de certificação pelo Itaú).</li>
+            <li><strong>Foco Atual:</strong> Aplicar fundamentos de extração de dados públicos, organização em planilhas (Excel), análise epidemiológica e visualização (Power BI) em um projeto real, público e rigoroso do ponto de vista metodológico.</li>
+            <li><strong>Status do Projeto:</strong> Documentação em fase de planejamento. Nenhum número, taxa ou resultado foi extraído ainda; todas as análises dependem da extração-piloto e da verificação técnica dos arquivos do SIH/SUS.</li>
+          </ul>
+
+          <h2>2. Identidade e Delimitação do Projeto</h2>
+          <ul>
+            <li><strong>Tema:</strong> Análise epidemiológica das internações hospitalares por transtornos mentais e comportamentais em crianças e adolescentes de Montes Claros (MG), com ênfase nos episódios depressivos e nas lesões autoprovocadas.</li>
+            <li><strong>Objetivo Geral:</strong> Desenvolver uma análise epidemiológica das internações hospitalares de crianças e adolescentes de <strong>0 a 17 anos</strong>, residentes em <strong>Montes Claros (MG)</strong>, utilizando dados públicos do <strong>Sistema de Informações Hospitalares do SUS (SIH/SUS)</strong>, para identificar a frequência, o perfil demográfico, os diagnósticos e a evolução temporal dos registros no período pretendido de <strong>2015 a 2025</strong>, condicionado à disponibilidade e à consistência dos dados.</li>
+          </ul>
+          <table>
+            <thead><tr><th>Dimensão</th><th>Critério Definido</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Local de residência</strong></td><td>Montes Claros (MG) via <code>MUNIC_RES</code> (critério principal); <code>MUNIC_MOV</code> apenas para análise complementar</td></tr>
+              <tr><td><strong>População-alvo</strong></td><td>Crianças e adolescentes de <strong>0 a 17 anos</strong></td></tr>
+              <tr><td><strong>Faixas etárias (5 estratos)</strong></td><td><code>&lt; 1 ano</code> · <code>1 a 4 anos</code> · <code>5 a 9 anos</code> · <code>10 a 14 anos</code> · <code>15 a 17 anos</code></td></tr>
+              <tr><td><strong>Período pretendido</strong></td><td><strong>2015 a 2025</strong> (verificar cobertura mensal de 2025 antes de considerar o ano completo)</td></tr>
+              <tr><td><strong>Fonte principal</strong></td><td><strong>SIH/SUS</strong> por meio do <strong>DATASUS</strong> (documentação técnica + TabNet / microdados)</td></tr>
+              <tr><td><strong>Escopo assistencial</strong></td><td><strong>Exclusivamente internações hospitalares</strong> (sem atendimentos de urgência sem internação)</td></tr>
+              <tr><td><strong>Diagnósticos (CID-10)</strong></td><td>Transtornos mentais e comportamentais · Transtornos do humor · Episódios depressivos · Lesões autoprovocadas</td></tr>
+            </tbody>
+          </table>
+
+          <h2>3. Roteiro Unificado em 4 Semanas (Ordem Estrita)</h2>
+          <table>
+            <thead><tr><th>Etapa</th><th>Foco Principal</th><th>Ferramentas</th><th>Entregáveis e Marcos</th><th>Caderno</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Pré-Extração</strong></td><td>Conferência oficial antes de baixar a série</td><td>DATASUS · CID-10</td><td>Confirmar formato com os 10 campos, código IBGE de Montes Claros, codificação de <code>IDADE</code> e <code>IDENT</code>, códigos CID-10 e cobertura de 2025.</td><td><a href="./recursos.md">recursos.md</a></td></tr>
+              <tr><td><strong>Semana 1</strong></td><td>Delimitação e extração dos dados</td><td>SIH/SUS · TabNet / Microdados</td><td>Compreender fluxo das AIHs, validar <code>MUNIC_RES</code>, checar os 10 campos e realizar <strong>extração-piloto</strong> antes de consolidar a série.</td><td><a href="./anotacoes/semana-01.md">semana-01.md</a></td></tr>
+              <tr><td><strong>Semana 2</strong></td><td>Organização, limpeza e tratamento</td><td>Excel</td><td>Importar dados, padronizar datas/variáveis, auditar ausentes/duplicidades, filtrar 0–17 anos, criar as 5 faixas etárias e grupos CID-10 e documentar exclusões.</td><td><a href="./anotacoes/semana-02.md">semana-02.md</a></td></tr>
+              <tr><td><strong>Semana 3</strong></td><td>Análise epidemiológica</td><td>Excel</td><td>Frequência anual, perfil por sexo e faixa etária, diagnósticos mais frequentes, evolução temporal, <code>DIAS_PERM</code>/<code>VAL_TOT</code> (se consistentes) e análise de <code>IDENT</code>.</td><td><a href="./anotacoes/semana-03.md">semana-03.md</a></td></tr>
+              <tr><td><strong>Semana 4</strong></td><td>Dashboard e relatório técnico</td><td>Power BI · Relatório</td><td>Construir dashboard interativo, interpretar resultados com cautela e redigir relatório completo com seção dedicada a reinternações e limitações.</td><td><a href="./anotacoes/semana-04.md">semana-04.md</a></td></tr>
+            </tbody>
+          </table>
+
+          <h2>4. Os 10 Campos do SIH/SUS a Validar na Extração-Piloto</h2>
+          <blockquote><strong>Regra de validação:</strong> Não presumir que todos os campos estarão disponíveis em qualquer tabela ou formato (ex.: visões resumidas do TabNet vs. microdados do SIH/SUS). Conferir na documentação oficial antes de consolidar a série.</blockquote>
+          <table>
+            <thead><tr><th>Campo</th><th>Descrição Esperada</th><th>Ponto de Atenção Metodológica</th></tr></thead>
+            <tbody>
+              <tr><td><code>MUNIC_RES</code></td><td>Município de residência</td><td>Critério geográfico principal (Montes Claros/MG — confirmar padrão IBGE no DATASUS)</td></tr>
+              <tr><td><code>MUNIC_MOV</code></td><td>Município de internação</td><td>Eventual análise complementar (não substituir <code>MUNIC_RES</code>)</td></tr>
+              <tr><td><code>DIAG_PRINC</code></td><td>Diagnóstico principal (CID-10)</td><td>Conferir códigos oficiais antes da extração</td></tr>
+              <tr><td><code>SEXO</code></td><td>Sexo do paciente</td><td>Padronizar codificação na Semana 2</td></tr>
+              <tr><td><code>IDADE</code></td><td>Idade</td><td>Conferir codificação de menores de 1 ano (dias/meses vs. anos no SIH/SUS)</td></tr>
+              <tr><td><code>DT_INTER</code></td><td>Data da internação</td><td>Validar formato e consistência de datas</td></tr>
+              <tr><td><code>DT_SAIDA</code></td><td>Data da saída</td><td>Validar formato e coerência com <code>DT_INTER</code></td></tr>
+              <tr><td><code>DIAS_PERM</code></td><td>Dias de permanência</td><td>Analisar somente se disponível e consistente</td></tr>
+              <tr><td><code>VAL_TOT</code></td><td>Valor total da AIH</td><td>Analisar somente se disponível e consistente</td></tr>
+              <tr><td><code>IDENT</code></td><td>Identificação do tipo de AIH</td><td>Essencial para distinguir AIH inicial/normal de AIH de continuação</td></tr>
+            </tbody>
+          </table>
+
+          <h2>5. Metodologia Prática &amp; Lente de Rigor Epidemiológico</h2>
+          <h3>Divisão Sugerida da Sessão de Estudo e Execução</h3>
+          <ol>
+            <li><strong>Absorção e Documentação Oficial (35% do bloco):</strong> ler a documentação técnica do SIH/SUS, tabelas da CID-10 ou trilha de Excel/Power BI anotando regras com suas palavras.</li>
+            <li><strong>Prática Direta no Projeto (55% do bloco):</strong> executar extração-piloto, limpeza no Excel, tabelas dinâmicas ou construção de visuais no Power BI sem pular validações.</li>
+            <li><strong>Auditoria de Rigor e Registro (10% do bloco):</strong> aplicar os 6 checks abaixo, atualizar o <a href="./PAINEL_ESTUDOS.html">PAINEL_ESTUDOS.html</a> e registrar decisões no caderno da semana.</li>
+          </ol>
+          <h3>Regras de Ouro (Anti-Viés e Anti-Extrapolação)</h3>
+          <ul>
+            <li><strong>Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> não presumir equivalência automática entre ambos; explicar essa distinção explicitamente no relatório técnico.</li>
+            <li><strong>Reinternações e Limitações do SIH/SUS:</strong> a base pública do SIH/SUS não oferece identificador individual estável para acompanhar o mesmo paciente ao longo do tempo:
+              <ul>
+                <li><strong>Não afirmar</strong> que registros distintos pertencem à mesma pessoa;</li>
+                <li><strong>Não calcular</strong> taxa individual de reinternação sem vinculação segura e autorizada;</li>
+                <li><strong>Diferenciar</strong> claramente quantidade de internações, quantidade de AIHs e quantidade de pacientes;</li>
+                <li><strong>Investigar <code>IDENT</code></strong> distinguindo continuações de AIH de internações independentes;</li>
+                <li><strong>Documentar</strong> essa limitação no relatório e apontá-la como oportunidade para futuras pesquisas com bases vinculadas e autorizadas.</li>
+              </ul>
+            </li>
+            <li><strong>Cobertura de 2025:</strong> verificar diretamente no DATASUS se 2025 está completo ou parcial antes de incluí-lo nas tendências anuais.</li>
+          </ul>
+
+          <h2>6. Produto Final Esperado</h2>
+          <ol>
+            <li><strong>Base de dados organizada e documentada</strong> (Excel), respeitando a natureza pública e agregada/não identificada dos dados.</li>
+            <li><strong>Dashboard epidemiológico no Power BI</strong> com filtros por ano, sexo, faixa etária e grupo diagnóstico.</li>
+            <li><strong>Relatório técnico completo</strong> (Introdução, Objetivo, Metodologia, Resultados, Discussão e Limitações, com conclusões compatíveis exclusivamente com os dados analisados).</li>
+            <li><strong>Seção específica no relatório</strong> sobre a impossibilidade de identificar com segurança reinternações dos mesmos indivíduos utilizando apenas os dados públicos do SIH/SUS.</li>
+          </ol>
+
+          <h2>7. Mapa Rápido da Pasta</h2>
+          <ul>
+            <li><a href="./PAINEL_ESTUDOS.html">PAINEL_ESTUDOS.html</a> — Visualizador interativo em HTML para abrir no Chrome (painel de progresso, checklists, validação de campos e entregáveis).</li>
+            <li><a href="./cronograma.md">cronograma.md</a> — Detalhamento completo das 4 semanas, tabela de verificação de campos e diretrizes sobre reinternações.</li>
+            <li><a href="./recursos.md">recursos.md</a> — Fontes oficiais (DATASUS, CID-10), trilhas de apoio (Fundação Bradesco Excel, Microsoft Learn Power BI) e checklist pré-extração.</li>
+            <li>Cadernos semanais de registro técnico e diário:
+              <ul>
+                <li><a href="./anotacoes/semana-01.md">anotacoes/semana-01.md</a> — Delimitação e extração dos dados</li>
+                <li><a href="./anotacoes/semana-02.md">anotacoes/semana-02.md</a> — Organização, limpeza e tratamento (Excel)</li>
+                <li><a href="./anotacoes/semana-03.md">anotacoes/semana-03.md</a> — Análise epidemiológica descritiva</li>
+                <li><a href="./anotacoes/semana-04.md">anotacoes/semana-04.md</a> — Dashboard Power BI e relatório técnico</li>
+              </ul>
+            </li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 1: VISÃO GERAL & CRONOGRAMA -->
+    <section id="tab-overview" class="tab-panel" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="grid-4">
+        <div class="card">
+          <p class="muted">Etapa Atual do Plano</p>
+          <p id="kpiCurrentTitle" class="kpi-value">Pré-Extração Oficial</p>
+          <p id="kpiCurrentSub" class="muted">Conferir fontes e campos</p>
+        </div>
+        <div class="card">
+          <p class="muted">Avanço na Etapa Atual</p>
+          <p id="kpiCurrentText" class="kpi-value mono">0 / 5 marcos</p>
+          <div class="bar-bg sm"><div id="kpiCurrentBar" class="bar-fill success" style="width: 0%"></div></div>
+        </div>
+        <div class="card">
+          <p class="muted">Campos SIH/SUS Auditados</p>
+          <p id="kpiFieldsText" class="kpi-value mono">0 / 10 campos</p>
+          <p class="muted">Validar na extração-piloto</p>
+        </div>
+        <div class="card">
+          <p class="muted">Entregáveis &amp; Diário</p>
+          <p id="kpiDeliverablesText" class="kpi-value mono">0 / 5 prontos</p>
+          <p id="kpiNotesCount" class="muted">0 dias anotados no caderno</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="callout">
+          <p class="callout-title">🎓 Parâmetro de avaliação docente</p>
+          <p class="muted" style="color: var(--text); margin-bottom:8px;">
+            A reanálise do projeto deve considerar o README completo como documento-base e verificar, antes de qualquer conclusão:
+          </p>
+          <ul class="prose-list" style="margin-top:0;">
+            <li><strong>Delimitação:</strong> problema, população, território, período, fonte e escopo assistencial claramente definidos.</li>
+            <li><strong>Rastreabilidade:</strong> extração-piloto, dicionário dos 10 campos, critérios de limpeza, exclusões e decisões registradas.</li>
+            <li><strong>Rigor epidemiológico:</strong> distinção entre internações, AIHs e pacientes; cautela com reinternações, <code>IDENT</code> e cobertura de 2025.</li>
+            <li><strong>Entrega:</strong> base documentada, dashboard interpretável e relatório técnico com limitações e conclusões compatíveis com os dados.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="border-bottom:none; margin-bottom:4px; padding-bottom:0;">
+          <h2>Jornada Completa (4 Semanas em Ordem Estrita)</h2>
+          <span class="muted">Clique em uma etapa para abrir seu checklist</span>
+        </div>
+        <div id="pipelineContainer" class="grid-3" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="border-bottom:none; margin-bottom:6px; padding-bottom:0;">
+          <h2>Delimitação &amp; Escopo da Pesquisa</h2>
+          <span class="badge badge-warning">Planejamento · Sem números extraídos ainda</span>
+        </div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div class="subcard">
+            <div>
+              <h3>📍 Território &amp; Fonte</h3>
+              <p class="muted" style="margin-top:4px;">
+                Residentes em <strong>Montes Claros (MG)</strong> via <span class="mono">MUNIC_RES</span> (<span class="mono">MUNIC_MOV</span> apenas complementar). Fonte: <strong>SIH/SUS (DATASUS)</strong>, somente internações hospitalares.
+              </p>
+            </div>
+            <div class="pill-list">
+              <span class="pill mono">MUNIC_RES</span>
+              <span class="pill mono">SIH/SUS</span>
+              <span class="pill">Sem urgência ambulatorial</span>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div>
+              <h3>🧒 População &amp; 5 Faixas Etárias</h3>
+              <p class="muted" style="margin-top:4px;">
+                Crianças e adolescentes de <strong>0 a 17 anos</strong>, estratificados em 5 grupos após conferir a codificação de <span class="mono">IDADE</span> no SIH/SUS.
+              </p>
+            </div>
+            <div class="pill-list">
+              <span class="pill">&lt; 1 ano</span>
+              <span class="pill">1–4 anos</span>
+              <span class="pill">5–9 anos</span>
+              <span class="pill">10–14 anos</span>
+              <span class="pill">15–17 anos</span>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div>
+              <h3>🩺 Diagnósticos (CID-10) &amp; Série</h3>
+              <p class="muted" style="margin-top:4px;">
+                Período pretendido <strong>2015–2025</strong> (checar cobertura de 2025). Códigos CID-10 conferidos em fonte oficial antes da extração final.
+              </p>
+            </div>
+            <div class="pill-list">
+              <span class="pill">Transt. mentais/comp.</span>
+              <span class="pill">Humor</span>
+              <span class="pill">Depressão</span>
+              <span class="pill">Lesões autoprovocadas</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
+          <h2>Cronograma Semanal (Semanas 1 a 4)</h2>
+          <span class="muted">Destaque automático na etapa ativa</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Etapa</th>
+                <th>Foco Principal</th>
+                <th>Ferramenta</th>
+                <th>Entregáveis e Marcos Planejados</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CHECKLIST DAS 4 SEMANAS -->
+    <section id="tab-checklist" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div class="btn-row">
+          <button data-filter="all" class="filter-btn active">Todos</button>
+          <button data-filter="prep" class="filter-btn">Pré-Extração</button>
+          <button data-filter="w1" class="filter-btn">Semana 1</button>
+          <button data-filter="w2" class="filter-btn">Semana 2</button>
+          <button data-filter="w3" class="filter-btn">Semana 3</button>
+          <button data-filter="w4" class="filter-btn">Semana 4</button>
+        </div>
+        <span class="muted">Seu progresso fica salvo automaticamente neste navegador</span>
+      </div>
+      <div id="checklistContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+    </section>
+
+    <!-- TAB 3: METODOLOGIA, CAMPOS & RIGOR -->
+    <section id="tab-method" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="grid-2">
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <h2>⏱️ Rotina Ideal da Sessão de Estudo &amp; Projeto</h2>
+          <div class="subcard">
+            <div style="display:flex; justify-content:space-between; font-weight:700;">
+              <span>1. Documentação Oficial &amp; Fundamentos</span><span class="mono" style="color:var(--primary);">35%</span>
+            </div>
+            <p class="muted">Consultar dicionário do SIH/SUS, tabela CID-10 oficial e aulas de Excel/Power BI anotando regras críticas.</p>
+          </div>
+          <div class="subcard">
+            <div style="display:flex; justify-content:space-between; font-weight:700;">
+              <span>2. Execução Prática no Projeto</span><span class="mono" style="color:var(--primary);">55%</span>
+            </div>
+            <p class="muted">Fazer extração-piloto, limpeza rastreável no Excel, tabelas dinâmicas ou visuais no Power BI preservando os dados brutos.</p>
+          </div>
+          <div class="subcard">
+            <div style="display:flex; justify-content:space-between; font-weight:700;">
+              <span>3. Lente de Rigor &amp; Diário</span><span class="mono" style="color:var(--primary);">10%</span>
+            </div>
+            <p class="muted">Passar os 6 checks metodológicos ao lado e registrar problemas/decisões na aba <strong>Caderno &amp; Anotações</strong>.</p>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <h2>🛡️ Lente de Rigor Epidemiológico</h2>
+            <button id="clearRigorBtn" type="button">Limpar checks</button>
+          </div>
+          <p class="muted">Marque antes de consolidar qualquer extração, planilha ou gráfico:</p>
+          <div id="rigorList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="callout">
+          <p class="callout-title">⚠️ Regras Anti-Extrapolação (Obrigatórias no Relatório e no Power BI)</p>
+          <p class="muted" style="color: var(--text);">
+            <strong>1. Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca assumir equivalência automática; explicar a distinção no relatório.<br />
+            <strong>2. Reinternações no SIH/SUS:</strong> a base pública não tem identificador individual estável — <strong>não afirmar</strong> que registros pertencem à mesma pessoa, <strong>não calcular</strong> taxa individual de reinternação e diferenciar <strong>internações × AIHs (<span class="mono">IDENT</span>) × pacientes</strong>.<br />
+            <strong>3. Cobertura de 2025:</strong> confirmar diretamente no DATASUS se o ano está completo ou parcial antes de interpretá-lo na tendência histórica.
+          </p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2>🧾 Auditoria dos 10 Campos do SIH/SUS (Extração-Piloto)</h2>
+            <p class="muted" style="margin-top:2px;">Não presuma disponibilidade entre TabNet e microdados — valide e registre o formato encontrado.</p>
+          </div>
+          <span id="fieldsBadge" class="badge badge-muted mono">0/10 validados</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:130px;">Campo</th>
+                <th>Descrição Esperada</th>
+                <th style="width:110px;">Verificado</th>
+                <th>Significado / Codificação &amp; Limitações Encontradas</th>
+              </tr>
+            </thead>
+            <tbody id="fieldsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CADERNO & ANOTAÇÕES (SEMANAS 1 A 4 + DIAS 1 A 7) -->
+    <section id="tab-notes" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+        <div class="btn-row">
+          <button data-note-week="w1" class="note-week-btn active">Semana 1 · Extração</button>
+          <button data-note-week="w2" class="note-week-btn">Semana 2 · Excel</button>
+          <button data-note-week="w3" class="note-week-btn">Semana 3 · Análise</button>
+          <button data-note-week="w4" class="note-week-btn">Semana 4 · BI &amp; Relatório</button>
+        </div>
+        <div class="btn-row">
+          <span id="copyWeekToast" class="toast hidden">✓ Caderno copiado em Markdown!</span>
+          <button id="copyWeekMdBtn" type="button">📋 Copiar caderno da semana (.md)</button>
+        </div>
+      </div>
+
+      <div id="notebookContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+    </section>
+
+    <!-- TAB 5: ENTREGÁVEIS & FONTES -->
+    <section id="tab-deliverables" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2>📦 Entregáveis do Projeto (Produto Final)</h2>
+            <p class="muted" style="margin-top:2px;">Registre o caminho dos arquivos gerados ou links de apoio e marque cada entrega concluída.</p>
+          </div>
+        </div>
+        <div id="deliverablesCards" class="grid-2" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h2>📚 Fontes Oficiais &amp; Trilhas de Apoio</h2>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+            <div class="subcard">
+              <h3>DATASUS / SIH/SUS (Ministério da Saúde)</h3>
+              <p class="muted">Módulo de Morbidade Hospitalar (TabNet) e Transferência de Arquivos / Documentação Técnica (<span class="mono">RD</span> / AIH reduzida) para confirmar dicionário de dados e meses de 2025.</p>
+            </div>
+            <div class="subcard">
+              <h3>Tabela Oficial CID-10 (DATASUS / OMS)</h3>
+              <p class="muted">Confirmar exatamente os códigos incluídos em <span class="mono">DIAG_PRINC</span> para transtornos mentais/comportamentais, humor, episódios depressivos e lesões autoprovocadas.</p>
+            </div>
+            <div class="subcard">
+              <h3>Excel (Fundação Bradesco) &amp; Power BI (Microsoft Learn)</h3>
+              <p class="muted">Trilhas gratuitas de apoio para padronização de CSV, fórmulas condicionais, tabelas dinâmicas, Power Query e medidas DAX.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>⚡ Cola Rápida · Faixas, Excel &amp; Power BI</h2>
+          <p class="muted" style="margin-top:4px;">Referência prática para a Semana 2 (tratamento), Semana 3 (análise) e Semana 4 (BI):</p>
+          <pre class="mono">5 Faixas Etárias (0–17 anos):
+  1) Menores de 1 ano
+  2) 1 a 4 anos
+  3) 5 a 9 anos
+  4) 10 a 14 anos
+  5) 15 a 17 anos
+
+Excel (Semana 2 e 3):
+  =CONT.SES(intervalo_ano; 2024; intervalo_faixa; "15 a 17 anos")
+  =SOMASES(intervalo_dias; intervalo_grupo; "Episódios depressivos")
+  =PROCX(codigo_cid; tabela_cid; grupo_cid)
+
+Power BI (Semana 4):
+  Filtros obrigatórios: Ano · Sexo · Faixa Etária · Grupo CID-10 · IDENT
+  Rótulo correto: "Internações / AIHs registradas" (nunca "pacientes únicos")</pre>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sih_sus_montes_claros_painel_v1';
+
+    const DEFAULT_SECTIONS = [
+      {
+        id: 'prep', group: 'prep', stepTag: 'Pré-Extração',
+        title: '0. Conferência Oficial Antes da Extração Definitiva',
+        subtitle: 'Checklist técnico obrigatório (recursos.md) antes de consolidar 2015–2025',
+        items: [
+          { id: 'pr-1', text: 'Confirmar qual formato do SIH/SUS no DATASUS disponibiliza todos os 10 campos listados', done: false },
+          { id: 'pr-2', text: 'Validar os códigos CID-10 de interesse em fonte oficial (DATASUS / OMS)', done: false },
+          { id: 'pr-3', text: 'Confirmar o código do município de Montes Claros (MG) na tabela oficial usada pelo SIH/SUS (padrão IBGE)', done: false },
+          { id: 'pr-4', text: 'Conferir na documentação oficial o significado de IDENT e a codificação de IDADE para menores de 1 ano', done: false },
+          { id: 'pr-5', text: 'Verificar a cobertura mensal disponível para o ano de 2025 (completo vs. parcial)', done: false }
+        ]
+      },
+      {
+        id: 'w1', group: 'w1', stepTag: 'Semana 1',
+        title: 'Semana 1 · Delimitação e Extração dos Dados',
+        subtitle: 'Compreender o SIH/SUS e validar a viabilidade técnica via extração-piloto',
+        items: [
+          { id: 'w1-1', text: 'Estudar a estrutura do SIH/SUS no DATASUS (fluxo das AIHs e organização dos arquivos públicos)', done: false },
+          { id: 'w1-2', text: 'Comparar TabNet vs. arquivos de microdados (RD/AIH) para identificar quais campos estão disponíveis', done: false },
+          { id: 'w1-3', text: 'Planejar o recorte de residentes em Montes Claros (MUNIC_RES) e avaliar MUNIC_MOV como complementar', done: false },
+          { id: 'w1-4', text: 'Conferir escopo assistencial: exclusivamente internações hospitalares (sem urgência sem internação)', done: false },
+          { id: 'w1-5', text: 'Realizar extração-piloto (ex.: 1 ano ou alguns meses) antes de baixar toda a série histórica', done: false },
+          { id: 'w1-6', text: 'Registrar achados, problemas e decisões técnicas no caderno da Semana 1', done: false }
+        ]
+      },
+      {
+        id: 'w2', group: 'w2', stepTag: 'Semana 2',
+        title: 'Semana 2 · Organização, Limpeza e Tratamento (Excel)',
+        subtitle: 'Estruturar base limpa, padronizada e rastreável preservando os dados brutos',
+        items: [
+          { id: 'w2-1', text: 'Importar os dados extraídos para o Excel conferindo separadores e codificação de caracteres', done: false },
+          { id: 'w2-2', text: 'Padronizar variáveis: datas (DT_INTER, DT_SAIDA), códigos de município, sexo, idade e CID-10', done: false },
+          { id: 'w2-3', text: 'Verificar valores ausentes, inconsistências de preenchimento e eventuais duplicidades', done: false },
+          { id: 'w2-4', text: 'Aplicar filtro estrito para população de 0 a 17 anos e somente internações hospitalares', done: false },
+          { id: 'w2-5', text: 'Criar as 5 faixas etárias (< 1 ano, 1–4, 5–9, 10–14 e 15–17 anos)', done: false },
+          { id: 'w2-6', text: 'Agrupar os diagnósticos CID-10 (transtornos mentais, humor, episódios depressivos e lesões autoprovocadas)', done: false },
+          { id: 'w2-7', text: 'Documentar critérios de limpeza e exclusões no caderno da Semana 2', done: false }
+        ]
+      },
+      {
+        id: 'w3', group: 'w3', stepTag: 'Semana 3',
+        title: 'Semana 3 · Análise Epidemiológica Descritiva',
+        subtitle: 'Leitura crítica da série histórica respeitando os limites do SIH/SUS',
+        items: [
+          { id: 'w3-1', text: 'Analisar a frequência anual de internações observando quebras ou cobertura parcial de 2025', done: false },
+          { id: 'w3-2', text: 'Comparar registros por sexo e pelas 5 faixas etárias definidas', done: false },
+          { id: 'w3-3', text: 'Identificar os diagnósticos (DIAG_PRINC) mais frequentes nos grupos selecionados', done: false },
+          { id: 'w3-4', text: 'Avaliar a evolução temporal dos registros ao longo do período disponível', done: false },
+          { id: 'w3-5', text: 'Analisar dias de permanência (DIAS_PERM) e valores (VAL_TOT), se disponíveis e consistentes', done: false },
+          { id: 'w3-6', text: 'Investigar continuidade de AIH pelo campo IDENT sem confundir continuações com novas internações', done: false },
+          { id: 'w3-7', text: 'Consolidar sínteses e cuidados interpretativos no caderno da Semana 3', done: false }
+        ]
+      },
+      {
+        id: 'w4', group: 'w4', stepTag: 'Semana 4',
+        title: 'Semana 4 · Dashboard no Power BI e Relatório Técnico',
+        subtitle: 'Consolidação visual transparente e redação rigorosa com limitações explícitas',
+        items: [
+          { id: 'w4-1', text: 'Construir dashboard no Power BI conectado à base tratada e documentada', done: false },
+          { id: 'w4-2', text: 'Criar indicadores e gráficos (evolução anual, sexo, faixas etárias, diagnósticos e permanência/valores)', done: false },
+          { id: 'w4-3', text: 'Redigir Introdução, Objetivo e Metodologia (critérios de extração, limpeza e CID-10)', done: false },
+          { id: 'w4-4', text: 'Redigir Resultados e Discussão explicando a distinção entre lesões autoprovocadas e tentativas de suicídio', done: false },
+          { id: 'w4-5', text: 'Escrever seção específica sobre reinternações e impossibilidade de rastrear indivíduos únicos no SIH/SUS', done: false },
+          { id: 'w4-6', text: 'Revisar conclusões garantindo alinhamento estrito aos dados analisados no caderno da Semana 4', done: false }
+        ]
+      }
+    ];
+
+    const DEFAULT_RIGOR = [
+      { id: 'r-1', title: 'Escopo Hospitalar Estrito', desc: 'Confirmei que a base inclui exclusivamente internações hospitalares (sem urgência sem internação)?', done: false },
+      { id: 'r-2', title: 'Critério Geográfico (MUNIC_RES)', desc: 'O filtro principal usa município de residência (Montes Claros/MG), mantendo MUNIC_MOV separado?', done: false },
+      { id: 'r-3', title: 'Codificação de IDADE (< 1 ano)', desc: 'Validei na documentação do SIH/SUS como dias/meses são codificados antes de criar as 5 faixas?', done: false },
+      { id: 'r-4', title: 'Continuidade de AIH (IDENT)', desc: 'Investiguei o campo IDENT para não confundir AIH de continuação com nova internação independente?', done: false },
+      { id: 'r-5', title: 'Distinção CID-10 Obrigatória', desc: 'Deixei claro que nem toda lesão autoprovocada equivale automaticamente a tentativa de suicídio?', done: false },
+      { id: 'r-6', title: 'Limitação de Reinternações', desc: 'Evitei afirmar que registros distintos são da mesma pessoa ou calcular taxa individual de reinternação?', done: false }
+    ];
+
+    const DEFAULT_FIELDS = [
+      { id: 'f-1', name: 'MUNIC_RES', expected: 'Município de residência (critério principal)', verified: false, note: '' },
+      { id: 'f-2', name: 'MUNIC_MOV', expected: 'Município de internação (análise complementar)', verified: false, note: '' },
+      { id: 'f-3', name: 'DIAG_PRINC', expected: 'Diagnóstico principal (CID-10)', verified: false, note: '' },
+      { id: 'f-4', name: 'SEXO', expected: 'Sexo', verified: false, note: '' },
+      { id: 'f-5', name: 'IDADE', expected: 'Idade (atenção à codificação de menores de 1 ano)', verified: false, note: '' },
+      { id: 'f-6', name: 'DT_INTER', expected: 'Data da internação', verified: false, note: '' },
+      { id: 'f-7', name: 'DT_SAIDA', expected: 'Data da saída', verified: false, note: '' },
+      { id: 'f-8', name: 'DIAS_PERM', expected: 'Dias de permanência', verified: false, note: '' },
+      { id: 'f-9', name: 'VAL_TOT', expected: 'Valor total da AIH', verified: false, note: '' },
+      { id: 'f-10', name: 'IDENT', expected: 'Identificação do tipo de AIH (normal vs. continuação)', verified: false, note: '' }
+    ];
+
+    const DEFAULT_DELIVERABLES = [
+      { id: 'd-1', step: 'Semana 1', title: 'Extração-Piloto & Dicionário Validado', hint: 'ex.: dados/piloto_sih_moc.csv', path: '', done: false },
+      { id: 'd-2', step: 'Semana 2', title: 'Base de Dados Organizada e Documentada', hint: 'ex.: dados/base_tratada_0_17_moc.xlsx', path: '', done: false },
+      { id: 'd-3', step: 'Semana 3', title: 'Síntese Epidemiológica & Análise de IDENT', hint: 'ex.: analise/tabelas_epidemiologicas.xlsx', path: '', done: false },
+      { id: 'd-4', step: 'Semana 4', title: 'Dashboard Epidemiológico no Power BI', hint: 'ex.: bi/painel_sih_moc_0_17.pbix', path: '', done: false },
+      { id: 'd-5', step: 'Semana 4', title: 'Relatório Técnico + Seção de Reinternações', hint: 'ex.: relatorio/relatorio_tecnico_final.docx', path: '', done: false }
+    ];
+
+    const NOTEBOOK_SCHEMAS = {
+      w1: {
+        title: 'Semana 1 · Delimitação e Extração dos Dados',
+        subtitle: 'Registro técnico da fonte, cobertura de 2025, código de Montes Claros e extração-piloto',
+        techFields: [
+          { key: 'periodo', label: 'Período de estudo', placeholder: 'ex.: 02/12/2026 a 08/12/2026' },
+          { key: 'fonte', label: 'Caminho / Ferramenta no DATASUS e formato obtido', placeholder: 'ex.: Transferência de Arquivos SIH/SUS (.dbc/.csv) ou TabNet' },
+          { key: 'cobertura2025', label: 'Status de cobertura de 2025 e decisão temporal', placeholder: 'ex.: 2025 parcial até mês X — decisão sobre série final' },
+          { key: 'municRes', label: 'Código oficial de Montes Claros (MUNIC_RES) e regra de IDADE (0–17)', placeholder: 'ex.: Código IBGE validado + regra de menores de 1 ano' },
+          { key: 'cid10', label: 'Códigos CID-10 conferidos em fonte oficial', placeholder: 'Transtornos mentais, humor, episódios depressivos e lesões autoprovocadas' },
+          { key: 'piloto', label: 'Extração-piloto: recorte, problemas e decisões técnicas', placeholder: 'O que funcionou, erros de codificação e ajustes para a Semana 2' }
+        ]
+      },
+      w2: {
+        title: 'Semana 2 · Organização, Limpeza e Tratamento (Excel)',
+        subtitle: 'Registro de integridade, critérios de exclusão, 5 faixas etárias e grupos CID-10',
+        techFields: [
+          { key: 'periodo', label: 'Período de estudo', placeholder: 'ex.: 09/12/2026 a 15/12/2026' },
+          { key: 'arquivos', label: 'Arquivo bruto preservado e planilha de trabalho (.xlsx)', placeholder: 'ex.: bruto_sih_2015_2025.csv -> base_tratada.xlsx' },
+          { key: 'qualidade', label: 'Padronização, ausentes, inconsistências e duplicidades', placeholder: 'Datas, separadores, registros inválidos ou duplicados encontrados' },
+          { key: 'exclusoes', label: 'Critérios de limpeza e exclusões documentados', placeholder: 'Registros excluídos e justificativa metodológica' },
+          { key: 'faixas', label: 'Regras e contagens das 5 faixas etárias (<1, 1–4, 5–9, 10–14, 15–17)', placeholder: 'Fórmulas aplicadas no Excel e conferência dos estratos' },
+          { key: 'gruposCid', label: 'Agrupamento dos diagnósticos CID-10 (DIAG_PRINC)', placeholder: 'Como os 4 grupos diagnósticos foram mapeados' }
+        ]
+      },
+      w3: {
+        title: 'Semana 3 · Análise Epidemiológica Descritiva',
+        subtitle: 'Frequência anual, perfil por sexo/idade, permanência, valores e investigação de IDENT',
+        techFields: [
+          { key: 'periodo', label: 'Período de estudo', placeholder: 'ex.: 16/12/2026 a 22/12/2026' },
+          { key: 'serie', label: 'Comportamento da série anual e ressalvas sobre 2025', placeholder: 'Tendências, picos/quedas e eventual cobertura parcial' },
+          { key: 'perfil', label: 'Perfil por sexo, 5 faixas etárias e diagnósticos mais frequentes', placeholder: 'Principais observações descritivas sem extrapolação causal' },
+          { key: 'permVal', label: 'Análise de DIAS_PERM e VAL_TOT (disponibilidade e consistência)', placeholder: 'Registros válidos, médias/medianas ou limitações de preenchimento' },
+          { key: 'ident', label: 'Investigação do campo IDENT (AIH inicial vs. continuação)', placeholder: 'Distribuição encontrada e diferença entre total de AIHs e internações' },
+          { key: 'cautela', label: 'Pontos de cautela para o Power BI e relatório', placeholder: 'Notas sobre lesões autoprovocadas vs. tentativas de suicídio' }
+        ]
+      },
+      w4: {
+        title: 'Semana 4 · Dashboard (Power BI) e Relatório Técnico',
+        subtitle: 'Modelo do Power BI, estrutura do relatório e seção obrigatória de reinternações',
+        techFields: [
+          { key: 'periodo', label: 'Período de estudo', placeholder: 'ex.: 23/12/2026 a 29/12/2026' },
+          { key: 'pbix', label: 'Arquivo Power BI (.pbix), medidas DAX e visuais criados', placeholder: 'Indicadores, filtros (Ano, Sexo, Faixa, CID-10, IDENT) e notas visíveis' },
+          { key: 'relatorio', label: 'Seções redigidas (Introdução, Objetivo, Metodologia, Resultados)', placeholder: 'Status de revisão de cada capítulo do relatório técnico' },
+          { key: 'discussao', label: 'Discussão e distinção obrigatória de lesões autoprovocadas', placeholder: 'Garantir que não há presunção de tentativa de suicídio nem nexo causal' },
+          { key: 'reinternacoes', label: 'Seção de Limitações e Reinternações (SIH/SUS)', placeholder: 'Explicação sobre ausência de ID individual e distinção internações/AIHs/pacientes' },
+          { key: 'revisaoFinal', label: 'Checklist dos 4 produtos finais e conclusão', placeholder: 'Base, Dashboard, Relatório completo e Seção de reinternações validados' }
+        ]
+      }
+    };
+
+    function createEmptyDays() {
+      const days = {};
+      for (let i = 1; i <= 7; i++) {
+        days['d' + i] = { date: '', done: '', source: '', questions: '' };
+      }
+      return days;
+    }
+
+    function createDefaultNotebooks() {
+      const nb = {};
+      ['w1', 'w2', 'w3', 'w4'].forEach(w => {
+        const tech = {};
+        NOTEBOOK_SCHEMAS[w].techFields.forEach(f => { tech[f.key] = ''; });
+        nb[w] = {
+          tech,
+          days: createEmptyDays(),
+          retro: { validated: '', pending: '', evidence: '' }
+        };
+      });
+      return nb;
+    }
+
+    const SCHEDULE_ROWS = [
+      { id: 'w1', label: 'Semana 1', focus: 'Delimitação e extração dos dados', tool: 'DATASUS · SIH/SUS', meta: 'Estudar SIH/SUS, confirmar CID-10, MUNIC_RES, cobertura de 2025 e fazer extração-piloto.' },
+      { id: 'w2', label: 'Semana 2', focus: 'Organização, limpeza e tratamento', tool: 'Excel', meta: 'Padronizar variáveis, filtrar 0–17 anos, criar 5 faixas etárias e grupos CID-10 e documentar critérios.' },
+      { id: 'w3', label: 'Semana 3', focus: 'Análise epidemiológica descritiva', tool: 'Excel', meta: 'Frequência anual, sexo, faixa etária, diagnósticos, DIAS_PERM/VAL_TOT e investigação de IDENT.' },
+      { id: 'w4', label: 'Semana 4', focus: 'Dashboard e relatório técnico', tool: 'Power BI · Texto', meta: 'Construir dashboard, interpretar com cautela e redigir relatório com seção sobre reinternações.' }
+    ];
+
+    function createDefaultState() {
+      return {
+        theme: 'dark',
+        activeTab: 'overview',
+        filter: 'all',
+        activeNoteWeek: 'w1',
+        sections: JSON.parse(JSON.stringify(DEFAULT_SECTIONS)),
+        rigor: JSON.parse(JSON.stringify(DEFAULT_RIGOR)),
+        fields: JSON.parse(JSON.stringify(DEFAULT_FIELDS)),
+        deliverables: JSON.parse(JSON.stringify(DEFAULT_DELIVERABLES)),
+        notebooks: createDefaultNotebooks()
+      };
+    }
+
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const mergedNotebooks = createDefaultNotebooks();
+          if (parsed.notebooks) {
+            ['w1', 'w2', 'w3', 'w4'].forEach(w => {
+              if (parsed.notebooks[w]) {
+                Object.assign(mergedNotebooks[w].tech, parsed.notebooks[w].tech || {});
+                if (parsed.notebooks[w].days) {
+                  for (let i = 1; i <= 7; i++) {
+                    Object.assign(mergedNotebooks[w].days['d' + i], parsed.notebooks[w].days['d' + i] || {});
+                  }
+                }
+                Object.assign(mergedNotebooks[w].retro, parsed.notebooks[w].retro || {});
+              }
+            });
+          }
+          return {
+            theme: parsed.theme || def.theme,
+            activeTab: parsed.activeTab || def.activeTab,
+            filter: parsed.filter || def.filter,
+            activeNoteWeek: parsed.activeNoteWeek || def.activeNoteWeek,
+            sections: Array.isArray(parsed.sections) ? parsed.sections : def.sections,
+            rigor: Array.isArray(parsed.rigor) ? parsed.rigor : def.rigor,
+            fields: Array.isArray(parsed.fields) ? parsed.fields : def.fields,
+            deliverables: Array.isArray(parsed.deliverables) ? parsed.deliverables : def.deliverables,
+            notebooks: mergedNotebooks
+          };
+        }
+      } catch (e) {}
+      return def;
+    }
+
+    let state = loadState();
+    let resetConfirmTimer = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function applyTheme() {
+      const theme = state.theme || 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️ Tema Claro' : '🌙 Tema Escuro';
+    }
+
+    function getActiveStageId() {
+      for (const sec of state.sections) {
+        if (sec.items.some(i => !i.done)) return sec.id;
+      }
+      return 'w4';
+    }
+
+    function countFilledDays() {
+      let count = 0;
+      ['w1', 'w2', 'w3', 'w4'].forEach(w => {
+        for (let i = 1; i <= 7; i++) {
+          const d = state.notebooks[w].days['d' + i];
+          if ((d.done || '').trim() || (d.source || '').trim() || (d.questions || '').trim()) count++;
+        }
+      });
+      return count;
+    }
+
+    function renderOverview() {
+      let allDone = 0, allTotal = 0;
+      state.sections.forEach(s => s.items.forEach(i => { allTotal++; if (i.done) allDone++; }));
+      const allPct = allTotal ? Math.round((allDone / allTotal) * 100) : 0;
+
+      document.getElementById('totalDoneCount').textContent = allDone;
+      document.getElementById('totalAllCount').textContent = allTotal;
+      document.getElementById('totalPctLabel').textContent = allPct + '%';
+      document.getElementById('totalProgressBar').style.width = allPct + '%';
+
+      const activeId = getActiveStageId();
+      const activeSec = state.sections.find(s => s.id === activeId) || state.sections[0];
+      const actDone = activeSec.items.filter(i => i.done).length;
+      const actTotal = activeSec.items.length;
+      const actPct = actTotal ? Math.round((actDone / actTotal) * 100) : 0;
+
+      document.getElementById('kpiCurrentTitle').textContent = activeSec.stepTag;
+      document.getElementById('kpiCurrentSub').textContent = activeSec.title.replace(/^[^·]+·\s*/, '');
+      document.getElementById('kpiCurrentText').textContent = `${actDone} / ${actTotal} marcos (${actPct}%)`;
+      document.getElementById('kpiCurrentBar').style.width = actPct + '%';
+
+      const fieldsDone = state.fields.filter(f => f.verified).length;
+      document.getElementById('kpiFieldsText').textContent = `${fieldsDone} / ${state.fields.length} campos`;
+
+      const delDone = state.deliverables.filter(d => d.done).length;
+      document.getElementById('kpiDeliverablesText').textContent = `${delDone} / ${state.deliverables.length} prontos`;
+      const daysFilled = countFilledDays();
+      document.getElementById('kpiNotesCount').textContent = `${daysFilled} / 28 dias anotados no caderno`;
+
+      const rigorDone = state.rigor.filter(r => r.done).length;
+      const rigorTotal = state.rigor.length;
+
+      const stageCards = [
+        ...state.sections.map(sec => {
+          const d = sec.items.filter(i => i.done).length;
+          const t = sec.items.length;
+          return {
+            targetTab: 'checklist',
+            filter: sec.group,
+            name: sec.title,
+            sub: sec.subtitle,
+            done: d,
+            total: t
+          };
+        }),
+        {
+          targetTab: 'method',
+          filter: null,
+          name: 'Auditoria · Rigor & Campos SIH/SUS',
+          sub: `${fieldsDone}/${state.fields.length} campos + ${rigorDone}/${rigorTotal} checks metodológicos`,
+          done: fieldsDone + rigorDone,
+          total: state.fields.length + rigorTotal
+        }
+      ];
+
+      const pipelineEl = document.getElementById('pipelineContainer');
+      pipelineEl.innerHTML = stageCards.map((st, idx) => {
+        const pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+        const badge = st.done === st.total
+          ? '<span class="badge badge-success">Concluído</span>'
+          : st.done > 0
+            ? '<span class="badge badge-warning">Em andamento</span>'
+            : '<span class="badge badge-muted">Pendente</span>';
+
+        return `
+          <div class="subcard clickable" data-stage-idx="${idx}" title="Abrir etapa">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-bottom:4px;">
+                <h3>${escapeHtml(st.name)}</h3>
+                ${badge}
+              </div>
+              <p class="muted">${escapeHtml(st.sub)}</p>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;" class="muted mono">
+                <span>${st.done}/${st.total} itens</span><span>${pct}%</span>
+              </div>
+              <div class="bar-bg sm"><div class="bar-fill ${pct === 100 ? 'success' : ''}" style="width:${pct}%"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      pipelineEl.querySelectorAll('[data-stage-idx]').forEach(card => {
+        card.addEventListener('click', () => {
+          const st = stageCards[Number(card.dataset.stageIdx)];
+          if (st.targetTab === 'checklist' && st.filter) {
+            state.filter = st.filter;
+            saveState();
+            renderChecklist();
+          }
+          switchTab(st.targetTab);
+        });
+      });
+
+      const activeWeekForTable = activeId === 'prep' ? 'w1' : activeId;
+      document.getElementById('scheduleTableBody').innerHTML = SCHEDULE_ROWS.map(row => {
+        const isCurrent = row.id === activeWeekForTable;
+        return `
+          <tr class="${isCurrent ? 'highlight' : ''}">
+            <td class="mono" style="${isCurrent ? 'color:var(--primary); font-weight:700;' : 'font-weight:700;'}">
+              ${escapeHtml(row.label)}${isCurrent ? ' (Foco)' : ''}
+            </td>
+            <td><strong>${escapeHtml(row.focus)}</strong></td>
+            <td class="mono" style="font-size:12px;">${escapeHtml(row.tool)}</td>
+            <td>${escapeHtml(row.meta)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderChecklist() {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === state.filter);
+      });
+
+      const visible = state.sections.filter(s => state.filter === 'all' || s.group === state.filter);
+      const container = document.getElementById('checklistContainer');
+
+      container.innerHTML = visible.map(sec => {
+        const done = sec.items.filter(i => i.done).length;
+        const total = sec.items.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        return `
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                  <span class="badge badge-muted mono">${escapeHtml(sec.stepTag)}</span>
+                  <h3>${escapeHtml(sec.title)}</h3>
+                </div>
+                <p class="muted" style="margin-top:4px;">${escapeHtml(sec.subtitle)}</p>
+              </div>
+              <span class="mono" style="color:var(--primary); font-weight:700;">${done}/${total} (${pct}%)</span>
+            </div>
+            <div>
+              ${sec.items.map(item => `
+                <label class="check-item">
+                  <input type="checkbox" data-sec="${sec.id}" data-item="${item.id}" ${item.done ? 'checked' : ''} />
+                  <span class="${item.done ? 'done-text' : ''}">${escapeHtml(item.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          const sec = state.sections.find(s => s.id === e.target.dataset.sec);
+          const item = sec.items.find(i => i.id === e.target.dataset.item);
+          item.done = e.target.checked;
+          saveState();
+          renderOverview();
+          renderChecklist();
+        });
+      });
+    }
+
+    function renderRigor() {
+      const container = document.getElementById('rigorList');
+      container.innerHTML = state.rigor.map(item => `
+        <label class="subcard" style="cursor:pointer; flex-direction:row; align-items:flex-start; justify-content:flex-start; gap:10px;">
+          <input type="checkbox" data-rigor="${item.id}" ${item.done ? 'checked' : ''} style="margin-top:2px; width:16px; height:16px; accent-color:var(--primary); cursor:pointer; flex-shrink:0;" />
+          <div>
+            <p class="${item.done ? 'done-text' : ''}" style="margin:0 0 2px; font-weight:600; font-size:13px;">${escapeHtml(item.title)}</p>
+            <p class="muted" style="font-size:12px;">${escapeHtml(item.desc)}</p>
+          </div>
+        </label>
+      `).join('');
+
+      container.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          const item = state.rigor.find(i => i.id === e.target.dataset.rigor);
+          item.done = e.target.checked;
+          saveState();
+          renderRigor();
+          renderOverview();
+        });
+      });
+    }
+
+    function renderFields() {
+      const done = state.fields.filter(f => f.verified).length;
+      document.getElementById('fieldsBadge').textContent = `${done}/${state.fields.length} validados`;
+
+      const tbody = document.getElementById('fieldsTableBody');
+      tbody.innerHTML = state.fields.map(f => `
+        <tr>
+          <td class="mono" style="font-weight:700; color:var(--primary);">${escapeHtml(f.name)}</td>
+          <td>${escapeHtml(f.expected)}</td>
+          <td>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12px;">
+              <input type="checkbox" data-field-check="${f.id}" ${f.verified ? 'checked' : ''} style="width:15px; height:15px; accent-color:var(--primary); cursor:pointer;" />
+              <span>${f.verified ? 'Sim' : 'Pendente'}</span>
+            </label>
+          </td>
+          <td>
+            <input type="text" data-field-note="${f.id}" value="${escapeHtml(f.note)}" placeholder="Registrar codificação/formato observado na extração-piloto..." />
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.querySelectorAll('input[data-field-check]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          const field = state.fields.find(x => x.id === e.target.dataset.fieldCheck);
+          field.verified = e.target.checked;
+          saveState();
+          renderFields();
+          renderOverview();
+        });
+      });
+
+      tbody.querySelectorAll('input[data-field-note]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const field = state.fields.find(x => x.id === e.target.dataset.fieldNote);
+          field.note = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function renderNotebook() {
+      const w = state.activeNoteWeek || 'w1';
+      document.querySelectorAll('.note-week-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.noteWeek === w);
+      });
+
+      const schema = NOTEBOOK_SCHEMAS[w];
+      const nb = state.notebooks[w];
+      const container = document.getElementById('notebookContainer');
+
+      const daysHtml = [1, 2, 3, 4, 5, 6, 7].map(i => {
+        const dKey = 'd' + i;
+        const d = nb.days[dKey];
+        const hasContent = Boolean((d.done || '').trim() || (d.source || '').trim() || (d.questions || '').trim());
+        const statusTag = hasContent
+          ? `<span class="badge badge-success">${d.date ? escapeHtml(d.date) : 'Anotado'}</span>`
+          : `<span class="badge badge-muted">Em branco</span>`;
+
+        return `
+          <details class="day-box" ${i === 1 ? 'open' : ''}>
+            <summary>
+              <span>Dia ${i}${d.done ? ' · ' + escapeHtml(d.done.slice(0, 48)) + (d.done.length > 48 ? '…' : '') : ''}</span>
+              ${statusTag}
+            </summary>
+            <div class="day-fields">
+              <div class="grid-2">
+                <div>
+                  <label class="field-lbl">Data</label>
+                  <input type="text" data-day="${dKey}" data-prop="date" value="${escapeHtml(d.date)}" placeholder="ex.: 02/12" />
+                </div>
+                <div>
+                  <label class="field-lbl">Fonte ou arquivo consultado</label>
+                  <input type="text" data-day="${dKey}" data-prop="source" value="${escapeHtml(d.source)}" placeholder="ex.: Documentação SIH/SUS, TabNet, planilha..." />
+                </div>
+              </div>
+              <div>
+                <label class="field-lbl">O que estudei / executei</label>
+                <textarea data-day="${dKey}" data-prop="done" placeholder="Anote os avanços, filtros testados ou análises realizadas neste dia...">${escapeHtml(d.done)}</textarea>
+              </div>
+              <div>
+                <label class="field-lbl">Dúvidas / pontos para verificar</label>
+                <input type="text" data-day="${dKey}" data-prop="questions" value="${escapeHtml(d.questions)}" placeholder="Pendências técnicas para checar na documentação ou próximo dia..." />
+              </div>
+            </div>
+          </details>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>${escapeHtml(schema.title)}</h2>
+              <p class="muted" style="margin-top:2px;">${escapeHtml(schema.subtitle)}</p>
+            </div>
+            <span class="badge badge-muted mono">Salvo automaticamente</span>
+          </div>
+          <div class="grid-2" style="margin-top:10px;">
+            ${schema.techFields.map(f => `
+              <div>
+                <label class="field-lbl">${escapeHtml(f.label)}</label>
+                <textarea data-tech="${escapeHtml(f.key)}" placeholder="${escapeHtml(f.placeholder)}">${escapeHtml(nb.tech[f.key] || '')}</textarea>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>📅 Registro Diário (Dias 1 a 7)</h2>
+              <p class="muted" style="margin-top:2px;">Clique em cada dia para expandir e anotar seus avanços, fontes e dúvidas.</p>
+            </div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">
+            ${daysHtml}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h2>🔁 Revisão e Retrospectiva Semanal</h2>
+          </div>
+          <div class="grid-3" style="margin-top:8px;">
+            <div>
+              <label class="field-lbl">O que foi validado com segurança?</label>
+              <textarea data-retro="validated" placeholder="Marcos técnicos confirmados...">${escapeHtml(nb.retro.validated || '')}</textarea>
+            </div>
+            <div>
+              <label class="field-lbl">Limitações ou pendências para a próxima semana</label>
+              <textarea data-retro="pending" placeholder="Ajustes que seguem para a etapa seguinte...">${escapeHtml(nb.retro.pending || '')}</textarea>
+            </div>
+            <div>
+              <label class="field-lbl">Arquivos / evidências gerados</label>
+              <textarea data-retro="evidence" placeholder="ex.: piloto_moc.csv, base_tratada.xlsx...">${escapeHtml(nb.retro.evidence || '')}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('textarea[data-tech]').forEach(ta => {
+        ta.addEventListener('input', e => {
+          state.notebooks[w].tech[e.target.dataset.tech] = e.target.value;
+          saveState();
+        });
+      });
+
+      container.querySelectorAll('[data-day]').forEach(el => {
+        el.addEventListener('input', e => {
+          state.notebooks[w].days[e.target.dataset.day][e.target.dataset.prop] = e.target.value;
+          saveState();
+          document.getElementById('kpiNotesCount').textContent = `${countFilledDays()} / 28 dias anotados no caderno`;
+        });
+      });
+
+      container.querySelectorAll('textarea[data-retro]').forEach(ta => {
+        ta.addEventListener('input', e => {
+          state.notebooks[w].retro[e.target.dataset.retro] = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function buildWeekNotebookMarkdown(w) {
+      const schema = NOTEBOOK_SCHEMAS[w];
+      const nb = state.notebooks[w];
+      const sec = state.sections.find(s => s.id === w);
+      const lines = [
+        `# Anotações — ${schema.title}`,
+        '',
+        '## Checklist de Marcos',
+        ...(sec ? sec.items.map(it => `- [${it.done ? 'x' : ' '}] ${it.text}`) : []),
+        '',
+        '## Registro Técnico'
+      ];
+
+      schema.techFields.forEach(f => {
+        lines.push(`- **${f.label}:** ${(nb.tech[f.key] || '').trim() || '—'}`);
+      });
+
+      if (w === 'w1') {
+        lines.push('', '## Verificação dos 10 Campos SIH/SUS', '| Campo | Verificado | Observações |', '| --- | --- | --- |');
+        state.fields.forEach(f => {
+          lines.push(`| \`${f.name}\` | ${f.verified ? 'Sim' : 'Pendente'} | ${(f.note || '-').replace(/\|/g, '/')} |`);
+        });
+      }
+
+      lines.push('', '## Registro Diário');
+      for (let i = 1; i <= 7; i++) {
+        const d = nb.days['d' + i];
+        lines.push(`### Dia ${i}`);
+        lines.push(`- **Data:** ${d.date || '____/____'}`);
+        lines.push(`- **O que estudei / executei:** ${d.done || ''}`);
+        lines.push(`- **Fonte ou arquivo consultado:** ${d.source || ''}`);
+        lines.push(`- **Dúvidas / pontos para verificar:** ${d.questions || ''}`);
+        lines.push('');
+      }
+
+      lines.push('## Revisão e Retrospectiva Semanal');
+      lines.push(`- **Validado com segurança:** ${nb.retro.validated || ''}`);
+      lines.push(`- **Pendências para a próxima semana:** ${nb.retro.pending || ''}`);
+      lines.push(`- **Arquivos/evidências gerados:** ${nb.retro.evidence || ''}`);
+
+      return lines.join('\n');
+    }
+
+    function renderDeliverables() {
+      const container = document.getElementById('deliverablesCards');
+      container.innerHTML = state.deliverables.map(d => `
+        <div class="subcard">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <span class="mono" style="color:var(--primary); font-size:12px; font-weight:700;">${escapeHtml(d.step)}</span>
+              <h3 style="margin-top:2px;" class="${d.done ? 'done-text' : ''}">${escapeHtml(d.title)}</h3>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; cursor:pointer; white-space:nowrap;">
+              <input type="checkbox" data-del-check="${d.id}" ${d.done ? 'checked' : ''} style="width:15px; height:15px; accent-color:var(--primary); cursor:pointer;" />
+              <span>Concluído</span>
+            </label>
+          </div>
+          <input type="text" data-del-path="${d.id}" value="${escapeHtml(d.path)}" placeholder="${escapeHtml(d.hint)}" />
+        </div>
+      `).join('');
+
+      container.querySelectorAll('input[data-del-check]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          state.deliverables.find(x => x.id === e.target.dataset.delCheck).done = e.target.checked;
+          saveState();
+          renderDeliverables();
+          renderOverview();
+        });
+      });
+
+      container.querySelectorAll('input[data-del-path]').forEach(inp => {
+        inp.addEventListener('input', e => {
+          state.deliverables.find(x => x.id === e.target.dataset.delPath).path = e.target.value;
+          saveState();
+        });
+      });
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tabId));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        saveState();
+        renderChecklist();
+      });
+    });
+
+    document.querySelectorAll('.note-week-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeNoteWeek = btn.dataset.noteWeek;
+        saveState();
+        renderNotebook();
+      });
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('clearRigorBtn').addEventListener('click', () => {
+      state.rigor.forEach(i => { i.done = false; });
+      saveState();
+      renderRigor();
+      renderOverview();
+    });
+
+    document.getElementById('copyWeekMdBtn').addEventListener('click', async () => {
+      const md = buildWeekNotebookMarkdown(state.activeNoteWeek || 'w1');
+      const toast = document.getElementById('copyWeekToast');
+      try {
+        await navigator.clipboard.writeText(md);
+      } catch (e) {
+        const temp = document.createElement('textarea');
+        temp.value = md;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+      }
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2500);
+    });
+
+    const resetBtn = document.getElementById('resetBtn');
+    resetBtn.addEventListener('click', () => {
+      if (!resetBtn.classList.contains('danger-confirm')) {
+        resetBtn.classList.add('danger-confirm');
+        resetBtn.textContent = 'Confirmar restauração?';
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          resetBtn.classList.remove('danger-confirm');
+          resetBtn.textContent = '↺ Restaurar padrão';
+        }, 3000);
+        return;
+      }
+
+      clearTimeout(resetConfirmTimer);
+      resetBtn.classList.remove('danger-confirm');
+      resetBtn.textContent = '↺ Restaurar padrão';
+
+      const fresh = createDefaultState();
+      fresh.theme = state.theme || 'dark';
+      fresh.activeTab = state.activeTab || 'overview';
+      state = fresh;
+      saveState();
+      renderOverview();
+      renderChecklist();
+      renderRigor();
+      renderFields();
+      renderNotebook();
+      renderDeliverables();
+    });
+
+    applyTheme();
+    switchTab(state.activeTab || 'overview');
+    renderOverview();
+    renderChecklist();
+    renderRigor();
+    renderFields();
+    renderNotebook();
+    renderDeliverables();
+  </script>
+</body>
+</html>
