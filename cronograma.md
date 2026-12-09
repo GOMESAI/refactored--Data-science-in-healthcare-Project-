@@ -1,123 +1,65 @@
-# Cronograma Semanal (4 Semanas)
+# Cronograma Semanal (4 Semanas + 4 Etapas de Engenharia)
 
-Roteiro atualizado do projeto aplicado em saúde pública: **Análise epidemiológica das internações hospitalares por transtornos mentais e comportamentais em crianças e adolescentes de Montes Claros (MG) (SIH/SUS, 2015–2025)**.
+Roteiro atualizado do projeto aplicado em saúde pública com arquitetura reproduzível (**DATASUS → Python + Pandas → SQL → Power BI → Relatório Técnico**): **Análise epidemiológica das internações hospitalares por transtornos mentais e comportamentais em crianças e adolescentes de Montes Claros (MG) (SIH/SUS, 2015–2025)**.
 
-> **Observação sobre status:** Este documento descreve o planejamento metodológico e operacional. A efetiva inclusão de variáveis, anos (especialmente 2025) e indicadores depende da conferência da documentação técnica e dos resultados da extração-piloto.
-
----
-
-## Visão Geral
-
-| Semana | Foco Principal | Entregáveis e Marcos Planejados |
-| --- | --- | --- |
-| **Semana 1** | Delimitação e extração dos dados | Conhecer o SIH/SUS e o DATASUS; identificar tabelas/arquivos adequados; planejar extração de residentes em Montes Claros (`MUNIC_RES`); verificar campos, CID-10 e cobertura temporal; realizar extração-piloto. |
-| **Semana 2** | Organização, limpeza e tratamento | Importar dados no Excel; organizar variáveis e padronizar registros; verificar ausentes, inconsistências e duplicidades; filtrar 0–17 anos; agrupar faixas etárias e diagnósticos; documentar critérios de limpeza. |
-| **Semana 3** | Análise epidemiológica | Analisar frequência anual; comparar por sexo e faixa etária; identificar diagnósticos mais frequentes; avaliar evolução temporal; analisar permanência e valores (se disponíveis/consistentes); investigar continuidade de AIH (`IDENT`). |
-| **Semana 4** | Dashboard e relatório técnico | Construir dashboard no Power BI; elaborar indicadores e gráficos; interpretar resultados com cautela; redigir relatório técnico completo com conclusões compatíveis com os dados analisados e seção sobre reinternações/limitações. |
+> **Observação sobre status:** Este documento descreve o planejamento metodológico e de engenharia de dados. A efetiva inclusão de variáveis, anos (especialmente 2025) e indicadores depende da conferência da documentação técnica e dos resultados da extração-piloto.
 
 ---
 
-## Semana 1 – Delimitação e extração dos dados
+## Visão Geral Integrada
 
-- **Objetivo da semana:** Compreender a estrutura do SIH/SUS no DATASUS e validar a viabilidade técnica da extração antes de consolidar toda a série histórica.
+| Semana / Etapa | Foco Principal | Stack | Entregáveis e Marcos Planejados |
+| --- | --- | --- | --- |
+| **Semana 1** | Delimitação e extração-piloto | DATASUS · SIH/SUS · Python | Conhecer o SIH/SUS; validar formato com os 10 campos, `MUNIC_RES`, CID-10 e cobertura de 2025; atualizar `config/project_config.yaml` e `docs/data_dictionary.md`; rodar `src/extract_pilot.py`. |
+| **Semana 2 · Etapa 1** | **Data Engineering / Data Quality** *(Prioridade máxima)* | Python · Pandas · Pytest | Implementar importação, limpeza, padronização, filtro 0–17 anos, 5 faixas etárias e grupos CID-10 em `src/transform_clean.py`; documentar `docs/transformation_rules.md` e validar com `tests/test_data_quality.py`. |
+| **Semana 3 · Etapa 2** | **Modelagem de Dados & SQL** + Análise Epidemiológica | SQL · Python | Criar modelo organizado (`sql/schema.sql`) e consultas analíticas (`sql/epidemiological_queries.sql`): série anual, sexo, 5 faixas, diagnósticos, `DIAS_PERM`/`VAL_TOT` e auditoria de `IDENT`. |
+| **Semana 4 · Etapas 3 e 4** | **Business Intelligence, Reprodutibilidade & Relatório** | Power BI · Pytest · Relatório | Desenvolver dashboard real no Power BI conectado à camada tratada/SQL; validar os 7 critérios de reprodutibilidade; redigir relatório completo com seção sobre reinternações e limitações. |
+
+---
+
+## Semana 1 – Delimitação e extração-piloto dos dados
+
+- **Objetivo:** Compreender a estrutura do SIH/SUS no DATASUS, configurar o ambiente reproduzível e validar os 10 campos via extração-piloto.
 - **Atividades planejadas:**
-  - Conhecer o SIH/SUS e o DATASUS (fluxo de produção das AIHs e organização dos arquivos públicos).
-  - Identificar as tabelas e os formatos de arquivos adequados para a pesquisa (ex.: TabNet vs. arquivos de microdados mensais/anuais do SIH/SUS, avaliando quais campos cada formato disponibiliza).
-  - Planejar a extração dos registros de residentes em Montes Claros (MG), utilizando `MUNIC_RES` como critério geográfico principal (e avaliando `MUNIC_MOV` para eventual análise complementar).
-  - Verificar os campos disponíveis, os códigos CID-10 pertinentes (em fontes oficiais) e a cobertura temporal de 2015 a 2025 (checando se 2025 está completo ou parcial).
-  - Fazer uma **extração-piloto** antes de consolidar toda a série histórica, registrando problemas e decisões em [anotacoes/semana-01.md](./anotacoes/semana-01.md).
+  - Conhecer o SIH/SUS e o DATASUS (fluxo das AIHs e organização entre TabNet vs. microdados `RD`).
+  - Validar código IBGE de Montes Claros (`MUNIC_RES`), códigos CID-10 oficiais, codificação de `IDADE` (`< 1 ano`), significado de `IDENT` e cobertura de `2025`.
+  - Preencher `config/project_config.yaml` e `docs/data_dictionary.md`.
+  - Executar `python -m src.extract_pilot --input data/raw/piloto_sih.csv` e registrar achados em [anotacoes/semana-01.md](./anotacoes/semana-01.md).
 
 ---
 
-## Semana 2 – Organização, limpeza e tratamento
+## Semana 2 (Etapa 1) – Data Engineering / Data Quality (Python + Pandas)
 
-- **Objetivo da semana:** Estruturar uma base limpa, padronizada e rastreável no Excel, preservando a integridade das variáveis originais.
+- **Objetivo:** Construir pipeline reproduzível, limpo e testado em Python + Pandas, preservando os dados brutos intactos em `data/raw/`.
 - **Atividades planejadas:**
-  - Importar os dados extraídos para o Excel.
-  - Organizar as variáveis e padronizar os registros (datas, códigos de município, sexo, idade e códigos CID-10).
-  - Verificar valores ausentes, inconsistências de preenchimento e eventuais duplicidades.
-  - Filtrar exclusivamente a população de **0 a 17 anos** e garantir que constem apenas internações hospitalares (sem atendimentos de urgência sem internação).
-  - Organizar as idades nas **cinco faixas etárias** definidas:
-    1. Menores de 1 ano
-    2. 1 a 4 anos
-    3. 5 a 9 anos
-    4. 10 a 14 anos
-    5. 15 a 17 anos
-  - Organizar os **grupos de diagnósticos** na CID-10 (transtornos mentais e comportamentais; transtornos do humor; episódios depressivos; lesões autoprovocadas), respeitando a classificação oficial conferida na Semana 1.
-  - Documentar todos os critérios utilizados na limpeza e nas eventuais exclusões de registros.
+  - Implementar ingestão e padronização em `src/transform_clean.py` (`DT_INTER`, `DT_SAIDA`, códigos de município, sexo, idade e CID-10).
+  - Verificar valores ausentes, inconsistências de preenchimento e duplicidades, registrando todas as exclusões.
+  - Filtrar estritamente **0 a 17 anos** e **somente internações hospitalares** (sem urgência ambulatorial sem internação).
+  - Criar as **5 faixas etárias** (`< 1 ano`, `1 a 4`, `5 a 9`, `10 a 14`, `15 a 17`) e os **4 grupos CID-10**.
+  - Documentar todas as regras em `docs/transformation_rules.md` e validar com `pytest` (`tests/test_data_quality.py`).
 
 ---
 
-## Semana 3 – Análise epidemiológica
+## Semana 3 (Etapa 2) – Modelagem de Dados & Análise Epidemiológica (SQL)
 
-- **Objetivo da semana:** Produzir leitura epidemiológica descritiva e crítica dos registros tratados, respeitando as limitações do sistema de informação.
+- **Objetivo:** Estruturar as tabelas relacionais e produzir consultas SQL reproduzíveis respeitando os limites do SIH/SUS.
 - **Atividades planejadas:**
-  - Analisar a frequência das internações por ano (observando eventuais quebras ou cobertura incompleta, sobretudo em 2025).
-  - Comparar os registros por sexo e por faixa etária (nos 5 estratos definidos).
-  - Identificar os diagnósticos mais frequentes dentro dos grupos selecionados.
-  - Avaliar a evolução temporal dos registros ao longo do período disponível.
-  - Analisar dias de permanência (`DIAS_PERM`) e valores registrados (`VAL_TOT`), **quando disponíveis e consistentes** na extração.
-  - Investigar os registros de continuidade de AIH por meio do campo `IDENT` (e da documentação oficial), **sem confundi-los automaticamente com novas internações**.
+  - Definir e documentar tabelas fato/dimensão e relacionamentos em `sql/schema.sql`.
+  - Executar e documentar consultas em `sql/epidemiological_queries.sql`:
+    - Frequência anual das internações/AIHs (observando cobertura parcial de 2025);
+    - Comparação por sexo e pelas 5 faixas etárias;
+    - Diagnósticos principais (`DIAG_PRINC`) mais frequentes;
+    - Evolução temporal;
+    - `DIAS_PERM` e `VAL_TOT` (somente se disponíveis e consistentes);
+    - Investigação de continuidade via `IDENT`, sem confundir AIH de continuação com nova internação.
 
 ---
 
-## Semana 4 – Dashboard e relatório técnico
+## Semana 4 (Etapas 3 e 4) – Business Intelligence, Reprodutibilidade & Relatório Técnico
 
-- **Objetivo da semana:** Consolidar a análise visual no Power BI e entregar um relatório técnico transparente, rigoroso e alinhado aos limites dos dados públicos.
+- **Objetivo:** Construir dashboard real no Power BI, garantir reprodutibilidade total do repositório e entregar relatório técnico rigoroso.
 - **Atividades planejadas:**
-  - Construir dashboards no Power BI a partir da base tratada e documentada.
-  - Elaborar indicadores e gráficos claros (evolução anual, distribuição por sexo, faixa etária, grupos diagnósticos, além de permanência/valores se consistentes).
-  - Interpretar os resultados com cautela epidemiológica (incluindo a distinção obrigatória entre lesões autoprovocadas e tentativas de suicídio, sem presumir equivalência automática).
-  - Produzir **relatório técnico** contendo:
-    - Introdução;
-    - Objetivo;
-    - Metodologia (incluindo critérios de extração, limpeza e agrupamento CID-10);
-    - Resultados;
-    - Discussão (com interpretação compatível com o escopo e sem extrapolação causal);
-    - Limitações (incluindo a seção específica sobre reinternações e identificação de AIH).
-  - Apresentar conclusões compatíveis exclusivamente com os dados efetivamente analisados.
-
----
-
-## Campos a Verificar na Extração
-
-Antes de iniciar a consolidação da série histórica, verificar a disponibilidade e o significado exato dos seguintes campos nos arquivos selecionados:
-
-| Campo | Descrição esperada | Status de verificação |
-| --- | --- | --- |
-| `MUNIC_RES` | Município de residência (critério geográfico principal) | A verificar na extração-piloto |
-| `MUNIC_MOV` | Município de internação (eventual análise complementar) | A verificar na extração-piloto |
-| `DIAG_PRINC` | Diagnóstico principal (CID-10) | A verificar na extração-piloto |
-| `SEXO` | Sexo | A verificar na extração-piloto |
-| `IDADE` | Idade (atenção à unidade/codificação no SIH/SUS, ex.: menores de 1 ano) | A verificar na extração-piloto |
-| `DT_INTER` | Data da internação | A verificar na extração-piloto |
-| `DT_SAIDA` | Data da saída | A verificar na extração-piloto |
-| `DIAS_PERM` | Dias de permanência | A verificar na extração-piloto |
-| `VAL_TOT` | Valor total da AIH | A verificar na extração-piloto |
-| `IDENT` | Identificação do tipo de AIH | A verificar na extração-piloto |
-
-> **Regra de validação:** Não presumir que todos os campos estarão disponíveis em qualquer tabela ou formato de extração (por exemplo, extrações tabulares resumidas do TabNet vs. microdados do SIH/SUS). Conferir a documentação técnica oficial e registrar eventuais ausências ou limitações.
-
----
-
-## Reinternações e Limitações Metodológicas
-
-A possibilidade de estudar reinternações deve ser tratada de forma explícita como uma limitação central do uso isolado dos dados públicos do SIH/SUS:
-
-- A base pública do SIH/SUS **não oferece, por si só, um identificador individual estável** que permita acompanhar com segurança o mesmo paciente ao longo do tempo.
-- **Diretrizes obrigatórias para a análise e o relatório:**
-  - **Não afirmar** que registros diferentes pertencem à mesma pessoa.
-  - **Não calcular taxa individual de reinternação** sem uma fonte que permita vinculação segura e autorizada dos pacientes.
-  - **Diferenciar claramente** quantidade de internações, quantidade de Autorizações de Internação Hospitalar (AIHs) e quantidade de pacientes.
-  - **Investigar o campo `IDENT`** (identificação do tipo de AIH) e a documentação oficial correspondente, distinguindo registros de continuação de internações independentes.
-  - **Explicar** no relatório como a ausência de identificação individual limita o acompanhamento longitudinal e a mensuração de reinternações.
-  - **Apresentar essa limitação** como questão metodológica relevante e como oportunidade para futuras pesquisas com bases adequadamente vinculadas e devidamente autorizadas.
-
----
-
-## Produto Final
-
-1. **Base de dados organizada e documentada**, respeitando a natureza pública e agregada/não identificada dos dados utilizados.
-2. **Dashboard epidemiológico no Power BI**.
-3. **Relatório técnico** contendo metodologia, indicadores, resultados, discussão e limitações.
-4. **Seção específica no relatório** sobre a impossibilidade de identificar com segurança reinternações dos mesmos indivíduos utilizando apenas os dados públicos disponíveis.
+  - **Etapa 3 (Business Intelligence):** conectar Power BI à camada tratada/SQL; criar indicadores e gráficos (evolução anual, sexo, 5 faixas, CID-10, `DIAS_PERM`/`VAL_TOT`) com filtros obrigatórios (inclusive `IDENT`) e notas metodológicas visíveis.
+  - **Etapa 4 (Reprodutibilidade & Relatório Técnico):**
+    - Conferir os **7 artefatos de reprodutibilidade**: dicionário de dados, regras de transformação, config, código organizado, instruções de execução, dependências (`requirements.txt`) e testes (`pytest`).
+    - Redigir **relatório técnico** completo (Introdução, Objetivo, Metodologia, Resultados, Discussão, Limitações e Conclusão), incluindo distinção obrigatória entre lesões autoprovocadas e tentativas de suicídio e seção específica sobre **reinternações no SIH/SUS**.

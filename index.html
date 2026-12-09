@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Health Data Science Study &amp; Applied Project Panel — SIH/SUS</title>
+  <title>Health Data Science &amp; Engineering Panel — SIH/SUS</title>
   <style>
     :root {
       --bg: #0b1020;
@@ -104,7 +104,7 @@
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    button, .btn-link {
+    button {
       cursor: pointer;
       font: inherit;
       border-radius: 9px;
@@ -115,12 +115,11 @@
       font-size: 12px;
       font-weight: 600;
       transition: all 0.15s ease;
-      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    button:hover, .btn-link:hover { color: var(--text); border-color: var(--primary); }
+    button:hover { color: var(--text); border-color: var(--primary); }
     button.active {
       background: var(--primary);
       color: var(--primary-text);
@@ -205,12 +204,28 @@
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 920px) {
+    .arch-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    @media (max-width: 960px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .arch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
-      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .grid-4, .grid-3, .grid-2, .arch-flow { grid-template-columns: 1fr; }
+    }
+
+    .arch-node {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .arch-node.final {
+      border-color: var(--success);
+      background: var(--success-soft);
     }
 
     .subcard {
@@ -511,6 +526,8 @@
 
       <div class="grid-4" id="kpiGrid"></div>
 
+      <div class="card" id="archCard"></div>
+
       <div class="card" id="evalCalloutCard"></div>
 
       <div class="card">
@@ -551,7 +568,7 @@
       <div id="checklistContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
     </section>
 
-    <!-- TAB: METHODOLOGY & 10 FIELDS -->
+    <!-- TAB: METHODOLOGY, REPRODUCIBILITY & 10 FIELDS -->
     <section id="tab-method" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
       <div class="grid-2">
         <div class="card" id="routineCard" style="display:flex; flex-direction:column; gap:10px;"></div>
@@ -563,6 +580,17 @@
           <p class="muted" id="rigorHint"></p>
           <div id="rigorList" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-head">
+          <div>
+            <h2 id="reproTitle"></h2>
+            <p class="muted" style="margin-top:2px;" id="reproHint"></p>
+          </div>
+          <span id="reproBadge" class="badge badge-muted mono">0/7</span>
+        </div>
+        <div id="reproList" class="grid-2" style="margin-top:10px;"></div>
       </div>
 
       <div class="card" id="antiExtrapCard"></div>
@@ -586,10 +614,8 @@
 
     <!-- TAB: NOTEBOOK & INCREMENTAL LOGS -->
     <section id="tab-notes" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;">
-      <!-- Quick Incremental Study Log -->
       <div class="card" id="quickLogCard"></div>
 
-      <!-- Week Selector & Export -->
       <div class="card" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
         <div class="btn-row" id="noteWeekBtns"></div>
         <div class="btn-row">
@@ -625,16 +651,17 @@
   </div>
 
   <script>
+    const STORAGE_KEY_V3 = 'sih_sus_montes_claros_painel_v3';
     const STORAGE_KEY_V2 = 'sih_sus_montes_claros_painel_v2';
     const STORAGE_KEY_V1 = 'sih_sus_montes_claros_painel_v1';
 
     const I18N = {
       en: {
         htmlLang: 'en',
-        docTitle: 'Health Data Science Study & Applied Project Panel — SIH/SUS',
-        badges: ['APPLIED PROJECT · SIH/SUS', '2015–2025 · AGES 0–17', 'Montes Claros (MG)'],
-        title: 'Interactive Study & Project Dashboard · Health Data Science',
-        subtitle: 'Mental disorders, depressive episodes & intentional self-harm (ICD-10) · <strong>DATASUS → Excel → Epidemiology → Power BI</strong>',
+        docTitle: 'Health Data Science & Engineering Panel — SIH/SUS',
+        badges: ['DATA ENGINEERING & BI · SIH/SUS', '2015–2025 · AGES 0–17', 'Montes Claros (MG)'],
+        title: 'Interactive Study & Project Dashboard · Health Data Engineering',
+        subtitle: 'Mental disorders, depressive episodes & intentional self-harm (ICD-10) · <strong>DATASUS → Python + Pandas → SQL → Power BI → Report</strong>',
         themeLight: '☀️ Light Theme',
         themeDark: '🌙 Dark Theme',
         exportJson: '⬇ Export JSON',
@@ -647,14 +674,14 @@
           overview: '📌 Overview',
           guide: '📄 Project Brief (README)',
           checklist: '✅ Checklist (4 Weeks)',
-          method: '🔬 Method & 10 Fields',
+          method: '🔬 Rigor, Reproducibility & Fields',
           notes: '📝 Notebook & Logs',
           deliverables: '📦 Deliverables & Sources'
         },
         introHero: {
-          badge: 'PROJECT INTRODUCTION · PLANNING PHASE',
-          heading: 'Epidemiological Analysis of Pediatric & Adolescent Mental Health Hospitalizations',
-          body: 'This interactive workspace centralizes the 4-week study plan and applied public-health data project using Brazil\'s <strong>SIH/SUS (DATASUS)</strong> database for residents aged <strong>0–17 years</strong> in <strong>Montes Claros (MG)</strong> (2015–2025). Track milestones, audit the 10 mandatory SIH/SUS fields, log incremental findings, and export JSON/Markdown backups directly from the web.',
+          badge: 'REPRODUCIBLE DATA ARCHITECTURE · PLANNING PHASE',
+          heading: 'End-to-End Pediatric & Adolescent Mental Health Data Pipeline (SIH/SUS)',
+          body: 'This workspace guides a reproducible public-health data engineering & analytics project using Brazil\'s <strong>SIH/SUS (DATASUS)</strong> dataset for residents aged <strong>0–17 years</strong> in <strong>Montes Claros (MG)</strong> (2015–2025). Powered by <strong>Python + Pandas</strong> (Stage 1 ETL & quality tests), <strong>SQL</strong> (Stage 2 modeling & queries), <strong>Power BI</strong> (Stage 3 BI), and <strong>Reproducibility & Technical Report</strong> (Stage 4).',
           btnBrief: '📄 Open Full Project Brief',
           btnLog: '➕ Log New Progress',
           btnChecklist: '✅ Go to Active Checklist'
@@ -664,32 +691,43 @@
           stageProgress: 'Current Stage Progress',
           fieldsAudited: 'SIH/SUS Fields Audited',
           fieldsSub: 'Validate in pilot extraction',
+          reproTitle: 'Reproducibility Artifacts',
+          reproSub: '7 pillars for repo replication',
           deliverables: 'Deliverables & Activity',
           milestonesWord: 'milestones',
           fieldsWord: 'fields',
           readyWord: 'ready',
           logsSummary: (days, logs) => `${days}/28 notebook days · ${logs} quick logs`
         },
+        archTitle: '🏗️ 5-Layer Technical Architecture (End-to-End Pipeline)',
+        archHint: 'Reproducible flow from raw DATASUS files to tested analytics',
+        archLayers: [
+          { icon: '🗄️', title: '1. DATASUS / SIH-SUS', desc: 'Public hospital admission files (TabNet / RD microdata)', final: false },
+          { icon: '🐍', title: '2. Python + Pandas', desc: 'src/ — Extraction, cleaning, transformation & quality tests', final: false },
+          { icon: '🧱', title: '3. SQL Modeling', desc: 'sql/ — Relational schema, joins & epidemiological queries', final: false },
+          { icon: '📊', title: '4. Power BI', desc: 'Interactive dashboard, KPIs, slicers & visual exploration', final: false },
+          { icon: '📑', title: '5. Report & Reproducibility', desc: 'tests/, docs/, config/ — Conclusions, limits & replication', final: true }
+        ],
         evalCallout: {
-          title: '🎓 Evaluation & Methodological Standards',
-          lead: 'Before drawing any quantitative conclusion, every step of this project must verify:',
+          title: '🎓 Engineering & Epidemiological Standards',
+          lead: 'Before drawing any quantitative conclusion, every step must verify:',
           items: [
-            '<strong>Clear delimitation:</strong> problem, target population (0–17), territory (Montes Claros/MG), period (2015–2025), source (SIH/SUS), and hospital-only care scope.',
-            '<strong>Full traceability:</strong> pilot extraction, 10-field dictionary audit, cleaning rules, exclusions, and technical decisions logged.',
-            '<strong>Epidemiological rigor:</strong> distinguish hospitalizations, AIHs (<code>IDENT</code>), and unique patients; treat readmissions and 2025 partial coverage with caution.',
-            '<strong>Deliverables:</strong> documented dataset, interpretable Power BI dashboard, and technical report with explicit limitations.'
+            '<strong>Clear delimitation:</strong> problem, population (0–17), territory (Montes Claros/MG), period (2015–2025), source (SIH/SUS), and hospital-only care scope.',
+            '<strong>Reproducible ETL (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code>, and tested with <code>pytest</code>.',
+            '<strong>Epidemiological rigor (Stage 2):</strong> SQL queries distinguishing hospitalizations, AIHs (<code>IDENT</code>), and unique patients; caution with readmissions and 2025 partial coverage.',
+            '<strong>BI & Reporting (Stages 3 & 4):</strong> Power BI dashboard and technical report with explicit limitations and zero unverified claims.'
           ]
         },
-        pipelineTitle: 'Complete Journey (4 Weeks in Strict Order)',
+        pipelineTitle: 'Complete Journey (4 Weeks & 4 Engineering Stages)',
         pipelineHint: 'Click a stage card to jump to its checklist or audit',
         statusDone: 'Completed',
         statusDoing: 'In progress',
         statusTodo: 'Pending',
         itemsWord: 'items',
-        auditCardTitle: 'Audit · Rigor & 10 SIH/SUS Fields',
-        auditCardSub: (fd, ft, rd, rt) => `${fd}/${ft} fields + ${rd}/${rt} rigor checks`,
+        auditCardTitle: 'Audit · Rigor, Reproducibility & 10 Fields',
+        auditCardSub: (fd, ft, rd, rt, repD, repT) => `${fd}/${ft} fields · ${rd}/${rt} rigor · ${repD}/${repT} repro`,
         scopeTitle: 'Research Delimitation & Scope',
-        scopeBadge: 'Planning · No numbers extracted yet',
+        scopeBadge: 'Planning · No real DATASUS numbers extracted yet',
         scopeCards: [
           {
             title: '📍 Territory & Source',
@@ -707,135 +745,134 @@
             pills: ['Mental/behav. disorders', 'Mood', 'Depressive episodes', 'Self-harm']
           }
         ],
-        scheduleTitle: 'Weekly Schedule (Weeks 1 to 4)',
+        scheduleTitle: 'Weekly Schedule & Engineering Stages',
         scheduleHint: 'Automatically highlights the active stage',
-        scheduleHeaders: ['Stage', 'Primary Focus', 'Tools', 'Planned Deliverables & Milestones'],
+        scheduleHeaders: ['Week / Stage', 'Engineering Focus', 'Stack', 'Planned Deliverables & Milestones'],
         scheduleRows: [
-          { id: 'w1', label: 'Week 1', focus: 'Delimitation & Data Extraction', tool: 'DATASUS · SIH/SUS', meta: 'Study SIH/SUS, confirm ICD-10 codes, MUNIC_RES, 2025 coverage, and run pilot extraction.' },
-          { id: 'w2', label: 'Week 2', focus: 'Organization, Cleaning & Prep', tool: 'Excel', meta: 'Standardize variables, filter ages 0–17, create 5 age strata & ICD-10 groups, log exclusions.' },
-          { id: 'w3', label: 'Week 3', focus: 'Descriptive Epidemiology', tool: 'Excel', meta: 'Annual frequency, sex, age strata, top diagnoses, DIAS_PERM/VAL_TOT, and IDENT analysis.' },
-          { id: 'w4', label: 'Week 4', focus: 'Power BI & Technical Report', tool: 'Power BI · Report', meta: 'Build dashboard, interpret cautiously, and write report with dedicated readmissions section.' }
+          { id: 'w1', label: 'Week 1', focus: 'Delimitation & Pilot Extraction', tool: 'DATASUS · Python', meta: 'Study SIH/SUS, validate 10 fields, configure config/project_config.yaml & docs/data_dictionary.md, run src/extract_pilot.py.' },
+          { id: 'w2', label: 'Week 2 · Stage 1', focus: 'Data Engineering / Data Quality (Top Priority)', tool: 'Python · Pandas · Pytest', meta: 'Build src/transform_clean.py (0–17 filter, 5 strata, ICD-10 groups), document docs/transformation_rules.md, pass tests/.' },
+          { id: 'w3', label: 'Week 3 · Stage 2', focus: 'Data Modeling & SQL Epidemiology', tool: 'SQL · Python', meta: 'Build sql/schema.sql & sql/epidemiological_queries.sql: annual frequency, sex, 5 strata, DIAS_PERM/VAL_TOT, IDENT audit.' },
+          { id: 'w4', label: 'Week 4 · Stages 3 & 4', focus: 'Business Intelligence, Reproducibility & Report', tool: 'Power BI · Pytest · Report', meta: 'Build interactive Power BI dashboard, validate all 7 reproducibility artifacts, and write technical report with readmissions section.' }
         ],
-        filters: { all: 'All', prep: 'Pre-Extraction', w1: 'Week 1', w2: 'Week 2', w3: 'Week 3', w4: 'Week 4' },
+        filters: { all: 'All', prep: 'Pre-Extraction', w1: 'Week 1', w2: 'Week 2 (Stage 1)', w3: 'Week 3 (Stage 2)', w4: 'Week 4 (Stages 3–4)' },
         checklistSaveHint: 'Progress saves automatically in your browser · Export JSON to back up',
         addTaskPlaceholder: 'Add custom milestone to this stage...',
         addTaskBtn: '+ Add Task',
         customTag: 'Custom',
         removeTitle: 'Remove item',
-        routineTitle: '⏱️ Recommended Study & Execution Split',
+        routineTitle: '⏱️ Recommended Study & Engineering Split',
         routineBlocks: [
-          { title: '1. Official Documentation & Foundations', pct: '35%', desc: 'Review SIH/SUS data dictionary, official ICD-10 tables, and Excel/Power BI modules while summarizing rules.' },
-          { title: '2. Hands-On Project Execution', pct: '55%', desc: 'Run pilot extraction, traceable Excel cleaning, pivot tables, or Power BI visuals while keeping raw files intact.' },
-          { title: '3. Rigor Audit & Incremental Logging', pct: '10%', desc: 'Complete the 6 methodological checks and record findings/decisions in the Notebook & Logs tab.' }
+          { title: '1. Official Docs & Data Architecture', pct: '35%', desc: 'Review SIH/SUS dictionaries, ICD-10 tables, and Python/SQL/Power BI patterns while updating docs/.' },
+          { title: '2. Hands-On Coding, SQL & BI Execution', pct: '55%', desc: 'Implement Python + Pandas ETL in src/, SQL models/queries in sql/, and Power BI visuals keeping raw files untouched.' },
+          { title: '3. Rigor, Quality Tests & Incremental Logs', pct: '10%', desc: 'Run pytest quality checks, verify the 6 rigor rules & 7 reproducibility artifacts, and log progress.' }
         ],
         rigorTitle: '🛡️ Epidemiological Rigor Lens',
         clearRigorBtn: 'Clear checks',
-        rigorHint: 'Verify before consolidating any extraction, spreadsheet, or chart:',
-        antiExtrapTitle: '⚠️ Anti-Extrapolation Rules (Mandatory in Report & Power BI)',
+        rigorHint: 'Verify before consolidating any extraction, SQL query, or dashboard visual:',
+        reproSectionTitle: '🔁 7 Reproducibility Pillars (Stage 4 Verification)',
+        reproSectionHint: 'Ensure any developer cloning this repository can install, test, and reproduce the full pipeline:',
+        reproWord: 'artifacts',
+        antiExtrapTitle: '⚠️ Anti-Extrapolation Rules (Mandatory in SQL, Power BI & Report)',
         antiExtrapBody: '<strong>1. Self-harm ≠ Suicide attempts:</strong> never assume automatic equivalence; explain this distinction explicitly.<br /><strong>2. Readmissions in SIH/SUS:</strong> public files lack a stable individual ID — <strong>never claim</strong> separate records belong to the same person, <strong>never compute</strong> individual readmission rates, and separate <strong>admissions × AIHs (<span class="mono">IDENT</span>) × patients</strong>.<br /><strong>3. 2025 coverage:</strong> confirm in DATASUS whether 2025 is complete or partial before plotting annual trends.',
         fieldsTitle: '🧾 Audit of the 10 SIH/SUS Fields (Pilot Extraction)',
-        fieldsHint: 'Do not assume availability between TabNet and microdata — validate and document the exact format found.',
+        fieldsHint: 'Do not assume availability between TabNet and microdata — validate and mirror findings into docs/data_dictionary.md.',
         fieldsValidatedWord: 'validated',
         fieldsHeaders: ['Field', 'Expected Description', 'Verified', 'Observed Encoding / Format & Limitations'],
         fieldPlaceholder: 'Log encoding/format observed in pilot extraction...',
         yesWord: 'Yes',
         pendingWord: 'Pending',
         quickLogTitle: '⚡ Quick Incremental Log (Add Project Updates)',
-        quickLogSub: 'Record progress, pilot findings, dataset versions, or decisions at any time during execution.',
+        quickLogSub: 'Record pilot findings, Python ETL milestones, SQL queries, pytest runs, or decisions at any time.',
         quickLogDate: 'Date',
         quickLogStage: 'Stage',
-        quickLogSource: 'Source / File / Tool',
-        quickLogSourcePh: 'e.g., DATASUS RD 2024, piloto_moc.csv, Excel...',
+        quickLogSource: 'Source / Script / File',
+        quickLogSourcePh: 'e.g., src/transform_clean.py, sql/schema.sql, pytest...',
         quickLogText: 'Update / Findings / Decision',
-        quickLogTextPh: 'Describe what you executed, validated, or decided...',
+        quickLogTextPh: 'Describe what you implemented, tested, or decided...',
         quickLogBtn: '+ Save Log Entry',
         quickLogEmpty: 'No incremental logs yet. Add your first project update above!',
-        noteWeekBtns: { w1: 'Week 1 · Extraction', w2: 'Week 2 · Excel', w3: 'Week 3 · Analysis', w4: 'Week 4 · BI & Report' },
+        noteWeekBtns: { w1: 'Week 1 · Pilot & Config', w2: 'Week 2 · Python ETL', w3: 'Week 3 · SQL & Analysis', w4: 'Week 4 · BI & Repro' },
         copyWeekMd: '📋 Copy Week (.md)',
         copiedToast: '✓ Copied to clipboard!',
         downloadFullMd: '⬇ Download Full Report (.md)',
         autoSavedBadge: 'Auto-saved',
-        dailyTitle: '📅 Daily Study Log (Days 1 to 7)',
-        dailyHint: 'Expand any day to record progress, consulted sources, and open questions.',
+        dailyTitle: '📅 Daily Study & Engineering Log (Days 1 to 7)',
+        dailyHint: 'Expand any day to record progress, scripts/sources used, and open questions.',
         dayWord: 'Day',
         annotatedTag: 'Logged',
         blankTag: 'Blank',
         dayDateLbl: 'Date',
-        daySourceLbl: 'Source or file consulted',
-        daySourcePh: 'e.g., SIH/SUS dictionary, TabNet, spreadsheet...',
-        dayDoneLbl: 'What I studied / executed',
-        dayDonePh: 'Log progress, tested filters, or analysis done today...',
+        daySourceLbl: 'Script, query, or doc consulted',
+        daySourcePh: 'e.g., SIH/SUS dictionary, src/transform_clean.py, sql/schema.sql...',
+        dayDoneLbl: 'What I built / studied / tested',
+        dayDonePh: 'Log code implemented, SQL queries run, or validation findings...',
         dayQuestionsLbl: 'Questions / items to verify',
-        dayQuestionsPh: 'Technical items to double-check in docs...',
+        dayQuestionsPh: 'Technical items to double-check in docs or tests...',
         retroTitle: '🔁 Weekly Review & Retrospective',
         retroValidatedLbl: 'What was reliably validated?',
-        retroValidatedPh: 'Confirmed technical milestones...',
+        retroValidatedPh: 'Confirmed technical milestones & passing tests...',
         retroPendingLbl: 'Limitations or pending items for next week',
         retroPendingPh: 'Follow-ups carried forward...',
-        retroEvidenceLbl: 'Generated files / evidence',
-        retroEvidencePh: 'e.g., piloto_moc.csv, base_tratada.xlsx...',
-        deliverablesTitle: '📦 Project Deliverables (Final Outputs)',
-        deliverablesHint: 'Track file paths, repository links, or Power BI outputs and add extra deliverables as needed.',
+        retroEvidenceLbl: 'Generated files / commits / evidence',
+        retroEvidencePh: 'e.g., src/transform_clean.py, sql/schema.sql, pytest output...',
+        deliverablesTitle: '📦 Project Deliverables (Engineering + Analytics Outputs)',
+        deliverablesHint: 'Track repository paths, SQL scripts, test suites, Power BI outputs, and add extra deliverables as needed.',
         completedLbl: 'Completed',
-        newDelStepPh: 'Stage (e.g., Extra)',
+        newDelStepPh: 'Stage (e.g., Stage 1)',
         newDelTitlePh: 'New deliverable title...',
         addDelBtn: '+ Add Deliverable',
-        sourcesTitle: '📚 Official Sources & Study Tracks',
+        sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
-          { title: 'DATASUS / SIH/SUS (Ministry of Health)', desc: 'Hospital Morbidity module (TabNet) and File Transfer / Technical Documentation (<span class="mono">RD</span> / reduced AIH) to verify data dictionary and 2025 monthly coverage.' },
-          { title: 'Official ICD-10 Table (DATASUS / WHO)', desc: 'Confirm exact <span class="mono">DIAG_PRINC</span> codes for mental/behavioral disorders, mood disorders, depressive episodes, and intentional self-harm.' },
-          { title: 'Excel (Fundação Bradesco) & Power BI (Microsoft Learn)', desc: 'Free study tracks covering CSV import, conditional formulas, pivot tables, Power Query, and DAX measures.' }
+          { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
+          { title: 'Python + Pandas & Pytest (Stage 1 & Stage 4)', desc: 'Config-driven ETL pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/quality_checks.py</span>) and automated data-quality tests (<span class="mono">tests/test_data_quality.py</span>).' },
+          { title: 'SQL Modeling & Power BI (Stage 2 & Stage 3)', desc: 'Relational schema (<span class="mono">sql/schema.sql</span>), analytical queries (<span class="mono">sql/epidemiological_queries.sql</span>), and Power BI dashboard with DAX metrics and explicit limitations.' }
         ],
-        cheatTitle: '⚡ Quick Reference · Age Strata, Excel & Power BI',
-        cheatSub: 'Practical formulas and rules for Weeks 2, 3, and 4:',
-        cheatBody: `5 Age Strata (0–17 years):
-  1) Under 1 year (< 1 ano)
-  2) 1 to 4 years
-  3) 5 to 9 years
-  4) 10 to 14 years
-  5) 15 to 17 years
+        cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Power BI',
+        cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
+        cheatBody: `# Setup & Reproducibility Tests (Stage 4)
+pip install -r requirements.txt
+pytest -v
 
-Excel (Weeks 2 & 3 — PT/EN syntax):
-  =COUNTIFS(year_range, 2024, age_group_range, "15 to 17 years")
-  =SUMIFS(days_range, diag_group_range, "Depressive episodes")
-  =XLOOKUP(icd_code, icd_table, diag_group)
+# Stage 1 ETL Pipeline (Python + Pandas)
+python -m src.extract_pilot --input data/raw/piloto_sih.csv
+python -m src.transform_clean --input data/raw/piloto_sih.csv --output data/processed/sih_clean.csv
 
-Power BI (Week 4):
-  Mandatory slicers: Year · Sex · Age Group · ICD-10 Group · IDENT
-  Required metric label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
+# Stage 2 SQL Guardrail
+SELECT ano_inter, ident_codigo, COUNT(*) AS total_registros_aih
+FROM fato_aih_internacoes GROUP BY ano_inter, ident_codigo;
+
+# Stage 3 Power BI Rules
+Slicers: Year · Sex · Age Stratum · ICD-10 Group · IDENT
+Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         importOk: '✓ Backup imported!',
         importErr: 'Invalid JSON file.',
-        readmeHtml: (go) => `
+        readmeHtml: () => `
           <div class="sec-head">
             <div>
-              <h2>📄 Project Brief · Complete Specification (EN)</h2>
-              <p class="muted" style="margin-top:2px;">Complete, corrected reference document aligned with the GitHub repository.</p>
+              <h2>📄 Project Brief · Complete Technical Specification (EN)</h2>
+              <p class="muted" style="margin-top:2px;">Aligned with the reproducible Python + Pandas + SQL + Power BI architecture.</p>
             </div>
             <span class="badge badge-primary">FULL SPECIFICATION</span>
           </div>
           <article class="readme-document">
-            <h1>Study Plan &amp; Applied Project: Health Data Analysis (SIH/SUS)</h1>
+            <h1>Health Data Science &amp; Engineering Applied Project (SIH/SUS)</h1>
             <blockquote>
-              <strong>Live Interactive Mode:</strong> All checklists, the 10-field SIH/SUS audit, incremental logs, and deliverables in this panel save automatically in your browser. Use <strong>Export JSON</strong> in the header to back up or sync across devices.
+              <strong>Live Interactive Mode:</strong> Track all checklists, the 7 reproducibility artifacts, the 10 SIH/SUS fields, and incremental logs here. Use <strong>Export JSON</strong> in the header to back up or sync across devices.
               <div class="btn-row" style="margin-top:8px;">
                 <button type="button" onclick="window.__goTab('checklist')">✅ Open Checklists</button>
-                <button type="button" onclick="window.__goTab('method')">🔬 Audit 10 Fields</button>
+                <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Fields</button>
                 <button type="button" onclick="window.__goTab('notes')">📝 Open Notebook &amp; Logs</button>
               </div>
             </blockquote>
 
-            <h2>1. Purpose and Current Focus</h2>
+            <h2>1. Purpose &amp; 5-Layer Architecture</h2>
             <ul>
-              <li><strong>Purpose:</strong> Transform public healthcare data into clear, actionable insights for hospital management and public health, combining practical healthcare experience with software engineering and AI training.</li>
-              <li><strong>Current Focus:</strong> Apply public data extraction, Excel data cleaning, epidemiological analysis, and Power BI visualization to a real, public, methodologically rigorous project.</li>
-              <li><strong>Status:</strong> Planning and pre-extraction phase. No numbers, rates, or clinical results have been extracted yet; all findings depend on pilot extraction and technical validation of SIH/SUS files.</li>
+              <li><strong>Purpose:</strong> Transform public healthcare data into reproducible, actionable insights for hospital management and public health using <strong>Python, Pandas, SQL, Pytest, and Power BI</strong>.</li>
+              <li><strong>Pipeline Flow:</strong> <code>DATASUS (SIH/SUS)</code> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Technical Report &amp; Reproducibility (tests/, docs/, config/)</code>.</li>
+              <li><strong>Status:</strong> Engineering structure and planning ready. No real DATASUS numbers extracted yet; all quantitative claims depend on pilot validation.</li>
             </ul>
 
-            <h2>2. Project Identity and Scope</h2>
-            <ul>
-              <li><strong>Topic:</strong> Epidemiological analysis of hospital admissions for mental and behavioral disorders among children and adolescents in Montes Claros (MG, Brazil), emphasizing depressive episodes and intentional self-harm.</li>
-              <li><strong>General Objective:</strong> Analyze hospital admissions of residents aged <strong>0 to 17 years</strong> in <strong>Montes Claros (MG)</strong> using public <strong>SIH/SUS (DATASUS)</strong> data to describe frequency, demographic profile, diagnoses, and temporal trends across <strong>2015–2025</strong>, conditioned on data availability and consistency.</li>
-            </ul>
+            <h2>2. Project Identity &amp; Scope</h2>
             <table>
               <thead><tr><th>Dimension</th><th>Defined Criterion</th></tr></thead>
               <tbody>
@@ -843,72 +880,56 @@ Power BI (Week 4):
                 <tr><td><strong>Target population</strong></td><td>Children and adolescents aged <strong>0 to 17 years</strong></td></tr>
                 <tr><td><strong>5 Age strata</strong></td><td><code>&lt; 1 year</code> · <code>1–4 years</code> · <code>5–9 years</code> · <code>10–14 years</code> · <code>15–17 years</code></td></tr>
                 <tr><td><strong>Intended period</strong></td><td><strong>2015 to 2025</strong> (verify monthly coverage of 2025 before treating as full year)</td></tr>
-                <tr><td><strong>Primary source</strong></td><td><strong>SIH/SUS</strong> via <strong>DATASUS</strong> (technical docs + TabNet / microdata)</td></tr>
+                <tr><td><strong>Primary source</strong></td><td><strong>SIH/SUS</strong> via <strong>DATASUS</strong> (technical docs + TabNet / <code>RD</code> microdata)</td></tr>
                 <tr><td><strong>Care scope</strong></td><td><strong>Hospital admissions only</strong> (no outpatient emergency visits without admission)</td></tr>
                 <tr><td><strong>Diagnoses (ICD-10)</strong></td><td>Mental &amp; behavioral disorders · Mood disorders · Depressive episodes · Intentional self-harm</td></tr>
               </tbody>
             </table>
 
-            <h2>3. Unified 4-Week Roadmap (Strict Order)</h2>
+            <h2>3. Integrated 4-Week &amp; 4-Stage Roadmap</h2>
             <table>
-              <thead><tr><th>Stage</th><th>Primary Focus</th><th>Tools</th><th>Key Deliverables &amp; Milestones</th></tr></thead>
+              <thead><tr><th>Week / Stage</th><th>Focus</th><th>Stack</th><th>Key Files &amp; Deliverables</th></tr></thead>
               <tbody>
-                <tr><td><strong>Pre-Extraction</strong></td><td>Official verification</td><td>DATASUS · ICD-10</td><td>Confirm format with all 10 fields, Montes Claros IBGE code, <code>IDADE</code>/<code>IDENT</code> coding, ICD-10 codes, and 2025 coverage.</td></tr>
-                <tr><td><strong>Week 1</strong></td><td>Delimitation &amp; extraction</td><td>SIH/SUS · TabNet / RD</td><td>Understand AIH workflow, validate <code>MUNIC_RES</code>, audit the 10 fields, and run a <strong>pilot extraction</strong>.</td></tr>
-                <tr><td><strong>Week 2</strong></td><td>Cleaning &amp; prep</td><td>Excel</td><td>Import CSV/files, standardize dates/variables, check missing/duplicates, filter 0–17, build 5 age strata &amp; ICD-10 groups, log exclusions.</td></tr>
-                <tr><td><strong>Week 3</strong></td><td>Epidemiological analysis</td><td>Excel</td><td>Annual frequency, sex &amp; age profile, top diagnoses, temporal trend, <code>DIAS_PERM</code>/<code>VAL_TOT</code> (if consistent), and <code>IDENT</code> audit.</td></tr>
-                <tr><td><strong>Week 4</strong></td><td>Dashboard &amp; report</td><td>Power BI · Report</td><td>Build interactive dashboard, interpret cautiously, and write technical report with dedicated readmissions &amp; limitations section.</td></tr>
+                <tr><td><strong>Pre-Extraction &amp; Week 1</strong></td><td>Verification &amp; pilot extraction</td><td>DATASUS · Python</td><td><code>config/project_config.yaml</code>, <code>docs/data_dictionary.md</code>, <code>src/extract_pilot.py</code></td></tr>
+                <tr><td><strong>Week 2 · Stage 1</strong></td><td><strong>Data Engineering / Data Quality</strong></td><td>Python · Pandas · Pytest</td><td><code>src/transform_clean.py</code>, <code>src/quality_checks.py</code>, <code>docs/transformation_rules.md</code>, <code>tests/test_data_quality.py</code></td></tr>
+                <tr><td><strong>Week 3 · Stage 2</strong></td><td><strong>Data Modeling &amp; SQL</strong></td><td>SQL</td><td><code>sql/schema.sql</code>, <code>sql/epidemiological_queries.sql</code>, <code>IDENT</code> &amp; consistency analysis</td></tr>
+                <tr><td><strong>Week 4 · Stages 3 &amp; 4</strong></td><td><strong>BI, Reproducibility &amp; Report</strong></td><td>Power BI · Pytest · Report</td><td>Interactive Power BI dashboard, 7 reproducibility artifacts verified, full technical report + readmissions section</td></tr>
               </tbody>
             </table>
 
-            <h2>4. All 10 SIH/SUS Fields to Validate in the Pilot Extraction</h2>
-            <blockquote><strong>Validation rule:</strong> Never assume all 10 fields exist in every table or export format (e.g., summarized TabNet tables vs. SIH/SUS microdata). Verify against official documentation before consolidating the multi-year series.</blockquote>
+            <h2>4. All 10 SIH/SUS Fields (<code>docs/data_dictionary.md</code>)</h2>
             <table>
               <thead><tr><th>Field</th><th>Expected Description</th><th>Methodological Consideration</th></tr></thead>
               <tbody>
                 <tr><td><code>MUNIC_RES</code></td><td>Municipality of residence</td><td>Primary geographic filter (Montes Claros/MG — verify IBGE code format in DATASUS)</td></tr>
                 <tr><td><code>MUNIC_MOV</code></td><td>Municipality of admission</td><td>Optional supplementary comparison (never replace <code>MUNIC_RES</code>)</td></tr>
                 <tr><td><code>DIAG_PRINC</code></td><td>Principal diagnosis (ICD-10)</td><td>Verify exact official ICD-10 codes before extraction</td></tr>
-                <tr><td><code>SEXO</code></td><td>Patient sex</td><td>Standardize coding in Week 2</td></tr>
+                <tr><td><code>SEXO</code></td><td>Patient sex</td><td>Standardize coding in <code>src/transform_clean.py</code></td></tr>
                 <tr><td><code>IDADE</code></td><td>Age</td><td>Verify encoding for infants &lt; 1 year (days/months vs. years in SIH/SUS)</td></tr>
-                <tr><td><code>DT_INTER</code></td><td>Admission date</td><td>Validate date format and consistency</td></tr>
-                <tr><td><code>DT_SAIDA</code></td><td>Discharge date</td><td>Validate date format and coherence with <code>DT_INTER</code></td></tr>
+                <tr><td><code>DT_INTER</code></td><td>Admission date</td><td>Validate ISO date parsing and consistency</td></tr>
+                <tr><td><code>DT_SAIDA</code></td><td>Discharge date</td><td>Validate coherence (<code>DT_SAIDA &gt;= DT_INTER</code>)</td></tr>
                 <tr><td><code>DIAS_PERM</code></td><td>Length of stay (days)</td><td>Analyze only if available and consistent</td></tr>
                 <tr><td><code>VAL_TOT</code></td><td>Total AIH value</td><td>Analyze only if available and consistent</td></tr>
                 <tr><td><code>IDENT</code></td><td>AIH type identifier</td><td>Essential to separate initial/normal AIHs from continuation AIHs</td></tr>
               </tbody>
             </table>
 
-            <h2>5. Golden Rules (Anti-Bias &amp; Epidemiological Rigor)</h2>
+            <h2>5. 7 Reproducibility Artifacts &amp; Golden Rules</h2>
             <ul>
-              <li><strong>Intentional self-harm ≠ Suicide attempts:</strong> Never presume automatic equivalence; explain this distinction explicitly in the report.</li>
-              <li><strong>Readmissions &amp; SIH/SUS Limitations:</strong> Public SIH/SUS data lacks a stable individual identifier across time:
-                <ul>
-                  <li>Never claim distinct records belong to the same individual;</li>
-                  <li>Never calculate individual readmission rates without authorized record linkage;</li>
-                  <li>Clearly differentiate <strong>admissions</strong>, <strong>AIHs (<code>IDENT</code>)</strong>, and <strong>unique patients</strong>;</li>
-                  <li>Document this limitation as an opportunity for future linked-data studies.</li>
-                </ul>
-              </li>
-              <li><strong>2025 Coverage:</strong> Confirm directly in DATASUS whether 2025 is complete or partial before interpreting trends.</li>
+              <li><strong>Reproducibility artifacts:</strong> Data dictionary (<code>docs/data_dictionary.md</code>), Transformation rules (<code>docs/transformation_rules.md</code>), Config (<code>config/project_config.yaml</code>), Organized code (<code>src/</code> &amp; <code>sql/</code>), Execution instructions (<code>README.md</code>), Dependencies (<code>requirements.txt</code>), and Quality tests (<code>tests/test_data_quality.py</code>).</li>
+              <li><strong>Intentional self-harm ≠ Suicide attempts:</strong> Never presume automatic equivalence; explain explicitly.</li>
+              <li><strong>Readmissions limitation:</strong> Public SIH/SUS lacks a stable individual ID; distinguish <strong>admissions</strong>, <strong>AIHs (<code>IDENT</code>)</strong>, and <strong>unique patients</strong>.</li>
+              <li><strong>2025 coverage:</strong> Confirm complete vs. partial consolidation in DATASUS before plotting annual trends.</li>
             </ul>
-
-            <h2>6. Expected Final Deliverables</h2>
-            <ol>
-              <li><strong>Clean, documented Excel dataset</strong> respecting public/de-identified data rules.</li>
-              <li><strong>Power BI epidemiological dashboard</strong> with slicers for year, sex, age stratum, ICD-10 group, and <code>IDENT</code>.</li>
-              <li><strong>Complete technical report</strong> (Introduction, Objective, Methodology, Results, Discussion, Limitations, Conclusions).</li>
-              <li><strong>Dedicated readmissions limitation section</strong> explaining why individual tracking is not feasible with public SIH/SUS files alone.</li>
-            </ol>
           </article>
         `
       },
       pt: {
         htmlLang: 'pt-BR',
-        docTitle: 'Painel de Estudos & Projeto Aplicado — Saúde Pública (SIH/SUS)',
-        badges: ['PROJETO APLICADO · SIH/SUS', '2015–2025 · 0–17 ANOS', 'Montes Claros (MG)'],
-        title: 'Painel Interativo de Estudos · Análise de Dados em Saúde',
-        subtitle: 'Transtornos mentais, episódios depressivos e lesões autoprovocadas (CID-10) · <strong>DATASUS → Excel → Epidemiologia → Power BI</strong>',
+        docTitle: 'Painel de Estudos & Engenharia de Dados — Saúde Pública (SIH/SUS)',
+        badges: ['ENGENHARIA & BI · SIH/SUS', '2015–2025 · 0–17 ANOS', 'Montes Claros (MG)'],
+        title: 'Painel Interativo de Estudos · Engenharia e Análise de Dados em Saúde',
+        subtitle: 'Transtornos mentais, episódios depressivos e lesões autoprovocadas (CID-10) · <strong>DATASUS → Python + Pandas → SQL → Power BI → Relatório</strong>',
         themeLight: '☀️ Tema Claro',
         themeDark: '🌙 Tema Escuro',
         exportJson: '⬇ Exportar JSON',
@@ -921,14 +942,14 @@ Power BI (Week 4):
           overview: '📌 Visão Geral',
           guide: '📄 Escopo Completo (README)',
           checklist: '✅ Checklist (4 Semanas)',
-          method: '🔬 Metodologia & 10 Campos',
+          method: '🔬 Rigor, Reprodutibilidade & Campos',
           notes: '📝 Caderno & Registros',
           deliverables: '📦 Entregáveis & Fontes'
         },
         introHero: {
-          badge: 'INTRODUÇÃO DO PROJETO · FASE DE PLANEJAMENTO',
-          heading: 'Análise Epidemiológica das Internações em Saúde Mental Infantojuvenil',
-          body: 'Este painel centraliza o plano de estudos de 4 semanas e o projeto aplicado com dados públicos do <strong>SIH/SUS (DATASUS)</strong> para residentes de <strong>0 a 17 anos</strong> em <strong>Montes Claros (MG)</strong> (2015–2025). Acompanhe marcos, audite os 10 campos obrigatórios, registre avanços incrementais e exporte backups em JSON ou Markdown.',
+          badge: 'ARQUITETURA REPRODUZÍVEL DE DADOS · PLANEJAMENTO',
+          heading: 'Pipeline Ponta a Ponta em Saúde Mental Infantojuvenil (SIH/SUS)',
+          body: 'Este painel organiza o projeto aplicado reproduzível com dados públicos do <strong>SIH/SUS (DATASUS)</strong> para residentes de <strong>0 a 17 anos</strong> em <strong>Montes Claros (MG)</strong> (2015–2025). Estruturado com <strong>Python + Pandas</strong> (Etapa 1 ETL & qualidade), <strong>SQL</strong> (Etapa 2 modelagem & consultas), <strong>Power BI</strong> (Etapa 3 BI) e <strong>Reprodutibilidade & Relatório Técnico</strong> (Etapa 4).',
           btnBrief: '📄 Ler Escopo Completo',
           btnLog: '➕ Registrar Novo Avanço',
           btnChecklist: '✅ Ir para Checklist Ativo'
@@ -938,32 +959,43 @@ Power BI (Week 4):
           stageProgress: 'Avanço na Etapa Atual',
           fieldsAudited: 'Campos SIH/SUS Auditados',
           fieldsSub: 'Validar na extração-piloto',
+          reproTitle: 'Artefatos de Reprodutibilidade',
+          reproSub: '7 pilares para replicar o repo',
           deliverables: 'Entregáveis & Atividade',
           milestonesWord: 'marcos',
           fieldsWord: 'campos',
           readyWord: 'prontos',
           logsSummary: (days, logs) => `${days}/28 dias no caderno · ${logs} registros rápidos`
         },
+        archTitle: '🏗️ Arquitetura Técnica em 5 Camadas (Pipeline Ponta a Ponta)',
+        archHint: 'Fluxo reproduzível dos dados públicos do DATASUS até análises testadas',
+        archLayers: [
+          { icon: '🗄️', title: '1. DATASUS / SIH-SUS', desc: 'Fonte dos dados públicos hospitalares (TabNet / RD)', final: false },
+          { icon: '🐍', title: '2. Python + Pandas', desc: 'src/ — Extração, limpeza, transformação e validação', final: false },
+          { icon: '🧱', title: '3. SQL', desc: 'sql/ — Organização, modelagem e consultas analíticas', final: false },
+          { icon: '📊', title: '4. Power BI', desc: 'Indicadores, visualização e análise exploratória', final: false },
+          { icon: '📑', title: '5. Relatório & Reprodutibilidade', desc: 'tests/, docs/, config/ — Conclusões, limites e replicação', final: true }
+        ],
         evalCallout: {
-          title: '🎓 Parâmetro de avaliação e rigor técnico',
+          title: '🎓 Padrão de engenharia e rigor epidemiológico',
           lead: 'Antes de qualquer conclusão quantitativa, todas as etapas devem verificar:',
           items: [
             '<strong>Delimitação clara:</strong> problema, população (0–17), território (Montes Claros/MG), período (2015–2025), fonte (SIH/SUS) e escopo apenas hospitalar.',
-            '<strong>Rastreabilidade:</strong> extração-piloto, auditoria dos 10 campos, critérios de limpeza, exclusões e decisões técnicas documentadas.',
-            '<strong>Rigor epidemiológico:</strong> distinção entre internações, AIHs (<code>IDENT</code>) e pacientes; cautela com reinternações e cobertura parcial de 2025.',
-            '<strong>Entrega:</strong> base documentada, dashboard interpretável no Power BI e relatório técnico com limitações explícitas.'
+            '<strong>ETL reproduzível (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e testado com <code>pytest</code>.',
+            '<strong>Rigor epidemiológico (Etapa 2):</strong> consultas SQL diferenciando internações, AIHs (<code>IDENT</code>) e pacientes únicos; cautela com reinternações e cobertura parcial de 2025.',
+            '<strong>BI & Relatório (Etapas 3 e 4):</strong> dashboard no Power BI e relatório técnico com limitações explícitas e zero conclusões sem evidência.'
           ]
         },
-        pipelineTitle: 'Jornada Completa (4 Semanas em Ordem Estrita)',
+        pipelineTitle: 'Jornada Completa (4 Semanas e 4 Etapas de Engenharia)',
         pipelineHint: 'Clique em uma etapa para abrir seu checklist ou auditoria',
         statusDone: 'Concluído',
         statusDoing: 'Em andamento',
         statusTodo: 'Pendente',
         itemsWord: 'itens',
-        auditCardTitle: 'Auditoria · Rigor & 10 Campos SIH/SUS',
-        auditCardSub: (fd, ft, rd, rt) => `${fd}/${ft} campos + ${rd}/${rt} checks metodológicos`,
+        auditCardTitle: 'Auditoria · Rigor, Reprodutibilidade & 10 Campos',
+        auditCardSub: (fd, ft, rd, rt, repD, repT) => `${fd}/${ft} campos · ${rd}/${rt} rigor · ${repD}/${repT} repro`,
         scopeTitle: 'Delimitação & Escopo da Pesquisa',
-        scopeBadge: 'Planejamento · Sem números extraídos ainda',
+        scopeBadge: 'Planejamento · Sem números reais extraídos ainda',
         scopeCards: [
           {
             title: '📍 Território & Fonte',
@@ -981,135 +1013,134 @@ Power BI (Week 4):
             pills: ['Transt. mentais/comp.', 'Humor', 'Depressão', 'Lesões autoprovocadas']
           }
         ],
-        scheduleTitle: 'Cronograma Semanal (Semanas 1 a 4)',
+        scheduleTitle: 'Cronograma Semanal & Etapas de Engenharia',
         scheduleHint: 'Destaque automático na etapa ativa',
-        scheduleHeaders: ['Etapa', 'Foco Principal', 'Ferramenta', 'Entregáveis e Marcos Planejados'],
+        scheduleHeaders: ['Semana / Etapa', 'Foco de Engenharia', 'Stack', 'Entregáveis e Marcos Planejados'],
         scheduleRows: [
-          { id: 'w1', label: 'Semana 1', focus: 'Delimitação e extração dos dados', tool: 'DATASUS · SIH/SUS', meta: 'Estudar SIH/SUS, confirmar CID-10, MUNIC_RES, cobertura de 2025 e fazer extração-piloto.' },
-          { id: 'w2', label: 'Semana 2', focus: 'Organização, limpeza e tratamento', tool: 'Excel', meta: 'Padronizar variáveis, filtrar 0–17 anos, criar 5 faixas etárias e grupos CID-10 e documentar critérios.' },
-          { id: 'w3', label: 'Semana 3', focus: 'Análise epidemiológica descritiva', tool: 'Excel', meta: 'Frequência anual, sexo, faixa etária, diagnósticos, DIAS_PERM/VAL_TOT e investigação de IDENT.' },
-          { id: 'w4', label: 'Semana 4', focus: 'Dashboard e relatório técnico', tool: 'Power BI · Texto', meta: 'Construir dashboard, interpretar com cautela e redigir relatório com seção sobre reinternações.' }
+          { id: 'w1', label: 'Semana 1', focus: 'Delimitação e extração-piloto', tool: 'DATASUS · Python', meta: 'Estudar SIH/SUS, validar 10 campos, preencher config/project_config.yaml e docs/data_dictionary.md, rodar src/extract_pilot.py.' },
+          { id: 'w2', label: 'Semana 2 · Etapa 1', focus: 'Data Engineering / Data Quality (Prioridade máxima)', tool: 'Python · Pandas · Pytest', meta: 'Implementar src/transform_clean.py (0–17 anos, 5 faixas, CID-10), documentar docs/transformation_rules.md e passar tests/.' },
+          { id: 'w3', label: 'Semana 3 · Etapa 2', focus: 'Modelagem de Dados & SQL', tool: 'SQL · Python', meta: 'Estruturar sql/schema.sql e sql/epidemiological_queries.sql: frequência anual, sexo, 5 faixas, DIAS_PERM/VAL_TOT e IDENT.' },
+          { id: 'w4', label: 'Semana 4 · Etapas 3 e 4', focus: 'Business Intelligence, Reprodutibilidade & Relatório', tool: 'Power BI · Pytest · Texto', meta: 'Construir dashboard no Power BI, validar os 7 artefatos de reprodutibilidade e redigir relatório com seção sobre reinternações.' }
         ],
-        filters: { all: 'Todos', prep: 'Pré-Extração', w1: 'Semana 1', w2: 'Semana 2', w3: 'Semana 3', w4: 'Semana 4' },
+        filters: { all: 'Todos', prep: 'Pré-Extração', w1: 'Semana 1', w2: 'Semana 2 (Etapa 1)', w3: 'Semana 3 (Etapa 2)', w4: 'Semana 4 (Etapas 3–4)' },
         checklistSaveHint: 'Progresso salvo automaticamente no navegador · Use Exportar JSON para backup',
         addTaskPlaceholder: 'Adicionar tarefa personalizada nesta etapa...',
         addTaskBtn: '+ Adicionar Tarefa',
         customTag: 'Extra',
         removeTitle: 'Remover item',
-        routineTitle: '⏱️ Rotina Ideal da Sessão de Estudo & Projeto',
+        routineTitle: '⏱️ Rotina Ideal de Estudo & Engenharia',
         routineBlocks: [
-          { title: '1. Documentação Oficial & Fundamentos', pct: '35%', desc: 'Consultar dicionário do SIH/SUS, tabela CID-10 oficial e aulas de Excel/Power BI anotando regras críticas.' },
-          { title: '2. Execução Prática no Projeto', pct: '55%', desc: 'Fazer extração-piloto, limpeza rastreável no Excel, tabelas dinâmicas ou visuais no Power BI preservando os dados brutos.' },
-          { title: '3. Lente de Rigor & Registros', pct: '10%', desc: 'Passar os 6 checks metodológicos ao lado e registrar avanços/decisões na aba Caderno & Registros.' }
+          { title: '1. Documentação Oficial & Arquitetura', pct: '35%', desc: 'Consultar dicionário do SIH/SUS, tabela CID-10 oficial e padrões de Python/SQL/Power BI atualizando docs/.' },
+          { title: '2. Código, Modelagem SQL & Power BI', pct: '55%', desc: 'Desenvolver ETL Python + Pandas em src/, modelagem e consultas em sql/ e visuais no Power BI preservando dados brutos.' },
+          { title: '3. Rigor, Testes Pytest & Registros', pct: '10%', desc: 'Rodar pytest, checar os 6 pontos de rigor e os 7 pilares de reprodutibilidade e registrar avanços.' }
         ],
         rigorTitle: '🛡️ Lente de Rigor Epidemiológico',
         clearRigorBtn: 'Limpar checks',
-        rigorHint: 'Marque antes de consolidar qualquer extração, planilha ou gráfico:',
-        antiExtrapTitle: '⚠️ Regras Anti-Extrapolação (Obrigatórias no Relatório e no Power BI)',
+        rigorHint: 'Marque antes de consolidar qualquer extração, consulta SQL ou gráfico:',
+        reproSectionTitle: '🔁 7 Pilares de Reprodutibilidade (Verificação Etapa 4)',
+        reproSectionHint: 'Garanta que qualquer desenvolvedor que baixar o repositório consiga instalar, testar e reproduzir os resultados:',
+        reproWord: 'artefatos',
+        antiExtrapTitle: '⚠️ Regras Anti-Extrapolação (Obrigatórias no SQL, Power BI e Relatório)',
         antiExtrapBody: '<strong>1. Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca assumir equivalência automática; explicar a distinção no relatório.<br /><strong>2. Reinternações no SIH/SUS:</strong> a base pública não tem identificador individual estável — <strong>não afirmar</strong> que registros pertencem à mesma pessoa, <strong>não calcular</strong> taxa individual de reinternação e diferenciar <strong>internações × AIHs (<span class="mono">IDENT</span>) × pacientes</strong>.<br /><strong>3. Cobertura de 2025:</strong> confirmar diretamente no DATASUS se o ano está completo ou parcial antes de interpretá-lo na tendência histórica.',
         fieldsTitle: '🧾 Auditoria dos 10 Campos do SIH/SUS (Extração-Piloto)',
-        fieldsHint: 'Não presuma disponibilidade entre TabNet e microdados — valide e registre o formato encontrado.',
+        fieldsHint: 'Não presuma disponibilidade entre TabNet e microdados — valide e espelhe em docs/data_dictionary.md.',
         fieldsValidatedWord: 'validados',
         fieldsHeaders: ['Campo', 'Descrição Esperada', 'Verificado', 'Codificação / Formato & Limitações Encontradas'],
         fieldPlaceholder: 'Registrar codificação/formato observado na extração-piloto...',
         yesWord: 'Sim',
         pendingWord: 'Pendente',
         quickLogTitle: '⚡ Registro Rápido Incremental (Atualizações do Projeto)',
-        quickLogSub: 'Adicione facilmente avanços, achados da extração-piloto, versões de arquivos ou decisões durante o projeto.',
+        quickLogSub: 'Registre achados da extração-piloto, avanços no ETL Python, consultas SQL, testes pytest ou decisões técnicas.',
         quickLogDate: 'Data',
         quickLogStage: 'Etapa',
-        quickLogSource: 'Fonte / Arquivo / Ferramenta',
-        quickLogSourcePh: 'ex.: DATASUS RD 2024, piloto_moc.csv, Excel...',
+        quickLogSource: 'Fonte / Script / Arquivo',
+        quickLogSourcePh: 'ex.: src/transform_clean.py, sql/schema.sql, pytest...',
         quickLogText: 'Avanço / Achado / Decisão',
-        quickLogTextPh: 'Descreva o que foi executado, validado ou decidido...',
+        quickLogTextPh: 'Descreva o que foi implementado, testado ou decidido...',
         quickLogBtn: '+ Salvar Registro',
         quickLogEmpty: 'Nenhum registro rápido ainda. Adicione sua primeira atualização acima!',
-        noteWeekBtns: { w1: 'Semana 1 · Extração', w2: 'Semana 2 · Excel', w3: 'Semana 3 · Análise', w4: 'Semana 4 · BI & Relatório' },
+        noteWeekBtns: { w1: 'Semana 1 · Piloto & Config', w2: 'Semana 2 · Python ETL', w3: 'Semana 3 · SQL & Análise', w4: 'Semana 4 · BI & Repro' },
         copyWeekMd: '📋 Copiar semana (.md)',
         copiedToast: '✓ Copiado!',
         downloadFullMd: '⬇ Baixar Relatório Completo (.md)',
         autoSavedBadge: 'Salvo automaticamente',
-        dailyTitle: '📅 Registro Diário (Dias 1 a 7)',
-        dailyHint: 'Clique em cada dia para expandir e anotar seus avanços, fontes e dúvidas.',
+        dailyTitle: '📅 Registro Diário de Estudo & Engenharia (Dias 1 a 7)',
+        dailyHint: 'Clique em cada dia para expandir e anotar avanços, scripts/fontes e dúvidas.',
         dayWord: 'Dia',
         annotatedTag: 'Anotado',
         blankTag: 'Em branco',
         dayDateLbl: 'Data',
-        daySourceLbl: 'Fonte ou arquivo consultado',
-        daySourcePh: 'ex.: Documentação SIH/SUS, TabNet, planilha...',
-        dayDoneLbl: 'O que estudei / executei',
-        dayDonePh: 'Anote avanços, filtros testados ou análises realizadas...',
+        daySourceLbl: 'Script, consulta ou documento consultado',
+        daySourcePh: 'ex.: Documentação SIH/SUS, src/transform_clean.py, sql/schema.sql...',
+        dayDoneLbl: 'O que construí / estudei / testei',
+        dayDonePh: 'Anote código implementado, queries SQL ou achados da validação...',
         dayQuestionsLbl: 'Dúvidas / pontos para verificar',
-        dayQuestionsPh: 'Pendências técnicas para checar na documentação...',
+        dayQuestionsPh: 'Pendências técnicas para checar na documentação ou testes...',
         retroTitle: '🔁 Revisão e Retrospectiva Semanal',
         retroValidatedLbl: 'O que foi validado com segurança?',
-        retroValidatedPh: 'Marcos técnicos confirmados...',
+        retroValidatedPh: 'Marcos técnicos confirmados e testes passando...',
         retroPendingLbl: 'Limitações ou pendências para a próxima semana',
         retroPendingPh: 'Ajustes que seguem para a etapa seguinte...',
-        retroEvidenceLbl: 'Arquivos / evidências gerados',
-        retroEvidencePh: 'ex.: piloto_moc.csv, base_tratada.xlsx...',
-        deliverablesTitle: '📦 Entregáveis do Projeto (Produto Final)',
-        deliverablesHint: 'Registre o caminho dos arquivos gerados ou links e adicione entregas extras se necessário.',
+        retroEvidenceLbl: 'Arquivos / commits / evidências gerados',
+        retroEvidencePh: 'ex.: src/transform_clean.py, sql/schema.sql, saída do pytest...',
+        deliverablesTitle: '📦 Entregáveis do Projeto (Engenharia + Análise)',
+        deliverablesHint: 'Registre os caminhos dos scripts, queries SQL, suíte de testes e Power BI, e adicione entregas extras se precisar.',
         completedLbl: 'Concluído',
-        newDelStepPh: 'Etapa (ex.: Extra)',
+        newDelStepPh: 'Etapa (ex.: Etapa 1)',
         newDelTitlePh: 'Título do novo entregável...',
         addDelBtn: '+ Adicionar Entregável',
-        sourcesTitle: '📚 Fontes Oficiais & Trilhas de Apoio',
+        sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
-          { title: 'DATASUS / SIH/SUS (Ministério da Saúde)', desc: 'Módulo de Morbidade Hospitalar (TabNet) e Transferência de Arquivos / Documentação Técnica (<span class="mono">RD</span> / AIH reduzida) para confirmar dicionário de dados e meses de 2025.' },
-          { title: 'Tabela Oficial CID-10 (DATASUS / OMS)', desc: 'Confirmar exatamente os códigos incluídos em <span class="mono">DIAG_PRINC</span> para transtornos mentais/comportamentais, humor, episódios depressivos e lesões autoprovocadas.' },
-          { title: 'Excel (Fundação Bradesco) & Power BI (Microsoft Learn)', desc: 'Trilhas gratuitas de apoio para padronização de CSV, fórmulas condicionais, tabelas dinâmicas, Power Query e medidas DAX.' }
+          { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
+          { title: 'Python + Pandas & Pytest (Etapa 1 e Etapa 4)', desc: 'Pipeline ETL configurável (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/quality_checks.py</span>) e testes automatizados (<span class="mono">tests/test_data_quality.py</span>).' },
+          { title: 'Modelagem SQL & Power BI (Etapa 2 e Etapa 3)', desc: 'Schema relacional (<span class="mono">sql/schema.sql</span>), consultas analíticas (<span class="mono">sql/epidemiological_queries.sql</span>) e dashboard Power BI com medidas DAX e notas metodológicas.' }
         ],
-        cheatTitle: '⚡ Cola Rápida · Faixas, Excel & Power BI',
-        cheatSub: 'Referência prática para a Semana 2 (tratamento), Semana 3 (análise) e Semana 4 (BI):',
-        cheatBody: `5 Faixas Etárias (0–17 anos):
-  1) Menores de 1 ano
-  2) 1 a 4 anos
-  3) 5 a 9 anos
-  4) 10 a 14 anos
-  5) 15 a 17 anos
+        cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Power BI',
+        cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
+        cheatBody: `# Ambiente & Testes de Reprodutibilidade (Etapa 4)
+pip install -r requirements.txt
+pytest -v
 
-Excel (Semanas 2 e 3):
-  =CONT.SES(intervalo_ano; 2024; intervalo_faixa; "15 a 17 anos")
-  =SOMASES(intervalo_dias; intervalo_grupo; "Episódios depressivos")
-  =PROCX(codigo_cid; tabela_cid; grupo_cid)
+# Etapa 1 — Pipeline ETL (Python + Pandas)
+python -m src.extract_pilot --input data/raw/piloto_sih.csv
+python -m src.transform_clean --input data/raw/piloto_sih.csv --output data/processed/sih_clean.csv
 
-Power BI (Semana 4):
-  Filtros obrigatórios: Ano · Sexo · Faixa Etária · Grupo CID-10 · IDENT
-  Rótulo correto: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
+# Etapa 2 — Consulta SQL com Regra de Rigor
+SELECT ano_inter, ident_codigo, COUNT(*) AS total_registros_aih
+FROM fato_aih_internacoes GROUP BY ano_inter, ident_codigo;
+
+# Etapa 3 — Regras do Power BI
+Filtros: Ano · Sexo · Faixa Etária · Grupo CID-10 · IDENT
+Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         importOk: '✓ Backup importado!',
         importErr: 'Arquivo JSON inválido.',
         readmeHtml: () => `
           <div class="sec-head">
             <div>
-              <h2>📄 Escopo Completo · Especificação do Projeto (PT-BR)</h2>
-              <p class="muted" style="margin-top:2px;">Documento central completo, corrigido e alinhado com o repositório no GitHub.</p>
+              <h2>📄 Escopo Completo · Especificação Técnica (PT-BR)</h2>
+              <p class="muted" style="margin-top:2px;">Alinhado à arquitetura reproduzível Python + Pandas + SQL + Power BI.</p>
             </div>
             <span class="badge badge-primary">DOCUMENTO COMPLETO</span>
           </div>
           <article class="readme-document">
-            <h1>Plano de Estudos &amp; Projeto Aplicado: Análise de Dados em Saúde (SIH/SUS)</h1>
+            <h1>Projeto Aplicado de Engenharia &amp; Ciência de Dados em Saúde (SIH/SUS)</h1>
             <blockquote>
-              <strong>Modo Interativo Online:</strong> Todos os checklists, auditoria dos 10 campos do SIH/SUS, registros incrementais e entregáveis são salvos automaticamente no navegador. Use <strong>Exportar JSON</strong> no topo para guardar backup ou sincronizar entre dispositivos.
+              <strong>Modo Interativo Online:</strong> Acompanhe checklists, os 7 artefatos de reprodutibilidade, a auditoria dos 10 campos do SIH/SUS e registros incrementais aqui. Use <strong>Exportar JSON</strong> no topo para salvar backup ou sincronizar.
               <div class="btn-row" style="margin-top:8px;">
                 <button type="button" onclick="window.__goTab('checklist')">✅ Abrir Checklists</button>
-                <button type="button" onclick="window.__goTab('method')">🔬 Auditar 10 Campos</button>
+                <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Campos</button>
                 <button type="button" onclick="window.__goTab('notes')">📝 Abrir Caderno &amp; Registros</button>
               </div>
             </blockquote>
 
-            <h2>1. Propósito e Foco Atual</h2>
+            <h2>1. Propósito &amp; Arquitetura em 5 Camadas</h2>
             <ul>
-              <li><strong>Propósito:</strong> Transformar dados públicos de saúde em informações claras e acionáveis para a gestão hospitalar e a saúde pública, unindo vivência prática na área da saúde à lógica de programação e IA.</li>
-              <li><strong>Foco Atual:</strong> Aplicar extração de dados públicos, organização em planilhas (Excel), análise epidemiológica e visualização (Power BI) em um projeto real, público e rigoroso.</li>
-              <li><strong>Status:</strong> Documentação em fase de planejamento. Nenhum número ou taxa foi extraído ainda; todas as análises dependem da extração-piloto e verificação técnica do SIH/SUS.</li>
+              <li><strong>Propósito:</strong> Transformar dados públicos de saúde em informações claras, reproduzíveis e acionáveis com <strong>Python, Pandas, SQL, Pytest e Power BI</strong>.</li>
+              <li><strong>Fluxo do Pipeline:</strong> <code>DATASUS (SIH/SUS)</code> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Relatório Técnico &amp; Reprodutibilidade (tests/, docs/, config/)</code>.</li>
+              <li><strong>Status:</strong> Estrutura reproduzível e planejamento prontos. Nenhum número real extraído do DATASUS ainda; toda conclusão depende da extração-piloto.</li>
             </ul>
 
-            <h2>2. Identidade e Delimitação do Projeto</h2>
-            <ul>
-              <li><strong>Tema:</strong> Análise epidemiológica das internações hospitalares por transtornos mentais e comportamentais em crianças e adolescentes de Montes Claros (MG), com ênfase em episódios depressivos e lesões autoprovocadas.</li>
-              <li><strong>Objetivo Geral:</strong> Analisar internações hospitalares de residentes de <strong>0 a 17 anos</strong> em <strong>Montes Claros (MG)</strong> usando dados públicos do <strong>SIH/SUS (DATASUS)</strong> para identificar frequência, perfil demográfico, diagnósticos e evolução temporal entre <strong>2015 e 2025</strong>, condicionado à disponibilidade e consistência dos dados.</li>
-            </ul>
+            <h2>2. Identidade &amp; Delimitação do Projeto</h2>
             <table>
               <thead><tr><th>Dimensão</th><th>Critério Definido</th></tr></thead>
               <tbody>
@@ -1117,63 +1148,47 @@ Power BI (Semana 4):
                 <tr><td><strong>População-alvo</strong></td><td>Crianças e adolescentes de <strong>0 a 17 anos</strong></td></tr>
                 <tr><td><strong>5 Faixas etárias</strong></td><td><code>&lt; 1 ano</code> · <code>1 a 4 anos</code> · <code>5 a 9 anos</code> · <code>10 a 14 anos</code> · <code>15 a 17 anos</code></td></tr>
                 <tr><td><strong>Período pretendido</strong></td><td><strong>2015 a 2025</strong> (verificar cobertura mensal de 2025 antes de considerar ano completo)</td></tr>
-                <tr><td><strong>Fonte principal</strong></td><td><strong>SIH/SUS</strong> via <strong>DATASUS</strong> (documentação técnica + TabNet / microdados)</td></tr>
+                <tr><td><strong>Fonte principal</strong></td><td><strong>SIH/SUS</strong> via <strong>DATASUS</strong> (documentação técnica + TabNet / microdados <code>RD</code>)</td></tr>
                 <tr><td><strong>Escopo assistencial</strong></td><td><strong>Exclusivamente internações hospitalares</strong> (sem urgência ambulatorial sem internação)</td></tr>
                 <tr><td><strong>Diagnósticos (CID-10)</strong></td><td>Transtornos mentais/comportamentais · Transtornos do humor · Episódios depressivos · Lesões autoprovocadas</td></tr>
               </tbody>
             </table>
 
-            <h2>3. Roteiro Unificado em 4 Semanas (Ordem Estrita)</h2>
+            <h2>3. Roteiro Integrado em 4 Semanas &amp; 4 Etapas</h2>
             <table>
-              <thead><tr><th>Etapa</th><th>Foco Principal</th><th>Ferramentas</th><th>Entregáveis e Marcos</th></tr></thead>
+              <thead><tr><th>Semana / Etapa</th><th>Foco</th><th>Stack</th><th>Arquivos &amp; Entregáveis</th></tr></thead>
               <tbody>
-                <tr><td><strong>Pré-Extração</strong></td><td>Conferência oficial</td><td>DATASUS · CID-10</td><td>Confirmar formato com os 10 campos, código IBGE de Montes Claros, codificação de <code>IDADE</code>/<code>IDENT</code>, códigos CID-10 e cobertura de 2025.</td></tr>
-                <tr><td><strong>Semana 1</strong></td><td>Delimitação e extração</td><td>SIH/SUS · TabNet / RD</td><td>Entender fluxo das AIHs, validar <code>MUNIC_RES</code>, auditar os 10 campos e fazer <strong>extração-piloto</strong>.</td></tr>
-                <tr><td><strong>Semana 2</strong></td><td>Organização e limpeza</td><td>Excel</td><td>Importar dados, padronizar datas/variáveis, checar ausentes/duplicidades, filtrar 0–17 anos, criar 5 faixas e grupos CID-10 e documentar exclusões.</td></tr>
-                <tr><td><strong>Semana 3</strong></td><td>Análise epidemiológica</td><td>Excel</td><td>Frequência anual, perfil por sexo e faixa, diagnósticos frequentes, evolução temporal, <code>DIAS_PERM</code>/<code>VAL_TOT</code> (se consistentes) e análise de <code>IDENT</code>.</td></tr>
-                <tr><td><strong>Semana 4</strong></td><td>Dashboard e relatório</td><td>Power BI · Relatório</td><td>Construir dashboard interativo, interpretar com cautela e redigir relatório com seção dedicada a reinternações e limitações.</td></tr>
+                <tr><td><strong>Pré-Extração &amp; Semana 1</strong></td><td>Conferência &amp; piloto</td><td>DATASUS · Python</td><td><code>config/project_config.yaml</code>, <code>docs/data_dictionary.md</code>, <code>src/extract_pilot.py</code></td></tr>
+                <tr><td><strong>Semana 2 · Etapa 1</strong></td><td><strong>Data Engineering / Data Quality</strong></td><td>Python · Pandas · Pytest</td><td><code>src/transform_clean.py</code>, <code>src/quality_checks.py</code>, <code>docs/transformation_rules.md</code>, <code>tests/test_data_quality.py</code></td></tr>
+                <tr><td><strong>Semana 3 · Etapa 2</strong></td><td><strong>Modelagem de Dados &amp; SQL</strong></td><td>SQL</td><td><code>sql/schema.sql</code>, <code>sql/epidemiological_queries.sql</code>, auditoria de <code>IDENT</code> e consistência</td></tr>
+                <tr><td><strong>Semana 4 · Etapas 3 e 4</strong></td><td><strong>BI, Reprodutibilidade &amp; Relatório</strong></td><td>Power BI · Pytest · Texto</td><td>Dashboard Power BI, validação dos 7 artefatos de reprodutibilidade e relatório técnico completo + seção de reinternações</td></tr>
               </tbody>
             </table>
 
-            <h2>4. Os 10 Campos do SIH/SUS a Validar na Extração-Piloto</h2>
-            <blockquote><strong>Regra de validação:</strong> Não presumir que todos os 10 campos estarão disponíveis em qualquer tabela ou formato (ex.: TabNet resumido vs. microdados do SIH/SUS). Conferir na documentação oficial antes de consolidar a série.</blockquote>
+            <h2>4. Os 10 Campos do SIH/SUS (<code>docs/data_dictionary.md</code>)</h2>
             <table>
               <thead><tr><th>Campo</th><th>Descrição Esperada</th><th>Ponto de Atenção Metodológica</th></tr></thead>
               <tbody>
                 <tr><td><code>MUNIC_RES</code></td><td>Município de residência</td><td>Critério geográfico principal (Montes Claros/MG — confirmar padrão IBGE no DATASUS)</td></tr>
                 <tr><td><code>MUNIC_MOV</code></td><td>Município de internação</td><td>Análise complementar eventual (não substituir <code>MUNIC_RES</code>)</td></tr>
                 <tr><td><code>DIAG_PRINC</code></td><td>Diagnóstico principal (CID-10)</td><td>Conferir códigos oficiais antes da extração</td></tr>
-                <tr><td><code>SEXO</code></td><td>Sexo do paciente</td><td>Padronizar codificação na Semana 2</td></tr>
+                <tr><td><code>SEXO</code></td><td>Sexo do paciente</td><td>Padronizar codificação em <code>src/transform_clean.py</code></td></tr>
                 <tr><td><code>IDADE</code></td><td>Idade</td><td>Conferir codificação de menores de 1 ano (dias/meses vs. anos no SIH/SUS)</td></tr>
-                <tr><td><code>DT_INTER</code></td><td>Data da internação</td><td>Validar formato e consistência de datas</td></tr>
-                <tr><td><code>DT_SAIDA</code></td><td>Data da saída</td><td>Validar formato e coerência com <code>DT_INTER</code></td></tr>
+                <tr><td><code>DT_INTER</code></td><td>Data da internação</td><td>Validar parsing ISO e consistência</td></tr>
+                <tr><td><code>DT_SAIDA</code></td><td>Data da saída</td><td>Validar coerência (<code>DT_SAIDA &gt;= DT_INTER</code>)</td></tr>
                 <tr><td><code>DIAS_PERM</code></td><td>Dias de permanência</td><td>Analisar somente se disponível e consistente</td></tr>
                 <tr><td><code>VAL_TOT</code></td><td>Valor total da AIH</td><td>Analisar somente se disponível e consistente</td></tr>
                 <tr><td><code>IDENT</code></td><td>Identificação do tipo de AIH</td><td>Essencial para distinguir AIH inicial/normal de AIH de continuação</td></tr>
               </tbody>
             </table>
 
-            <h2>5. Regras de Ouro (Anti-Viés e Rigor Epidemiológico)</h2>
+            <h2>5. Os 7 Pilares de Reprodutibilidade &amp; Regras de Ouro</h2>
             <ul>
-              <li><strong>Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca presumir equivalência automática; explicar essa distinção explicitamente no relatório.</li>
-              <li><strong>Reinternações e Limitações do SIH/SUS:</strong> a base pública não possui identificador individual estável ao longo do tempo:
-                <ul>
-                  <li>Não afirmar que registros distintos pertencem à mesma pessoa;</li>
-                  <li>Não calcular taxa individual de reinternação sem vinculação autorizada;</li>
-                  <li>Diferenciar claramente <strong>internações</strong>, <strong>AIHs (<code>IDENT</code>)</strong> e <strong>pacientes</strong>;</li>
-                  <li>Documentar essa limitação como oportunidade para pesquisas futuras com bases vinculadas e autorizadas.</li>
-                </ul>
-              </li>
-              <li><strong>Cobertura de 2025:</strong> verificar no DATASUS se 2025 está completo ou parcial antes de interpretar tendências.</li>
+              <li><strong>Artefatos de reprodutibilidade:</strong> Dicionário de dados (<code>docs/data_dictionary.md</code>), Regras de transformação (<code>docs/transformation_rules.md</code>), Configuração (<code>config/project_config.yaml</code>), Código organizado (<code>src/</code> e <code>sql/</code>), Instruções de execução (<code>README.md</code>), Dependências (<code>requirements.txt</code>) e Testes de qualidade (<code>tests/test_data_quality.py</code>).</li>
+              <li><strong>Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca presumir equivalência automática; explicar explicitamente.</li>
+              <li><strong>Limitação de reinternações:</strong> o SIH/SUS público não tem ID individual estável; diferenciar <strong>internações</strong>, <strong>AIHs (<code>IDENT</code>)</strong> e <strong>pacientes</strong>.</li>
+              <li><strong>Cobertura de 2025:</strong> confirmar no DATASUS se 2025 está completo ou parcial antes de interpretar tendências.</li>
             </ul>
-
-            <h2>6. Produto Final Esperado</h2>
-            <ol>
-              <li><strong>Base de dados organizada e documentada</strong> (Excel), respeitando a natureza pública e não identificada dos dados.</li>
-              <li><strong>Dashboard epidemiológico no Power BI</strong> com filtros por ano, sexo, faixa etária, grupo diagnóstico e <code>IDENT</code>.</li>
-              <li><strong>Relatório técnico completo</strong> (Introdução, Objetivo, Metodologia, Resultados, Discussão, Limitações, Conclusão).</li>
-              <li><strong>Seção específica sobre reinternações</strong> explicando a impossibilidade de rastrear indivíduos únicos apenas com dados públicos do SIH/SUS.</li>
-            </ol>
           </article>
         `
       }
@@ -1183,72 +1198,70 @@ Power BI (Semana 4):
       {
         id: 'prep', group: 'prep',
         stepTag: { en: 'Pre-Extraction', pt: 'Pré-Extração' },
-        title: { en: '0. Official Verification Before Full Extraction', pt: '0. Conferência Oficial Antes da Extração Definitiva' },
-        subtitle: { en: 'Mandatory technical checklist (recursos.md) before consolidating 2015–2025', pt: 'Checklist técnico obrigatório (recursos.md) antes de consolidar 2015–2025' },
+        title: { en: '0. Official Verification & Reproducible Setup', pt: '0. Conferência Oficial & Ambiente Reprodutível' },
+        subtitle: { en: 'Validate official DATASUS dictionaries and set up Python + YAML config', pt: 'Validar dicionários oficiais do DATASUS e preparar ambiente Python + YAML' },
         items: [
           { id: 'pr-1', en: 'Confirm which SIH/SUS format in DATASUS includes all 10 listed fields', pt: 'Confirmar qual formato do SIH/SUS no DATASUS disponibiliza todos os 10 campos listados' },
-          { id: 'pr-2', en: 'Validate target ICD-10 codes in an official source (DATASUS / WHO)', pt: 'Validar os códigos CID-10 de interesse em fonte oficial (DATASUS / OMS)' },
-          { id: 'pr-3', en: 'Confirm the official IBGE municipality code for Montes Claros (MG) used by SIH/SUS', pt: 'Confirmar o código do município de Montes Claros (MG) na tabela oficial usada pelo SIH/SUS (padrão IBGE)' },
+          { id: 'pr-2', en: 'Validate target ICD-10 codes in an official source (DATASUS / WHO) and save in config/project_config.yaml', pt: 'Validar os códigos CID-10 oficiais (DATASUS / OMS) e salvar em config/project_config.yaml' },
+          { id: 'pr-3', en: 'Confirm the official IBGE municipality code for Montes Claros (MG) used by SIH/SUS', pt: 'Confirmar o código IBGE de Montes Claros (MG) usado pelo SIH/SUS' },
           { id: 'pr-4', en: 'Check official documentation for IDENT values and IDADE coding for infants (< 1 year)', pt: 'Conferir na documentação oficial o significado de IDENT e a codificação de IDADE para menores de 1 ano' },
-          { id: 'pr-5', en: 'Check available monthly coverage for 2025 (complete vs. partial)', pt: 'Verificar a cobertura mensal disponível para o ano de 2025 (completo vs. parcial)' }
+          { id: 'pr-5', en: 'Check available monthly coverage for 2025 (complete vs. partial)', pt: 'Verificar a cobertura mensal disponível para o ano de 2025 (completo vs. parcial)' },
+          { id: 'pr-6', en: 'Install dependencies (pip install -r requirements.txt) and verify pytest runs cleanly', pt: 'Instalar dependências (pip install -r requirements.txt) e confirmar execução do pytest' }
         ]
       },
       {
         id: 'w1', group: 'w1',
         stepTag: { en: 'Week 1', pt: 'Semana 1' },
-        title: { en: 'Week 1 · Delimitation and Data Extraction', pt: 'Semana 1 · Delimitação e Extração dos Dados' },
-        subtitle: { en: 'Understand SIH/SUS structure and validate feasibility via pilot extraction', pt: 'Compreender o SIH/SUS e validar a viabilidade técnica via extração-piloto' },
+        title: { en: 'Week 1 · Delimitation, Data Dictionary & Pilot Extraction', pt: 'Semana 1 · Delimitação, Dicionário e Extração-Piloto' },
+        subtitle: { en: 'Inspect SIH/SUS pilot extract with Python and populate docs/data_dictionary.md', pt: 'Inspecionar extração-piloto com Python e preencher docs/data_dictionary.md' },
         items: [
-          { id: 'w1-1', en: 'Study SIH/SUS structure on DATASUS (AIH workflow and public file organization)', pt: 'Estudar a estrutura do SIH/SUS no DATASUS (fluxo das AIHs e organização dos arquivos públicos)' },
-          { id: 'w1-2', en: 'Compare TabNet vs. microdata files (RD/AIH) to confirm available fields', pt: 'Comparar TabNet vs. arquivos de microdados (RD/AIH) para identificar quais campos estão disponíveis' },
-          { id: 'w1-3', en: 'Plan filter for Montes Claros residents (MUNIC_RES) and evaluate MUNIC_MOV as supplementary', pt: 'Planejar o recorte de residentes em Montes Claros (MUNIC_RES) e avaliar MUNIC_MOV como complementar' },
-          { id: 'w1-4', en: 'Confirm care scope: hospital admissions only (no outpatient urgency without admission)', pt: 'Conferir escopo assistencial: exclusivamente internações hospitalares (sem urgência sem internação)' },
-          { id: 'w1-5', en: 'Execute pilot extraction (e.g., 1 year or a few months) before downloading full series', pt: 'Realizar extração-piloto (ex.: 1 ano ou alguns meses) antes de baixar toda a série histórica' },
-          { id: 'w1-6', en: 'Document findings, issues, and technical decisions in Week 1 notebook', pt: 'Registrar achados, problemas e decisões técnicas no caderno da Semana 1' }
+          { id: 'w1-1', en: 'Study SIH/SUS structure on DATASUS (AIH workflow and TabNet vs. RD microdata)', pt: 'Estudar a estrutura do SIH/SUS no DATASUS (fluxo das AIHs e TabNet vs. microdados RD)' },
+          { id: 'w1-2', en: 'Confirm care scope: hospital admissions only (no outpatient urgency without admission)', pt: 'Conferir escopo assistencial: exclusivamente internações hospitalares (sem urgência sem internação)' },
+          { id: 'w1-3', en: 'Download pilot sample into data/raw/ and inspect columns via python -m src.extract_pilot', pt: 'Baixar amostra piloto em data/raw/ e inspecionar colunas com python -m src.extract_pilot' },
+          { id: 'w1-4', en: 'Document observed encodings & formats for all 10 fields in docs/data_dictionary.md', pt: 'Documentar codificações e formatos observados dos 10 campos em docs/data_dictionary.md' },
+          { id: 'w1-5', en: 'Record pilot findings, issues, and decisions in Week 1 notebook', pt: 'Registrar achados, problemas e decisões técnicas no caderno da Semana 1' }
         ]
       },
       {
         id: 'w2', group: 'w2',
-        stepTag: { en: 'Week 2', pt: 'Semana 2' },
-        title: { en: 'Week 2 · Organization, Cleaning & Prep (Excel)', pt: 'Semana 2 · Organização, Limpeza e Tratamento (Excel)' },
-        subtitle: { en: 'Build a clean, standardized, traceable dataset preserving raw files', pt: 'Estruturar base limpa, padronizada e rastreável preservando os dados brutos' },
+        stepTag: { en: 'Week 2 · Stage 1', pt: 'Semana 2 · Etapa 1' },
+        title: { en: 'Week 2 · Stage 1: Data Engineering / Data Quality (Python + Pandas)', pt: 'Semana 2 · Etapa 1: Data Engineering / Data Quality (Python + Pandas)' },
+        subtitle: { en: 'Top Priority — Ingestion, cleaning, standardization, validation & transformation rules', pt: 'Prioridade máxima — Ingestão, limpeza, padronização, validação e regras documentadas' },
         items: [
-          { id: 'w2-1', en: 'Import extracted data into Excel checking delimiters and character encoding', pt: 'Importar os dados extraídos para o Excel conferindo separadores e codificação de caracteres' },
-          { id: 'w2-2', en: 'Standardize variables: dates (DT_INTER, DT_SAIDA), municipality codes, sex, age, and ICD-10', pt: 'Padronizar variáveis: datas (DT_INTER, DT_SAIDA), códigos de município, sexo, idade e CID-10' },
-          { id: 'w2-3', en: 'Audit missing values, formatting inconsistencies, and potential duplicates', pt: 'Verificar valores ausentes, inconsistências de preenchimento e eventuais duplicidades' },
-          { id: 'w2-4', en: 'Apply strict filter for ages 0–17 and hospital admissions only', pt: 'Aplicar filtro estrito para população de 0 a 17 anos e somente internações hospitalares' },
-          { id: 'w2-5', en: 'Create the 5 age strata (< 1 yr, 1–4, 5–9, 10–14, and 15–17 years)', pt: 'Criar as 5 faixas etárias (< 1 ano, 1–4, 5–9, 10–14 e 15–17 anos)' },
-          { id: 'w2-6', en: 'Group ICD-10 diagnoses (mental disorders, mood, depressive episodes, self-harm)', pt: 'Agrupar os diagnósticos CID-10 (transtornos mentais, humor, episódios depressivos e lesões autoprovocadas)' },
-          { id: 'w2-7', en: 'Document all cleaning criteria and record exclusions in Week 2 notebook', pt: 'Documentar critérios de limpeza e exclusões no caderno da Semana 2' }
+          { id: 'w2-1', en: 'Implement raw ingestion & delimiter/encoding handling in src/transform_clean.py', pt: 'Implementar ingestão e controle de separadores/encoding em src/transform_clean.py' },
+          { id: 'w2-2', en: 'Standardize DT_INTER, DT_SAIDA, MUNIC_RES, SEXO, IDADE (< 1 yr rule), and DIAG_PRINC', pt: 'Padronizar DT_INTER, DT_SAIDA, MUNIC_RES, SEXO, IDADE (regra < 1 ano) e DIAG_PRINC' },
+          { id: 'w2-3', en: 'Audit missing values, invalid dates (DT_SAIDA < DT_INTER), and flag IDENT continuations', pt: 'Auditar ausentes, datas inválidas (DT_SAIDA < DT_INTER) e sinalizar continuações IDENT' },
+          { id: 'w2-4', en: 'Apply strict 0–17 filter, create the 5 age strata, and map the 4 ICD-10 groups', pt: 'Aplicar filtro estrito de 0–17 anos, criar as 5 faixas etárias e os 4 grupos CID-10' },
+          { id: 'w2-5', en: 'Document all cleaning rules & exclusion counts in docs/transformation_rules.md', pt: 'Documentar todas as regras de limpeza e contagens de exclusão em docs/transformation_rules.md' },
+          { id: 'w2-6', en: 'Write and pass automated quality tests in tests/test_data_quality.py (pytest -v)', pt: 'Atualizar e aprovar testes automatizados em tests/test_data_quality.py (pytest -v)' }
         ]
       },
       {
         id: 'w3', group: 'w3',
-        stepTag: { en: 'Week 3', pt: 'Semana 3' },
-        title: { en: 'Week 3 · Descriptive Epidemiological Analysis', pt: 'Semana 3 · Análise Epidemiológica Descritiva' },
-        subtitle: { en: 'Critical reading of the historical series respecting SIH/SUS limits', pt: 'Leitura crítica da série histórica respeitando os limites do SIH/SUS' },
+        stepTag: { en: 'Week 3 · Stage 2', pt: 'Semana 3 · Etapa 2' },
+        title: { en: 'Week 3 · Stage 2: Data Modeling & SQL Epidemiology', pt: 'Semana 3 · Etapa 2: Modelagem de Dados & Análise Epidemiológica em SQL' },
+        subtitle: { en: 'Organized relational tables, SQL analytical queries, and variable relationships', pt: 'Estrutura organizada, consultas SQL e documentação das relações entre variáveis' },
         items: [
-          { id: 'w3-1', en: 'Analyze annual hospitalization frequency noting breaks or partial 2025 coverage', pt: 'Analisar a frequência anual de internações observando quebras ou cobertura parcial de 2025' },
-          { id: 'w3-2', en: 'Compare records by sex and across the 5 defined age strata', pt: 'Comparar registros por sexo e pelas 5 faixas etárias definidas' },
-          { id: 'w3-3', en: 'Identify the most frequent diagnoses (DIAG_PRINC) within target groups', pt: 'Identificar os diagnósticos (DIAG_PRINC) mais frequentes nos grupos selecionados' },
-          { id: 'w3-4', en: 'Evaluate temporal evolution across the available period', pt: 'Avaliar a evolução temporal dos registros ao longo do período disponível' },
-          { id: 'w3-5', en: 'Analyze length of stay (DIAS_PERM) and values (VAL_TOT) if available and consistent', pt: 'Analisar dias de permanência (DIAS_PERM) e valores (VAL_TOT), se disponíveis e consistentes' },
-          { id: 'w3-6', en: 'Investigate AIH continuation via IDENT without confusing continuations with new admissions', pt: 'Investigar continuidade de AIH pelo campo IDENT sem confundir continuações com novas internações' },
-          { id: 'w3-7', en: 'Consolidate summaries and interpretive cautions in Week 3 notebook', pt: 'Consolidar sínteses e cuidados interpretativos no caderno da Semana 3' }
+          { id: 'w3-1', en: 'Finalize relational schema & relationships in sql/schema.sql (fact + dimension tables)', pt: 'Finalizar schema relacional e relacionamentos em sql/schema.sql (fato + dimensões)' },
+          { id: 'w3-2', en: 'Load cleaned dataset from data/processed/ into SQL database and verify integrity constraints', pt: 'Carregar base tratada de data/processed/ no banco SQL e validar restrições de integridade' },
+          { id: 'w3-3', en: 'Run SQL annual frequency query noting breaks or partial 2025 coverage', pt: 'Executar consulta SQL de frequência anual observando quebras ou cobertura parcial de 2025' },
+          { id: 'w3-4', en: 'Compare records by sex, 5 age strata, and top DIAG_PRINC diagnoses via sql/epidemiological_queries.sql', pt: 'Comparar sexo, 5 faixas etárias e DIAG_PRINC mais frequentes via sql/epidemiological_queries.sql' },
+          { id: 'w3-5', en: 'Analyze DIAS_PERM and VAL_TOT via SQL (only if available and consistent)', pt: 'Analisar DIAS_PERM e VAL_TOT via SQL (somente se disponíveis e consistentes)' },
+          { id: 'w3-6', en: 'Audit IDENT distribution in SQL without conflating continuation AIHs with new admissions', pt: 'Auditar distribuição de IDENT em SQL sem confundir continuações com novas internações' }
         ]
       },
       {
         id: 'w4', group: 'w4',
-        stepTag: { en: 'Week 4', pt: 'Semana 4' },
-        title: { en: 'Week 4 · Power BI Dashboard & Technical Report', pt: 'Semana 4 · Dashboard no Power BI e Relatório Técnico' },
-        subtitle: { en: 'Transparent visual synthesis and rigorous writing with explicit limitations', pt: 'Consolidação visual transparente e redação rigorosa com limitações explícitas' },
+        stepTag: { en: 'Week 4 · Stages 3–4', pt: 'Semana 4 · Etapas 3–4' },
+        title: { en: 'Week 4 · Stages 3 & 4: Business Intelligence, Reproducibility & Technical Report', pt: 'Semana 4 · Etapas 3 e 4: Business Intelligence, Reprodutibilidade & Relatório' },
+        subtitle: { en: 'Interactive Power BI dashboard, 7 reproducibility artifacts & rigorous report', pt: 'Dashboard real no Power BI, 7 artefatos de reprodutibilidade e relatório técnico' },
         items: [
-          { id: 'w4-1', en: 'Build Power BI dashboard connected to the cleaned, documented dataset', pt: 'Construir dashboard no Power BI conectado à base tratada e documentada' },
-          { id: 'w4-2', en: 'Create metrics and visuals (annual trend, sex, age groups, diagnoses, LOS/values)', pt: 'Criar indicadores e gráficos (evolução anual, sexo, faixas etárias, diagnósticos e permanência/valores)' },
-          { id: 'w4-3', en: 'Write Introduction, Objective, and Methodology (extraction, cleaning, and ICD-10 rules)', pt: 'Redigir Introdução, Objetivo e Metodologia (critérios de extração, limpeza e CID-10)' },
-          { id: 'w4-4', en: 'Write Results and Discussion explaining self-harm vs. suicide attempt distinction', pt: 'Redigir Resultados e Discussão explicando a distinção entre lesões autoprovocadas e tentativas de suicídio' },
-          { id: 'w4-5', en: 'Write dedicated section on readmissions and inability to track unique individuals in SIH/SUS', pt: 'Escrever seção específica sobre reinternações e impossibilidade de rastrear indivíduos únicos no SIH/SUS' },
-          { id: 'w4-6', en: 'Review conclusions ensuring strict alignment with analyzed data in Week 4 notebook', pt: 'Revisar conclusões garantindo alinhamento estrito aos dados analisados no caderno da Semana 4' }
+          { id: 'w4-1', en: 'Stage 3 (BI): Connect Power BI to cleaned/SQL layer with mandatory slicers (Year, Sex, Age, ICD-10, IDENT)', pt: 'Etapa 3 (BI): Conectar Power BI à camada tratada/SQL com filtros obrigatórios (Ano, Sexo, Faixa, CID-10, IDENT)' },
+          { id: 'w4-2', en: 'Stage 3 (BI): Label metrics strictly as "Hospitalizations / AIHs" (never unique patients) and note 2025 status', pt: 'Etapa 3 (BI): Rotular métricas como "Internações / AIHs" (nunca pacientes únicos) e exibir nota de 2025' },
+          { id: 'w4-3', en: 'Stage 4 (Reproducibility): Verify all 7 reproducibility pillars and clean end-to-end execution from README.md', pt: 'Etapa 4 (Reprodutibilidade): Validar os 7 pilares e execução limpa de ponta a ponta pelo README.md' },
+          { id: 'w4-4', en: 'Stage 4 (Report): Write Introduction, Objective, Methodology (Python + SQL + ICD-10), Results & Discussion', pt: 'Etapa 4 (Relatório): Redigir Introdução, Objetivo, Metodologia (Python + SQL + CID-10), Resultados e Discussão' },
+          { id: 'w4-5', en: 'Stage 4 (Report): Explain self-harm vs. suicide attempts distinction and dedicated readmissions limitation section', pt: 'Etapa 4 (Relatório): Explicar distinção lesões autoprovocadas vs. suicídio e seção de limitação de reinternações' },
+          { id: 'w4-6', en: 'Stage 4 (Final Check): Review conclusions for strict alignment with analyzed data and log in Week 4 notebook', pt: 'Etapa 4 (Revisão Final): Garantir conclusões fiéis aos dados analisados e registrar na Semana 4' }
         ]
       }
     ];
@@ -1256,10 +1269,20 @@ Power BI (Semana 4):
     const RIGOR_META = [
       { id: 'r-1', enTitle: 'Hospital-Only Scope', enDesc: 'Confirmed dataset includes hospital admissions only (no outpatient urgency)?', ptTitle: 'Escopo Hospitalar Estrito', ptDesc: 'Confirmei que a base inclui exclusivamente internações hospitalares (sem urgência sem internação)?' },
       { id: 'r-2', enTitle: 'Geographic Criterion (MUNIC_RES)', enDesc: 'Primary filter uses municipality of residence (Montes Claros/MG), keeping MUNIC_MOV separate?', ptTitle: 'Critério Geográfico (MUNIC_RES)', ptDesc: 'O filtro principal usa município de residência (Montes Claros/MG), mantendo MUNIC_MOV separado?' },
-      { id: 'r-3', enTitle: 'IDADE Encoding (< 1 yr)', enDesc: 'Verified SIH/SUS documentation for days/months encoding before building the 5 age strata?', ptTitle: 'Codificação de IDADE (< 1 ano)', ptDesc: 'Validei na documentação do SIH/SUS como dias/meses são codificados antes de criar as 5 faixas?' },
-      { id: 'r-4', enTitle: 'AIH Continuity (IDENT)', enDesc: 'Checked IDENT to avoid counting continuation AIHs as independent new admissions?', ptTitle: 'Continuidade de AIH (IDENT)', ptDesc: 'Investiguei o campo IDENT para não confundir AIH de continuação com nova internação independente?' },
+      { id: 'r-3', enTitle: 'IDADE Encoding (< 1 yr)', enDesc: 'Verified SIH/SUS documentation for days/months encoding before mapping the 5 age strata in Python?', ptTitle: 'Codificação de IDADE (< 1 ano)', ptDesc: 'Validei na documentação do SIH/SUS como dias/meses são codificados antes de mapear as 5 faixas em Python?' },
+      { id: 'r-4', enTitle: 'AIH Continuity (IDENT)', enDesc: 'Checked IDENT in Python/SQL to avoid counting continuation AIHs as independent new admissions?', ptTitle: 'Continuidade de AIH (IDENT)', ptDesc: 'Investiguei IDENT em Python/SQL para não confundir AIH de continuação com nova internação?' },
       { id: 'r-5', enTitle: 'Mandatory ICD-10 Distinction', enDesc: 'Made clear that intentional self-harm does not automatically equal suicide attempt?', ptTitle: 'Distinção CID-10 Obrigatória', ptDesc: 'Deixei claro que nem toda lesão autoprovocada equivale automaticamente a tentativa de suicídio?' },
       { id: 'r-6', enTitle: 'Readmissions Limitation', enDesc: 'Avoided claiming distinct records belong to the same person or computing individual readmission rates?', ptTitle: 'Limitação de Reinternações', ptDesc: 'Evitei afirmar que registros distintos são da mesma pessoa ou calcular taxa individual de reinternação?' }
+    ];
+
+    const REPRO_META = [
+      { id: 'rep-1', enTitle: '1. Data Dictionary', enDesc: 'docs/data_dictionary.md validated with real pilot formats', ptTitle: '1. Dicionário de Dados', ptDesc: 'docs/data_dictionary.md validado com formatos reais do piloto' },
+      { id: 'rep-2', enTitle: '2. Transformation Rules', enDesc: 'docs/transformation_rules.md aligned with src/transform_clean.py', ptTitle: '2. Regras de Transformação', ptDesc: 'docs/transformation_rules.md alinhado a src/transform_clean.py' },
+      { id: 'rep-3', enTitle: '3. Configuration Files', enDesc: 'config/project_config.yaml updated (no TBD placeholders)', ptTitle: '3. Arquivos de Configuração', ptDesc: 'config/project_config.yaml preenchido (sem placeholders TBD)' },
+      { id: 'rep-4', enTitle: '4. Organized Source & SQL Code', enDesc: 'Modular scripts in src/ and relational SQL in sql/', ptTitle: '4. Código Organizado (Python & SQL)', ptDesc: 'Scripts modulares em src/ e modelagem/queries em sql/' },
+      { id: 'rep-5', enTitle: '5. Execution Instructions', enDesc: 'README.md step-by-step commands tested from a clean setup', ptTitle: '5. Instruções de Execução', ptDesc: 'Comandos passo a passo do README.md testados do zero' },
+      { id: 'rep-6', enTitle: '6. Pinned Dependencies', enDesc: 'requirements.txt complete and verified in clean virtualenv', ptTitle: '6. Dependências Utilizadas', ptDesc: 'requirements.txt completo e verificado em ambiente virtual limpo' },
+      { id: 'rep-7', enTitle: '7. Quality Verification Tests', enDesc: 'tests/test_data_quality.py passing with pytest -v', ptTitle: '7. Testes de Qualidade', ptDesc: 'tests/test_data_quality.py passando com pytest -v' }
     ];
 
     const FIELDS_META = [
@@ -1276,60 +1299,60 @@ Power BI (Semana 4):
     ];
 
     const DELIVERABLES_META = [
-      { id: 'd-1', stepEn: 'Week 1', stepPt: 'Semana 1', titleEn: 'Pilot Extraction & Validated Dictionary', titlePt: 'Extração-Piloto & Dicionário Validado', hint: 'e.g., dados/piloto_sih_moc.csv' },
-      { id: 'd-2', stepEn: 'Week 2', stepPt: 'Semana 2', titleEn: 'Clean & Documented Dataset (Excel)', titlePt: 'Base de Dados Organizada e Documentada', hint: 'e.g., dados/base_tratada_0_17_moc.xlsx' },
-      { id: 'd-3', stepEn: 'Week 3', stepPt: 'Semana 3', titleEn: 'Epidemiological Synthesis & IDENT Analysis', titlePt: 'Síntese Epidemiológica & Análise de IDENT', hint: 'e.g., analise/tabelas_epidemiologicas.xlsx' },
-      { id: 'd-4', stepEn: 'Week 4', stepPt: 'Semana 4', titleEn: 'Epidemiological Power BI Dashboard', titlePt: 'Dashboard Epidemiológico no Power BI', hint: 'e.g., bi/painel_sih_moc_0_17.pbix' },
-      { id: 'd-5', stepEn: 'Week 4', stepPt: 'Semana 4', titleEn: 'Technical Report + Readmissions Section', titlePt: 'Relatório Técnico + Seção de Reinternações', hint: 'e.g., relatorio/relatorio_tecnico_final.docx' }
+      { id: 'd-1', stepEn: 'Week 1', stepPt: 'Semana 1', titleEn: 'Pilot Extraction & Validated Data Dictionary', titlePt: 'Extração-Piloto & Dicionário Validado', hint: 'docs/data_dictionary.md + src/extract_pilot.py' },
+      { id: 'd-2', stepEn: 'Week 2 · Stage 1', stepPt: 'Semana 2 · Etapa 1', titleEn: 'Python + Pandas ETL Pipeline & Transformation Rules', titlePt: 'Pipeline Python + Pandas & Regras Documentadas', hint: 'src/transform_clean.py + docs/transformation_rules.md' },
+      { id: 'd-3', stepEn: 'Week 3 · Stage 2', stepPt: 'Semana 3 · Etapa 2', titleEn: 'SQL Schema & Epidemiological Analytical Queries', titlePt: 'Modelagem SQL & Consultas Epidemiológicas', hint: 'sql/schema.sql + sql/epidemiological_queries.sql' },
+      { id: 'd-4', stepEn: 'Week 4 · Stage 3', stepPt: 'Semana 4 · Etapa 3', titleEn: 'Interactive Power BI Dashboard', titlePt: 'Dashboard Interativo no Power BI', hint: 'bi/painel_sih_moc_0_17.pbix' },
+      { id: 'd-5', stepEn: 'Week 4 · Stage 4', stepPt: 'Semana 4 · Etapa 4', titleEn: 'Quality Test Suite (Pytest) & Technical Report', titlePt: 'Testes Pytest & Relatório Técnico + Reinternações', hint: 'tests/test_data_quality.py + relatorio_tecnico.pdf' }
     ];
 
     const NOTEBOOK_SCHEMAS = {
       w1: {
-        title: { en: 'Week 1 · Delimitation & Data Extraction', pt: 'Semana 1 · Delimitação e Extração dos Dados' },
-        subtitle: { en: 'Technical log of data source, 2025 coverage, Montes Claros code, and pilot extraction', pt: 'Registro técnico da fonte, cobertura de 2025, código de Montes Claros e extração-piloto' },
+        title: { en: 'Week 1 · Pilot Extraction & Dictionary', pt: 'Semana 1 · Extração-Piloto & Dicionário' },
+        subtitle: { en: 'Source verification, 2025 coverage, Montes Claros code, and config/project_config.yaml', pt: 'Validação da fonte, cobertura de 2025, código de Montes Claros e config/project_config.yaml' },
         techFields: [
-          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-07 to 2026-12-13', phPt: 'ex.: 07/12/2026 a 13/12/2026' },
-          { key: 'fonte', en: 'DATASUS path / tool & file format', pt: 'Caminho / Ferramenta no DATASUS e formato obtido', phEn: 'e.g., SIH/SUS File Transfer (.dbc/.csv) or TabNet', phPt: 'ex.: Transferência de Arquivos SIH/SUS (.dbc/.csv) ou TabNet' },
-          { key: 'cobertura2025', en: '2025 coverage status & temporal decision', pt: 'Status de cobertura de 2025 e decisão temporal', phEn: 'e.g., 2025 partial up to month X', phPt: 'ex.: 2025 parcial até mês X — decisão sobre série final' },
-          { key: 'municRes', en: 'Montes Claros IBGE code (MUNIC_RES) & IDADE rule', pt: 'Código oficial de Montes Claros (MUNIC_RES) e regra de IDADE (0–17)', phEn: 'e.g., Validated IBGE code + <1 yr rule', phPt: 'ex.: Código IBGE validado + regra de menores de 1 ano' },
-          { key: 'cid10', en: 'Official ICD-10 codes verified', pt: 'Códigos CID-10 conferidos em fonte oficial', phEn: 'Mental disorders, mood, depression & self-harm codes', phPt: 'Transtornos mentais, humor, episódios depressivos e lesões autoprovocadas' },
-          { key: 'piloto', en: 'Pilot extraction: scope, issues & decisions', pt: 'Extração-piloto: recorte, problemas e decisões técnicas', phEn: 'What worked, encoding issues, adjustments for Week 2', phPt: 'O que funcionou, erros de codificação e ajustes para a Semana 2' }
+          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-08 to 2026-12-14', phPt: 'ex.: 08/12/2026 a 14/12/2026' },
+          { key: 'fonte', en: 'DATASUS path / tool & file format', pt: 'Caminho / Ferramenta no DATASUS e formato em data/raw/', phEn: 'e.g., SIH/SUS RD (.dbc/.csv) or TabNet', phPt: 'ex.: Transferência de Arquivos SIH/SUS (.dbc/.csv)' },
+          { key: 'cobertura2025', en: '2025 coverage status & temporal decision', pt: 'Status de cobertura de 2025 e decisão temporal', phEn: 'e.g., 2025 partial up to month X', phPt: 'ex.: 2025 parcial até mês X' },
+          { key: 'municRes', en: 'Montes Claros IBGE code (MUNIC_RES) & IDADE rule', pt: 'Código IBGE de Montes Claros (MUNIC_RES) e regra de IDADE', phEn: 'Validated IBGE code + <1 yr rule saved in config/', phPt: 'Código IBGE validado + regra < 1 ano em config/' },
+          { key: 'cid10', en: 'Official ICD-10 codes verified', pt: 'Códigos CID-10 conferidos em fonte oficial', phEn: 'Exact prefixes updated in config/project_config.yaml', phPt: 'Prefixos exatos atualizados em config/project_config.yaml' },
+          { key: 'piloto', en: 'src/extract_pilot.py output & issues', pt: 'Saída de src/extract_pilot.py e achados', phEn: 'Columns found, encoding notes, adjustments for Stage 1', phPt: 'Colunas encontradas, encoding e ajustes para Etapa 1' }
         ]
       },
       w2: {
-        title: { en: 'Week 2 · Organization, Cleaning & Prep (Excel)', pt: 'Semana 2 · Organização, Limpeza e Tratamento (Excel)' },
-        subtitle: { en: 'Integrity checks, exclusion criteria, 5 age strata, and ICD-10 grouping', pt: 'Registro de integridade, critérios de exclusão, 5 faixas etárias e grupos CID-10' },
+        title: { en: 'Week 2 · Stage 1: Python + Pandas ETL & Quality', pt: 'Semana 2 · Etapa 1: ETL Python + Pandas & Qualidade' },
+        subtitle: { en: 'Ingestion, cleaning, 5 age strata, ICD-10 grouping, docs/transformation_rules.md & pytest', pt: 'Ingestão, limpeza, 5 faixas etárias, grupos CID-10, docs/transformation_rules.md e pytest' },
         techFields: [
-          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-14 to 2026-12-20', phPt: 'ex.: 14/12/2026 a 20/12/2026' },
-          { key: 'arquivos', en: 'Preserved raw file & working workbook (.xlsx)', pt: 'Arquivo bruto preservado e planilha de trabalho (.xlsx)', phEn: 'e.g., raw_sih.csv -> clean_dataset.xlsx', phPt: 'ex.: bruto_sih_2015_2025.csv -> base_tratada.xlsx' },
-          { key: 'qualidade', en: 'Standardization, missing values & duplicates', pt: 'Padronização, ausentes, inconsistências e duplicidades', phEn: 'Dates, delimiters, invalid or duplicate rows', phPt: 'Datas, separadores, registros inválidos ou duplicados encontrados' },
-          { key: 'exclusoes', en: 'Documented cleaning & exclusion rules', pt: 'Critérios de limpeza e exclusões documentados', phEn: 'Excluded records and rationale', phPt: 'Registros excluídos e justificativa metodológica' },
-          { key: 'faixas', en: '5 age strata rules & counts (<1, 1–4, 5–9, 10–14, 15–17)', pt: 'Regras e contagens das 5 faixas etárias (<1, 1–4, 5–9, 10–14, 15–17)', phEn: 'Excel formulas applied and strata counts', phPt: 'Fórmulas aplicadas no Excel e conferência dos estratos' },
-          { key: 'gruposCid', en: 'ICD-10 diagnostic grouping (DIAG_PRINC)', pt: 'Agrupamento dos diagnósticos CID-10 (DIAG_PRINC)', phEn: 'How the 4 diagnostic groups were mapped', phPt: 'Como os 4 grupos diagnósticos foram mapeados' }
+          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-15 to 2026-12-21', phPt: 'ex.: 15/12/2026 a 21/12/2026' },
+          { key: 'arquivos', en: 'Raw file (data/raw/) & cleaned output (data/processed/)', pt: 'Arquivo bruto (data/raw/) e saída tratada (data/processed/)', phEn: 'e.g., data/raw/sih.csv -> data/processed/sih_clean.csv', phPt: 'ex.: data/raw/sih.csv -> data/processed/sih_clean.csv' },
+          { key: 'qualidade', en: 'Standardization, missing values & date validation', pt: 'Padronização, ausentes e validação de datas', phEn: 'Audit counts from src/transform_clean.py', phPt: 'Contagens de auditoria de src/transform_clean.py' },
+          { key: 'exclusoes', en: 'Exclusions logged in docs/transformation_rules.md', pt: 'Exclusões documentadas em docs/transformation_rules.md', phEn: 'Rows filtered out (>17 yrs, invalid dates) & rationale', phPt: 'Linhas filtradas (>17 anos, datas inválidas) e justificativa' },
+          { key: 'faixas', en: '5 age strata & 4 ICD-10 group counts', pt: 'Contagens das 5 faixas etárias e 4 grupos CID-10', phEn: 'Strata counts and mapping verification', phPt: 'Contagens por estrato e conferência do mapeamento' },
+          { key: 'gruposCid', en: 'Pytest results (tests/test_data_quality.py)', pt: 'Resultados do Pytest (tests/test_data_quality.py)', phEn: 'All quality checks passing + edge cases covered', phPt: 'Testes aprovados e casos de borda cobertos' }
         ]
       },
       w3: {
-        title: { en: 'Week 3 · Descriptive Epidemiological Analysis', pt: 'Semana 3 · Análise Epidemiológica Descritiva' },
-        subtitle: { en: 'Annual frequency, sex/age profile, LOS, values, and IDENT continuity audit', pt: 'Frequência anual, perfil por sexo/idade, permanência, valores e investigação de IDENT' },
+        title: { en: 'Week 3 · Stage 2: Data Modeling & SQL Analysis', pt: 'Semana 3 · Etapa 2: Modelagem Relacional & Análise SQL' },
+        subtitle: { en: 'sql/schema.sql, sql/epidemiological_queries.sql, LOS/values & IDENT continuity audit', pt: 'sql/schema.sql, sql/epidemiological_queries.sql, permanência/valores e auditoria de IDENT' },
         techFields: [
-          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-21 to 2026-12-27', phPt: 'ex.: 21/12/2026 a 27/12/2026' },
-          { key: 'serie', en: 'Annual series behavior & 2025 caveats', pt: 'Comportamento da série anual e ressalvas sobre 2025', phEn: 'Trends, peaks/drops, partial coverage note', phPt: 'Tendências, picos/quedas e eventual cobertura parcial' },
-          { key: 'perfil', en: 'Profile by sex, 5 age strata & top diagnoses', pt: 'Perfil por sexo, 5 faixas etárias e diagnósticos mais frequentes', phEn: 'Descriptive observations without causal claims', phPt: 'Principais observações descritivas sem extrapolação causal' },
-          { key: 'permVal', en: 'DIAS_PERM and VAL_TOT analysis (availability & consistency)', pt: 'Análise de DIAS_PERM e VAL_TOT (disponibilidade e consistência)', phEn: 'Valid rows, mean/median or missingness notes', phPt: 'Registros válidos, médias/medianas ou limitações de preenchimento' },
-          { key: 'ident', en: 'IDENT field audit (initial vs. continuation AIHs)', pt: 'Investigação do campo IDENT (AIH inicial vs. continuação)', phEn: 'Code distribution & difference between AIHs and admissions', phPt: 'Distribuição encontrada e diferença entre total de AIHs e internações' },
-          { key: 'cautela', en: 'Caution points for Power BI & technical report', pt: 'Pontos de cautela para o Power BI e relatório', phEn: 'Notes on self-harm vs. suicide attempts', phPt: 'Notas sobre lesões autoprovocadas vs. tentativas de suicídio' }
+          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-22 to 2026-12-28', phPt: 'ex.: 22/12/2026 a 28/12/2026' },
+          { key: 'serie', en: 'SQL schema & annual series (noting 2025 coverage)', pt: 'Schema SQL e série anual (ressalva de 2025)', phEn: 'Database engine used + annual query findings', phPt: 'Banco utilizado + achados da query anual' },
+          { key: 'perfil', en: 'SQL profile by sex, 5 age strata & top DIAG_PRINC', pt: 'Perfil SQL por sexo, 5 faixas e top DIAG_PRINC', phEn: 'Descriptive findings without causal claims', phPt: 'Achados descritivos sem extrapolação causal' },
+          { key: 'permVal', en: 'DIAS_PERM and VAL_TOT SQL summary', pt: 'Resumo SQL de DIAS_PERM e VAL_TOT', phEn: 'Valid rows, mean/median or consistency limits', phPt: 'Registros válidos, médias/medianas ou limitações' },
+          { key: 'ident', en: 'IDENT SQL audit (initial vs. continuation AIHs)', pt: 'Auditoria SQL de IDENT (AIH inicial vs. continuação)', phEn: 'Distribution & difference between AIHs and admissions', phPt: 'Distribuição encontrada e diferença AIHs vs. internações' },
+          { key: 'cautela', en: 'Guardrails for Power BI & technical report', pt: 'Ressalvas para o Power BI e relatório técnico', phEn: 'Self-harm vs. suicide attempts & no unique patient ID', phPt: 'Lesões autoprovocadas ≠ suicídio e ausência de ID único' }
         ]
       },
       w4: {
-        title: { en: 'Week 4 · Power BI Dashboard & Technical Report', pt: 'Semana 4 · Dashboard (Power BI) e Relatório Técnico' },
-        subtitle: { en: 'Power BI data model, report chapters, and mandatory readmissions section', pt: 'Modelo do Power BI, estrutura do relatório e seção obrigatória de reinternações' },
+        title: { en: 'Week 4 · Stages 3 & 4: Power BI, Reproducibility & Report', pt: 'Semana 4 · Etapas 3 e 4: Power BI, Reprodutibilidade & Relatório' },
+        subtitle: { en: 'BI dashboard, 7 reproducibility checks, and technical report with readmissions section', pt: 'Dashboard BI, 7 pilares de reprodutibilidade e relatório técnico com seção de reinternações' },
         techFields: [
-          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-28 to 2027-01-03', phPt: 'ex.: 28/12/2026 a 03/01/2027' },
-          { key: 'pbix', en: 'Power BI file (.pbix), DAX measures & visuals', pt: 'Arquivo Power BI (.pbix), medidas DAX e visuais criados', phEn: 'KPIs, slicers (Year, Sex, Age, ICD-10, IDENT) & disclaimers', phPt: 'Indicadores, filtros (Ano, Sexo, Faixa, CID-10, IDENT) e notas visíveis' },
-          { key: 'relatorio', en: 'Report chapters drafted (Intro, Objective, Method, Results)', pt: 'Seções redigidas (Introdução, Objetivo, Metodologia, Resultados)', phEn: 'Review status of each chapter', phPt: 'Status de revisão de cada capítulo do relatório técnico' },
-          { key: 'discussao', en: 'Discussion & self-harm distinction check', pt: 'Discussão e distinção obrigatória de lesões autoprovocadas', phEn: 'Ensure no equivalence to suicide attempts or causal claims', phPt: 'Garantir que não há presunção de tentativa de suicídio nem nexo causal' },
-          { key: 'reinternacoes', en: 'Limitations & Readmissions section (SIH/SUS)', pt: 'Seção de Limitações e Reinternações (SIH/SUS)', phEn: 'Explain lack of individual ID and admissions/AIHs/patients distinction', phPt: 'Explicação sobre ausência de ID individual e distinção internações/AIHs/pacientes' },
-          { key: 'revisaoFinal', en: 'Final check of all 4 deliverables & conclusion', pt: 'Checklist dos 4 produtos finais e conclusão', phEn: 'Dataset, Dashboard, Full Report & Readmissions section validated', phPt: 'Base, Dashboard, Relatório completo e Seção de reinternações validados' }
+          { key: 'periodo', en: 'Study period', pt: 'Período de estudo', phEn: 'e.g., 2026-12-29 to 2027-01-04', phPt: 'ex.: 29/12/2026 a 04/01/2027' },
+          { key: 'pbix', en: 'Stage 3: Power BI (.pbix), DAX measures & slicers', pt: 'Etapa 3: Power BI (.pbix), medidas DAX e filtros', phEn: 'KPIs, slicers (Year, Sex, Age, ICD-10, IDENT) & disclaimers', phPt: 'Indicadores, filtros (Ano, Sexo, Faixa, CID-10, IDENT) e notas' },
+          { key: 'relatorio', en: 'Stage 4: Reproducibility audit (7/7 artifacts)', pt: 'Etapa 4: Auditoria de reprodutibilidade (7/7 artefatos)', phEn: 'Verified clean clone/install/pytest/pipeline run', phPt: 'Execução limpa testada do zero (install, pytest, pipeline)' },
+          { key: 'discussao', en: 'Stage 4: Report chapters & self-harm distinction', pt: 'Etapa 4: Capítulos do relatório e distinção CID-10', phEn: 'Intro, Method, Results, Discussion & self-harm distinction', phPt: 'Intro, Método, Resultados, Discussão e distinção de lesões' },
+          { key: 'reinternacoes', en: 'Stage 4: Limitations & Readmissions section', pt: 'Etapa 4: Seção de Limitações e Reinternações', phEn: 'No individual ID; admissions/AIHs/patients distinction', phPt: 'Sem ID individual; distinção internações/AIHs/pacientes' },
+          { key: 'revisaoFinal', en: 'Final validation of all deliverables', pt: 'Validação final de todos os entregáveis', phEn: 'Python, SQL, Pytest, Power BI & Report signed off', phPt: 'Python, SQL, Pytest, Power BI e Relatório validados' }
         ]
       }
     };
@@ -1355,6 +1378,8 @@ Power BI (Semana 4):
       SECTIONS_META.forEach(s => s.items.forEach(i => { checks[i.id] = false; }));
       const rigor = {};
       RIGOR_META.forEach(r => { rigor[r.id] = false; });
+      const repro = {};
+      REPRO_META.forEach(r => { repro[r.id] = false; });
       const fields = {};
       FIELDS_META.forEach(f => { fields[f.id] = { verified: false, note: '' }; });
       const deliverables = {};
@@ -1370,6 +1395,7 @@ Power BI (Semana 4):
         checks,
         customTasks: [],
         rigor,
+        repro,
         fields,
         deliverables,
         customDeliverables: [],
@@ -1381,9 +1407,9 @@ Power BI (Semana 4):
     function loadState() {
       const def = createDefaultState();
       try {
-        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
-        if (rawV2) {
-          const p = JSON.parse(rawV2);
+        const rawV3 = localStorage.getItem(STORAGE_KEY_V3);
+        if (rawV3) {
+          const p = JSON.parse(rawV3);
           const mergedNb = createDefaultNotebooks();
           if (p.notebooks) {
             ['w1', 'w2', 'w3', 'w4'].forEach(w => {
@@ -1401,6 +1427,7 @@ Power BI (Semana 4):
             ...p,
             checks: { ...def.checks, ...(p.checks || {}) },
             rigor: { ...def.rigor, ...(p.rigor || {}) },
+            repro: { ...def.repro, ...(p.repro || {}) },
             fields: Object.fromEntries(FIELDS_META.map(f => [f.id, { ...def.fields[f.id], ...((p.fields && p.fields[f.id]) || {}) }])),
             deliverables: Object.fromEntries(DELIVERABLES_META.map(d => [d.id, { ...def.deliverables[d.id], ...((p.deliverables && p.deliverables[d.id]) || {}) }])),
             customTasks: Array.isArray(p.customTasks) ? p.customTasks : [],
@@ -1409,28 +1436,28 @@ Power BI (Semana 4):
             notebooks: mergedNb
           };
         }
-        // Migrate v1 state if user already tracked progress previously
+        const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+        if (rawV2) {
+          const p2 = JSON.parse(rawV2);
+          return {
+            ...def,
+            lang: p2.lang || def.lang,
+            theme: p2.theme || def.theme,
+            activeTab: p2.activeTab || def.activeTab,
+            activeNoteWeek: p2.activeNoteWeek || def.activeNoteWeek,
+            rigor: { ...def.rigor, ...(p2.rigor || {}) },
+            fields: Object.fromEntries(FIELDS_META.map(f => [f.id, { ...def.fields[f.id], ...((p2.fields && p2.fields[f.id]) || {}) }])),
+            logs: Array.isArray(p2.logs) ? p2.logs : [],
+            customTasks: Array.isArray(p2.customTasks) ? p2.customTasks : [],
+            customDeliverables: Array.isArray(p2.customDeliverables) ? p2.customDeliverables : []
+          };
+        }
         const rawV1 = localStorage.getItem(STORAGE_KEY_V1);
         if (rawV1) {
           const p1 = JSON.parse(rawV1);
-          if (Array.isArray(p1.sections)) {
-            p1.sections.forEach(s => (s.items || []).forEach(it => { if (it.id in def.checks) def.checks[it.id] = Boolean(it.done); }));
-          }
           if (Array.isArray(p1.rigor)) p1.rigor.forEach(r => { if (r.id in def.rigor) def.rigor[r.id] = Boolean(r.done); });
           if (Array.isArray(p1.fields)) p1.fields.forEach(f => { if (f.id in def.fields) def.fields[f.id] = { verified: Boolean(f.verified), note: f.note || '' }; });
-          if (Array.isArray(p1.deliverables)) p1.deliverables.forEach(d => { if (d.id in def.deliverables) def.deliverables[d.id] = { done: Boolean(d.done), path: d.path || '' }; });
-          if (p1.notebooks) {
-            ['w1', 'w2', 'w3', 'w4'].forEach(w => {
-              if (p1.notebooks[w]) {
-                Object.assign(def.notebooks[w].tech, p1.notebooks[w].tech || {});
-                if (p1.notebooks[w].days) for (let i = 1; i <= 7; i++) Object.assign(def.notebooks[w].days['d' + i], p1.notebooks[w].days['d' + i] || {});
-                Object.assign(def.notebooks[w].retro, p1.notebooks[w].retro || {});
-              }
-            });
-          }
           def.theme = p1.theme || def.theme;
-          def.activeTab = p1.activeTab || def.activeTab;
-          def.activeNoteWeek = p1.activeNoteWeek || def.activeNoteWeek;
         }
       } catch (e) {}
       return def;
@@ -1452,7 +1479,7 @@ Power BI (Semana 4):
     function saveState() {
       const now = new Date();
       state.lastSavedAt = now.toTimeString().slice(0, 5);
-      try { localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(state)); } catch (e) {}
       updateSaveBadge();
     }
 
@@ -1555,6 +1582,7 @@ Power BI (Semana 4):
       const actPct = actTotal ? Math.round((actDone / actTotal) * 100) : 0;
 
       const fieldsDone = FIELDS_META.filter(f => state.fields[f.id].verified).length;
+      const reproDone = REPRO_META.filter(r => state.repro[r.id]).length;
       const delTotal = DELIVERABLES_META.length + state.customDeliverables.length;
       const delDone = DELIVERABLES_META.filter(d => state.deliverables[d.id].done).length + state.customDeliverables.filter(d => d.done).length;
       const daysFilled = countFilledDays();
@@ -1588,14 +1616,30 @@ Power BI (Semana 4):
           <div class="bar-bg sm"><div class="bar-fill success" style="width:${actPct}%"></div></div>
         </div>
         <div class="card">
-          <p class="muted">${escapeHtml(tr.kpis.fieldsAudited)}</p>
-          <p class="kpi-value mono">${fieldsDone} / ${FIELDS_META.length} ${escapeHtml(tr.kpis.fieldsWord)}</p>
-          <p class="muted">${escapeHtml(tr.kpis.fieldsSub)}</p>
+          <p class="muted">${escapeHtml(tr.kpis.reproTitle)}</p>
+          <p class="kpi-value mono">${reproDone} / ${REPRO_META.length} ${escapeHtml(tr.reproWord)}</p>
+          <p class="muted">${escapeHtml(tr.kpis.fieldsAudited)}: ${fieldsDone}/${FIELDS_META.length}</p>
         </div>
         <div class="card">
           <p class="muted">${escapeHtml(tr.kpis.deliverables)}</p>
           <p class="kpi-value mono">${delDone} / ${delTotal} ${escapeHtml(tr.kpis.readyWord)}</p>
           <p class="muted">${escapeHtml(tr.kpis.logsSummary(daysFilled, state.logs.length))}</p>
+        </div>
+      `;
+
+      document.getElementById('archCard').innerHTML = `
+        <div class="sec-head" style="border-bottom:none; margin-bottom:0; padding-bottom:0;">
+          <h2>${escapeHtml(tr.archTitle)}</h2>
+          <span class="muted">${escapeHtml(tr.archHint)}</span>
+        </div>
+        <div class="arch-flow">
+          ${tr.archLayers.map(layer => `
+            <div class="arch-node ${layer.final ? 'final' : ''}">
+              <div style="font-size:18px;">${layer.icon}</div>
+              <h3 style="font-size:13px;">${escapeHtml(layer.title)}</h3>
+              <p class="muted" style="font-size:12px;">${escapeHtml(layer.desc)}</p>
+            </div>
+          `).join('')}
         </div>
       `;
 
@@ -1629,9 +1673,9 @@ Power BI (Semana 4):
           targetTab: 'method',
           filter: null,
           name: tr.auditCardTitle,
-          sub: tr.auditCardSub(fieldsDone, FIELDS_META.length, rigorDone, RIGOR_META.length),
-          done: fieldsDone + rigorDone,
-          total: FIELDS_META.length + RIGOR_META.length
+          sub: tr.auditCardSub(fieldsDone, FIELDS_META.length, rigorDone, RIGOR_META.length, reproDone, REPRO_META.length),
+          done: fieldsDone + rigorDone + reproDone,
+          total: FIELDS_META.length + RIGOR_META.length + REPRO_META.length
         }
       ];
 
@@ -1856,6 +1900,36 @@ Power BI (Semana 4):
         });
       });
 
+      const reproDone = REPRO_META.filter(r => state.repro[r.id]).length;
+      document.getElementById('reproTitle').textContent = tr.reproSectionTitle;
+      document.getElementById('reproHint').textContent = tr.reproSectionHint;
+      document.getElementById('reproBadge').textContent = `${reproDone}/${REPRO_META.length} ${tr.reproWord}`;
+
+      const reproEl = document.getElementById('reproList');
+      reproEl.innerHTML = REPRO_META.map(r => {
+        const done = Boolean(state.repro[r.id]);
+        const title = state.lang === 'en' ? r.enTitle : r.ptTitle;
+        const desc = state.lang === 'en' ? r.enDesc : r.ptDesc;
+        return `
+          <label class="subcard" style="cursor:pointer; flex-direction:row; align-items:flex-start; justify-content:flex-start; gap:10px;">
+            <input type="checkbox" data-repro="${r.id}" ${done ? 'checked' : ''} style="margin-top:2px; width:16px; height:16px; accent-color:var(--primary); cursor:pointer; flex-shrink:0;" />
+            <div>
+              <p class="${done ? 'done-text' : ''}" style="margin:0 0 2px; font-weight:600; font-size:13px;">${escapeHtml(title)}</p>
+              <p class="muted" style="font-size:12px;">${escapeHtml(desc)}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      reproEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+        cb.addEventListener('change', e => {
+          state.repro[e.target.dataset.repro] = e.target.checked;
+          saveState();
+          renderMethod();
+          renderOverview();
+        });
+      });
+
       document.getElementById('antiExtrapCard').innerHTML = `
         <div class="callout">
           <p class="callout-title">${escapeHtml(tr.antiExtrapTitle)}</p>
@@ -2041,7 +2115,7 @@ Power BI (Semana 4):
               <div class="grid-2">
                 <div>
                   <label class="field-lbl">${escapeHtml(tr.dayDateLbl)}</label>
-                  <input type="text" data-day="${dKey}" data-prop="date" value="${escapeHtml(d.date)}" placeholder="07/12" />
+                  <input type="text" data-day="${dKey}" data-prop="date" value="${escapeHtml(d.date)}" placeholder="08/12" />
                 </div>
                 <div>
                   <label class="field-lbl">${escapeHtml(tr.daySourceLbl)}</label>
@@ -2160,6 +2234,13 @@ Power BI (Semana 4):
         });
       }
 
+      if (w === 'w4') {
+        lines.push('', '## Reproducibility Artifacts');
+        REPRO_META.forEach(r => {
+          lines.push(`- [${state.repro[r.id] ? 'x' : ' '}] ${state.lang === 'en' ? r.enTitle : r.ptTitle}`);
+        });
+      }
+
       lines.push('', '## Daily Log');
       for (let i = 1; i <= 7; i++) {
         const d = nb.days['d' + i];
@@ -2172,7 +2253,7 @@ Power BI (Semana 4):
 
     function buildFullMarkdownReport() {
       const parts = [
-        '# Health Data Science Project — Progress Report (SIH/SUS)',
+        '# Health Data Engineering & Epidemiology Project — Progress Report (SIH/SUS)',
         `Generated: ${new Date().toISOString()}`,
         ''
       ];
@@ -2296,7 +2377,6 @@ Power BI (Semana 4):
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    // Global Event Wiring
     document.querySelectorAll('#tabsNav .tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
@@ -2334,7 +2414,7 @@ Power BI (Semana 4):
         try {
           const parsed = JSON.parse(String(reader.result));
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
-          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(parsed));
+          localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(parsed));
           state = loadState();
           saveState();
           renderAll();

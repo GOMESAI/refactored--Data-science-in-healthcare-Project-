@@ -1,0 +1,66 @@
+# Project Configuration — Health Data Science (SIH/SUS)
+# Status: Planning / Pre-extraction (values marked "TBD_IN_PILOT" must be confirmed in DATASUS docs)
+
+project:
+  name: "Pediatric & Adolescent Mental Health Hospitalizations (SIH/SUS)"
+  territory: "Montes Claros (MG), Brazil"
+  care_scope: "hospital_admissions_only"
+  status: "planning_pre_extraction"
+
+scope:
+  municipality_column_primary: "MUNIC_RES"
+  municipality_column_supplementary: "MUNIC_MOV"
+  municipality_ibge_code: "TBD_IN_PILOT"  # Verify 6-digit vs 7-digit IBGE pattern in DATASUS
+  age_min: 0
+  age_max: 17
+  period_start_year: 2015
+  period_end_year: 2025
+  verify_2025_monthly_coverage: true
+
+age_strata:
+  - label: "< 1 year"
+    label_pt: "Menores de 1 ano"
+    min_years_inclusive: 0
+    max_years_exclusive: 1
+  - label: "1 to 4 years"
+    label_pt: "1 a 4 anos"
+    min_years_inclusive: 1
+    max_years_inclusive: 4
+  - label: "5 to 9 years"
+    label_pt: "5 a 9 anos"
+    min_years_inclusive: 5
+    max_years_inclusive: 9
+  - label: "10 to 14 years"
+    label_pt: "10 a 14 anos"
+    min_years_inclusive: 10
+    max_years_inclusive: 14
+  - label: "15 to 17 years"
+    label_pt: "15 a 17 anos"
+    min_years_inclusive: 15
+    max_years_inclusive: 17
+
+expected_sih_fields:
+  - "MUNIC_RES"
+  - "MUNIC_MOV"
+  - "DIAG_PRINC"
+  - "SEXO"
+  - "IDADE"
+  - "DT_INTER"
+  - "DT_SAIDA"
+  - "DIAS_PERM"
+  - "VAL_TOT"
+  - "IDENT"
+
+icd10_target_groups:
+  mental_behavioral_disorders:
+    description: "Mental and behavioral disorders (verify exact Chapter V codes in DATASUS/WHO)"
+    prefixes: ["TBD_IN_PILOT"]
+  mood_disorders:
+    description: "Mood [affective] disorders (verify exact F30-F39 codes)"
+    prefixes: ["TBD_IN_PILOT"]
+  depressive_episodes:
+    description: "Depressive episodes (verify exact F32-F33 codes)"
+    prefixes: ["TBD_IN_PILOT"]
+  intentional_self_harm:
+    description: "Intentional self-harm (verify exact X60-X84 codes; never equate automatically to suicide attempts)"
+    prefixes: ["TBD_IN_PILOT"]

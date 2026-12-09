@@ -1,12 +1,12 @@
-# Anotações — Semana 03 (Análise Epidemiológica)
+# Anotações — Semana 03 / Etapa 2 (Modelagem de Dados & Análise Epidemiológica em SQL)
 
-> **Como usar este caderno:** Este caderno acompanha a **Semana 3** conforme [cronograma.md](../cronograma.md) e o visualizador [PAINEL_ESTUDOS.html](../PAINEL_ESTUDOS.html). Toda leitura quantitativa deve respeitar os limites do SIH/SUS (contagem de AIHs/internações, nunca inferência automática de pacientes únicos).
+> **Como usar este caderno:** Este caderno acompanha a **Semana 3 — Etapa 2 (Modelagem de Dados & SQL)** conforme [cronograma.md](../cronograma.md), usando [sql/schema.sql](../sql/schema.sql) e [sql/epidemiological_queries.sql](../sql/epidemiological_queries.sql). Toda leitura quantitativa deve respeitar os limites do SIH/SUS (contagem de AIHs/internações, nunca pacientes únicos).
 
 ---
 
 ## Metadados da Semana
 
-- **Semana:** 03 — Análise epidemiológica descritiva e crítica
+- **Semana / Etapa:** 03 — Etapa 2: Modelagem Relacional, Consultas SQL e Análise Epidemiológica
 - **Período de estudo:** ____/____/______ a ____/____/______
 - **Projeto:** Internações hospitalares por transtornos mentais e comportamentais em crianças e adolescentes (0–17 anos) residentes em Montes Claros (MG) — SIH/SUS (2015–2025)
 
@@ -14,35 +14,33 @@
 
 ## Checklist de Marcos da Semana 3
 
-- [ ] Analisar a frequência das internações por ano (observando eventuais quebras ou cobertura parcial em 2025)
-- [ ] Comparar os registros por sexo e por faixa etária (nos 5 estratos definidos)
-- [ ] Identificar os diagnósticos mais frequentes dentro dos grupos selecionados
-- [ ] Avaliar a evolução temporal dos registros ao longo do período disponível
-- [ ] Analisar dias de permanência (`DIAS_PERM`) e valores registrados (`VAL_TOT`), quando disponíveis e consistentes
-- [ ] Investigar registros de continuidade de AIH via `IDENT`, sem confundi-los automaticamente com novas internações
+- [ ] Estruturar e documentar o modelo relacional em `sql/schema.sql` (fato + dimensões)
+- [ ] Carregar a base limpa de `data/processed/` para o banco SQL e validar chaves/relacionamentos
+- [ ] Executar consultas em `sql/epidemiological_queries.sql`: frequência anual (observando 2025)
+- [ ] Comparar registros por sexo e pelas 5 faixas etárias via SQL
+- [ ] Identificar diagnósticos (`DIAG_PRINC`) mais frequentes e analisar `DIAS_PERM` / `VAL_TOT` (se consistentes)
+- [ ] Investigar continuidade de AIH via `IDENT` sem confundir continuações com novas internações
+- [ ] Consolidar sínteses e ressalvas metodológicas neste caderno
 
 ---
 
-## Registro Técnico da Análise
+## Registro Técnico da Modelagem e Consultas SQL
 
-### 1. Frequência Anual e Cobertura Temporal
-- **Período efetivamente analisado (após checagem de 2025):** 
-- **Comportamento da série anual (tendências, picos ou quedas observadas):** 
-- **Observações sobre eventual cobertura parcial de 2025:** 
+### 1. Modelagem de Dados (`sql/schema.sql`)
+- **Banco / SGBD utilizado (ex.: SQLite, DuckDB, PostgreSQL):** 
+- **Tabelas fato e dimensão implementadas:** 
+- **Integridade referencial e restrições (`CHECK`) verificadas:** 
 
-### 2. Perfil Demográfico e Diagnósticos
-- **Distribuição por sexo:** 
-- **Distribuição nas 5 faixas etárias (`<1`, `1–4`, `5–9`, `10–14`, `15–17`):** 
-- **Diagnósticos mais frequentes (`DIAG_PRINC`):** 
-- **Notas de cautela sobre episódios depressivos e lesões autoprovocadas (sem presumir tentativa de suicídio):** 
+### 2. Resultados das Consultas SQL (`sql/epidemiological_queries.sql`)
+- **Série anual e status de cobertura de 2025:** 
+- **Perfil por sexo e 5 faixas etárias (`<1`, `1–4`, `5–9`, `10–14`, `15–17`):** 
+- **Diagnósticos mais frequentes (`DIAG_PRINC`) e grupos CID-10:** 
+- **Análise de `DIAS_PERM` e `VAL_TOT` (disponibilidade e consistência):** 
 
-### 3. Permanência, Valores e Continuidade de AIH (`IDENT`)
-- **Análise de `DIAS_PERM` (disponibilidade, consistência, média/mediana/amplitude):** 
-- **Análise de `VAL_TOT` (disponibilidade, consistência, cuidados na interpretação):** 
-- **Investigação do campo `IDENT`:**
-  - Distribuição dos códigos encontrados de `IDENT`: 
-  - Diferença entre total de AIHs/registros e internações iniciais/normais: 
-  - Decisão metodológica sobre como apresentar essa distinção no dashboard e no relatório: 
+### 3. Investigação do Campo `IDENT`
+- **Distribuição dos códigos encontrados de `IDENT`:** 
+- **Diferença entre total de AIHs/registros e internações iniciais/normais:** 
+- **Notas de cautela para o Power BI e relatório (lesões autoprovocadas ≠ tentativa de suicídio):** 
 
 ---
 
@@ -94,9 +92,9 @@
 
 ## Revisão e Retrospectiva Semanal
 
-- **Quais achados descritivos já estão consolidados e validados?**
+- **O que foi validado com segurança nesta semana?**
   - 
-- **Quais pontos exigem atenção redobrada ao montar o Power BI e o relatório na Semana 4?**
+- **Pontos de atenção para o Power BI e Relatório na Semana 4:**
   - 
-- **Arquivos/evidências gerados na semana (ex.: tabelas dinâmicas e sínteses numéricas):**
+- **Arquivos/evidências gerados na semana:**
   - 
