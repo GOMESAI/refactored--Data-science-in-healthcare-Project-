@@ -552,6 +552,7 @@
       <button data-tab="method" class="tab-btn"></button>
       <button data-tab="notes" class="tab-btn"></button>
       <button data-tab="deliverables" class="tab-btn"></button>
+      <button data-tab="harness" class="tab-btn"></button>
     </nav>
 
     <!-- TAB: OVERVIEW -->
@@ -683,6 +684,9 @@
       <div class="grid-2" id="sourcesAndCheatsheet"></div>
     </section>
 
+    <!-- TAB: HARNESS INTERACTIVE DEMO (SANDBOX) -->
+    <section id="tab-harness" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;"></section>
+
   </div>
 
   <div id="pinModalOverlay" class="pin-modal-backdrop hidden">
@@ -724,7 +728,8 @@
           checklist: '✅ Checklist (4 Weeks)',
           method: '🔬 Rigor, Reproducibility & Fields',
           notes: '📝 Notebook & Logs',
-          deliverables: '📦 Deliverables & Sources'
+          deliverables: '📦 Deliverables & Sources',
+          harness: '⚙️ Harness (Demo)'
         },
         introHero: {
           badge: 'REPRODUCIBLE DATA ARCHITECTURE · PLANNING PHASE',
@@ -1010,7 +1015,8 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           checklist: '✅ Checklist (4 Semanas)',
           method: '🔬 Rigor, Reprodutibilidade & Campos',
           notes: '📝 Caderno & Registros',
-          deliverables: '📦 Entregáveis & Fontes'
+          deliverables: '📦 Entregáveis & Fontes',
+          harness: '⚙️ Harness (Demo)'
         },
         introHero: {
           badge: 'ARQUITETURA REPRODUZÍVEL DE DADOS · PLANEJAMENTO',
@@ -1639,6 +1645,11 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
     let state = loadState();
     let resetConfirmTimer = null;
+    let harnessDemoStep = 0;
+    let harnessDemoRunning = false;
+    let harnessDemoTimer = null;
+    let harnessDemoMode = 'mode2';
+    let harnessMode3Message = '';
 
     function t() { return I18N[state.lang] || I18N.en; }
 
@@ -2608,6 +2619,301 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       `;
     }
 
+    const DEFAULT_HARNESS_SNAPSHOT = {
+      execution_id: 'exec-20261209T235811Z-5fed10',
+      competency: '2024-01',
+      uf: 'MG',
+      source_file: 'data/raw/sihsus/RDMG2401.dbc',
+      size_bytes: 9548183,
+      sha256: 'aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c',
+      validation_status: 'PASSED',
+      pilot_approved: true,
+      mode3_locked: true,
+      records_read: 122143,
+      after_munic_res: 2803,
+      records_processed: 407,
+      rejected_rows: 121736,
+      age_strata: [
+        { labelEn: '< 1 year', labelPt: 'Menores de 1 ano', count: 153 },
+        { labelEn: '1 to 4 years', labelPt: '1 a 4 anos', count: 69 },
+        { labelEn: '5 to 9 years', labelPt: '5 a 9 anos', count: 96 },
+        { labelEn: '10 to 14 years', labelPt: '10 a 14 anos', count: 44 },
+        { labelEn: '15 to 17 years', labelPt: '15 a 17 anos', count: 45 }
+      ],
+      icd10_groups: [
+        { labelEn: 'Depressive episodes (F32–F33)', labelPt: 'Episódios depressivos (F32–F33)', count: 7 },
+        { labelEn: 'Mental & behavioral disorders (other F00–F99)', labelPt: 'Transtornos mentais (outros F00–F99)', count: 3 },
+        { labelEn: 'Intentional self-harm (X60–X84 in DIAG_PRINC)', labelPt: 'Lesões autoprovocadas (X60–X84 em DIAG_PRINC)', count: 0 },
+        { labelEn: 'Other pediatric hospitalizations (0–17)', labelPt: 'Demais internações pediátricas (0–17)', count: 397 }
+      ],
+      noteEn: 'Pilot RDMG2401.dbc approved after human literary review (project developer). Mode 3 stays locked until full-extraction phase authorization.',
+      notePt: 'Piloto RDMG2401.dbc homologado após revisão literária humana (desenvolvedor do projeto). Modo 3 permanece bloqueado até autorização da etapa completa.'
+    };
+
+    function cloneDefaultHarnessSnapshot() {
+      return JSON.parse(JSON.stringify(DEFAULT_HARNESS_SNAPSHOT));
+    }
+
+    function renderHarness() {
+      const container = document.getElementById('tab-harness');
+      if (!container) return;
+      const isEn = state.lang === 'en';
+      const snap = state.harnessSnapshot || cloneDefaultHarnessSnapshot();
+
+      const steps = [
+        isEn
+          ? `[1/6] Checking official DATASUS FTP (${snap.uf} · ${snap.competency} -> ${snap.source_file.split('/').pop()})`
+          : `[1/6] Verificando fonte oficial DATASUS FTP (${snap.uf} · ${snap.competency} -> ${snap.source_file.split('/').pop()})`,
+        isEn
+          ? `[2/6] Integrity & SHA-256 verified (${snap.size_bytes.toLocaleString()} bytes) + ASCII-safe pyreaddbc decompression`
+          : `[2/6] Integridade SHA-256 verificada (${snap.size_bytes.toLocaleString()} bytes) + descompressão isolada pyreaddbc`,
+        isEn
+          ? `[3/6] Geographic filter MUNIC_RES="314330": ${snap.records_read.toLocaleString()} -> ${snap.after_munic_res.toLocaleString()} AIH records`
+          : `[3/6] Filtro territorial MUNIC_RES="314330": ${snap.records_read.toLocaleString()} -> ${snap.after_munic_res.toLocaleString()} AIHs`,
+        isEn
+          ? `[4/6] COD_IDADE normalization ('2'=days, '3'=months, '4'=years, '5'=100+) -> ${snap.records_processed.toLocaleString()} validated AIHs (0–17 yrs)`
+          : `[4/6] Normalização COD_IDADE ('2'=dias, '3'=meses, '4'=anos, '5'=100+) -> ${snap.records_processed.toLocaleString()} AIHs validadas (0–17 anos)`,
+        isEn
+          ? `[5/6] ICD-10 grouping & IDENT continuity audit (${snap.rejected_rows.toLocaleString()} rejected rows logged traceably)`
+          : `[5/6] Agrupamento CID-10 & auditoria IDENT (${snap.rejected_rows.toLocaleString()} rejeitados rastreáveis em CSV)`,
+        isEn
+          ? `[6/6] Execution ${snap.execution_id} finished: status=${snap.validation_status} · outputs saved & report updated`
+          : `[6/6] Execução ${snap.execution_id} concluída: status=${snap.validation_status} · saídas e relatório atualizados`
+      ];
+
+      const modeDesc = {
+        mode1: isEn
+          ? 'Validates a local official .dbc file, computes SHA-256 to prevent duplicates, copies into data/raw/sihsus/ preserving original, and runs ETL + validation.'
+          : 'Valida um arquivo .dbc oficial local, calcula SHA-256 contra duplicidade, copia para data/raw/sihsus/ preservando o original e executa ETL + validação.',
+        mode2: isEn
+          ? 'Checks remote availability on ftp.datasus.gov.br for ONE selected UF + competency, verifies byte size, logs origin URL, and executes the pilot pipeline.'
+          : 'Verifica disponibilidade em ftp.datasus.gov.br para UMA única UF + competência, valida tamanho em bytes, registra URL de origem e executa o pipeline piloto.',
+        mode3: isEn
+          ? 'Batch orchestration for the full 2015–2025 period. Remains LOCKED by safety guardrail until pilot approval and explicit authorization.'
+          : 'Orquestração em lote da série 2015–2025. Permanece BLOQUEADA por trava de segurança até homologação do piloto e autorização explícita.'
+      };
+
+      const maxStratum = Math.max(1, ...snap.age_strata.map(s => s.count));
+      const stepPct = Math.round((harnessDemoStep / steps.length) * 100);
+      const showResults = harnessDemoStep >= steps.length;
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="callout info" style="padding:14px 16px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
+              <div style="flex:1; min-width:260px;">
+                <p class="callout-title">${isEn ? 'SANDBOX / INTERACTIVE DEMO · HEALTH DATA ACQUISITION MANAGER' : 'MODO DEMONSTRAÇÃO INTERATIVA (SANDBOX) · HEALTH DATA ACQUISITION MANAGER'}</p>
+                <h2 style="margin-bottom:6px;">${isEn ? 'Interactive Extraction Harness Experience for Evaluators & Managers' : 'Experiência Interativa do Harness para Avaliadores e Gestores'}</h2>
+                <p class="muted" style="color:var(--text);">
+                  ${isEn
+                    ? 'Static browsers (GitHub Pages) do not run Python or DATASUS FTP directly. This sandbox safely replays the verified Python execution workflow using the real audited pilot snapshot and allows updating the snapshot from <code>logs/execution_history.jsonl</code> when full series are ready.'
+                    : 'Navegadores estáticos (GitHub Pages) não executam Python nem FTP do DATASUS diretamente. Este sandbox reproduz de forma fiel e segura o fluxo Python real com o snapshot auditado do piloto e permite atualizar os números importando <code>logs/execution_history.jsonl</code> quando tudo estiver pronto.'}
+                </p>
+              </div>
+              <div class="btn-row">
+                <button id="harnessUpdateBtn" type="button">${isEn ? '📂 Update from Real Log (.jsonl/.json)' : '📂 Atualizar via Log Real (.jsonl/.json)'}</button>
+                <input id="harnessSnapshotInput" type="file" accept=".json,.jsonl,application/json" class="hidden" />
+                <button id="harnessRestoreDefaultBtn" type="button">${isEn ? '↺ Restore Audited Pilot' : '↺ Restaurar Piloto Auditado'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>${isEn ? '1. Select Extraction Mode & Trigger Automation' : '1. Selecionar Modo de Extração & Disparar Automação'}</h2>
+              <p class="muted">${escapeHtml(isEn ? snap.noteEn : snap.notePt)}</p>
+            </div>
+            <span class="badge ${snap.mode3_locked ? 'badge-warning' : 'badge-success'} mono">
+              MODE 3: ${snap.mode3_locked ? (isEn ? 'LOCKED' : 'BLOQUEADO') : (isEn ? 'UNLOCKED' : 'LIBERADO')}
+            </span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom:12px;">
+            <button type="button" class="filter-btn ${harnessDemoMode === 'mode1' ? 'active' : ''}" data-hmode="mode1">${isEn ? 'Mode 1 · Manual Import' : 'Modo 1 · Importação Manual'}</button>
+            <button type="button" class="filter-btn ${harnessDemoMode === 'mode2' ? 'active' : ''}" data-hmode="mode2">${isEn ? 'Mode 2 · Controlled Pilot' : 'Modo 2 · Piloto Controlado'}</button>
+            <button type="button" class="filter-btn ${harnessDemoMode === 'mode3' ? 'active' : ''}" data-hmode="mode3">${isEn ? 'Mode 3 · Full 2015–2025 (Locked)' : 'Modo 3 · Completa 2015–2025 (Bloqueado)'}</button>
+          </div>
+
+          <div class="subcard" style="margin-bottom:14px;">
+            <p class="muted" style="color:var(--text); margin:0;">${escapeHtml(modeDesc[harnessDemoMode])}</p>
+            <div class="btn-row" style="margin-top:10px;">
+              ${harnessDemoMode === 'mode3' && snap.mode3_locked
+                ? `<button id="harnessRunBtn" type="button" style="border-color:var(--warning); color:var(--warning);">${isEn ? '🔒 Test Mode 3 Safety Lock' : '🔒 Testar Trava de Segurança do Modo 3'}</button>`
+                : `<button id="harnessRunBtn" type="button" class="btn-primary">${harnessDemoRunning ? (isEn ? '⏳ Running Pipeline...' : '⏳ Executando Pipeline...') : (isEn ? '▶ Run Pilot Extraction (Demo)' : '▶ Executar Extração (Demo)')}</button>`
+              }
+              <button id="harnessResetDemoBtn" type="button">${isEn ? '↺ Restart Demo' : '↺ Reiniciar Painel Demo'}</button>
+              <span class="badge badge-muted mono">${escapeHtml(snap.uf)} · ${escapeHtml(snap.competency)} · ${escapeHtml(snap.source_file)}</span>
+            </div>
+          </div>
+
+          <div class="progress-head">
+            <span>${isEn ? 'Simulated Pipeline Progress' : 'Progresso Simulado do Pipeline'}</span>
+            <span class="mono" style="color:var(--primary); font-weight:700;">${stepPct}%</span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill ${showResults ? 'success' : ''}" style="width:${stepPct}%"></div></div>
+
+          <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+            ${steps.map((txt, i) => {
+              const done = i < harnessDemoStep;
+              const current = harnessDemoRunning && i === harnessDemoStep;
+              return `
+                <div class="subcard" style="flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px; opacity:${done || current ? '1' : '0.45'};">
+                  <span class="mono" style="font-size:12px;">${escapeHtml(txt)}</span>
+                  <span class="badge ${done ? 'badge-success' : current ? 'badge-warning' : 'badge-muted'}">
+                    ${done ? 'PASS' : current ? 'RUNNING' : 'IDLE'}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${harnessMode3Message ? `<div class="callout" style="margin-top:12px;"><p class="callout-title">PermissionError (Safety Guardrail Active)</p><p class="mono" style="margin:0; font-size:12px;">${escapeHtml(harnessMode3Message)}</p></div>` : ''}
+        </div>
+
+        ${showResults ? `
+          <div class="grid-4">
+            <div class="card"><p class="muted">${isEn ? 'Raw Records Read' : 'AIHs Brutas Lidas'}</p><p class="kpi-value mono">${snap.records_read.toLocaleString()}</p><p class="muted">MG (${escapeHtml(snap.competency)})</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Residents 314330' : 'Residentes 314330'}</p><p class="kpi-value mono">${snap.after_munic_res.toLocaleString()}</p><p class="muted">MUNIC_RES = 314330</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Validated (0–17 yrs)' : 'Validadas (0–17 anos)'}</p><p class="kpi-value mono" style="color:var(--success);">${snap.records_processed.toLocaleString()}</p><p class="muted">Status: ${escapeHtml(snap.validation_status)}</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Traceable Rejected' : 'Rejeitados Rastreáveis'}</p><p class="kpi-value mono">${snap.rejected_rows.toLocaleString()}</p><p class="muted">*_rejected.csv</p></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>${isEn ? 'Validated Age Strata (COD_IDADE normalized)' : 'Faixas Etárias Validadas (COD_IDADE normalizado)'}</h3>
+              <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+                ${snap.age_strata.map(s => `
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+                      <span>${escapeHtml(isEn ? s.labelEn : s.labelPt)}</span>
+                      <span class="mono"><strong>${s.count}</strong> AIHs</span>
+                    </div>
+                    <div class="bar-bg sm"><div class="bar-fill" style="width:${Math.round((s.count / maxStratum) * 100)}%"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="card">
+              <h3>${isEn ? 'Target ICD-10 Groups (DIAG_PRINC · 0–17 AIHs)' : 'Grupos CID-10 Alvo (DIAG_PRINC · AIHs 0–17)'}</h3>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                ${snap.icd10_groups.map(g => `
+                  <div class="subcard" style="flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px;">
+                    <span>${escapeHtml(isEn ? g.labelEn : g.labelPt)}</span>
+                    <span class="badge ${g.count > 0 ? 'badge-primary' : 'badge-muted'} mono">${g.count}</span>
+                  </div>
+                `).join('')}
+              </div>
+              <p class="muted" style="margin-top:10px;">${isEn ? 'Reminder: counts represent AIH hospitalization records, not unique patients.' : 'Lembrete metodológico: contagens representam registros de AIH, nunca pacientes únicos.'}</p>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="card">
+          <h3>${isEn ? '2. Native Python Execution Commands (Local Real Harness)' : '2. Comandos Nativos em Python (Harness Real Local)'}</h3>
+          <pre class="mono" style="margin-top:8px;"># Graphical interface (Streamlit)
+python -m streamlit run acquisition/app.py
+
+# Terminal CLI execution (same shared acquisition/services engine)
+python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
+python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD</pre>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-hmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          harnessDemoMode = btn.dataset.hmode;
+          harnessMode3Message = '';
+          renderHarness();
+        });
+      });
+
+      const runBtn = document.getElementById('harnessRunBtn');
+      if (runBtn) {
+        runBtn.addEventListener('click', () => {
+          if (harnessDemoMode === 'mode3' && snap.mode3_locked) {
+            harnessMode3Message = '[LOCKED] MODE 3 (FULL_EXTRACTION) is DISABLED until pilot validation & explicit user authorization.';
+            renderHarness();
+            return;
+          }
+          if (harnessDemoRunning) return;
+          clearInterval(harnessDemoTimer);
+          harnessDemoStep = 0;
+          harnessDemoRunning = true;
+          harnessMode3Message = '';
+          renderHarness();
+          harnessDemoTimer = setInterval(() => {
+            harnessDemoStep++;
+            if (harnessDemoStep >= steps.length) {
+              harnessDemoRunning = false;
+              clearInterval(harnessDemoTimer);
+            }
+            renderHarness();
+          }, 360);
+        });
+      }
+
+      const rstBtn = document.getElementById('harnessResetDemoBtn');
+      if (rstBtn) {
+        rstBtn.addEventListener('click', () => {
+          clearInterval(harnessDemoTimer);
+          harnessDemoRunning = false;
+          harnessDemoStep = 0;
+          harnessMode3Message = '';
+          renderHarness();
+        });
+      }
+
+      const updBtn = document.getElementById('harnessUpdateBtn');
+      const snapInput = document.getElementById('harnessSnapshotInput');
+      if (updBtn && snapInput) {
+        updBtn.addEventListener('click', () => snapInput.click());
+        snapInput.addEventListener('change', e => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const rawText = String(reader.result || '').trim();
+              const lines = rawText.split(/\r?\n/).filter(Boolean);
+              const parsed = lines.length > 1 ? JSON.parse(lines[lines.length - 1]) : JSON.parse(rawText);
+              const exec = parsed.execution || parsed;
+              if (!exec || typeof exec !== 'object') throw new Error('Invalid');
+              const base = state.harnessSnapshot || cloneDefaultHarnessSnapshot();
+              state.harnessSnapshot = {
+                ...base,
+                execution_id: exec.execution_id || base.execution_id,
+                competency: exec.competency || base.competency,
+                source_file: exec.source_file || base.source_file,
+                validation_status: exec.validation_status || base.validation_status,
+                records_read: Number(exec.records_read ?? base.records_read),
+                records_processed: Number(exec.records_processed ?? base.records_processed),
+                after_munic_res: Number((parsed.audit && parsed.audit.after_munic_res_filter) ?? exec.after_munic_res ?? base.after_munic_res),
+                rejected_rows: Number((parsed.audit && parsed.audit.rejected_rows) ?? exec.rejected_rows ?? Math.max(0, Number(exec.records_read ?? base.records_read) - Number(exec.records_processed ?? base.records_processed)))
+              };
+              saveState();
+              harnessDemoStep = steps.length;
+              renderHarness();
+            } catch (err) {
+              alert(isEn ? 'Could not parse JSON/JSONL snapshot.' : 'Não foi possível ler o arquivo JSON/JSONL.');
+            }
+          };
+          reader.readAsText(f);
+          e.target.value = '';
+        });
+      }
+
+      const restoreBtn = document.getElementById('harnessRestoreDefaultBtn');
+      if (restoreBtn) {
+        restoreBtn.addEventListener('click', () => {
+          state.harnessSnapshot = cloneDefaultHarnessSnapshot();
+          saveState();
+          harnessDemoStep = steps.length;
+          renderHarness();
+        });
+      }
+    }
+
     function renderAll() {
       applyThemeAndLangMeta();
       renderOverview();
@@ -2616,6 +2922,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       renderMethod();
       renderNotebook();
       renderDeliverables();
+      renderHarness();
     }
 
     function downloadFile(filename, content, mime) {
