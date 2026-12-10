@@ -178,17 +178,25 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 
 ---
 
-## 11. Data Dictionary Highlights (`RDMG2401.dbc`)
+## 11. Data Dictionary Highlights (`10 Core + 3 Complementary Fields`, `RDMG2401.dbc`)
 
-Verified across `122,143` MG rows (`113` source columns) — full table in [docs/data_dictionary.md](./docs/data_dictionary.md):
+Verified across `122,143` MG rows (`113` source columns) and cross-checked against official DATASUS layout **`IT_SIHSUS_1603.pdf`** — complete `#1–#10` + `C1–C3` breakdown in [docs/data_dictionary.md](./docs/data_dictionary.md):
 
-- **`MUNIC_RES` / `MUNIC_MOV`:** 6-digit IBGE municipality strings (`314330` = Montes Claros, MG).
-- **`IDADE` + `COD_IDADE`:** Multi-unit age encoding observed directly: `'2'` = days (`0–30` → `< 1 year`), `'3'` = months (`1–11` → `< 1 year`), `'4'` = years (`1–99`), `'5'` = `100+` years (`100 + IDADE`).
-- **`SEXO`:** `'1'` (Male) and `'3'` (Female) in RD microdata (not `'2'`).
-- **`DIAG_PRINC` & secondary fields:** 3–4 char ICD-10 string; deprecated `DIAG_SECUN` is `'0000'` across all `122,143` rows, whereas `DIAGSEC1..DIAGSEC9` (paired with `TPDISEC1..9`) store secondary diagnoses.
-- **`DT_INTER` / `DT_SAIDA`:** `YYYYMMDD` strings (`2024-01` billing competency contains admissions from `2023` and `2024`); verified `0` missing/unparseable dates and `0` rows with `DT_SAIDA < DT_INTER` across all `122,143` MG rows and `2,803` MOC rows (`IT_SIHSUS_1603.pdf` lists the admission column alias `DI_INTER`, while the RD DBF header provides `DT_INTER`).
-- **`DIAS_PERM` & `VAL_TOT`:** Non-negative numeric length of stay and total AIH BRL value (`0.0+`; `0` nulls/negatives in MOC).
-- **`IDENT` & `SEQ_AIH5`:** Official DATASUS `IT_SIHSUS_1603.pdf` defines `IDENT` (`char(1)`) as *"Identificação do tipo da AIH"* and `SEQ_AIH5` (`char(3)`) as *"Sequencial de longa permanência (AIH tipo 5)"*. Empirically in `RDMG2401.dbc`: `'1'` (`121,572` MG / `407` target 0–17) and `'5'` (`571` MG / `0` target 0–17), all with `SEQ_AIH5 = '000'`. Full numeric domain enumeration remains flagged for external *Manual Técnico Operacional do SIH/SUS* check (see Section 13.4).
+- **10 Core Configured Fields (`config/project_config.yaml`):**
+  1. `MUNIC_RES` — 6-digit IBGE municipality of residence (`"314330"` = Montes Claros, MG; primary filter).
+  2. `MUNIC_MOV` — 6-digit IBGE municipality of hospitalization (supplementary analysis only).
+  3. `DIAG_PRINC` — 3–4 char uppercase ICD-10 principal diagnosis (`0` nulls/blanks in `122,143` MG rows).
+  4. `SEXO` — `'1'` (Male) and `'3'` (Female) in RD microdata (not `'2'`).
+  5. `IDADE` — integer age interpreted strictly alongside `COD_IDADE`.
+  6. `DT_INTER` — `YYYYMMDD` admission date string (listed as `DI_INTER` alias in `IT_SIHSUS_1603.pdf`; `2024-01` contains admissions from `2023` & `2024`).
+  7. `DT_SAIDA` — `YYYYMMDD` discharge date string (`0` missing/invalid dates and `0` rows with `DT_SAIDA < DT_INTER` across `122,143` MG rows & `2,803` MOC rows).
+  8. `DIAS_PERM` — non-negative integer length of stay (`0` nulls/negatives in `2,803` MOC rows).
+  9. `VAL_TOT` — non-negative float total AIH value in BRL (`0` nulls/negatives in `2,803` MOC rows).
+  10. `IDENT` — `char(1)` AIH type identifier (*Identificação do tipo da AIH* per `IT_SIHSUS_1603.pdf`): observed `'1'` (`121,572` MG / `407` 0–17) and `'5'` (`571` MG / `0` MOC); complete numeric domain table flagged as pending external *Manual Técnico Operacional do SIH/SUS* check (see Section 13.4).
+- **3 Essential Complementary Structural Fields:**
+  - `C1 · COD_IDADE` — `'2'`=days (`0–30` → `<1 yr`), `'3'`=months (`1–11` → `<1 yr`), `'4'`=years (`1–99`), `'5'`=`100+` (`100 + IDADE`).
+  - `C2 · DIAGSEC1..DIAGSEC9` (paired with `TPDISEC1..9`) — active secondary ICD-10 fields (`DIAG_SECUN` is zeroed `'0000'` from `201501` onwards per `IT_SIHSUS_1603.pdf`).
+  - `C3 · SEQ_AIH5` — `char(3)` long-stay sequence (*Sequencial de longa permanência (AIH tipo 5)* per `IT_SIHSUS_1603.pdf`; observed `'000'` across all `RDMG2401.dbc` rows including `IDENT='5'`).
 
 ### Temporal Coverage Matrix (`2015–2025`)
 Generated directly from local raw files, integrity checks, and `logs/execution_history.jsonl` via `python -m acquisition.cli coverage-matrix` ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)):

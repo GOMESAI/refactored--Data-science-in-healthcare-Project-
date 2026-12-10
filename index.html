@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Health Data Science &amp; Engineering Panel — SIH/SUS</title>
   <style>
     :root {
@@ -46,6 +46,11 @@
     }
 
     * { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      max-width: 100%;
+      overflow-x: clip;
+    }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
@@ -53,11 +58,16 @@
       color: var(--text);
       line-height: 1.5;
       font-size: 14px;
+      max-width: 100%;
+      overflow-x: clip;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     .container {
+      width: 100%;
       max-width: 1140px;
+      min-width: 0;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -68,6 +78,8 @@
       border-radius: 14px;
       padding: 18px 20px;
       box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
     }
     .header-top {
       display: flex;
@@ -75,6 +87,20 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 14px;
+    }
+    .header-top > *,
+    .tab-panel,
+    .grid-4 > *,
+    .grid-3 > *,
+    .grid-2 > *,
+    .arch-flow > * {
+      min-width: 0;
+      max-width: 100%;
+    }
+    .hero-main {
+      flex: 1 1 260px;
+      min-width: 0;
+      max-width: 100%;
     }
     .badges {
       display: flex;
@@ -101,7 +127,7 @@
     h2 { margin: 0; font-size: 16px; font-weight: 600; }
     h3 { margin: 0; font-size: 14px; font-weight: 600; }
     .muted { color: var(--muted); font-size: 13px; margin: 0; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
 
     .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     button {
@@ -189,14 +215,15 @@
 
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      overflow-x: auto;
+      max-width: 100%;
       padding-bottom: 2px;
     }
     .tab-btn {
       white-space: nowrap;
-      padding: 9px 14px;
-      font-size: 13px;
+      padding: 8px 12px;
+      font-size: 12.5px;
       background: var(--surface);
     }
     .hidden { display: none !important; }
@@ -206,12 +233,35 @@
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .arch-flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
     @media (max-width: 960px) {
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .arch-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    @media (max-width: 768px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+    }
     @media (max-width: 640px) {
+      .container {
+        padding: calc(12px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(42px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left));
+        gap: 12px;
+      }
+      .card { padding: 14px; border-radius: 12px; }
+      h1 { font-size: 18px; }
+      h2 { font-size: 15px; }
+      button { min-height: 38px; }
+      button.icon-btn { min-height: 32px; }
+      .tab-btn { padding: 8px 11px; font-size: 12px; min-height: 38px; }
       .grid-4, .grid-3, .grid-2, .arch-flow { grid-template-columns: 1fr; }
+      .add-inline { flex-wrap: wrap; }
+      .add-inline > input { min-width: 0; max-width: 100% !important; flex: 1 1 100%; }
+      .add-inline > button { width: 100%; justify-content: center; }
     }
 
     .arch-node {
@@ -270,6 +320,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 10px;
+      min-width: 0;
+      max-width: 100%;
     }
     .subcard.clickable {
       cursor: pointer;
@@ -281,11 +333,79 @@
     }
     .kpi-value { font-size: 16px; font-weight: 700; margin: 4px 0; }
 
-    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-top: 10px;
+    }
     table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 13px; }
     th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
     th { color: var(--muted); font-size: 12px; font-weight: 600; }
     tr.highlight { background: var(--accent-soft); }
+
+    @media (max-width: 640px) {
+      .table-wrap { overflow-x: visible; }
+      table.responsive-cards {
+        min-width: 0 !important;
+        width: 100% !important;
+        display: block;
+      }
+      table.responsive-cards thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      table.responsive-cards tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 100%;
+      }
+      table.responsive-cards tr {
+        display: block;
+        width: 100%;
+        background: var(--surface-alt);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+      }
+      table.responsive-cards tr.highlight {
+        background: var(--accent-soft);
+        border-color: var(--primary);
+      }
+      table.responsive-cards td {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        width: 100%;
+        padding: 6px 0;
+        border-bottom: 1px dashed var(--border);
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      table.responsive-cards td:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+      table.responsive-cards td::before {
+        content: attr(data-label);
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+      }
+    }
 
     .check-row {
       display: flex;
@@ -378,7 +498,11 @@
       border-radius: 10px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
+      max-width: 100%;
       overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
       font-size: 12px;
       line-height: 1.55;
     }
@@ -456,9 +580,12 @@
     }
 
     .readme-document {
+      width: 100%;
       max-width: 920px;
+      min-width: 0;
       margin: 0 auto;
       font-size: 14px;
+      overflow-wrap: break-word;
     }
     .readme-document h1 {
       font-size: 22px;
@@ -504,6 +631,121 @@
       padding: 1px 5px;
       font-size: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    @media print {
+      :root, html[data-theme="dark"], html[data-theme="light"] {
+        --bg: #ffffff !important;
+        --surface: #ffffff !important;
+        --surface-alt: #f8fafc !important;
+        --border: #cbd5e1 !important;
+        --text: #0f172a !important;
+        --muted: #475569 !important;
+        --primary: #1d4ed8 !important;
+        --primary-text: #ffffff !important;
+        --accent-soft: #eff6ff !important;
+        --success-soft: #f0fdf4 !important;
+        --warning-soft: #fffbeb !important;
+        --danger-soft: #fef2f2 !important;
+        --shadow: none !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 10.5pt !important;
+        overflow: visible !important;
+        padding: 0 !important;
+      }
+      .container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        gap: 10pt !important;
+      }
+      #tabsNav,
+      header .btn-row,
+      .progress-wrap,
+      .callout .btn-row,
+      .pin-modal-backdrop,
+      .add-inline,
+      #copyWeekToast,
+      input[type="file"] {
+        display: none !important;
+      }
+      .card, .subcard, blockquote, .callout {
+        box-shadow: none !important;
+        border-color: #cbd5e1 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      #readmeContainer.card {
+        break-inside: auto;
+        page-break-inside: auto;
+        border: none !important;
+        padding: 0 !important;
+      }
+      h1, h2, h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+      }
+      .table-wrap {
+        overflow: visible !important;
+      }
+      table,
+      table.responsive-cards,
+      .readme-document table {
+        display: table !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: auto !important;
+        border-collapse: collapse !important;
+        font-size: 9.5pt !important;
+      }
+      table.responsive-cards thead {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        clip: auto !important;
+        white-space: normal !important;
+        display: table-header-group !important;
+      }
+      table.responsive-cards tbody {
+        display: table-row-group !important;
+      }
+      table.responsive-cards tr {
+        display: table-row !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      table.responsive-cards th,
+      table.responsive-cards td {
+        display: table-cell !important;
+        width: auto !important;
+        padding: 6px 8px !important;
+        border-bottom: 1px solid #cbd5e1 !important;
+        overflow-wrap: break-word !important;
+        word-break: normal !important;
+      }
+      table.responsive-cards td::before {
+        display: none !important;
+        content: none !important;
+      }
+      pre {
+        white-space: pre-wrap !important;
+        overflow: visible !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
     }
   </style>
 </head>
@@ -525,6 +767,7 @@
           </div>
           <button id="copyLockBtn" type="button"></button>
           <button id="themeBtn" type="button"></button>
+          <button id="printPdfBtn" type="button"></button>
           <button id="exportJsonBtn" type="button"></button>
           <button id="importJsonBtn" type="button"></button>
           <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
@@ -581,7 +824,7 @@
           <span class="muted" id="scheduleHint"></span>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="responsive-cards">
             <thead id="scheduleTableHead"></thead>
             <tbody id="scheduleTableBody"></tbody>
           </table>
@@ -640,7 +883,7 @@
           <span id="fieldsBadge" class="badge badge-muted mono">0/10</span>
         </div>
         <div class="table-wrap">
-          <table>
+          <table class="responsive-cards">
             <thead id="fieldsTableHead"></thead>
             <tbody id="fieldsTableBody"></tbody>
           </table>
@@ -716,6 +959,7 @@
         subtitle: 'Mental disorders, depressive episodes & intentional self-harm (ICD-10) · <strong>DATASUS → Python + Pandas → SQL → Power BI → Report</strong>',
         themeLight: '☀️ Light Theme',
         themeDark: '🌙 Dark Theme',
+        printPdf: '🖨️ PDF (A4)',
         exportJson: '⬇ Export JSON',
         importJson: '⬆ Import JSON',
         reset: '↺ Reset',
@@ -966,32 +1210,43 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             </ul>
 
             <h2>4. Integrated Pipeline &amp; Audited Pilot Reconciliation (<code>RDMG2401.dbc</code>)</h2>
-            <table>
-              <thead><tr><th>Stage / Indicator</th><th>AIHs Remaining</th><th>Excluded</th><th>Mathematical Verification</th></tr></thead>
-              <tbody>
-                <tr><td>Stage 0 · Raw MG input (<code>2024-01</code>)</td><td>122,143</td><td>0</td><td><code>RDMG2401.dbc</code> (SHA-256 verified)</td></tr>
-                <tr><td>Stage 1 · Primary geography (<code>MUNIC_RES=314330</code>)</td><td>2,803</td><td>119,340</td><td><code>122,143 − 119,340 = 2,803</code></td></tr>
-                <tr><td>Stage 2 · Age range <code>0–17</code> (<code>COD_IDADE</code>)</td><td>407</td><td>2,396</td><td><code>2,803 − 2,396 = 407</code></td></tr>
-                <tr><td>Stage 3 · Dates (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> missing/invalid overall or MOC)</td></tr>
-                <tr><td>Stage 4 · Core quality (<code>DIAG_PRINC</code> &amp; <code>IDENT</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> blanks overall or MOC)</td></tr>
-                <tr><td><strong>Target MOC Rejected / Total Unique Rejected</strong></td><td>—</td><td><strong>2,396 / 121,736</strong></td><td><code>reconciliation_balanced = true</code></td></tr>
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead><tr><th>Stage / Indicator</th><th>AIHs Remaining</th><th>Excluded</th><th>Mathematical Verification</th></tr></thead>
+                <tbody>
+                  <tr><td data-label="Stage / Indicator">Stage 0 · Raw MG input (<code>2024-01</code>)</td><td data-label="AIHs Remaining">122,143</td><td data-label="Excluded">0</td><td data-label="Mathematical Verification"><code>RDMG2401.dbc</code> (SHA-256 verified)</td></tr>
+                  <tr><td data-label="Stage / Indicator">Stage 1 · Primary geography (<code>MUNIC_RES=314330</code>)</td><td data-label="AIHs Remaining">2,803</td><td data-label="Excluded">119,340</td><td data-label="Mathematical Verification"><code>122,143 − 119,340 = 2,803</code></td></tr>
+                  <tr><td data-label="Stage / Indicator">Stage 2 · Age range <code>0–17</code> (<code>COD_IDADE</code>)</td><td data-label="AIHs Remaining">407</td><td data-label="Excluded">2,396</td><td data-label="Mathematical Verification"><code>2,803 − 2,396 = 407</code></td></tr>
+                  <tr><td data-label="Stage / Indicator">Stage 3 · Dates (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td data-label="AIHs Remaining">407</td><td data-label="Excluded">0</td><td data-label="Mathematical Verification"><code>407 − 0 = 407</code> (<code>0</code> missing/invalid overall or MOC)</td></tr>
+                  <tr><td data-label="Stage / Indicator">Stage 4 · Core quality (<code>DIAG_PRINC</code> &amp; <code>IDENT</code>)</td><td data-label="AIHs Remaining">407</td><td data-label="Excluded">0</td><td data-label="Mathematical Verification"><code>407 − 0 = 407</code> (<code>0</code> blanks overall or MOC)</td></tr>
+                  <tr class="highlight"><td data-label="Stage / Indicator"><strong>Target MOC Rejected / Total Unique Rejected</strong></td><td data-label="AIHs Remaining">—</td><td data-label="Excluded"><strong>2,396 / 121,736</strong></td><td data-label="Mathematical Verification"><code>reconciliation_balanced = true</code></td></tr>
+                </tbody>
+              </table>
+            </div>
             <p><strong>Pilot Breakdown &amp; 2015–2025 Coverage:</strong> Validated <code>407</code> AIHs (all <code>IDENT='1'</code>): ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>; mutually exclusive ICD-10 groups: <code>F32–F33: 7</code>, <code>Other mood (F30–F39): 0</code>, <code>Other Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Other pediatric: 397</code>. <strong>Temporal Coverage Matrix (<code>2015–2025</code>):</strong> <code>1/132</code> monthly MG competencies validated (<code>2024-01</code>); <code>131/132</code> remain <code>PENDING_VERIFICATION</code> (Mode 3 remains locked).</p>
 
-            <h2>5. All 10 SIH/SUS Fields (<code>docs/data_dictionary.md</code>)</h2>
-            <table>
-              <thead><tr><th>Field</th><th>Observed Format (<code>RDMG2401.dbc</code>)</th><th>Methodological Guardrail</th></tr></thead>
-              <tbody>
-                <tr><td><code>MUNIC_RES</code> / <code>MUNIC_MOV</code></td><td>6-digit IBGE string (<code>314330</code> = Montes Claros)</td><td>Use <code>MUNIC_RES</code> primary; <code>MUNIC_MOV</code> supplementary only</td></tr>
-                <tr><td><code>DIAG_PRINC</code></td><td>3–4 char uppercase ICD-10; secondary in <code>DIAGSEC1..9</code></td><td>Intentional self-harm ≠ automatic suicide attempt</td></tr>
-                <tr><td><code>SEXO</code></td><td>String <code>'1'</code> (Male) / <code>'3'</code> (Female)</td><td>Verify against SIH/SUS RD layout (not <code>'2'</code>)</td></tr>
-                <tr><td><code>IDADE</code> + <code>COD_IDADE</code></td><td><code>2</code>=days, <code>3</code>=months, <code>4</code>=years, <code>5</code>=100+ yrs</td><td>Normalizes infants <code>&lt; 1 year</code> and excludes centenarians</td></tr>
-                <tr><td><code>DT_INTER</code> / <code>DT_SAIDA</code></td><td><code>YYYYMMDD</code> strings</td><td>Validate <code>DT_SAIDA &gt;= DT_INTER</code>; check 2025 coverage</td></tr>
-                <tr><td><code>DIAS_PERM</code> / <code>VAL_TOT</code></td><td>Non-negative numeric values</td><td>Flagged in validation if missing or negative</td></tr>
-                <tr><td><code>IDENT</code> + <code>SEQ_AIH5</code></td><td><code>IT_SIHSUS_1603.pdf</code>: AIH type &amp; long-stay seq; observed <code>'1'</code> &amp; <code>'5'</code> (<code>SEQ_AIH5='000'</code>)</td><td>Full numeric domain table pending external manual verification; see Section 6.4</td></tr>
-              </tbody>
-            </table>
+            <h2>5. 10 Core SIH/SUS Fields + 3 Complementary Structural Fields (<code>docs/data_dictionary.md</code>)</h2>
+            <p class="muted"><code>config/project_config.yaml</code> defines 10 core target fields (<code>#1–#10</code>). Accurate epidemiological interpretation in RD microdata also requires 3 complementary structural fields (<code>C1–C3</code>).</p>
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead><tr><th>#</th><th>Field</th><th>Observed Format (<code>RDMG2401.dbc</code>)</th><th>Methodological Guardrail</th></tr></thead>
+                <tbody>
+                  <tr><td data-label="#">1</td><td data-label="Field"><code>MUNIC_RES</code></td><td data-label="Observed Format">6-digit IBGE string (<code>314330</code> = Montes Claros)</td><td data-label="Methodological Guardrail">Primary geographic residence filter</td></tr>
+                  <tr><td data-label="#">2</td><td data-label="Field"><code>MUNIC_MOV</code></td><td data-label="Observed Format">6-digit IBGE string (hospital municipality)</td><td data-label="Methodological Guardrail">Supplementary institutional context only</td></tr>
+                  <tr><td data-label="#">3</td><td data-label="Field"><code>DIAG_PRINC</code></td><td data-label="Observed Format">3–4 char uppercase ICD-10 (<code>0</code> nulls/blanks in MG)</td><td data-label="Methodological Guardrail">Self-harm (<code>X60–X84</code>) ≠ automatic suicide attempt</td></tr>
+                  <tr><td data-label="#">4</td><td data-label="Field"><code>SEXO</code></td><td data-label="Observed Format">String <code>'1'</code> (Male) / <code>'3'</code> (Female)</td><td data-label="Methodological Guardrail">Verified against RD microdata (not <code>'2'</code>)</td></tr>
+                  <tr><td data-label="#">5</td><td data-label="Field"><code>IDADE</code></td><td data-label="Observed Format"><code>numeric(2)</code> integer decoded strictly via <code>COD_IDADE</code></td><td data-label="Methodological Guardrail">Never filter numerically without checking age unit</td></tr>
+                  <tr><td data-label="#">6</td><td data-label="Field"><code>DT_INTER</code></td><td data-label="Observed Format"><code>YYYYMMDD</code> (layout alias <code>DI_INTER</code> in <code>IT_SIHSUS_1603.pdf</code>)</td><td data-label="Methodological Guardrail"><code>0</code> missing/unparseable across 122,143 MG rows</td></tr>
+                  <tr><td data-label="#">7</td><td data-label="Field"><code>DT_SAIDA</code></td><td data-label="Observed Format"><code>YYYYMMDD</code> discharge date string</td><td data-label="Methodological Guardrail">Validate <code>DT_SAIDA &gt;= DT_INTER</code> (<code>0</code> invalid)</td></tr>
+                  <tr><td data-label="#">8</td><td data-label="Field"><code>DIAS_PERM</code></td><td data-label="Observed Format">Non-negative integer length of stay</td><td data-label="Methodological Guardrail">Flagged non-blocking if negative/null</td></tr>
+                  <tr><td data-label="#">9</td><td data-label="Field"><code>VAL_TOT</code></td><td data-label="Observed Format">Non-negative float total AIH value (BRL)</td><td data-label="Methodological Guardrail">Flagged non-blocking if negative/null</td></tr>
+                  <tr><td data-label="#">10</td><td data-label="Field"><code>IDENT</code></td><td data-label="Observed Format"><code>IT_SIHSUS_1603.pdf</code>: AIH type; observed <code>'1'</code> &amp; <code>'5'</code></td><td data-label="Methodological Guardrail">Full numeric domain pending external manual check; see Sec. 6.4</td></tr>
+                  <tr><td data-label="#">C1</td><td data-label="Field"><code>COD_IDADE</code> <em>(comp.)</em></td><td data-label="Observed Format"><code>2</code>=days, <code>3</code>=months, <code>4</code>=years, <code>5</code>=100+ yrs</td><td data-label="Methodological Guardrail">Normalizes infants <code>&lt; 1 yr</code> and excludes centenarians</td></tr>
+                  <tr><td data-label="#">C2</td><td data-label="Field"><code>DIAGSEC1..9</code> <em>(comp.)</em></td><td data-label="Observed Format">Secondary ICD-10 (<code>DIAG_SECUN</code> zeroed from <code>201501</code>)</td><td data-label="Methodological Guardrail">Preserved separately from primary indicator counts</td></tr>
+                  <tr><td data-label="#">C3</td><td data-label="Field"><code>SEQ_AIH5</code> <em>(comp.)</em></td><td data-label="Observed Format">Long-stay sequence (<code>'000'</code> across all rows incl. <code>'5'</code>)</td><td data-label="Methodological Guardrail">Paired with <code>IDENT</code> per <code>IT_SIHSUS_1603.pdf</code></td></tr>
+                </tbody>
+              </table>
+            </div>
 
             <h2>6. Readmissions and Methodological Limitations</h2>
             <ul>
@@ -1014,6 +1269,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         subtitle: 'Transtornos mentais, episódios depressivos e lesões autoprovocadas (CID-10) · <strong>DATASUS → Python + Pandas → SQL → Power BI → Relatório</strong>',
         themeLight: '☀️ Tema Claro',
         themeDark: '🌙 Tema Escuro',
+        printPdf: '🖨️ PDF (A4)',
         exportJson: '⬇ Exportar JSON',
         importJson: '⬆ Importar JSON',
         reset: '↺ Restaurar',
@@ -1264,32 +1520,43 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             </ul>
 
             <h2>4. Arquitetura Integrada &amp; Reconciliação do Piloto (<code>RDMG2401.dbc</code>)</h2>
-            <table>
-              <thead><tr><th>Etapa / Indicador</th><th>AIHs Restantes</th><th>Excluídos</th><th>Conferência Matemática</th></tr></thead>
-              <tbody>
-                <tr><td>Etapa 0 · AIHs brutas lidas MG (<code>2024-01</code>)</td><td>122.143</td><td>0</td><td><code>RDMG2401.dbc</code> (SHA-256 conferido)</td></tr>
-                <tr><td>Etapa 1 · Território primário (<code>MUNIC_RES=314330</code>)</td><td>2.803</td><td>119.340</td><td><code>122.143 − 119.340 = 2.803</code></td></tr>
-                <tr><td>Etapa 2 · Faixa etária <code>0–17</code> (<code>COD_IDADE</code>)</td><td>407</td><td>2.396</td><td><code>2.803 − 2.396 = 407</code></td></tr>
-                <tr><td>Etapa 3 · Datas (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> nulas/inválidas geral e MOC)</td></tr>
-                <tr><td>Etapa 4 · Qualidade essencial (<code>DIAG_PRINC</code> e <code>IDENT</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> vazias geral e MOC)</td></tr>
-                <tr><td><strong>Rejeitados no Alvo MOC / Rejeitados Únicos Totais</strong></td><td>—</td><td><strong>2.396 / 121.736</strong></td><td><code>reconciliation_balanced = true</code></td></tr>
-              </tbody>
-            </table>
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead><tr><th>Etapa / Indicador</th><th>AIHs Restantes</th><th>Excluídos</th><th>Conferência Matemática</th></tr></thead>
+                <tbody>
+                  <tr><td data-label="Etapa / Indicador">Etapa 0 · AIHs brutas lidas MG (<code>2024-01</code>)</td><td data-label="AIHs Restantes">122.143</td><td data-label="Excluídos">0</td><td data-label="Conferência Matemática"><code>RDMG2401.dbc</code> (SHA-256 conferido)</td></tr>
+                  <tr><td data-label="Etapa / Indicador">Etapa 1 · Território primário (<code>MUNIC_RES=314330</code>)</td><td data-label="AIHs Restantes">2.803</td><td data-label="Excluídos">119.340</td><td data-label="Conferência Matemática"><code>122.143 − 119.340 = 2.803</code></td></tr>
+                  <tr><td data-label="Etapa / Indicador">Etapa 2 · Faixa etária <code>0–17</code> (<code>COD_IDADE</code>)</td><td data-label="AIHs Restantes">407</td><td data-label="Excluídos">2.396</td><td data-label="Conferência Matemática"><code>2.803 − 2.396 = 407</code></td></tr>
+                  <tr><td data-label="Etapa / Indicador">Etapa 3 · Datas (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td data-label="AIHs Restantes">407</td><td data-label="Excluídos">0</td><td data-label="Conferência Matemática"><code>407 − 0 = 407</code> (<code>0</code> nulas/inválidas geral e MOC)</td></tr>
+                  <tr><td data-label="Etapa / Indicador">Etapa 4 · Qualidade essencial (<code>DIAG_PRINC</code> e <code>IDENT</code>)</td><td data-label="AIHs Restantes">407</td><td data-label="Excluídos">0</td><td data-label="Conferência Matemática"><code>407 − 0 = 407</code> (<code>0</code> vazias geral e MOC)</td></tr>
+                  <tr class="highlight"><td data-label="Etapa / Indicador"><strong>Rejeitados no Alvo MOC / Rejeitados Únicos Totais</strong></td><td data-label="AIHs Restantes">—</td><td data-label="Excluídos"><strong>2.396 / 121.736</strong></td><td data-label="Conferência Matemática"><code>reconciliation_balanced = true</code></td></tr>
+                </tbody>
+              </table>
+            </div>
             <p><strong>Distribuição do Piloto &amp; Cobertura 2015–2025:</strong> <code>407</code> AIHs validadas (todas <code>IDENT='1'</code>): faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>; CID-10 mutuamente exclusivo: <code>F32–F33: 7</code>, <code>Outros humor (F30–F39): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Demais pediátricas: 397</code>. <strong>Matriz de Cobertura (<code>2015–2025</code>):</strong> <code>1/132</code> competências mensais MG validadas (<code>2024-01</code>); <code>131/132</code> permanecem como <code>PENDING_VERIFICATION</code> (Modo 3 bloqueado).</p>
 
-            <h2>5. Os 10 Campos do SIH/SUS (<code>docs/data_dictionary.md</code>)</h2>
-            <table>
-              <thead><tr><th>Campo</th><th>Formato Observado (<code>RDMG2401.dbc</code>)</th><th>Regra Metodológica</th></tr></thead>
-              <tbody>
-                <tr><td><code>MUNIC_RES</code> / <code>MUNIC_MOV</code></td><td>IBGE 6 dígitos (<code>314330</code> = Montes Claros)</td><td><code>MUNIC_RES</code> primário; <code>MUNIC_MOV</code> apenas complementar</td></tr>
-                <tr><td><code>DIAG_PRINC</code></td><td>CID-10 3–4 caracteres; secundários em <code>DIAGSEC1..9</code></td><td>Lesão autoprovocada ≠ tentativa de suicídio automática</td></tr>
-                <tr><td><code>SEXO</code></td><td>String <code>'1'</code> (Masculino) / <code>'3'</code> (Feminino)</td><td>Validado nos microdados RD (não <code>'2'</code>)</td></tr>
-                <tr><td><code>IDADE</code> + <code>COD_IDADE</code></td><td><code>2</code>=dias, <code>3</code>=meses, <code>4</code>=anos, <code>5</code>=100+ anos</td><td>Normaliza <code>&lt; 1 ano</code> e exclui centenários</td></tr>
-                <tr><td><code>DT_INTER</code> / <code>DT_SAIDA</code></td><td>Strings <code>YYYYMMDD</code></td><td>Validar <code>DT_SAIDA &gt;= DT_INTER</code>; checar cobertura 2025</td></tr>
-                <tr><td><code>DIAS_PERM</code> / <code>VAL_TOT</code></td><td>Numéricos não negativos</td><td>Sinalizados na validação se ausentes ou negativos</td></tr>
-                <tr><td><code>IDENT</code> + <code>SEQ_AIH5</code></td><td><code>IT_SIHSUS_1603.pdf</code>: tipo de AIH e seq. longa perm.; observados <code>'1'</code> e <code>'5'</code> (<code>SEQ_AIH5='000'</code>)</td><td>Tabela completa de domínios pendente de conferência externa em manual completo; ver Seção 6.4</td></tr>
-              </tbody>
-            </table>
+            <h2>5. Os 10 Campos Principais do SIH/SUS + 3 Campos Estruturais Complementares (<code>docs/data_dictionary.md</code>)</h2>
+            <p class="muted">O <code>config/project_config.yaml</code> define os 10 campos principais monitorados (<code>#1–#10</code>). Nos microdados RD, outros 3 campos estruturais complementares (<code>C1–C3</code>) são essenciais para evitar vieses metodológicos.</p>
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead><tr><th>#</th><th>Campo</th><th>Formato Observado (<code>RDMG2401.dbc</code>)</th><th>Regra Metodológica</th></tr></thead>
+                <tbody>
+                  <tr><td data-label="#">1</td><td data-label="Campo"><code>MUNIC_RES</code></td><td data-label="Formato Observado">IBGE 6 dígitos (<code>314330</code> = Montes Claros)</td><td data-label="Regra Metodológica">Filtro territorial primário (residência)</td></tr>
+                  <tr><td data-label="#">2</td><td data-label="Campo"><code>MUNIC_MOV</code></td><td data-label="Formato Observado">IBGE 6 dígitos (município do hospital)</td><td data-label="Regra Metodológica">Uso estritamente complementar</td></tr>
+                  <tr><td data-label="#">3</td><td data-label="Campo"><code>DIAG_PRINC</code></td><td data-label="Formato Observado">CID-10 3–4 caracteres (<code>0</code> vazios em MG)</td><td data-label="Regra Metodológica">Lesão autoprovocada (<code>X60–X84</code>) ≠ tentativa de suicídio automática</td></tr>
+                  <tr><td data-label="#">4</td><td data-label="Campo"><code>SEXO</code></td><td data-label="Formato Observado">String <code>'1'</code> (Masculino) / <code>'3'</code> (Feminino)</td><td data-label="Regra Metodológica">Validado nos microdados RD (não <code>'2'</code>)</td></tr>
+                  <tr><td data-label="#">5</td><td data-label="Campo"><code>IDADE</code></td><td data-label="Formato Observado"><code>numeric(2)</code> interpretado junto a <code>COD_IDADE</code></td><td data-label="Regra Metodológica">Nunca filtrar numericamente sem conferir a unidade etária</td></tr>
+                  <tr><td data-label="#">6</td><td data-label="Campo"><code>DT_INTER</code></td><td data-label="Formato Observado">Strings <code>YYYYMMDD</code> (leiaute <code>DI_INTER</code> no <code>IT_SIHSUS_1603.pdf</code>)</td><td data-label="Regra Metodológica"><code>0</code> nulas/inválidas em 122.143 linhas MG</td></tr>
+                  <tr><td data-label="#">7</td><td data-label="Campo"><code>DT_SAIDA</code></td><td data-label="Formato Observado">Strings <code>YYYYMMDD</code> (data de alta)</td><td data-label="Regra Metodológica">Validar <code>DT_SAIDA &gt;= DT_INTER</code> (<code>0</code> inconsistências)</td></tr>
+                  <tr><td data-label="#">8</td><td data-label="Campo"><code>DIAS_PERM</code></td><td data-label="Formato Observado">Inteiros não negativos (dias de permanência)</td><td data-label="Regra Metodológica">Sinalizado na validação se ausente ou negativo</td></tr>
+                  <tr><td data-label="#">9</td><td data-label="Campo"><code>VAL_TOT</code></td><td data-label="Formato Observado">Numéricos não negativos (valor total da AIH em R$)</td><td data-label="Regra Metodológica">Sinalizado na validação se ausente ou negativo</td></tr>
+                  <tr><td data-label="#">10</td><td data-label="Campo"><code>IDENT</code></td><td data-label="Formato Observado"><code>IT_SIHSUS_1603.pdf</code>: tipo de AIH; observados <code>'1'</code> e <code>'5'</code></td><td data-label="Regra Metodológica">Tabela completa pendente de conferência externa em manual completo; ver Seção 6.4</td></tr>
+                  <tr><td data-label="#">C1</td><td data-label="Campo"><code>COD_IDADE</code> <em>(comp.)</em></td><td data-label="Formato Observado"><code>2</code>=dias, <code>3</code>=meses, <code>4</code>=anos, <code>5</code>=100+ anos</td><td data-label="Regra Metodológica">Normaliza <code>&lt; 1 ano</code> e exclui centenários corretamente</td></tr>
+                  <tr><td data-label="#">C2</td><td data-label="Campo"><code>DIAGSEC1..9</code> <em>(comp.)</em></td><td data-label="Formato Observado">Diagnósticos secundários (<code>DIAG_SECUN</code> zerado desde <code>201501</code>)</td><td data-label="Regra Metodológica">Separados da contagem de diagnóstico principal</td></tr>
+                  <tr><td data-label="#">C3</td><td data-label="Campo"><code>SEQ_AIH5</code> <em>(comp.)</em></td><td data-label="Formato Observado">Sequencial de longa permanência (<code>'000'</code> em todo o piloto)</td><td data-label="Regra Metodológica">Pareado a <code>IDENT</code> conforme <code>IT_SIHSUS_1603.pdf</code></td></tr>
+                </tbody>
+              </table>
+            </div>
 
             <h2>6. Reinternações e Limitações Metodológicas</h2>
             <ul>
@@ -1742,6 +2009,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
       document.getElementById('langPtBtn').classList.toggle('active', state.lang === 'pt');
       document.getElementById('themeBtn').textContent = state.theme === 'dark' ? tr.themeLight : tr.themeDark;
+      const printBtn = document.getElementById('printPdfBtn');
+      if (printBtn) printBtn.textContent = tr.printPdf;
       updateCopyLockUi();
       document.getElementById('exportJsonBtn').textContent = tr.exportJson;
       document.getElementById('importJsonBtn').textContent = tr.importJson;
@@ -1799,7 +2068,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       document.getElementById('introHeroCard').innerHTML = `
         <div class="callout info" style="padding:14px 16px;">
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
-            <div style="flex:1; min-width:260px;">
+            <div class="hero-main">
               <p class="callout-title">${escapeHtml(tr.introHero.badge)}</p>
               <h2 style="margin-bottom:6px;">${escapeHtml(tr.introHero.heading)}</h2>
               <p class="muted" style="color:var(--text);">${tr.introHero.body}</p>
@@ -1963,10 +2232,10 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         const isCurrent = row.id === activeWeekForTable;
         return `
           <tr class="${isCurrent ? 'highlight' : ''}">
-            <td class="mono" style="${isCurrent ? 'color:var(--primary); font-weight:700;' : 'font-weight:700;'}">${escapeHtml(row.label)}${isCurrent ? ' ★' : ''}</td>
-            <td><strong>${escapeHtml(row.focus)}</strong></td>
-            <td class="mono" style="font-size:12px;">${escapeHtml(row.tool)}</td>
-            <td>${escapeHtml(row.meta)}</td>
+            <td data-label="${escapeHtml(tr.scheduleHeaders[0])}" class="mono" style="${isCurrent ? 'color:var(--primary); font-weight:700;' : 'font-weight:700;'}">${escapeHtml(row.label)}${isCurrent ? ' ★' : ''}</td>
+            <td data-label="${escapeHtml(tr.scheduleHeaders[1])}"><strong>${escapeHtml(row.focus)}</strong></td>
+            <td data-label="${escapeHtml(tr.scheduleHeaders[2])}" class="mono" style="font-size:12px;">${escapeHtml(row.tool)}</td>
+            <td data-label="${escapeHtml(tr.scheduleHeaders[3])}">${escapeHtml(row.meta)}</td>
           </tr>
         `;
       }).join('');
@@ -2216,15 +2485,15 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         const st = state.fields[f.id];
         return `
           <tr>
-            <td class="mono" style="font-weight:700; color:var(--primary);">${escapeHtml(f.name)}</td>
-            <td>${escapeHtml(f[state.lang])}</td>
-            <td>
+            <td data-label="${escapeHtml(tr.fieldsHeaders[0])}" class="mono" style="font-weight:700; color:var(--primary);">${escapeHtml(f.name)}</td>
+            <td data-label="${escapeHtml(tr.fieldsHeaders[1])}">${escapeHtml(f[state.lang])}</td>
+            <td data-label="${escapeHtml(tr.fieldsHeaders[2])}">
               <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12px;">
                 <input type="checkbox" data-field-check="${f.id}" ${st.verified ? 'checked' : ''} style="width:15px; height:15px; accent-color:var(--primary); cursor:pointer;" />
                 <span>${st.verified ? escapeHtml(tr.yesWord) : escapeHtml(tr.pendingWord)}</span>
               </label>
             </td>
-            <td>
+            <td data-label="${escapeHtml(tr.fieldsHeaders[3])}">
               <input type="text" data-field-note="${f.id}" value="${escapeHtml(st.note)}" placeholder="${escapeHtml(tr.fieldPlaceholder)}" />
             </td>
           </tr>
@@ -2865,7 +3134,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         <div class="card">
           <div class="callout ${isRealLog ? '' : 'info'}" style="padding:14px 16px;">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
-              <div style="flex:1; min-width:260px;">
+              <div class="hero-main">
                 <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
                   <span class="badge ${sourceBadgeCls} mono">${escapeHtml(sourceBadgeText)}</span>
                   <span class="badge badge-muted mono">v${escapeHtml(snap.pipeline_version || '1.1.0')} · ${escapeHtml(snap.rules_version || '2024.1-pilot-verified')}</span>
@@ -2972,14 +3241,14 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <span class="badge ${rec.reconciliation_balanced ? 'badge-success' : 'badge-danger'} mono">${rec.reconciliation_balanced ? 'BALANCED' : 'UNBALANCED'}</span>
             </div>
             <div class="table-wrap">
-              <table>
+              <table class="responsive-cards">
                 <thead><tr><th>${isEn ? 'Stage' : 'Etapa'}</th><th>${isEn ? 'Remaining' : 'Restantes'}</th><th>${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}</th><th>${isEn ? 'Verification Formula' : 'Conferência Matemática'}</th></tr></thead>
                 <tbody>
-                  <tr><td>Stage 1 · ${isEn ? 'Geography (MUNIC_RES=314330)' : 'Território (MUNIC_RES=314330)'}</td><td class="mono">${rec.after_munic_res.toLocaleString()}</td><td class="mono">${rec.rejected_stage_1_geography.toLocaleString()}</td><td class="mono">${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()}</td></tr>
-                  <tr><td>Stage 2 · ${isEn ? 'Age 0–17 (COD_IDADE)' : 'Idade 0–17 (COD_IDADE)'}</td><td class="mono">${rec.after_age_0_17.toLocaleString()}</td><td class="mono">${rec.rejected_stage_2_age.toLocaleString()}</td><td class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()}</td></tr>
-                  <tr><td>Stage 3 · ${isEn ? 'Dates (DT_SAIDA >= DT_INTER)' : 'Datas (DT_SAIDA >= DT_INTER)'}</td><td class="mono">${(rec.after_date_validation ?? rec.final_validated).toLocaleString()}</td><td class="mono">${rec.rejected_stage_3_dates.toLocaleString()}</td><td class="mono">${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${(rec.after_date_validation ?? rec.final_validated).toLocaleString()}</td></tr>
-                  <tr><td>Stage 4 · ${isEn ? 'Core Quality (DIAG_PRINC & IDENT)' : 'Qualidade Essencial (DIAG_PRINC & IDENT)'}</td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono">${(rec.rejected_stage_4_quality || 0).toLocaleString()}</td><td class="mono">${(rec.after_date_validation ?? rec.final_validated).toLocaleString()} − ${(rec.rejected_stage_4_quality || 0).toLocaleString()} = ${rec.final_validated.toLocaleString()}</td></tr>
-                  <tr class="highlight"><td><strong>${isEn ? 'Summary (MOC Rejected / All-Stage Unique)' : 'Resumo (Rejeitados MOC / Únicos Totais)'}</strong></td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono"><strong>${rec.rejected_target_municipality.toLocaleString()} / ${rec.unique_rejected_records.toLocaleString()}</strong></td><td class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.final_validated.toLocaleString()} = ${rec.rejected_target_municipality.toLocaleString()}</td></tr>
+                  <tr><td data-label="${isEn ? 'Stage' : 'Etapa'}">Stage 1 · ${isEn ? 'Geography (MUNIC_RES=314330)' : 'Território (MUNIC_RES=314330)'}</td><td data-label="${isEn ? 'Remaining' : 'Restantes'}" class="mono">${rec.after_munic_res.toLocaleString()}</td><td data-label="${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}" class="mono">${rec.rejected_stage_1_geography.toLocaleString()}</td><td data-label="${isEn ? 'Verification Formula' : 'Conferência Matemática'}" class="mono">${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()}</td></tr>
+                  <tr><td data-label="${isEn ? 'Stage' : 'Etapa'}">Stage 2 · ${isEn ? 'Age 0–17 (COD_IDADE)' : 'Idade 0–17 (COD_IDADE)'}</td><td data-label="${isEn ? 'Remaining' : 'Restantes'}" class="mono">${rec.after_age_0_17.toLocaleString()}</td><td data-label="${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}" class="mono">${rec.rejected_stage_2_age.toLocaleString()}</td><td data-label="${isEn ? 'Verification Formula' : 'Conferência Matemática'}" class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()}</td></tr>
+                  <tr><td data-label="${isEn ? 'Stage' : 'Etapa'}">Stage 3 · ${isEn ? 'Dates (DT_SAIDA >= DT_INTER)' : 'Datas (DT_SAIDA >= DT_INTER)'}</td><td data-label="${isEn ? 'Remaining' : 'Restantes'}" class="mono">${(rec.after_date_validation ?? rec.final_validated).toLocaleString()}</td><td data-label="${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}" class="mono">${rec.rejected_stage_3_dates.toLocaleString()}</td><td data-label="${isEn ? 'Verification Formula' : 'Conferência Matemática'}" class="mono">${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${(rec.after_date_validation ?? rec.final_validated).toLocaleString()}</td></tr>
+                  <tr><td data-label="${isEn ? 'Stage' : 'Etapa'}">Stage 4 · ${isEn ? 'Core Quality (DIAG_PRINC & IDENT)' : 'Qualidade Essencial (DIAG_PRINC & IDENT)'}</td><td data-label="${isEn ? 'Remaining' : 'Restantes'}" class="mono">${rec.final_validated.toLocaleString()}</td><td data-label="${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}" class="mono">${(rec.rejected_stage_4_quality || 0).toLocaleString()}</td><td data-label="${isEn ? 'Verification Formula' : 'Conferência Matemática'}" class="mono">${(rec.after_date_validation ?? rec.final_validated).toLocaleString()} − ${(rec.rejected_stage_4_quality || 0).toLocaleString()} = ${rec.final_validated.toLocaleString()}</td></tr>
+                  <tr class="highlight"><td data-label="${isEn ? 'Stage' : 'Etapa'}"><strong>${isEn ? 'Summary (MOC Rejected / All-Stage Unique)' : 'Resumo (Rejeitados MOC / Únicos Totais)'}</strong></td><td data-label="${isEn ? 'Remaining' : 'Restantes'}" class="mono">${rec.final_validated.toLocaleString()}</td><td data-label="${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}" class="mono"><strong>${rec.rejected_target_municipality.toLocaleString()} / ${rec.unique_rejected_records.toLocaleString()}</strong></td><td data-label="${isEn ? 'Verification Formula' : 'Conferência Matemática'}" class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.final_validated.toLocaleString()} = ${rec.rejected_target_municipality.toLocaleString()}</td></tr>
                 </tbody>
               </table>
             </div>
@@ -3113,6 +3382,8 @@ python -m acquisition.cli sync-dashboard</pre>
               const s2Rej = Number(recIn.rejected_stage_2_age ?? 0);
               const afterA = Number(recIn.after_age_0_17_filter ?? recIn.after_age_0_17 ?? Math.max(0, afterM - s2Rej));
               const s3Rej = Number(recIn.rejected_stage_3_dates ?? 0);
+              const afterD = Number(recIn.after_date_validation ?? Math.max(0, afterA - s3Rej));
+              const s4Rej = Number(recIn.rejected_stage_4_quality ?? 0);
               const uniqRej = Number(recIn.rejected_rows ?? recIn.unique_rejected_records ?? Math.max(0, rawCount - procCount));
               state.harnessImportedSnapshot = {
                 ...base,
@@ -3123,6 +3394,8 @@ python -m acquisition.cli sync-dashboard</pre>
                 competency: exec.competency || 'unknown',
                 source_file: exec.source_file || base.source_file,
                 sha256: exec.source_sha256 || exec.sha256 || '',
+                size_bytes: Number(exec.size_bytes ?? base.size_bytes ?? 0),
+                decompression_ok: exec.decompression_ok !== undefined ? Boolean(exec.decompression_ok) : true,
                 validation_status: exec.validation_status,
                 records_read: rawCount,
                 after_munic_res: afterM,
@@ -3137,11 +3410,20 @@ python -m acquisition.cli sync-dashboard</pre>
                   rejected_stage_2_age: s2Rej,
                   after_age_0_17: afterA,
                   rejected_stage_3_dates: s3Rej,
+                  after_date_validation: afterD,
+                  rejected_stage_4_quality: s4Rej,
                   final_validated: procCount,
-                  rejected_target_municipality: Number(recIn.rejected_target_municipality ?? (s2Rej + s3Rej)),
+                  rejected_target_municipality: Number(recIn.rejected_target_municipality ?? (s2Rej + s3Rej + s4Rej)),
                   unique_rejected_records: uniqRej,
                   multiple_rejection_records_target: Number(recIn.multiple_rejection_records_target ?? 0),
-                  reconciliation_balanced: recIn.reconciliation_balanced !== undefined ? Boolean(recIn.reconciliation_balanced) : (rawCount === procCount + uniqRej)
+                  reconciliation_balanced: recIn.reconciliation_balanced !== undefined ? Boolean(recIn.reconciliation_balanced) : (rawCount === procCount + uniqRej),
+                  exclusion_categories: recIn.exclusion_categories || {
+                    A_geography: s1Rej,
+                    B_age: s2Rej,
+                    C_dates: s3Rej,
+                    D_data_integrity_quality: s4Rej,
+                    E_other_methodological: 0
+                  }
                 },
                 noteEn: `Imported REAL local log (${exec.execution_id}). Audited DEMO snapshot remains preserved separately.`,
                 notePt: `Log REAL local importado (${exec.execution_id}). Snapshot DEMO auditado continua preservado separadamente.`
@@ -3214,6 +3496,11 @@ python -m acquisition.cli sync-dashboard</pre>
       saveState();
       applyThemeAndLangMeta();
     });
+
+    const printPdfBtn = document.getElementById('printPdfBtn');
+    if (printPdfBtn) {
+      printPdfBtn.addEventListener('click', () => window.print());
+    }
 
     document.getElementById('exportJsonBtn').addEventListener('click', () => {
       requireCopyUnlock(() => {

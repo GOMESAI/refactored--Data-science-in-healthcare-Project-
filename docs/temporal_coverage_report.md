@@ -1,6 +1,6 @@
 # Temporal Coverage Report (2015-2025 · UF MG)
 
-- **Generated (UTC):** 2026-12-10T09:16:25+00:00
+- **Generated (UTC):** 2026-12-10T11:00:46+00:00
 - **Total Monthly Competencies in Scope:** `132`
 - **Remote FTP Availability Checked:** `False`
 - **Full Series (`2015-2025`) Complete:** `False`
