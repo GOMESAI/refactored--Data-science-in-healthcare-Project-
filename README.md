@@ -6,7 +6,19 @@
 [![Status](https://img.shields.io/badge/Status-Pilot_Approved_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
 
 > **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)  
-> Follow the engineering roadmap, read equivalent EN/PT-BR documentation, inspect pilot reconciliation results, test the **Harness (Demo)** sandbox, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
+> Follow the engineering roadmap, read equivalent EN/PT-BR documentation, inspect pilot reconciliation results, audit 2015–2025 coverage, test the **Harness (Demo)** sandbox, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
+
+---
+
+## Apresentação do Projeto / Project Overview
+
+### Português (PT-BR)
+O projeto **Engenharia & Ciência de Dados em Saúde — SIH/SUS** nasceu da necessidade de tornar dados públicos de saúde mais acessíveis, organizados, confiáveis e úteis para a produção de conhecimento. Em um cenário no qual transformar grandes bases de dados em informações compreensíveis ainda representa um desafio para pesquisadores, estudantes e gestores, a iniciativa propõe uma infraestrutura integrada de aquisição, processamento, validação e análise de dados, utilizando tecnologias de Engenharia e Ciência de Dados. Seu propósito é oferecer suporte técnico e metodológico para que diferentes públicos possam explorar informações de saúde com maior transparência, rastreabilidade e reprodutibilidade, contribuindo para pesquisas, compreensão de cenários epidemiológicos e qualificação da informação que apoia a gestão em saúde. Mais do que apresentar números, o projeto busca aproximar dados, conhecimento e sociedade.
+
+### English (EN)
+The **Health Data Engineering & Science — SIH/SUS** project emerged from the need to make public healthcare data more accessible, organized, reliable, and useful for knowledge generation. In a landscape where transforming large databases into intelligible information remains a challenge for researchers, students, and public-health managers, the initiative establishes an integrated infrastructure for data acquisition, processing, validation, and analysis powered by Data Engineering and Data Science technologies. Its purpose is to provide technical and methodological support so different audiences can explore health information with greater transparency, traceability, and reproducibility—contributing to research, clearer understanding of epidemiological contexts, and higher-quality information to inform healthcare management. Beyond presenting numbers, the project seeks to bring data, knowledge, and society closer together.
+
+> **Institutional Scope Note:** This initiative serves strictly as an **analytical and methodological data infrastructure**—not as a clinical decision or patient diagnosis tool.
 
 ---
 
@@ -152,10 +164,11 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 
 | Component | Current Status | Evidence |
 | :--- | :--- | :--- |
-| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `pytest` (`27 passed`) & live `RDMG2401.dbc` run |
+| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `pytest` & live `RDMG2401.dbc` pilot run (`exec-*` manifests, duplicate guard) |
+| Temporal Coverage Matrix (`coverage_checker.py`) | **IMPLEMENTED AND TESTED** | Audits all 132 competencies (`2015–2025`): `1/132` validated (`MG 2024-01`), `131/132` pending (`docs/temporal_coverage_report.md`) |
 | Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, PARTIALLY TESTED** | Python module imports verified; interactive browser session verified only manually/by user |
-| Python ETL, Reconciliation & Validation (`src/`) | **IMPLEMENTED AND TESTED** | Balanced reconciliation & multi-reason tests passing; verified on real `RDMG2401.dbc` |
-| Pilot Technical Report & Data Dictionary (`docs/`) | **IMPLEMENTED AND UPDATED** | `docs/pilot_extraction_report.md` & `docs/data_dictionary.md` reflect `RDMG2401.dbc` |
+| Python ETL, A–E Exclusions & Date Validation (`src/`) | **IMPLEMENTED AND TESTED** | Stages 1–4 reconciliation balanced; verified on real `RDMG2401.dbc` (`0` invalid dates/core nulls) |
+| Pilot Technical Report & Data Dictionary (`docs/`) | **IMPLEMENTED AND UPDATED** | Cross-checked against official DATASUS `IT_SIHSUS_1603.pdf` & `RDMG2401.dbc` |
 | Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html`) | **IMPLEMENTED AND TESTED** | Headless Edge DOM + PT/EN + SHA-256 sync verified; clearly marks DEMO vs REAL imported logs |
 | SQL Schema & Analytical Queries (`sql/`) | **IMPLEMENTED, NOT EXECUTED AGAINST LIVE DB** | DDL & SELECT scripts written; database load awaits Phase 3 analytics stage |
 | Full Historical Extraction 2015–2025 (`Mode 3`) | **LOCKED / PENDING** | Batch scheduler intentionally paused until explicit post-pilot authorization |
@@ -173,9 +186,15 @@ Verified across `122,143` MG rows (`113` source columns) — full table in [docs
 - **`IDADE` + `COD_IDADE`:** Multi-unit age encoding observed directly: `'2'` = days (`0–30` → `< 1 year`), `'3'` = months (`1–11` → `< 1 year`), `'4'` = years (`1–99`), `'5'` = `100+` years (`100 + IDADE`).
 - **`SEXO`:** `'1'` (Male) and `'3'` (Female) in RD microdata (not `'2'`).
 - **`DIAG_PRINC` & secondary fields:** 3–4 char ICD-10 string; deprecated `DIAG_SECUN` is `'0000'` across all `122,143` rows, whereas `DIAGSEC1..DIAGSEC9` (paired with `TPDISEC1..9`) store secondary diagnoses.
-- **`DT_INTER` / `DT_SAIDA`:** `YYYYMMDD` strings (`2024-01` billing competency contains admissions from `2023` and `2024`).
-- **`DIAS_PERM` & `VAL_TOT`:** Non-negative numeric length of stay and total AIH BRL value (`0.0+`).
-- **`IDENT`:** `'1'` (`121,572` MG / `407` target 0–17) and `'5'` (`571` MG / `0` target 0–17). *(See Section 13.4 for official manual verification status.)*
+- **`DT_INTER` / `DT_SAIDA`:** `YYYYMMDD` strings (`2024-01` billing competency contains admissions from `2023` and `2024`); verified `0` missing/unparseable dates and `0` rows with `DT_SAIDA < DT_INTER` across all `122,143` MG rows and `2,803` MOC rows (`IT_SIHSUS_1603.pdf` lists the admission column alias `DI_INTER`, while the RD DBF header provides `DT_INTER`).
+- **`DIAS_PERM` & `VAL_TOT`:** Non-negative numeric length of stay and total AIH BRL value (`0.0+`; `0` nulls/negatives in MOC).
+- **`IDENT` & `SEQ_AIH5`:** Official DATASUS `IT_SIHSUS_1603.pdf` defines `IDENT` (`char(1)`) as *"Identificação do tipo da AIH"* and `SEQ_AIH5` (`char(3)`) as *"Sequencial de longa permanência (AIH tipo 5)"*. Empirically in `RDMG2401.dbc`: `'1'` (`121,572` MG / `407` target 0–17) and `'5'` (`571` MG / `0` target 0–17), all with `SEQ_AIH5 = '000'`. Full numeric domain enumeration remains flagged for external *Manual Técnico Operacional do SIH/SUS* check (see Section 13.4).
+
+### Temporal Coverage Matrix (`2015–2025`)
+Generated directly from local raw files, integrity checks, and `logs/execution_history.jsonl` via `python -m acquisition.cli coverage-matrix` ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)):
+- **Total monthly competencies in scope (`MG`, `2015–2025`):** `132` (`12 months × 11 years`)
+- **Available & Validated (`AVAILABLE_VALIDATED`):** `1` (`2024-01`, `RDMG2401.dbc`)
+- **Pending Verification (`PENDING_VERIFICATION`):** `131` (not yet acquired locally; 2015–2025 full coverage is **not** complete and Mode 3 remains **locked**)
 
 ---
 
@@ -208,8 +227,10 @@ These three units of observation are **not interchangeable**:
 - **Individual patient:** A unique child or adolescent—which **cannot be reliably counted** from anonymized public RD microdata alone.
 
 ### 13.4. `IDENT` Field Analysis and Documentary Verification Status
-In the real pilot file `RDMG2401.dbc`, inspection confirmed two observed values for `IDENT` (`'1'`: `121,572` MG / `407` validated 0–17; `'5'`: `571` MG / `0` validated 0–17) alongside field `SEQ_AIH5`. In accordance with scientific traceability rules:
-- Because **no official DATASUS SIH/SUS technical manual PDF is stored inside this repository**, exact administrative definitions for all `IDENT` subtypes (normal/initial AIH vs. long-stay continuation AIH) are preserved as **pending verification against external official DATASUS documentation** before multi-year quantitative aggregation.
+Inspection of both primary official DATASUS layout documentation (`IT_SIHSUS_1603.pdf`, `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Doc/IT_SIHSUS_1603.pdf`) and real pilot microdata (`RDMG2401.dbc`) established:
+- **Verified in `IT_SIHSUS_1603.pdf`:** Field 7 `IDENT` (`char(1)`) is officially defined as *"Identificação do tipo da AIH"*, and Field 67 `SEQ_AIH5` (`char(3)`) is officially defined as *"Sequencial de longa permanência (AIH tipo 5)"*.
+- **Observed in `RDMG2401.dbc`:** `IDENT = '1'` (`121,572` MG / `2,803` MOC / `407` target `0–17`) and `IDENT = '5'` (`571` MG / `0` MOC), with `SEQ_AIH5 = '000'` across all rows including `'5'` in that single competency.
+- **Residual Pending Validation:** Because `IT_SIHSUS_1603.pdf` lists field names/sizes without printing the complete code-value table (`'1'`, `'3'`, `'5'`), exact administrative subtype definitions remain explicitly **flagged as pending verification against the complete *Manual Técnico Operacional do SIH/SUS* (`SISAIH01`)** before multi-year quantitative aggregation.
 - Under all circumstances, a continuation AIH must **never** automatically be counted as an independent new hospitalization or a patient readmission.
 
 ### 13.5. Limitations in Calculating Readmission Rates
@@ -245,9 +266,10 @@ Verified real pilot execution (`exec-20261210T081424Z-ede190`, `pipeline_version
 | Stage 0 · Raw AIHs read (`MG / 2024-01`) | `122,143` | `0` | Raw `RDMG2401.dbc` input |
 | Stage 1 · Primary residence filter (`MUNIC_RES = 314330`) | `2,803` | `119,340` | `122,143 − 119,340 = 2,803` |
 | Stage 2 · Age range `0–17` (`COD_IDADE` normalized) | `407` | `2,396` | `2,803 − 2,396 = 407` |
-| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | `407` | `0` | `407 − 0 = 407` |
-| **Target Municipality Rejected (`Stages 2 + 3`)** | — | **`2,396`** | `2,803 − 407 = 2,396` |
-| **All-Stage Unique Rejected Records (`Stages 1 + 2 + 3`)** | — | **`121,736`** | `122,143 − 407 = 121,736` |
+| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | `407` | `0` | `407 − 0 = 407` (`0` missing/invalid overall or MOC) |
+| Stage 4 · Core quality (`DIAG_PRINC` & `IDENT` non-blank) | `407` | `0` | `407 − 0 = 407` (`0` missing/blank overall or MOC) |
+| **Target Municipality Rejected (`Stages 2 + 3 + 4`)** | — | **`2,396`** | `2,803 − 407 = 2,396` |
+| **All-Stage Unique Rejected Records (`Stages 1..4`)** | — | **`121,736`** | `122,143 − 407 = 121,736` |
 
 - **Records failing multiple rules simultaneously:** `105,063` overall (records outside `314330` that also fell outside ages `0–17`; `0` multi-rule failures within `314330`), tracked in `ALL_REJECTION_REASONS` without double-counting unique records (`reconciliation_balanced = True`).
 - **Validated Montes Claros `0–17` Age Strata (`407` AIHs, `IDENT = '1'`):** `< 1 year`: `153` · `1–4 years`: `69` · `5–9 years`: `96` · `10–14 years`: `44` · `15–17 years`: `45`.
@@ -268,10 +290,11 @@ pytest -v
 # 3. Launch local Streamlit Acquisition Harness (GUI)
 python -m streamlit run acquisition/app.py
 
-# 4. Run real pilot commands from CLI
+# 4. Run real pilot & temporal coverage matrix commands from CLI
 python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
 python -m acquisition.cli download-pilot --uf MG --year 2024 --month 1
 python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli coverage-matrix --uf MG
 python -m acquisition.cli history
 python -m acquisition.cli interrupted
 

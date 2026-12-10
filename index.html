@@ -732,9 +732,9 @@
           harness: '⚙️ Harness (Demo)'
         },
         introHero: {
-          badge: 'REPRODUCIBLE DATA ARCHITECTURE · PLANNING PHASE',
-          heading: 'End-to-End Pediatric & Adolescent Mental Health Data Pipeline (SIH/SUS)',
-          body: 'This workspace guides a reproducible public-health data engineering & analytics project using Brazil\'s <strong>SIH/SUS (DATASUS)</strong> dataset for residents aged <strong>0–17 years</strong> in <strong>Montes Claros (MG)</strong> (2015–2025). Powered by <strong>Python + Pandas</strong> (Stage 1 ETL & quality tests), <strong>SQL</strong> (Stage 2 modeling & queries), <strong>Power BI</strong> (Stage 3 BI), and <strong>Reproducibility & Technical Report</strong> (Stage 4).',
+          badge: 'PROJECT OVERVIEW · INSTITUTIONAL PRESENTATION',
+          heading: 'Health Data Engineering & Science — SIH/SUS',
+          body: 'The <strong>Health Data Engineering &amp; Science — SIH/SUS</strong> project emerged from the need to make public healthcare data more accessible, organized, reliable, and useful for knowledge generation. Where transforming large databases into intelligible information remains a challenge for researchers, students, and managers, this initiative builds an integrated infrastructure for acquisition, processing, validation, and analysis using Data Engineering and Data Science. Its purpose is to support diverse audiences with greater transparency, traceability, and reproducibility—contributing to research, epidemiological understanding, and higher-quality information for health management, bringing data, knowledge, and society closer together. <em>(Analytical and methodological infrastructure only — not a clinical decision system.)</em>',
           btnBrief: '📄 Open Full Project Brief',
           btnLog: '➕ Log New Progress',
           btnChecklist: '✅ Go to Active Checklist'
@@ -780,7 +780,7 @@
         auditCardTitle: 'Audit · Rigor, Reproducibility & 10 Fields',
         auditCardSub: (fd, ft, rd, rt, repD, repT) => `${fd}/${ft} fields · ${rd}/${rt} rigor · ${repD}/${repT} repro`,
         scopeTitle: 'Research Delimitation & Scope',
-        scopeBadge: 'Planning · No real DATASUS numbers extracted yet',
+        scopeBadge: 'Pilot 2024-01 Verified · 2015–2025 Series Pending (1/132)',
         scopeCards: [
           {
             title: '📍 Territory & Source',
@@ -937,6 +937,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
               </div>
             </blockquote>
 
+            <h2>Project Overview</h2>
+            <p>
+              The <strong>Health Data Engineering &amp; Science — SIH/SUS</strong> project emerged from the need to make public healthcare data more accessible, organized, reliable, and useful for knowledge generation. In a landscape where transforming large databases into intelligible information remains a challenge for researchers, students, and public-health managers, the initiative establishes an integrated infrastructure for data acquisition, processing, validation, and analysis powered by Data Engineering and Data Science technologies. Its purpose is to provide technical and methodological support so different audiences can explore health information with greater transparency, traceability, and reproducibility—contributing to research, understanding of epidemiological contexts, and higher-quality information to support health management. Beyond presenting numbers, the project seeks to bring data, knowledge, and society closer together.
+            </p>
+            <p><em>Institutional scope: strictly an analytical and methodological data infrastructure — not a clinical decision system.</em></p>
+
             <h2>1. Scientific Context &amp; Research Problem</h2>
             <ul>
               <li><strong>Scope:</strong> Hospitalizations for mental and behavioral disorders among residents aged <strong>0–17 years</strong> in <strong>Montes Claros (MG)</strong>, using public <strong>SIH/SUS (DATASUS)</strong> microdata across <strong>2015–2025</strong> (verification of 2025 monthly coverage required). Strictly limited to recorded hospital admissions—not total community prevalence.</li>
@@ -966,11 +972,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
                 <tr><td>Stage 0 · Raw MG input (<code>2024-01</code>)</td><td>122,143</td><td>0</td><td><code>RDMG2401.dbc</code> (SHA-256 verified)</td></tr>
                 <tr><td>Stage 1 · Primary geography (<code>MUNIC_RES=314330</code>)</td><td>2,803</td><td>119,340</td><td><code>122,143 − 119,340 = 2,803</code></td></tr>
                 <tr><td>Stage 2 · Age range <code>0–17</code> (<code>COD_IDADE</code>)</td><td>407</td><td>2,396</td><td><code>2,803 − 2,396 = 407</code></td></tr>
-                <tr><td>Stage 3 · Dates (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code></td></tr>
+                <tr><td>Stage 3 · Dates (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> missing/invalid overall or MOC)</td></tr>
+                <tr><td>Stage 4 · Core quality (<code>DIAG_PRINC</code> &amp; <code>IDENT</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> blanks overall or MOC)</td></tr>
                 <tr><td><strong>Target MOC Rejected / Total Unique Rejected</strong></td><td>—</td><td><strong>2,396 / 121,736</strong></td><td><code>reconciliation_balanced = true</code></td></tr>
               </tbody>
             </table>
-            <p><strong>Pilot Breakdown (407 AIHs, all <code>IDENT='1'</code>):</strong> Ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>. Mutually exclusive ICD-10 primary groups: <code>Depressive episodes (F32–F33): 7</code>, <code>Other mood disorders (F30–F39 excl. F32–F33): 0</code>, <code>Other Chapter V (F00–F99): 3</code> (Total Chapter V = <code>10</code> AIHs), <code>Intentional self-harm (X60–X84): 0</code>, <code>Other pediatric: 397</code>.</p>
+            <p><strong>Pilot Breakdown &amp; 2015–2025 Coverage:</strong> Validated <code>407</code> AIHs (all <code>IDENT='1'</code>): ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>; mutually exclusive ICD-10 groups: <code>F32–F33: 7</code>, <code>Other mood (F30–F39): 0</code>, <code>Other Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Other pediatric: 397</code>. <strong>Temporal Coverage Matrix (<code>2015–2025</code>):</strong> <code>1/132</code> monthly MG competencies validated (<code>2024-01</code>); <code>131/132</code> remain <code>PENDING_VERIFICATION</code> (Mode 3 remains locked).</p>
 
             <h2>5. All 10 SIH/SUS Fields (<code>docs/data_dictionary.md</code>)</h2>
             <table>
@@ -982,7 +989,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
                 <tr><td><code>IDADE</code> + <code>COD_IDADE</code></td><td><code>2</code>=days, <code>3</code>=months, <code>4</code>=years, <code>5</code>=100+ yrs</td><td>Normalizes infants <code>&lt; 1 year</code> and excludes centenarians</td></tr>
                 <tr><td><code>DT_INTER</code> / <code>DT_SAIDA</code></td><td><code>YYYYMMDD</code> strings</td><td>Validate <code>DT_SAIDA &gt;= DT_INTER</code>; check 2025 coverage</td></tr>
                 <tr><td><code>DIAS_PERM</code> / <code>VAL_TOT</code></td><td>Non-negative numeric values</td><td>Flagged in validation if missing or negative</td></tr>
-                <tr><td><code>IDENT</code></td><td>Observed <code>'1'</code> &amp; <code>'5'</code> (plus <code>SEQ_AIH5</code>)</td><td>Do not equate AIHs with patients; see Section 6.4</td></tr>
+                <tr><td><code>IDENT</code> + <code>SEQ_AIH5</code></td><td><code>IT_SIHSUS_1603.pdf</code>: AIH type &amp; long-stay seq; observed <code>'1'</code> &amp; <code>'5'</code> (<code>SEQ_AIH5='000'</code>)</td><td>Full numeric domain table pending external manual verification; see Section 6.4</td></tr>
               </tbody>
             </table>
 
@@ -991,7 +998,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
               <li><strong>6.1. Background:</strong> Studying hospital readmissions matters for evaluating service utilization, clinical recurrence, and continuity of youth mental healthcare.</li>
               <li><strong>6.2. Individual Identification Limitations:</strong> Public SIH/SUS (<code>RD</code>) files lack a stable longitudinal individual patient ID; distinct records cannot automatically be attributed to the same child or adolescent.</li>
               <li><strong>6.3. Distinguishing AIHs, Admissions, and Patients:</strong> An <strong>AIH</strong> is an administrative billing authorization; a <strong>hospitalization</strong> is a care episode; an <strong>individual patient</strong> is a person. These units are not interchangeable.</li>
-              <li><strong>6.4. <code>IDENT</code> Field Analysis &amp; Verification Status:</strong> Pilot data showed <code>IDENT</code> values <code>'1'</code> and <code>'5'</code> (with <code>SEQ_AIH5</code>). Because no official DATASUS SIH/SUS manual PDF is stored inside this repository, exact administrative subtype definitions remain flagged for external official dictionary verification. A continuation AIH must never be counted automatically as a new admission or readmission.</li>
+              <li><strong>6.4. <code>IDENT</code> Field Analysis &amp; Verification Status:</strong> Primary official DATASUS layout (<code>IT_SIHSUS_1603.pdf</code>, <code>ftp.datasus.gov.br</code>) defines <code>IDENT</code> (<code>char(1)</code>) as <em>Identificação do tipo da AIH</em> and <code>SEQ_AIH5</code> (<code>char(3)</code>) as <em>Sequencial de longa permanência (AIH tipo 5)</em>. In <code>RDMG2401.dbc</code>, observed codes were <code>'1'</code> (<code>121,572</code> MG / <code>407</code> 0–17) and <code>'5'</code> (<code>571</code> MG / <code>0</code> MOC), all with <code>SEQ_AIH5='000'</code>. Because <code>IT_SIHSUS_1603.pdf</code> does not print the complete code-value table, full administrative domain enumeration remains flagged as pending external check against the full <em>Manual Técnico Operacional do SIH/SUS</em>. A continuation AIH must never be counted automatically as a new admission or readmission.</li>
               <li><strong>6.5. Limitations in Calculating Readmission Rates:</strong> Without authorized person-level linkage, this project does <strong>not</strong> compute individual readmission rates and restricts outputs to AIH counts.</li>
               <li><strong>6.6. Future Research Opportunities:</strong> Authorized linkage under ethics approval and Brazil’s <strong>LGPD</strong> could later investigate admission recurrence, inter-admission intervals, continuity of CAPS/hospital care, and longitudinal utilization trajectories.</li>
             </ul>
@@ -1023,9 +1030,9 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           harness: '⚙️ Harness (Demo)'
         },
         introHero: {
-          badge: 'ARQUITETURA REPRODUZÍVEL DE DADOS · PLANEJAMENTO',
-          heading: 'Pipeline Ponta a Ponta em Saúde Mental Infantojuvenil (SIH/SUS)',
-          body: 'Este painel organiza o projeto aplicado reproduzível com dados públicos do <strong>SIH/SUS (DATASUS)</strong> para residentes de <strong>0 a 17 anos</strong> em <strong>Montes Claros (MG)</strong> (2015–2025). Estruturado com <strong>Python + Pandas</strong> (Etapa 1 ETL & qualidade), <strong>SQL</strong> (Etapa 2 modelagem & consultas), <strong>Power BI</strong> (Etapa 3 BI) e <strong>Reprodutibilidade & Relatório Técnico</strong> (Etapa 4).',
+          badge: 'APRESENTAÇÃO DO PROJETO · VISÃO INSTITUCIONAL',
+          heading: 'Engenharia & Ciência de Dados em Saúde — SIH/SUS',
+          body: 'O projeto <strong>Engenharia &amp; Ciência de Dados em Saúde — SIH/SUS</strong> nasceu da necessidade de tornar dados públicos de saúde mais acessíveis, organizados, confiáveis e úteis para a produção de conhecimento. Em um cenário no qual transformar grandes bases de dados em informações compreensíveis ainda representa um desafio para pesquisadores, estudantes e gestores, a iniciativa propõe uma infraestrutura integrada de aquisição, processamento, validação e análise de dados, utilizando tecnologias de Engenharia e Ciência de Dados. Seu propósito é oferecer suporte técnico e metodológico para que diferentes públicos possam explorar informações de saúde com maior transparência, rastreabilidade e reprodutibilidade, contribuindo para pesquisas, compreensão de cenários epidemiológicos e qualificação da informação que apoia a gestão em saúde. Mais do que apresentar números, o projeto busca aproximar dados, conhecimento e sociedade. <em>(Infraestrutura analítica e metodológica — não é sistema de decisão clínica.)</em>',
           btnBrief: '📄 Ler Escopo Completo',
           btnLog: '➕ Registrar Novo Avanço',
           btnChecklist: '✅ Ir para Checklist Ativo'
@@ -1071,7 +1078,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         auditCardTitle: 'Auditoria · Rigor, Reprodutibilidade & 10 Campos',
         auditCardSub: (fd, ft, rd, rt, repD, repT) => `${fd}/${ft} campos · ${rd}/${rt} rigor · ${repD}/${repT} repro`,
         scopeTitle: 'Delimitação & Escopo da Pesquisa',
-        scopeBadge: 'Planejamento · Sem números reais extraídos ainda',
+        scopeBadge: 'Piloto 2024-01 Validado · Série 2015–2025 Pendente (1/132)',
         scopeCards: [
           {
             title: '📍 Território & Fonte',
@@ -1228,6 +1235,12 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               </div>
             </blockquote>
 
+            <h2>Apresentação do Projeto</h2>
+            <p>
+              O projeto <strong>Engenharia &amp; Ciência de Dados em Saúde — SIH/SUS</strong> nasceu da necessidade de tornar dados públicos de saúde mais acessíveis, organizados, confiáveis e úteis para a produção de conhecimento. Em um cenário no qual transformar grandes bases de dados em informações compreensíveis ainda representa um desafio para pesquisadores, estudantes e gestores, a iniciativa propõe uma infraestrutura integrada de aquisição, processamento, validação e análise de dados, utilizando tecnologias de Engenharia e Ciência de Dados. Seu propósito é oferecer suporte técnico e metodológico para que diferentes públicos possam explorar informações de saúde com maior transparência, rastreabilidade e reprodutibilidade, contribuindo para pesquisas, compreensão de cenários epidemiológicos e qualificação da informação que apoia a gestão em saúde. Mais do que apresentar números, o projeto busca aproximar dados, conhecimento e sociedade.
+            </p>
+            <p><em>Finalidade institucional: infraestrutura estritamente analítica e metodológica — não substitui avaliação ou decisão clínica.</em></p>
+
             <h2>1. Contexto Científico &amp; Lacuna Analítica</h2>
             <ul>
               <li><strong>Escopo:</strong> Internações por transtornos mentais e comportamentais de residentes de <strong>0–17 anos</strong> em <strong>Montes Claros (MG)</strong>, com dados públicos do <strong>SIH/SUS (DATASUS)</strong> para <strong>2015–2025</strong> (mediante verificação de cobertura mensal de 2025). Delimitado exclusivamente a internações hospitalares registradas—não reflete toda a morbidade da população.</li>
@@ -1257,11 +1270,12 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 <tr><td>Etapa 0 · AIHs brutas lidas MG (<code>2024-01</code>)</td><td>122.143</td><td>0</td><td><code>RDMG2401.dbc</code> (SHA-256 conferido)</td></tr>
                 <tr><td>Etapa 1 · Território primário (<code>MUNIC_RES=314330</code>)</td><td>2.803</td><td>119.340</td><td><code>122.143 − 119.340 = 2.803</code></td></tr>
                 <tr><td>Etapa 2 · Faixa etária <code>0–17</code> (<code>COD_IDADE</code>)</td><td>407</td><td>2.396</td><td><code>2.803 − 2.396 = 407</code></td></tr>
-                <tr><td>Etapa 3 · Datas (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code></td></tr>
+                <tr><td>Etapa 3 · Datas (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> nulas/inválidas geral e MOC)</td></tr>
+                <tr><td>Etapa 4 · Qualidade essencial (<code>DIAG_PRINC</code> e <code>IDENT</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code> (<code>0</code> vazias geral e MOC)</td></tr>
                 <tr><td><strong>Rejeitados no Alvo MOC / Rejeitados Únicos Totais</strong></td><td>—</td><td><strong>2.396 / 121.736</strong></td><td><code>reconciliation_balanced = true</code></td></tr>
               </tbody>
             </table>
-            <p><strong>Distribuição do Piloto (407 AIHs, todas <code>IDENT='1'</code>):</strong> Faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>. Categorias CID-10 mutuamente exclusivas: <code>Episódios depressivos (F32–F33): 7</code>, <code>Outros transtornos do humor (F30–F39 exc. F32–F33): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code> AIHs), <code>Lesões autoprovocadas (X60–X84): 0</code>, <code>Demais causas pediátricas: 397</code>.</p>
+            <p><strong>Distribuição do Piloto &amp; Cobertura 2015–2025:</strong> <code>407</code> AIHs validadas (todas <code>IDENT='1'</code>): faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>; CID-10 mutuamente exclusivo: <code>F32–F33: 7</code>, <code>Outros humor (F30–F39): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Demais pediátricas: 397</code>. <strong>Matriz de Cobertura (<code>2015–2025</code>):</strong> <code>1/132</code> competências mensais MG validadas (<code>2024-01</code>); <code>131/132</code> permanecem como <code>PENDING_VERIFICATION</code> (Modo 3 bloqueado).</p>
 
             <h2>5. Os 10 Campos do SIH/SUS (<code>docs/data_dictionary.md</code>)</h2>
             <table>
@@ -1273,7 +1287,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 <tr><td><code>IDADE</code> + <code>COD_IDADE</code></td><td><code>2</code>=dias, <code>3</code>=meses, <code>4</code>=anos, <code>5</code>=100+ anos</td><td>Normaliza <code>&lt; 1 ano</code> e exclui centenários</td></tr>
                 <tr><td><code>DT_INTER</code> / <code>DT_SAIDA</code></td><td>Strings <code>YYYYMMDD</code></td><td>Validar <code>DT_SAIDA &gt;= DT_INTER</code>; checar cobertura 2025</td></tr>
                 <tr><td><code>DIAS_PERM</code> / <code>VAL_TOT</code></td><td>Numéricos não negativos</td><td>Sinalizados na validação se ausentes ou negativos</td></tr>
-                <tr><td><code>IDENT</code></td><td>Observados <code>'1'</code> e <code>'5'</code> (com <code>SEQ_AIH5</code>)</td><td>Não equiparar AIHs a pacientes; ver Seção 6.4</td></tr>
+                <tr><td><code>IDENT</code> + <code>SEQ_AIH5</code></td><td><code>IT_SIHSUS_1603.pdf</code>: tipo de AIH e seq. longa perm.; observados <code>'1'</code> e <code>'5'</code> (<code>SEQ_AIH5='000'</code>)</td><td>Tabela completa de domínios pendente de conferência externa em manual completo; ver Seção 6.4</td></tr>
               </tbody>
             </table>
 
@@ -1282,7 +1296,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <li><strong>6.1. Contextualização:</strong> Investigar reinternações é relevante para compreender padrões de utilização hospitalar, recorrência clínica e continuidade do cuidado em saúde mental infantojuvenil.</li>
               <li><strong>6.2. Limitação de Identificação Individual:</strong> O SIH/SUS público (<code>RD</code>) não oferece identificador individual estável que garanta rastreamento longitudinal da mesma pessoa; registros distintos não podem ser automaticamente atribuídos ao mesmo indivíduo.</li>
               <li><strong>6.3. Diferenciação entre AIHs, Internações e Pacientes:</strong> <strong>AIH</strong> é um registro administrativo/faturamento; <strong>internação</strong> é o episódio hospitalar; <strong>paciente</strong> é o indivíduo único. Essas unidades não são intercambiáveis.</li>
-              <li><strong>6.4. Investigação do Campo <code>IDENT</code> e Status Documental:</strong> O piloto apresentou <code>IDENT</code> <code>'1'</code> e <code>'5'</code> (além de <code>SEQ_AIH5</code>). Como não há PDF oficial do manual técnico SIH/SUS armazenado neste repositório, as definições administrativas exatas permanecem sinalizadas para conferência externa em documentação oficial DATASUS. AIHs de continuação nunca devem ser interpretadas automaticamente como nova internação ou reinternação.</li>
+              <li><strong>6.4. Investigação do Campo <code>IDENT</code> e Status Documental:</strong> O documento oficial DATASUS <code>IT_SIHSUS_1603.pdf</code> (<code>ftp.datasus.gov.br</code>) define <code>IDENT</code> (<code>char(1)</code>) como <em>Identificação do tipo da AIH</em> e <code>SEQ_AIH5</code> (<code>char(3)</code>) como <em>Sequencial de longa permanência (AIH tipo 5)</em>. Em <code>RDMG2401.dbc</code>, observaram-se <code>'1'</code> (<code>121.572</code> MG / <code>407</code> 0–17) e <code>'5'</code> (<code>571</code> MG / <code>0</code> MOC), todos com <code>SEQ_AIH5='000'</code>. Como o <code>IT_SIHSUS_1603.pdf</code> descreve o leiaute sem listar a tabela completa de códigos numéricos, a confirmação integral dos subtipos administrativos permanece sinalizada como pendente frente ao <em>Manual Técnico Operacional do SIH/SUS</em>. AIHs de continuação nunca devem ser interpretadas automaticamente como nova internação ou reinternação.</li>
               <li><strong>6.5. Limitações para Cálculo de Taxas de Reinternação:</strong> Sem linkage autorizado por paciente, o projeto <strong>não calcula nem apresenta taxas individuais de reinternação</strong>, restringindo métricas a contagens de registros de AIH.</li>
               <li><strong>6.6. Oportunidades para Pesquisas Futuras:</strong> Pesquisas longitudinais futuras com acesso autorizado a bases vinculadas (sob aprovação ética e <strong>LGPD</strong>) poderão analisar recorrência de internações, intervalos entre eventos, continuidade do cuidado CAPS/hospital e trajetórias assistenciais.</li>
             </ul>
@@ -2630,8 +2644,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
     // <HARNESS_SNAPSHOT_START>
     const DEFAULT_HARNESS_SNAPSHOT = {
-      "execution_id": "exec-20261210T081424Z-ede190",
-      "timestamp": "2026-12-10T08:16:42+00:00",
+      "execution_id": "exec-20261210T091000Z-f16151",
+      "timestamp": "2026-12-10T09:12:06+00:00",
       "pipeline_version": "1.1.0",
       "rules_version": "2024.1-pilot-verified",
       "competency": "2024-01",
@@ -2640,6 +2654,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       "source_url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2401.dbc",
       "size_bytes": 9548183,
       "sha256": "aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c",
+      "decompression_ok": true,
       "validation_status": "PASSED",
       "pilot_approved": true,
       "mode3_locked": true,
@@ -2654,11 +2669,35 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         "rejected_stage_2_age": 2396,
         "after_age_0_17": 407,
         "rejected_stage_3_dates": 0,
+        "after_date_validation": 407,
+        "rejected_stage_4_quality": 0,
         "final_validated": 407,
         "rejected_target_municipality": 2396,
         "unique_rejected_records": 121736,
         "multiple_rejection_records_target": 0,
-        "reconciliation_balanced": true
+        "reconciliation_balanced": true,
+        "exclusion_categories": {
+          "A_geography": 119340,
+          "B_age": 2396,
+          "C_dates": 0,
+          "D_data_integrity_quality": 0,
+          "E_other_methodological": 0
+        }
+      },
+      "coverage_summary": {
+        "period": "2015-2025",
+        "total_competencies": 132,
+        "full_series_complete": false,
+        "counts": {
+          "AVAILABLE_VALIDATED": 1,
+          "AVAILABLE_UNVALIDATED": 0,
+          "MISSING_FILE": 0,
+          "INTEGRITY_FAILED": 0,
+          "PENDING_VERIFICATION": 131
+        },
+        "validated_competencies": [
+          "2024-01"
+        ]
       },
       "age_strata": [
         {
@@ -2756,11 +2795,27 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         rejected_stage_2_age: Math.max(0, snap.after_munic_res - snap.records_processed),
         after_age_0_17: snap.records_processed,
         rejected_stage_3_dates: 0,
+        after_date_validation: snap.records_processed,
+        rejected_stage_4_quality: 0,
         final_validated: snap.records_processed,
         rejected_target_municipality: Math.max(0, snap.after_munic_res - snap.records_processed),
         unique_rejected_records: snap.rejected_rows,
         multiple_rejection_records_target: 0,
         reconciliation_balanced: snap.records_read === (snap.records_processed + snap.rejected_rows)
+      };
+      const cat = rec.exclusion_categories || {
+        A_geography: rec.rejected_stage_1_geography || 0,
+        B_age: rec.rejected_stage_2_age || 0,
+        C_dates: rec.rejected_stage_3_dates || 0,
+        D_data_integrity_quality: rec.rejected_stage_4_quality || 0,
+        E_other_methodological: 0
+      };
+      const cov = snap.coverage_summary || {
+        period: '2015-2025',
+        total_competencies: 132,
+        full_series_complete: false,
+        counts: { AVAILABLE_VALIDATED: 1, AVAILABLE_UNVALIDATED: 0, INTEGRITY_FAILED: 0, MISSING_FILE: 0, PENDING_VERIFICATION: 131 },
+        validated_competencies: [snap.competency || '2024-01']
       };
 
       const isFailedOrIncomplete = snap.validation_status === 'FAILED' || snap.validation_status === 'RUNNING' || rec.reconciliation_balanced === false;
@@ -2884,6 +2939,25 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ${harnessMode3Message ? `<div class="callout" style="margin-top:12px;"><p class="callout-title">PermissionError (Backend Guardrail Active)</p><p class="mono" style="margin:0; font-size:12px;">${escapeHtml(harnessMode3Message)}</p></div>` : ''}
         </div>
 
+        <div class="card">
+          <div class="sec-head" style="border-bottom:none; margin-bottom:4px; padding-bottom:0;">
+            <h3>${isEn ? 'Temporal Coverage Audit Matrix (2015–2025)' : 'Matriz Auditável de Cobertura Temporal (2015–2025)'}</h3>
+            <span class="badge ${cov.full_series_complete ? 'badge-success' : 'badge-warning'} mono">${cov.full_series_complete ? '132/132 COMPLETE' : `${cov.counts.AVAILABLE_VALIDATED}/${cov.total_competencies} VALIDATED`}</span>
+          </div>
+          <p class="muted" style="margin:4px 0 8px;">
+            ${isEn
+              ? 'Only verified local runs are marked validated; remaining monthly competencies stay explicitly pending and do not claim 2015–2025 completeness.'
+              : 'Apenas execuções reais verificadas são marcadas como validadas; as demais competências permanecem pendentes sem declarar completude 2015–2025.'}
+          </p>
+          <div class="btn-row">
+            <span class="badge badge-success mono">${isEn ? 'Validated' : 'Validadas'}: ${cov.counts.AVAILABLE_VALIDATED} (${escapeHtml((cov.validated_competencies || []).join(', '))})</span>
+            <span class="badge badge-muted mono">${isEn ? 'Unvalidated' : 'Não validadas'}: ${cov.counts.AVAILABLE_UNVALIDATED}</span>
+            <span class="badge badge-danger mono">${isEn ? 'Integrity fail' : 'Falha integridade'}: ${cov.counts.INTEGRITY_FAILED}</span>
+            <span class="badge badge-danger mono">${isEn ? 'Missing' : 'Ausentes'}: ${cov.counts.MISSING_FILE}</span>
+            <span class="badge badge-warning mono">${isEn ? 'Pending verification' : 'Pendentes'}: ${cov.counts.PENDING_VERIFICATION}</span>
+          </div>
+        </div>
+
         ${showResults ? `
           <div class="grid-4">
             <div class="card"><p class="muted">${isEn ? 'Raw MG AIHs Read' : 'AIHs Brutas MG'}</p><p class="kpi-value mono">${rec.raw_rows.toLocaleString()}</p><p class="muted">${escapeHtml(snap.uf)} (${escapeHtml(snap.competency)})</p></div>
@@ -2903,11 +2977,17 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 <tbody>
                   <tr><td>Stage 1 · ${isEn ? 'Geography (MUNIC_RES=314330)' : 'Território (MUNIC_RES=314330)'}</td><td class="mono">${rec.after_munic_res.toLocaleString()}</td><td class="mono">${rec.rejected_stage_1_geography.toLocaleString()}</td><td class="mono">${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()}</td></tr>
                   <tr><td>Stage 2 · ${isEn ? 'Age 0–17 (COD_IDADE)' : 'Idade 0–17 (COD_IDADE)'}</td><td class="mono">${rec.after_age_0_17.toLocaleString()}</td><td class="mono">${rec.rejected_stage_2_age.toLocaleString()}</td><td class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()}</td></tr>
-                  <tr><td>Stage 3 · ${isEn ? 'Dates (DT_SAIDA >= DT_INTER)' : 'Datas (DT_SAIDA >= DT_INTER)'}</td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono">${rec.rejected_stage_3_dates.toLocaleString()}</td><td class="mono">${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${rec.final_validated.toLocaleString()}</td></tr>
+                  <tr><td>Stage 3 · ${isEn ? 'Dates (DT_SAIDA >= DT_INTER)' : 'Datas (DT_SAIDA >= DT_INTER)'}</td><td class="mono">${(rec.after_date_validation ?? rec.final_validated).toLocaleString()}</td><td class="mono">${rec.rejected_stage_3_dates.toLocaleString()}</td><td class="mono">${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${(rec.after_date_validation ?? rec.final_validated).toLocaleString()}</td></tr>
+                  <tr><td>Stage 4 · ${isEn ? 'Core Quality (DIAG_PRINC & IDENT)' : 'Qualidade Essencial (DIAG_PRINC & IDENT)'}</td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono">${(rec.rejected_stage_4_quality || 0).toLocaleString()}</td><td class="mono">${(rec.after_date_validation ?? rec.final_validated).toLocaleString()} − ${(rec.rejected_stage_4_quality || 0).toLocaleString()} = ${rec.final_validated.toLocaleString()}</td></tr>
                   <tr class="highlight"><td><strong>${isEn ? 'Summary (MOC Rejected / All-Stage Unique)' : 'Resumo (Rejeitados MOC / Únicos Totais)'}</strong></td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono"><strong>${rec.rejected_target_municipality.toLocaleString()} / ${rec.unique_rejected_records.toLocaleString()}</strong></td><td class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.final_validated.toLocaleString()} = ${rec.rejected_target_municipality.toLocaleString()}</td></tr>
                 </tbody>
               </table>
             </div>
+            <p class="muted" style="margin-top:8px;">
+              <strong>${isEn ? 'Exclusion Categories (A–E):' : 'Categorias de Exclusão (A–E):'}</strong>
+              <span class="mono">A=${cat.A_geography.toLocaleString()} (${isEn ? 'Geo' : 'Geo'}) · B=${cat.B_age.toLocaleString()} (${isEn ? 'Age' : 'Idade'}) · C=${cat.C_dates.toLocaleString()} (${isEn ? 'Dates' : 'Datas'}) · D=${cat.D_data_integrity_quality.toLocaleString()} (${isEn ? 'Integrity' : 'Integridade'}) · E=${cat.E_other_methodological.toLocaleString()} (${isEn ? 'Other' : 'Outras'})</span>
+              · <span class="mono">${isEn ? 'Decompression OK' : 'Descompressão OK'}: ${String(snap.decompression_ok !== false)} · SHA-256: ${escapeHtml((snap.sha256 || '').slice(0, 12))}...</span>
+            </p>
             ${(snap.errors && snap.errors.length) || (snap.warnings && snap.warnings.length) ? `
               <div style="margin-top:10px;">
                 ${(snap.errors || []).map(e => `<p class="muted" style="color:var(--danger); margin:2px 0;">⛔ ${escapeHtml(e)}</p>`).join('')}
@@ -2954,6 +3034,7 @@ python -m streamlit run acquisition/app.py
 # Terminal CLI execution (same shared acquisition/services engine)
 python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
 python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli coverage-matrix --uf MG
 python -m acquisition.cli sync-dashboard</pre>
         </div>
       `;

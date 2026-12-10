@@ -234,11 +234,15 @@ def _write_pilot_report(
     s2_rej = int(audit_counts.get("rejected_stage_2_age", 0))
     after_a = int(audit_counts.get("after_age_0_17_filter", 0))
     s3_rej = int(audit_counts.get("rejected_stage_3_dates", 0))
-    final_v = int(audit_counts.get("after_date_validation", 0))
-    target_rej = int(audit_counts.get("rejected_target_municipality", s2_rej + s3_rej))
+    after_d = int(audit_counts.get("after_date_validation", 0))
+    s4_rej = int(audit_counts.get("rejected_stage_4_quality", 0))
+    final_v = int(audit_counts.get("final_validated_rows", after_d - s4_rej))
+    target_rej = int(audit_counts.get("rejected_target_municipality", s2_rej + s3_rej + s4_rej))
     uniq_rej = int(audit_counts.get("rejected_rows", 0))
     multi_total = int(audit_counts.get("multiple_rejection_records_total", 0))
     multi_target = int(audit_counts.get("multiple_rejection_records_target", 0))
+    date_diag = audit_counts.get("date_diagnostics") or {}
+    excl_cat = audit_counts.get("exclusion_categories") or {}
     balanced = bool(audit_counts.get("reconciliation_balanced", False))
 
     rule_events = audit_counts.get("rejection_events_by_rule") or {}
@@ -254,8 +258,9 @@ def _write_pilot_report(
 - **Timestamp (UTC):** {execution_event['timestamp']}
 - **Pipeline / Rules Version:** `{execution_event.get('pipeline_version', PIPELINE_VERSION)}` / `{execution_event.get('rules_version', RULES_VERSION)}`
 - **State / Competency:** `{execution_event.get('uf', 'MG')}` / `{execution_event['competency']}`
-- **Source File:** `{execution_event['source_file']}`
+- **Source File:** `{execution_event['source_file']}` ({execution_event.get('size_bytes', 0)} bytes)
 - **Source SHA-256:** `{execution_event.get('source_sha256', '')}`
+- **Decompression Verified:** `{execution_event.get('decompression_ok', True)}`
 - **Source URL:** `{execution_event.get('source_url') or 'local_manual_import'}`
 - **Extraction Mode:** `{execution_event['extraction_mode']}`
 - **Validation Status:** `{execution_event['validation_status']}`
@@ -268,11 +273,23 @@ def _write_pilot_report(
 | Stage 0 · Raw AIH records read (`{execution_event.get('uf', 'MG')}`) | {raw_rows} | 0 | Input total |
 | Stage 1 · Primary geography (`MUNIC_RES` filter) | {after_m} | {s1_rej} | `{raw_rows} - {s1_rej} = {after_m}` |
 | Stage 2 · Age range `0–17` (`COD_IDADE` + `IDADE`) | {after_a} | {s2_rej} | `{after_m} - {s2_rej} = {after_a}` |
-| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | {final_v} | {s3_rej} | `{after_a} - {s3_rej} = {final_v}` |
-| **Target Municipality Rejected (`Stages 2 + 3`)** | — | **{target_rej}** | `{after_m} - {final_v} = {target_rej}` |
-| **All-Stage Unique Rejected Records (`Stages 1 + 2 + 3`)** | — | **{uniq_rej}** | `{raw_rows} - {final_v} = {uniq_rej}` |
+| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | {after_d} | {s3_rej} | `{after_a} - {s3_rej} = {after_d}` |
+| Stage 4 · Core quality (`DIAG_PRINC` & `IDENT` non-blank) | {final_v} | {s4_rej} | `{after_d} - {s4_rej} = {final_v}` |
+| **Target Municipality Rejected (`Stages 2 + 3 + 4`)** | — | **{target_rej}** | `{after_m} - {final_v} = {target_rej}` |
+| **All-Stage Unique Rejected Records (`Stages 1..4`)** | — | **{uniq_rej}** | `{raw_rows} - {final_v} = {uniq_rej}` |
 
 - **Records failing multiple rules simultaneously:** `{multi_total}` overall (`{multi_target}` within target municipality).
+- **Date Audit Diagnostics:** missing/unparseable overall=`{date_diag.get('all_missing_or_unparseable', 0)}` (target=`{date_diag.get('target_missing_or_unparseable', 0)}`), `DT_SAIDA < DT_INTER` overall=`{date_diag.get('all_discharge_before_admission', 0)}` (target=`{date_diag.get('target_discharge_before_admission', 0)}`).
+
+### Exclusion Categories (A–E Traceability)
+
+| Category | Count | Scope Note |
+| --- | ---: | --- |
+| A. Geographic exclusions (`STAGE_1_GEOGRAPHY`) | {excl_cat.get('A_geography', s1_rej)} | Outside target `MUNIC_RES` |
+| B. Age exclusions (`STAGE_2_AGE`) | {excl_cat.get('B_age', s2_rej)} | Within target `MUNIC_RES`, outside 0–17 |
+| C. Temporal date rejections (`STAGE_3_DATES`) | {excl_cat.get('C_dates', s3_rej)} | Missing dates or `DT_SAIDA < DT_INTER` |
+| D. Data integrity / quality rejections (`STAGE_4_QUALITY`) | {excl_cat.get('D_data_integrity_quality', s4_rej)} | Missing/blank core `DIAG_PRINC` or `IDENT` |
+| E. Other methodological rejections | {excl_cat.get('E_other_methodological', 0)} | None applied in pilot |
 
 ### Rejection Events by Quality Rule (Event Counts vs. Unique Rejected Records)
 
@@ -414,13 +431,21 @@ def run_pilot_extraction(
             "uf": comp_meta["uf"],
             "source_file": str(src_dbc),
             "source_url": comp_meta["source_url"],
+            "size_bytes": int(integrity.size_bytes),
             "source_sha256": integrity.sha256,
+            "decompression_ok": True,
             "competency": competency,
             "extraction_mode": mode,
             "records_read": int(len(raw_df)),
             "records_processed": int(len(clean_df)),
             "reconciliation": audit,
             "validation_status": val_report.status,
+            "validation_summary": {
+                "total_checks": len(val_report.checks),
+                "passed_checks": sum(1 for c in val_report.checks if c["status"] == "PASS"),
+                "warn_checks": sum(1 for c in val_report.checks if c["status"] == "WARN"),
+                "error_checks": sum(1 for c in val_report.checks if c["status"] == "ERROR"),
+            },
             "output_locations": output_locations,
             "manifest_path": str(manifest_path),
             "errors": list(val_report.errors),

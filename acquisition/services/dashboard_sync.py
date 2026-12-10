@@ -13,6 +13,7 @@ from typing import Any, Dict, Iterable, List, Optional
 
 import pandas as pd
 
+from acquisition.services.coverage_checker import build_coverage_matrix
 from acquisition.services.file_manager import read_execution_history
 from acquisition.services.integrity_checker import compute_sha256
 from src.extract_pilot import load_config
@@ -185,11 +186,21 @@ def build_dashboard_snapshot(
             "rejected_stage_2_age": int(audit.get("rejected_stage_2_age", 0)),
             "after_age_0_17": int(audit.get("after_age_0_17_filter", records_processed)),
             "rejected_stage_3_dates": int(audit.get("rejected_stage_3_dates", 0)),
-            "final_validated": records_processed,
+            "after_date_validation": int(audit.get("after_date_validation", records_processed)),
+            "rejected_stage_4_quality": int(audit.get("rejected_stage_4_quality", 0)),
+            "final_validated": int(audit.get("final_validated_rows", records_processed)),
             "rejected_target_municipality": int(audit.get("rejected_target_municipality", 0)),
             "unique_rejected_records": int(audit.get("rejected_rows", max(0, records_read - records_processed))),
             "multiple_rejection_records_target": int(audit.get("multiple_rejection_records_target", 0)),
             "reconciliation_balanced": bool(audit.get("reconciliation_balanced", True)),
+            "exclusion_categories": audit.get("exclusion_categories")
+            or {
+                "A_geography": int(audit.get("rejected_stage_1_geography", 0)),
+                "B_age": int(audit.get("rejected_stage_2_age", 0)),
+                "C_dates": int(audit.get("rejected_stage_3_dates", 0)),
+                "D_data_integrity_quality": int(audit.get("rejected_stage_4_quality", 0)),
+                "E_other_methodological": 0,
+            },
         }
     elif ev_rec:
         rec = {
@@ -199,11 +210,21 @@ def build_dashboard_snapshot(
             "rejected_stage_2_age": int(ev_rec.get("rejected_stage_2_age", 0)),
             "after_age_0_17": int(ev_rec.get("after_age_0_17_filter", records_processed)),
             "rejected_stage_3_dates": int(ev_rec.get("rejected_stage_3_dates", 0)),
-            "final_validated": int(ev_rec.get("after_date_validation", records_processed)),
+            "after_date_validation": int(ev_rec.get("after_date_validation", records_processed)),
+            "rejected_stage_4_quality": int(ev_rec.get("rejected_stage_4_quality", 0)),
+            "final_validated": int(ev_rec.get("final_validated_rows", ev_rec.get("after_date_validation", records_processed))),
             "rejected_target_municipality": int(ev_rec.get("rejected_target_municipality", 0)),
             "unique_rejected_records": int(ev_rec.get("rejected_rows", max(0, records_read - records_processed))),
             "multiple_rejection_records_target": int(ev_rec.get("multiple_rejection_records_target", 0)),
             "reconciliation_balanced": bool(ev_rec.get("reconciliation_balanced", True)),
+            "exclusion_categories": ev_rec.get("exclusion_categories")
+            or {
+                "A_geography": int(ev_rec.get("rejected_stage_1_geography", 0)),
+                "B_age": int(ev_rec.get("rejected_stage_2_age", 0)),
+                "C_dates": int(ev_rec.get("rejected_stage_3_dates", 0)),
+                "D_data_integrity_quality": int(ev_rec.get("rejected_stage_4_quality", 0)),
+                "E_other_methodological": 0,
+            },
         }
     else:
         rejected_path = ((event.get("output_locations") or {}).get("rejected") or {}).get("csv")
@@ -263,6 +284,13 @@ def build_dashboard_snapshot(
     approval_en = "approved after human review" if pilot_approved else "executed and awaiting human sign-off"
     approval_pt = "homologado após revisão humana" if pilot_approved else "executado e aguardando homologação humana"
 
+    coverage_rep = build_coverage_matrix(
+        config_path=config_path,
+        uf=str(event.get("uf") or src_meta["uf"]).upper(),
+        check_remote=False,
+        write_artifacts=False,
+    )
+
     return {
         "execution_id": str(event.get("execution_id", "")),
         "timestamp": str(event.get("timestamp", "")),
@@ -272,8 +300,9 @@ def build_dashboard_snapshot(
         "uf": str(event.get("uf") or src_meta["uf"]).upper(),
         "source_file": source_file,
         "source_url": event.get("source_url") or src_meta["source_url"],
-        "size_bytes": int(src_meta["size_bytes"]),
+        "size_bytes": int(event.get("size_bytes") or src_meta["size_bytes"]),
         "sha256": str(event.get("source_sha256") or src_meta["sha256"]),
+        "decompression_ok": bool(event.get("decompression_ok", True)),
         "validation_status": str(event.get("validation_status", "UNKNOWN")),
         "pilot_approved": pilot_approved,
         "mode3_locked": mode3_locked,
@@ -282,6 +311,13 @@ def build_dashboard_snapshot(
         "records_processed": rec["final_validated"],
         "rejected_rows": rec["unique_rejected_records"],
         "reconciliation": rec,
+        "coverage_summary": {
+            "period": coverage_rep["period"],
+            "total_competencies": coverage_rep["total_competencies"],
+            "full_series_complete": coverage_rep["full_series_complete"],
+            "counts": coverage_rep["counts"],
+            "validated_competencies": coverage_rep["validated_competencies"],
+        },
         "age_strata": distributions["age_strata"],
         "icd10_groups": distributions["icd10_groups"],
         "noteEn": f"Latest run on {src_name} ({comp}) {approval_en}. {lock_note_en}",

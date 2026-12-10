@@ -18,6 +18,7 @@ from acquisition.services.acquisition_service import (
     run_full_extraction,
     run_pilot_extraction,
 )
+from acquisition.services.coverage_checker import build_coverage_matrix
 from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
     find_interrupted_executions,
@@ -60,11 +61,12 @@ def render_app() -> None:
             f"- **Mode 3 (Full 2015–2025):** `{'ENABLED' if acq_cfg.get('full_extraction_enabled') else 'LOCKED'}`"
         )
 
-    tab_pilot, tab_manual, tab_download, tab_full, tab_history = st.tabs(
+    tab_pilot, tab_manual, tab_download, tab_coverage, tab_full, tab_history = st.tabs(
         [
             "🚀 Pilot Extraction & Validation",
             "📥 Mode 1 · Manual DBC Import",
             "🌐 Mode 2 · Controlled Pilot Download",
+            "📅 Temporal Coverage (2015–2025)",
             "🔒 Mode 3 · Full Extraction (Locked)",
             "📜 Execution History & Report",
         ]
@@ -204,6 +206,27 @@ def render_app() -> None:
                             )
                     except Exception as exc:
                         st.error(f"Pilot execution failed: {exc}")
+
+    with tab_coverage:
+        st.subheader("Temporal Coverage Matrix (2015–2025)")
+        check_remote_cov = st.checkbox("Also query DATASUS FTP directory listing (metadata only)", value=False)
+        if st.button("Audit & Refresh Coverage Matrix", type="primary"):
+            with st.spinner("Auditing 2015–2025 monthly competencies..."):
+                cov_rep = build_coverage_matrix(config_path=CONFIG_PATH, check_remote=check_remote_cov, write_artifacts=True)
+        else:
+            cov_rep = build_coverage_matrix(config_path=CONFIG_PATH, check_remote=False, write_artifacts=False)
+        c1, c2, c3, c4, c5 = st.columns(5)
+        cnts = cov_rep["counts"]
+        c1.metric("Validated", cnts.get("AVAILABLE_VALIDATED", 0))
+        c2.metric("Unvalidated", cnts.get("AVAILABLE_UNVALIDATED", 0))
+        c3.metric("Integrity Failed", cnts.get("INTEGRITY_FAILED", 0))
+        c4.metric("Missing", cnts.get("MISSING_FILE", 0))
+        c5.metric("Pending Check", cnts.get("PENDING_VERIFICATION", 0))
+        st.caption(
+            f"Scope: {cov_rep['period']} ({cov_rep['uf']}) · {cov_rep['total_competencies']} competencies · "
+            f"Full series complete: {cov_rep['full_series_complete']} · Mode 3: {'LOCKED' if cov_rep['mode3_locked'] else 'UNLOCKED'}"
+        )
+        st.dataframe(pd.DataFrame(cov_rep["entries"]), use_container_width=True)
 
     with tab_full:
         st.subheader("Mode 3 — Full Historical Extraction (2015–2025)")

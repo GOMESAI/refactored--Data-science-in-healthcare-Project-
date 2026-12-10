@@ -100,11 +100,26 @@ def transform_with_rejected(
     # Stage 3 rule: valid admission/discharge dates with DT_SAIDA >= DT_INTER
     dt_inter = pd.to_datetime(work.get("DT_INTER"), errors="coerce")
     dt_saida = pd.to_datetime(work.get("DT_SAIDA"), errors="coerce")
-    dates_ok = dt_inter.notna() & dt_saida.notna() & (dt_saida >= dt_inter)
+    dates_missing_mask = dt_inter.isna() | dt_saida.isna()
+    dates_order_mask = (~dates_missing_mask) & (dt_saida < dt_inter)
+    dates_ok = (~dates_missing_mask) & (~dates_order_mask)
     work["DT_INTER"] = dt_inter
     work["DT_SAIDA"] = dt_saida
 
-    valid_mask = munic_ok & age_ok & dates_ok
+    # Stage 4 rule: core analytical data quality / non-blank diagnosis & AIH identifier
+    diag_series = (
+        work["DIAG_PRINC"].astype("string").str.strip()
+        if "DIAG_PRINC" in work.columns
+        else pd.Series("OK", index=work.index, dtype="string")
+    )
+    ident_series = (
+        work["IDENT"].astype("string").str.strip()
+        if "IDENT" in work.columns
+        else pd.Series("1", index=work.index, dtype="string")
+    )
+    quality_ok = diag_series.notna() & (diag_series != "") & ident_series.notna() & (ident_series != "")
+
+    valid_mask = munic_ok & age_ok & dates_ok & quality_ok
 
     # Sequential funnel metrics (strictly additive & balanced)
     rejected_stage_1_geo = int((~munic_ok).sum())
@@ -116,6 +131,10 @@ def transform_with_rejected(
 
     target_date_fail_only = munic_ok & age_ok & (~dates_ok)
     rejected_stage_3_dates = int(target_date_fail_only.sum())
+    after_date_validation = int((munic_ok & age_ok & dates_ok).sum())
+
+    target_quality_fail_only = munic_ok & age_ok & dates_ok & (~quality_ok)
+    rejected_stage_4_quality = int(target_quality_fail_only.sum())
     final_validated = int(valid_mask.sum())
 
     # Rule-level failure events across ALL rows (may sum >= unique_rejected_records when >1 fails)
@@ -123,13 +142,20 @@ def transform_with_rejected(
         "MUNIC_RES_MISMATCH": int((~munic_ok).sum()),
         "AGE_OUT_OF_RANGE_OR_INVALID": int((~age_ok).sum()),
         "INVALID_OR_INCONSISTENT_DATES": int((~dates_ok).sum()),
+        "DATA_INTEGRITY_OR_MISSING_CORE": int((~quality_ok).sum()),
     }
     target_rule_events = {
         "AGE_OUT_OF_RANGE_OR_INVALID": int((munic_ok & (~age_ok)).sum()),
         "INVALID_OR_INCONSISTENT_DATES": int((munic_ok & (~dates_ok)).sum()),
+        "DATA_INTEGRITY_OR_MISSING_CORE": int((munic_ok & (~quality_ok)).sum()),
     }
 
-    fail_count_per_row = (~munic_ok).astype(int) + (~age_ok).astype(int) + (~dates_ok).astype(int)
+    fail_count_per_row = (
+        (~munic_ok).astype(int)
+        + (~age_ok).astype(int)
+        + (~dates_ok).astype(int)
+        + (~quality_ok).astype(int)
+    )
     multi_reason_total = int((fail_count_per_row > 1).sum())
     multi_reason_target = int((munic_ok & (fail_count_per_row > 1)).sum())
 
@@ -140,9 +166,13 @@ def transform_with_rejected(
         m_fail = ~munic_ok.loc[rej_mask]
         a_fail = ~age_ok.loc[rej_mask]
         d_fail = ~dates_ok.loc[rej_mask]
+        q_fail = ~quality_ok.loc[rej_mask]
 
-        primary_reason = pd.Series("INVALID_OR_INCONSISTENT_DATES", index=rejected_df.index)
-        primary_stage = pd.Series("STAGE_3_DATES", index=rejected_df.index)
+        primary_reason = pd.Series("DATA_INTEGRITY_OR_MISSING_CORE", index=rejected_df.index)
+        primary_stage = pd.Series("STAGE_4_QUALITY", index=rejected_df.index)
+
+        primary_reason = primary_reason.mask(d_fail, "INVALID_OR_INCONSISTENT_DATES")
+        primary_stage = primary_stage.mask(d_fail, "STAGE_3_DATES")
 
         primary_reason = primary_reason.mask(a_fail, "AGE_OUT_OF_RANGE_OR_INVALID")
         primary_stage = primary_stage.mask(a_fail, "STAGE_2_AGE")
@@ -155,11 +185,12 @@ def transform_with_rejected(
                 "m": m_fail.map({True: "MUNIC_RES_MISMATCH", False: ""}),
                 "a": a_fail.map({True: "AGE_OUT_OF_RANGE_OR_INVALID", False: ""}),
                 "d": d_fail.map({True: "INVALID_OR_INCONSISTENT_DATES", False: ""}),
+                "q": q_fail.map({True: "DATA_INTEGRITY_OR_MISSING_CORE", False: ""}),
             },
             index=rejected_df.index,
         )
         all_reasons = reason_tokens.apply(
-            lambda r: "|".join(tok for tok in (r["m"], r["a"], r["d"]) if tok),
+            lambda r: "|".join(tok for tok in (r["m"], r["a"], r["d"], r["q"]) if tok),
             axis=1,
         )
 
@@ -180,11 +211,12 @@ def transform_with_rejected(
     clean_df["TIPO_AIH"] = clean_df["IDENT"].astype(str).str.strip() if "IDENT" in clean_df.columns else ""
 
     unique_rejected = int(len(rejected_df))
-    target_rejected_unique = int(rejected_stage_2_age + rejected_stage_3_dates)
+    target_rejected_unique = int(rejected_stage_2_age + rejected_stage_3_dates + rejected_stage_4_quality)
     balanced = (
         raw_rows == after_munic_res + rejected_stage_1_geo
         and after_munic_res == after_age_0_17 + rejected_stage_2_age
-        and after_age_0_17 == final_validated + rejected_stage_3_dates
+        and after_age_0_17 == after_date_validation + rejected_stage_3_dates
+        and after_date_validation == final_validated + rejected_stage_4_quality
         and raw_rows == final_validated + unique_rejected
         and after_munic_res == final_validated + target_rejected_unique
     )
@@ -195,14 +227,29 @@ def transform_with_rejected(
         "raw_rows": raw_rows,
         "after_munic_res_filter": after_munic_res,
         "after_age_0_17_filter": after_age_0_17,
-        "after_date_validation": final_validated,
+        "after_date_validation": after_date_validation,
+        "final_validated_rows": final_validated,
         "rejected_rows": unique_rejected,
         "rejected_stage_1_geography": rejected_stage_1_geo,
         "rejected_stage_2_age": rejected_stage_2_age,
         "rejected_stage_3_dates": rejected_stage_3_dates,
+        "rejected_stage_4_quality": rejected_stage_4_quality,
         "rejected_target_municipality": target_rejected_unique,
         "multiple_rejection_records_total": multi_reason_total,
         "multiple_rejection_records_target": multi_reason_target,
+        "date_diagnostics": {
+            "all_missing_or_unparseable": int(dates_missing_mask.sum()),
+            "all_discharge_before_admission": int(dates_order_mask.sum()),
+            "target_missing_or_unparseable": int((munic_ok & dates_missing_mask).sum()),
+            "target_discharge_before_admission": int((munic_ok & dates_order_mask).sum()),
+        },
+        "exclusion_categories": {
+            "A_geography": rejected_stage_1_geo,
+            "B_age": rejected_stage_2_age,
+            "C_dates": rejected_stage_3_dates,
+            "D_data_integrity_quality": rejected_stage_4_quality,
+            "E_other_methodological": 0,
+        },
         "rejection_events_by_rule": rule_events,
         "target_rejection_events_by_rule": target_rule_events,
         "reconciliation_balanced": balanced,

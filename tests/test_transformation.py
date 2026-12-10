@@ -126,3 +126,24 @@ def test_reconciliation_handles_multi_reason_without_double_counting() -> None:
     assert audit["multiple_rejection_records_target"] == 1
     assert audit["reconciliation_balanced"] is True
     assert "AGE_OUT_OF_RANGE_OR_INVALID|INVALID_OR_INCONSISTENT_DATES" in set(rejected["ALL_REJECTION_REASONS"])
+
+
+def test_stage_3_dates_and_stage_4_quality_categories_reconcile() -> None:
+    df = pd.DataFrame(
+        [
+            {"MUNIC_RES": "314330", "DIAG_PRINC": "F320", "SEXO": "1", "COD_IDADE": "4", "IDADE": "14", "DT_INTER": "20240105", "DT_SAIDA": "20240107", "IDENT": "1"},
+            {"MUNIC_RES": "314330", "DIAG_PRINC": "F320", "SEXO": "3", "COD_IDADE": "4", "IDADE": "12", "DT_INTER": "invalid", "DT_SAIDA": "20240107", "IDENT": "1"},
+            {"MUNIC_RES": "314330", "DIAG_PRINC": "F320", "SEXO": "1", "COD_IDADE": "4", "IDADE": "16", "DT_INTER": "20240112", "DT_SAIDA": "20240107", "IDENT": "1"},
+            {"MUNIC_RES": "314330", "DIAG_PRINC": "", "SEXO": "3", "COD_IDADE": "4", "IDADE": "10", "DT_INTER": "20240105", "DT_SAIDA": "20240107", "IDENT": "1"},
+        ]
+    )
+    clean, rejected, audit = transform_with_rejected(df, munic_res_code="314330")
+    assert len(clean) == 1
+    assert len(rejected) == 3
+    assert audit["rejected_stage_3_dates"] == 2
+    assert audit["rejected_stage_4_quality"] == 1
+    assert audit["date_diagnostics"]["target_missing_or_unparseable"] == 1
+    assert audit["date_diagnostics"]["target_discharge_before_admission"] == 1
+    assert audit["exclusion_categories"]["C_dates"] == 2
+    assert audit["exclusion_categories"]["D_data_integrity_quality"] == 1
+    assert audit["reconciliation_balanced"] is True

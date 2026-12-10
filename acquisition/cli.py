@@ -22,6 +22,7 @@ from acquisition.services.acquisition_service import (
     run_full_extraction,
     run_pilot_extraction,
 )
+from acquisition.services.coverage_checker import build_coverage_matrix
 from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
     find_interrupted_executions,
@@ -84,6 +85,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("list-raw", help="List .dbc files currently stored in data/raw/sihsus/")
     sub.add_parser("history", help="Show execution history from logs/execution_history.jsonl")
     sub.add_parser("interrupted", help="List any manifests left in RUNNING state")
+    p_cov = sub.add_parser("coverage-matrix", help="Audit 2015–2025 monthly competency coverage matrix")
+    p_cov.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_cov.add_argument("--remote", action="store_true", help="Also query DATASUS FTP directory listing (no file download)")
     p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
     p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase")
     return parser
@@ -158,6 +162,17 @@ def main() -> int:
 
     if args.command == "interrupted":
         print(json.dumps(find_interrupted_executions(logs_dir), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "coverage-matrix":
+        cov = build_coverage_matrix(
+            config_path=Path(args.config),
+            uf=args.uf,
+            check_remote=args.remote,
+            write_artifacts=True,
+        )
+        summary = {k: v for k, v in cov.items() if k != "entries"}
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "full-extract":

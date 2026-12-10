@@ -1,11 +1,12 @@
 # Pilot Extraction Technical Report
 
-- **Execution ID:** `exec-20261210T081424Z-ede190`
-- **Timestamp (UTC):** 2026-12-10T08:16:42+00:00
+- **Execution ID:** `exec-20261210T091000Z-f16151`
+- **Timestamp (UTC):** 2026-12-10T09:12:06+00:00
 - **Pipeline / Rules Version:** `1.1.0` / `2024.1-pilot-verified`
 - **State / Competency:** `MG` / `2024-01`
-- **Source File:** `data\raw\sihsus\RDMG2401.dbc`
+- **Source File:** `data\raw\sihsus\RDMG2401.dbc` (9548183 bytes)
 - **Source SHA-256:** `aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c`
+- **Decompression Verified:** `True`
 - **Source URL:** `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2401.dbc`
 - **Extraction Mode:** `PILOT_DOWNLOAD`
 - **Validation Status:** `PASSED`
@@ -19,10 +20,22 @@
 | Stage 1 · Primary geography (`MUNIC_RES` filter) | 2803 | 119340 | `122143 - 119340 = 2803` |
 | Stage 2 · Age range `0–17` (`COD_IDADE` + `IDADE`) | 407 | 2396 | `2803 - 2396 = 407` |
 | Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | 407 | 0 | `407 - 0 = 407` |
-| **Target Municipality Rejected (`Stages 2 + 3`)** | — | **2396** | `2803 - 407 = 2396` |
-| **All-Stage Unique Rejected Records (`Stages 1 + 2 + 3`)** | — | **121736** | `122143 - 407 = 121736` |
+| Stage 4 · Core quality (`DIAG_PRINC` & `IDENT` non-blank) | 407 | 0 | `407 - 0 = 407` |
+| **Target Municipality Rejected (`Stages 2 + 3 + 4`)** | — | **2396** | `2803 - 407 = 2396` |
+| **All-Stage Unique Rejected Records (`Stages 1..4`)** | — | **121736** | `122143 - 407 = 121736` |
 
 - **Records failing multiple rules simultaneously:** `105063` overall (`0` within target municipality).
+- **Date Audit Diagnostics:** missing/unparseable overall=`0` (target=`0`), `DT_SAIDA < DT_INTER` overall=`0` (target=`0`).
+
+### Exclusion Categories (A–E Traceability)
+
+| Category | Count | Scope Note |
+| --- | ---: | --- |
+| A. Geographic exclusions (`STAGE_1_GEOGRAPHY`) | 119340 | Outside target `MUNIC_RES` |
+| B. Age exclusions (`STAGE_2_AGE`) | 2396 | Within target `MUNIC_RES`, outside 0–17 |
+| C. Temporal date rejections (`STAGE_3_DATES`) | 0 | Missing dates or `DT_SAIDA < DT_INTER` |
+| D. Data integrity / quality rejections (`STAGE_4_QUALITY`) | 0 | Missing/blank core `DIAG_PRINC` or `IDENT` |
+| E. Other methodological rejections | 0 | None applied in pilot |
 
 ### Rejection Events by Quality Rule (Event Counts vs. Unique Rejected Records)
 
@@ -31,6 +44,7 @@
 | `MUNIC_RES_MISMATCH` | 119340 | 0 |
 | `AGE_OUT_OF_RANGE_OR_INVALID` | 107459 | 2396 |
 | `INVALID_OR_INCONSISTENT_DATES` | 0 | 0 |
+| `DATA_INTEGRITY_OR_MISSING_CORE` | 0 | 0 |
 
 ## 2. Observed Columns in Source File
 
@@ -55,7 +69,7 @@
 - None
 
 ### Non-Blocking Warnings
-- None
+- Duplicate execution reprocessed identical input previously completed by exec-20261210T083118Z-c3dfac.
 
 ## 4. Output Locations
 ```json
