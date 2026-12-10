@@ -1,16 +1,27 @@
-# Project Configuration — Health Data Science (SIH/SUS)
-# Status: Planning / Pre-extraction (values marked "TBD_IN_PILOT" must be confirmed in DATASUS docs)
+# Project Configuration — Health Data Science & Engineering Pipeline (SIH/SUS)
+# Status: Planning / Harness Ready (values marked "TBD_IN_PILOT" must be confirmed against official pilot file)
 
 project:
   name: "Pediatric & Adolescent Mental Health Hospitalizations (SIH/SUS)"
   territory: "Montes Claros (MG), Brazil"
   care_scope: "hospital_admissions_only"
-  status: "planning_pre_extraction"
+  status: "pilot_approved_paused_before_full_extraction"
+
+acquisition:
+  raw_dir: "data/raw/sihsus"
+  processed_dir: "data/processed"
+  validated_dir: "data/validated"
+  logs_dir: "logs"
+  official_ftp_host: "ftp.datasus.gov.br"
+  official_ftp_dir: "/dissemin/publicos/SIHSUS/200801_/Dados"
+  default_uf: "MG"
+  pilot_approved: true  # Homologated after human literary review on 2026-12-09 (RDMG2401.dbc)
+  full_extraction_enabled: false  # Paused by user decision: not advancing to Mode 3 full extraction yet
 
 scope:
   municipality_column_primary: "MUNIC_RES"
   municipality_column_supplementary: "MUNIC_MOV"
-  municipality_ibge_code: "TBD_IN_PILOT"  # Verify 6-digit vs 7-digit IBGE pattern in DATASUS
+  municipality_ibge_code: "314330"  # Verified 6-digit IBGE code for Montes Claros (MG) in RDMG2401.dbc
   age_min: 0
   age_max: 17
   period_start_year: 2015
@@ -52,15 +63,15 @@ expected_sih_fields:
   - "IDENT"
 
 icd10_target_groups:
-  mental_behavioral_disorders:
-    description: "Mental and behavioral disorders (verify exact Chapter V codes in DATASUS/WHO)"
-    prefixes: ["TBD_IN_PILOT"]
-  mood_disorders:
-    description: "Mood [affective] disorders (verify exact F30-F39 codes)"
-    prefixes: ["TBD_IN_PILOT"]
   depressive_episodes:
-    description: "Depressive episodes (verify exact F32-F33 codes)"
-    prefixes: ["TBD_IN_PILOT"]
+    description: "Depressive episodes (ICD-10 F32–F33, verified before broader mood/mental groups)"
+    prefixes: ["F32", "F33"]
+  mood_disorders:
+    description: "Mood [affective] disorders (ICD-10 F30–F39)"
+    prefixes: ["F30", "F31", "F32", "F33", "F34", "F38", "F39"]
+  mental_behavioral_disorders:
+    description: "Mental and behavioral disorders (ICD-10 Chapter V F00–F99)"
+    prefixes: ["F"]
   intentional_self_harm:
-    description: "Intentional self-harm (verify exact X60-X84 codes; never equate automatically to suicide attempts)"
-    prefixes: ["TBD_IN_PILOT"]
+    description: "Intentional self-harm (ICD-10 X60–X84; never equate automatically to suicide attempts)"
+    prefixes: ["X6", "X7", "X80", "X81", "X82", "X83", "X84"]

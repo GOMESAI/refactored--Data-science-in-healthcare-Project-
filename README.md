@@ -112,26 +112,41 @@
 ├── index.html                        # Live bilingual GitHub Pages dashboard
 ├── PAINEL_ESTUDOS.html               # Local mirror of the interactive dashboard
 ├── README.md                         # Project documentation (this file)
+├── pyproject.toml                    # Pytest configuration
 ├── requirements.txt                  # Python dependencies
-├── .gitignore                        # Excludes raw heavy data & caches
+├── .gitignore                        # Excludes raw DBC, processed datasets & logs
 ├── .nojekyll                         # Clean GitHub Pages static hosting
+├── acquisition/                      # HEALTH DATA ACQUISITION MANAGER (Harness)
+│   ├── app.py                        # Local Streamlit GUI entry point
+│   ├── cli.py                        # PowerShell / Terminal CLI entry point
+│   ├── services/                     # Shared acquisition, integrity & file services
+│   └── ui/                           # Streamlit interface components
 ├── config/
-│   └── project_config.yaml           # Scope, age strata & ICD-10 configuration
+│   └── project_config.yaml           # Scope, acquisition, age strata & ICD-10 config
 ├── docs/
 │   ├── data_dictionary.md            # 10 SIH/SUS fields + derived columns
-│   └── transformation_rules.md       # Cleaning, quality & epidemiological rules
+│   ├── transformation_rules.md       # Cleaning, quality & epidemiological rules
+│   ├── pilot_extraction_report.md    # Auto-generated pilot technical report
+│   └── system_architecture.md        # Harness & pipeline system architecture
 ├── src/
-│   ├── extract_pilot.py              # Pilot CSV inspector
+│   ├── extract_pilot.py              # DBC/CSV reader & Parquet/CSV exporter
 │   ├── transform_clean.py            # Stage 1 Python + Pandas ETL pipeline
+│   ├── validate_data.py              # Errors vs. warnings validation module
 │   └── quality_checks.py             # Reusable data-quality checks
 ├── sql/
 │   ├── schema.sql                    # Stage 2 relational schema
 │   └── epidemiological_queries.sql   # Analytical SQL queries
 ├── tests/
-│   └── test_data_quality.py          # Pytest data-quality verification suite
+│   ├── test_acquisition.py           # Harness, duplicate & Mode 3 lock tests
+│   ├── test_extraction.py            # DBC/CSV & Parquet export tests
+│   ├── test_transformation.py        # Transformation & rejected-row tests
+│   ├── test_validation.py            # Validation errors vs. warnings tests
+│   └── test_data_quality.py          # Core quality checks suite
 ├── data/
-│   ├── raw/                          # Place raw DATASUS downloads here (ignored by git)
-│   └── processed/                    # Cleaned outputs (ignored by git)
+│   ├── raw/sihsus/                   # Preserved original .dbc files (gitignored)
+│   ├── processed/                    # Converted raw CSV/Parquet (gitignored)
+│   └── validated/                    # Validated outputs & rejected trace (gitignored)
+├── logs/                             # Structured JSONL execution history (gitignored)
 ├── cronograma.md                     # Detailed 4-week schedule
 ├── recursos.md                       # Official references & study tracks
 └── anotacoes/                        # Weekly technical & daily logs
@@ -143,18 +158,17 @@
 
 ### Quick Start (Reproduce Locally)
 
-```bash
-# 1. Create virtual environment and install dependencies
-python -m venv .venv
-source .venv/bin/activate   # On Windows PowerShell: .venv\Scripts\Activate.ps1
+```powershell
+# 1. Install dependencies and run automated test suite
 pip install -r requirements.txt
-
-# 2. Run automated data-quality unit tests
 pytest -v
 
-# 3. Inspect a pilot CSV placed in data/raw/
-python -m src.extract_pilot --input data/raw/piloto_sih.csv
+# 2. Launch the local Graphical Extraction Harness (Streamlit)
+streamlit run acquisition/app.py
 
-# 4. Run Stage 1 cleaning & transformation pipeline
-python -m src.transform_clean --input data/raw/piloto_sih.csv --output data/processed/sih_clean.csv
+# 3. Or run the shared Harness from PowerShell CLI
+python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
+python -m acquisition.cli download-pilot --uf MG --year 2024 --month 1
+python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli history
 ```

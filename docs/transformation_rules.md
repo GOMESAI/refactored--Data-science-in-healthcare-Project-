@@ -1,6 +1,6 @@
 # Transformation & Data Quality Rules
 
-> **Status:** Planning specification aligned with Stage 1 (**Data Engineering / Data Quality**) and Stage 2 (**Data Modeling & SQL**). Exact code mappings (`MUNIC_RES` IBGE code, `< 1 year` `IDADE` encoding, `IDENT` codes, and ICD-10 prefixes) must be finalized after checking official DATASUS documentation and running the pilot extraction.
+> **Status:** Validated against pilot extraction `RDMG2401.dbc` (2024-01) and aligned with Stage 1 (**Data Engineering / Data Quality**) and Stage 2 (**Data Modeling & SQL**). Verified rules: `MUNIC_RES = "314330"` (6-digit IBGE for Montes Claros/MG), `COD_IDADE` + `IDADE` age normalization (`2`=days, `3`=months, `4`=years, `5`=100+ years), `SEXO` (`1`=Male, `3`=Female), `IDENT` (`1`=Normal, `5`=Continuation), and ordered ICD-10 prefixes (`F32–F33`, `F30–F39`, `F00–F99`, `X60–X84`).
 
 ---
 

@@ -1,0 +1,132 @@
+"""PowerShell / Terminal CLI entry point for the Health Data Acquisition Manager.
+
+Invokes the exact same backend services in `acquisition.services` as the local GUI.
+
+Examples:
+    python -m acquisition.cli import-dbc --file C:\\caminho\\RDMG2401.dbc --competency 2024-01
+    python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
+    python -m acquisition.cli download-pilot --uf MG --year 2024 --month 1
+    python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01
+    python -m acquisition.cli history
+"""
+
+import argparse
+import json
+from pathlib import Path
+
+from acquisition.services.acquisition_service import (
+    MODE_MANUAL,
+    MODE_PILOT_DOWNLOAD,
+    check_remote_availability,
+    download_pilot_competency,
+    run_full_extraction,
+    run_pilot_extraction,
+)
+from acquisition.services.file_manager import (
+    import_manual_dbc,
+    list_raw_dbc_files,
+    read_execution_history,
+)
+from src.extract_pilot import load_config
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="acquisition.cli",
+        description="HEALTH DATA ACQUISITION MANAGER — Terminal Interface",
+    )
+    parser.add_argument("--config", default="config/project_config.yaml", help="Path to YAML config")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_imp = sub.add_parser("import-dbc", help="Mode 1: Validate and import a local .dbc file")
+    p_imp.add_argument("--file", required=True, help="Local path to .dbc file")
+    p_imp.add_argument("--competency", default="unknown", help="Competency label (e.g. 2024-01)")
+
+    p_chk = sub.add_parser("check-remote", help="Check availability of ONE competency on DATASUS")
+    p_chk.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_chk.add_argument("--year", type=int, required=True, help="4-digit year (e.g. 2024)")
+    p_chk.add_argument("--month", type=int, required=True, help="Month 1..12")
+
+    p_dl = sub.add_parser("download-pilot", help="Mode 2: Download ONE selected competency .dbc")
+    p_dl.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_dl.add_argument("--year", type=int, required=True, help="4-digit year (e.g. 2024)")
+    p_dl.add_argument("--month", type=int, required=True, help="Month 1..12")
+
+    p_run = sub.add_parser("run-pilot", help="Extract, transform, validate & report ONE pilot .dbc")
+    p_run.add_argument("--file", required=True, help="Path to .dbc inside data/raw/sihsus/")
+    p_run.add_argument("--competency", required=True, help="Competency label (e.g. 2024-01)")
+    p_run.add_argument("--mode", default=MODE_MANUAL, choices=[MODE_MANUAL, MODE_PILOT_DOWNLOAD])
+    p_run.add_argument("--formats", nargs="+", default=["csv", "parquet"], help="Output formats")
+
+    sub.add_parser("list-raw", help="List .dbc files currently stored in data/raw/sihsus/")
+    sub.add_parser("history", help="Show execution history from logs/execution_history.jsonl")
+    sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
+    return parser
+
+
+def main() -> int:
+    parser = build_parser()
+    args = parser.parse_args()
+    cfg = load_config(Path(args.config))
+    acq_cfg = cfg.get("acquisition", {})
+    raw_dir = Path(acq_cfg.get("raw_dir", "data/raw/sihsus"))
+    logs_dir = Path(acq_cfg.get("logs_dir", "logs"))
+
+    if args.command == "import-dbc":
+        res = import_manual_dbc(Path(args.file), raw_dir, competency=args.competency)
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "check-remote":
+        res = check_remote_availability(
+            args.uf,
+            args.year,
+            args.month,
+            host=acq_cfg.get("official_ftp_host", "ftp.datasus.gov.br"),
+            directory=acq_cfg.get("official_ftp_dir", "/dissemin/publicos/SIHSUS/200801_/Dados"),
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res.get("available") else 1
+
+    if args.command == "download-pilot":
+        res = download_pilot_competency(
+            args.uf,
+            args.year,
+            args.month,
+            raw_dir=raw_dir,
+            host=acq_cfg.get("official_ftp_host", "ftp.datasus.gov.br"),
+            directory=acq_cfg.get("official_ftp_dir", "/dissemin/publicos/SIHSUS/200801_/Dados"),
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "run-pilot":
+        res = run_pilot_extraction(
+            Path(args.file),
+            competency=args.competency,
+            mode=args.mode,
+            config_path=Path(args.config),
+            output_formats=args.formats,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0 if res["validation"]["status"] != "FAILED" else 1
+
+    if args.command == "list-raw":
+        print(json.dumps(list_raw_dbc_files(raw_dir), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "history":
+        print(json.dumps(read_execution_history(logs_dir), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "full-extract":
+        try:
+            run_full_extraction(Path(args.config))
+        except (PermissionError, NotImplementedError) as exc:
+            print(f"[LOCKED] {exc}")
+            return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -6,15 +6,29 @@ __pycache__/
 .venv/
 venv/
 
-# Raw / intermediate healthcare files (keep local, do not commit heavy or raw extracts)
-data/raw/*.dbc
-data/raw/*.dbf
-data/raw/*.csv
-data/raw/*.parquet
+# Raw / intermediate / validated healthcare datasets (keep local, never commit raw DBC or large datasets)
+data/raw/**/*.dbc
+data/raw/**/*.DBC
+data/raw/**/*.dbf
+data/raw/**/*.DBF
+data/raw/**/*.csv
+data/raw/**/*.parquet
+data/raw/**/*.meta.json
+data/raw/**/*.part
 data/processed/*.csv
 data/processed/*.parquet
+data/validated/*.csv
+data/validated/*.parquet
 *.sqlite
 *.db
+
+# Local execution logs & local secrets
+logs/*.log
+logs/*.jsonl
+logs/*.json
+.env
+*.pem
+*.key
 
 # OS & editor files
 .DS_Store
