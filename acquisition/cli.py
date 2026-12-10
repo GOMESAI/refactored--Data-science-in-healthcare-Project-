@@ -24,6 +24,7 @@ from acquisition.services.acquisition_service import (
 )
 from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
+    find_interrupted_executions,
     import_manual_dbc,
     list_raw_dbc_files,
     read_execution_history,
@@ -63,6 +64,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Skip auto-updating DEFAULT_HARNESS_SNAPSHOT in PAINEL_ESTUDOS.html and index.html",
     )
+    p_run.add_argument(
+        "--prevent-duplicate",
+        action="store_true",
+        help="Abort if identical SHA-256 + competency + pipeline_version already succeeded",
+    )
 
     p_sync = sub.add_parser(
         "sync-dashboard",
@@ -77,7 +83,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("list-raw", help="List .dbc files currently stored in data/raw/sihsus/")
     sub.add_parser("history", help="Show execution history from logs/execution_history.jsonl")
-    sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
+    sub.add_parser("interrupted", help="List any manifests left in RUNNING state")
+    p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
+    p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase")
     return parser
 
 
@@ -126,6 +134,7 @@ def main() -> int:
             config_path=Path(args.config),
             output_formats=args.formats,
             dashboard_paths=target_htmls,
+            prevent_duplicate=args.prevent_duplicate,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["validation"]["status"] != "FAILED" else 1
@@ -147,9 +156,17 @@ def main() -> int:
         print(json.dumps(read_execution_history(logs_dir), indent=2, ensure_ascii=False))
         return 0
 
+    if args.command == "interrupted":
+        print(json.dumps(find_interrupted_executions(logs_dir), indent=2, ensure_ascii=False))
+        return 0
+
     if args.command == "full-extract":
         try:
-            run_full_extraction(Path(args.config))
+            run_full_extraction(
+                Path(args.config),
+                confirm_authorized=bool(args.confirm),
+                confirmation_phrase=args.confirm,
+            )
         except (PermissionError, NotImplementedError) as exc:
             print(f"[LOCKED] {exc}")
             return 2

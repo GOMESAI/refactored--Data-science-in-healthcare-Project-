@@ -1,8 +1,9 @@
 """Automatic snapshot synchronization for the static Harness Demo tab in HTML dashboards.
 
 Reads the latest real execution record from `logs/execution_history.jsonl`, the validated
-CSV/Parquet dataset metrics (5 age strata & ICD-10 groups), and `config/project_config.yaml`,
-then updates `DEFAULT_HARNESS_SNAPSHOT` inside `PAINEL_ESTUDOS.html` and `index.html`.
+CSV/Parquet dataset metrics (5 age strata & mutually exclusive ICD-10 groups), stage
+reconciliation counts, and `config/project_config.yaml`, then updates
+`DEFAULT_HARNESS_SNAPSHOT` inside `PAINEL_ESTUDOS.html` and `index.html`.
 """
 
 import json
@@ -28,15 +29,36 @@ AGE_STRATA_SPEC = [
 ]
 
 ICD10_GROUP_SPEC = [
-    ("depressive_episodes", "Depressive episodes (F32–F33)", "Episódios depressivos (F32–F33)"),
-    ("mental_behavioral_disorders", "Mental & behavioral disorders (other F00–F99)", "Transtornos mentais (outros F00–F99)"),
-    ("intentional_self_harm", "Intentional self-harm (X60–X84 in DIAG_PRINC)", "Lesões autoprovocadas (X60–X84 em DIAG_PRINC)"),
-    ("other_or_unmapped", "Other pediatric hospitalizations (0–17)", "Demais internações pediátricas (0–17)"),
+    (
+        "depressive_episodes",
+        "Depressive episodes (F32–F33)",
+        "Episódios depressivos (F32–F33)",
+    ),
+    (
+        "mood_disorders",
+        "Other mood disorders (F30–F31, F34–F39)",
+        "Outros transtornos do humor (F30–F31, F34–F39)",
+    ),
+    (
+        "mental_behavioral_disorders",
+        "Other Chapter V disorders (F00–F29, F40–F99)",
+        "Outros transtornos Cap. V (F00–F29, F40–F99)",
+    ),
+    (
+        "intentional_self_harm",
+        "Intentional self-harm (X60–X84 in DIAG_PRINC)",
+        "Lesões autoprovocadas (X60–X84 em DIAG_PRINC)",
+    ),
+    (
+        "other_or_unmapped",
+        "Other pediatric hospitalizations (0–17)",
+        "Demais internações pediátricas (0–17)",
+    ),
 ]
 
 
 def summarize_validated_dataframe(df: Optional[pd.DataFrame]) -> Dict[str, List[Dict[str, Any]]]:
-    """Compute exact 5 age-stratum and ICD-10 group counts from a validated DataFrame."""
+    """Compute exact 5 age-stratum and mutually exclusive ICD-10 group counts."""
     age_counts = df["FAIXA_ETARIA"].astype(str).value_counts().to_dict() if df is not None and "FAIXA_ETARIA" in df.columns else {}
     icd_counts = df["GRUPO_CID10"].astype(str).value_counts().to_dict() if df is not None and "GRUPO_CID10" in df.columns else {}
 
@@ -63,30 +85,58 @@ def _load_validated_df(event: Dict[str, Any]) -> Optional[pd.DataFrame]:
     return None
 
 
-def _summarize_rejected_csv(csv_path_str: Optional[str]) -> Optional[Dict[str, int]]:
-    """Compute exact rejected count and post-MUNIC_RES rejected rows from *_rejected.csv."""
+def _summarize_rejected_csv(csv_path_str: Optional[str]) -> Optional[Dict[str, Any]]:
+    """Compute stage-accurate unique rejection counts from *_rejected.csv."""
     if not csv_path_str:
         return None
     path = Path(csv_path_str)
     if not path.exists():
         return None
-    rej_df = pd.read_csv(path, usecols=["REJECTION_REASON"], dtype=str)
+
+    available_cols = set(pd.read_csv(path, nrows=0).columns)
+    usecols = [c for c in ("MUNIC_RES", "REJECTION_REASON", "REJECTION_STAGE", "ALL_REJECTION_REASONS", "REJECTION_RULE_COUNT") if c in available_cols]
+    rej_df = pd.read_csv(path, usecols=usecols, dtype=str)
     total = int(len(rej_df))
-    passed_munic = int((rej_df["REJECTION_REASON"].astype(str) != "MUNIC_RES_MISMATCH").sum())
-    return {"total_rejected": total, "post_munic_rejected": passed_munic}
+
+    if "REJECTION_STAGE" in rej_df.columns:
+        stage_counts = rej_df["REJECTION_STAGE"].astype(str).value_counts().to_dict()
+        stage_1 = int(stage_counts.get("STAGE_1_GEOGRAPHY", 0))
+        stage_2 = int(stage_counts.get("STAGE_2_AGE", 0))
+        stage_3 = int(stage_counts.get("STAGE_3_DATES", 0))
+    else:
+        reasons = rej_df["REJECTION_REASON"].astype(str)
+        stage_1 = int((reasons == "MUNIC_RES_MISMATCH").sum())
+        stage_2 = int((reasons == "AGE_OUT_OF_RANGE_OR_INVALID").sum())
+        stage_3 = int((reasons == "INVALID_OR_INCONSISTENT_DATES").sum())
+
+    multi_total = (
+        int((pd.to_numeric(rej_df["REJECTION_RULE_COUNT"], errors="coerce") > 1).sum())
+        if "REJECTION_RULE_COUNT" in rej_df.columns
+        else 0
+    )
+    return {
+        "total_rejected": total,
+        "rejected_stage_1_geography": stage_1,
+        "rejected_stage_2_age": stage_2,
+        "rejected_stage_3_dates": stage_3,
+        "rejected_target_municipality": stage_2 + stage_3,
+        "multiple_rejection_records_total": multi_total,
+    }
 
 
 def _read_source_metadata(source_path_str: str, default_uf: str) -> Dict[str, Any]:
-    """Read SHA-256 and byte size from companion .meta.json or directly from source file."""
+    """Read SHA-256, byte size, UF, and URL from .meta.json or source file."""
     src_path = Path(source_path_str)
     meta_path = src_path.with_name(f"{src_path.name}.meta.json")
-    info: Dict[str, Any] = {"size_bytes": 0, "sha256": "", "uf": default_uf}
+    info: Dict[str, Any] = {"size_bytes": 0, "sha256": "", "uf": default_uf, "source_url": None}
     if meta_path.exists():
         try:
             meta = json.loads(meta_path.read_text(encoding="utf-8"))
             info["size_bytes"] = int(meta.get("size_bytes", 0))
             info["sha256"] = str(meta.get("sha256", ""))
             info["uf"] = str(meta.get("uf") or default_uf).upper()
+            origin = str(meta.get("source_origin") or "")
+            info["source_url"] = origin if origin.startswith(("ftp://", "http://", "https://")) else None
             return info
         except (OSError, json.JSONDecodeError, ValueError):
             pass
@@ -101,10 +151,10 @@ def build_dashboard_snapshot(
     config_path: Path = Path("config/project_config.yaml"),
     logs_dir: Path = Path("logs"),
     event: Optional[Dict[str, Any]] = None,
-    audit: Optional[Dict[str, int]] = None,
+    audit: Optional[Dict[str, Any]] = None,
     validated_df: Optional[pd.DataFrame] = None,
 ) -> Dict[str, Any]:
-    """Build a structured snapshot dict matching `DEFAULT_HARNESS_SNAPSHOT` in HTML."""
+    """Build a structured snapshot dict with reconciled counts for HTML dashboards."""
     cfg = load_config(Path(config_path))
     acq_cfg = cfg.get("acquisition", {})
     default_uf = str(acq_cfg.get("default_uf", "MG")).upper()
@@ -126,18 +176,77 @@ def build_dashboard_snapshot(
     records_read = int(event.get("records_read", 0))
     records_processed = int(event.get("records_processed", len(df) if df is not None else 0))
 
+    ev_rec = event.get("reconciliation") if isinstance(event.get("reconciliation"), dict) else None
     if audit:
-        after_munic_res = int(audit.get("after_munic_res_filter", records_processed))
-        rejected_rows = int(audit.get("rejected_rows", max(0, records_read - records_processed)))
+        rec = {
+            "raw_rows": records_read,
+            "rejected_stage_1_geography": int(audit.get("rejected_stage_1_geography", 0)),
+            "after_munic_res": int(audit.get("after_munic_res_filter", records_processed)),
+            "rejected_stage_2_age": int(audit.get("rejected_stage_2_age", 0)),
+            "after_age_0_17": int(audit.get("after_age_0_17_filter", records_processed)),
+            "rejected_stage_3_dates": int(audit.get("rejected_stage_3_dates", 0)),
+            "final_validated": records_processed,
+            "rejected_target_municipality": int(audit.get("rejected_target_municipality", 0)),
+            "unique_rejected_records": int(audit.get("rejected_rows", max(0, records_read - records_processed))),
+            "multiple_rejection_records_target": int(audit.get("multiple_rejection_records_target", 0)),
+            "reconciliation_balanced": bool(audit.get("reconciliation_balanced", True)),
+        }
+    elif ev_rec:
+        rec = {
+            "raw_rows": int(ev_rec.get("raw_rows", records_read)),
+            "rejected_stage_1_geography": int(ev_rec.get("rejected_stage_1_geography", 0)),
+            "after_munic_res": int(ev_rec.get("after_munic_res_filter", records_processed)),
+            "rejected_stage_2_age": int(ev_rec.get("rejected_stage_2_age", 0)),
+            "after_age_0_17": int(ev_rec.get("after_age_0_17_filter", records_processed)),
+            "rejected_stage_3_dates": int(ev_rec.get("rejected_stage_3_dates", 0)),
+            "final_validated": int(ev_rec.get("after_date_validation", records_processed)),
+            "rejected_target_municipality": int(ev_rec.get("rejected_target_municipality", 0)),
+            "unique_rejected_records": int(ev_rec.get("rejected_rows", max(0, records_read - records_processed))),
+            "multiple_rejection_records_target": int(ev_rec.get("multiple_rejection_records_target", 0)),
+            "reconciliation_balanced": bool(ev_rec.get("reconciliation_balanced", True)),
+        }
     else:
         rejected_path = ((event.get("output_locations") or {}).get("rejected") or {}).get("csv")
         rej_summary = _summarize_rejected_csv(rejected_path)
         if rej_summary is not None:
-            rejected_rows = rej_summary["total_rejected"]
-            after_munic_res = records_processed + rej_summary["post_munic_rejected"]
+            s1 = rej_summary["rejected_stage_1_geography"]
+            s2 = rej_summary["rejected_stage_2_age"]
+            s3 = rej_summary["rejected_stage_3_dates"]
+            after_munic = records_processed + s2 + s3
+            after_age = records_processed + s3
+            balanced = (
+                records_read == after_munic + s1
+                and after_munic == after_age + s2
+                and after_age == records_processed + s3
+                and records_read == records_processed + rej_summary["total_rejected"]
+            )
+            rec = {
+                "raw_rows": records_read,
+                "rejected_stage_1_geography": s1,
+                "after_munic_res": after_munic,
+                "rejected_stage_2_age": s2,
+                "after_age_0_17": after_age,
+                "rejected_stage_3_dates": s3,
+                "final_validated": records_processed,
+                "rejected_target_municipality": s2 + s3,
+                "unique_rejected_records": rej_summary["total_rejected"],
+                "multiple_rejection_records_target": 0,
+                "reconciliation_balanced": balanced,
+            }
         else:
-            rejected_rows = max(0, records_read - records_processed)
-            after_munic_res = records_processed
+            rec = {
+                "raw_rows": records_read,
+                "rejected_stage_1_geography": 0,
+                "after_munic_res": records_processed,
+                "rejected_stage_2_age": 0,
+                "after_age_0_17": records_processed,
+                "rejected_stage_3_dates": 0,
+                "final_validated": records_processed,
+                "rejected_target_municipality": 0,
+                "unique_rejected_records": max(0, records_read - records_processed),
+                "multiple_rejection_records_target": 0,
+                "reconciliation_balanced": True,
+            }
 
     comp = str(event.get("competency", "unknown"))
     src_name = Path(source_file).name if source_file else "pilot.dbc"
@@ -156,18 +265,23 @@ def build_dashboard_snapshot(
 
     return {
         "execution_id": str(event.get("execution_id", "")),
+        "timestamp": str(event.get("timestamp", "")),
+        "pipeline_version": str(event.get("pipeline_version", "1.1.0")),
+        "rules_version": str(event.get("rules_version", "2024.1-pilot-verified")),
         "competency": comp,
-        "uf": src_meta["uf"],
+        "uf": str(event.get("uf") or src_meta["uf"]).upper(),
         "source_file": source_file,
+        "source_url": event.get("source_url") or src_meta["source_url"],
         "size_bytes": int(src_meta["size_bytes"]),
-        "sha256": str(src_meta["sha256"]),
+        "sha256": str(event.get("source_sha256") or src_meta["sha256"]),
         "validation_status": str(event.get("validation_status", "UNKNOWN")),
         "pilot_approved": pilot_approved,
         "mode3_locked": mode3_locked,
-        "records_read": records_read,
-        "after_munic_res": after_munic_res,
-        "records_processed": records_processed,
-        "rejected_rows": rejected_rows,
+        "records_read": rec["raw_rows"],
+        "after_munic_res": rec["after_munic_res"],
+        "records_processed": rec["final_validated"],
+        "rejected_rows": rec["unique_rejected_records"],
+        "reconciliation": rec,
         "age_strata": distributions["age_strata"],
         "icd10_groups": distributions["icd10_groups"],
         "noteEn": f"Latest run on {src_name} ({comp}) {approval_en}. {lock_note_en}",
@@ -219,7 +333,7 @@ def sync_dashboard_from_latest(
     logs_dir: Path = Path("logs"),
     html_paths: Iterable[Path] = (Path("PAINEL_ESTUDOS.html"), Path("index.html")),
     event: Optional[Dict[str, Any]] = None,
-    audit: Optional[Dict[str, int]] = None,
+    audit: Optional[Dict[str, Any]] = None,
     validated_df: Optional[pd.DataFrame] = None,
 ) -> Dict[str, Any]:
     """Build snapshot from latest execution (or provided event) and update HTML dashboards."""

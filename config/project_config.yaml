@@ -63,14 +63,15 @@ expected_sih_fields:
   - "IDENT"
 
 icd10_target_groups:
+  # Mutually exclusive primary classification (longest prefix matched first in src/transform_clean.py)
   depressive_episodes:
-    description: "Depressive episodes (ICD-10 F32–F33, verified before broader mood/mental groups)"
+    description: "Depressive episodes (ICD-10 F32–F33; subgroup of Mood & Chapter V disorders)"
     prefixes: ["F32", "F33"]
   mood_disorders:
-    description: "Mood [affective] disorders (ICD-10 F30–F39)"
-    prefixes: ["F30", "F31", "F32", "F33", "F34", "F38", "F39"]
+    description: "Other Mood [affective] disorders excluding F32–F33 (ICD-10 F30, F31, F34, F38, F39)"
+    prefixes: ["F30", "F31", "F34", "F38", "F39"]
   mental_behavioral_disorders:
-    description: "Mental and behavioral disorders (ICD-10 Chapter V F00–F99)"
+    description: "Other Mental and behavioral disorders excluding F30–F39 (ICD-10 Chapter V F00–F99)"
     prefixes: ["F"]
   intentional_self_harm:
     description: "Intentional self-harm (ICD-10 X60–X84; never equate automatically to suicide attempts)"

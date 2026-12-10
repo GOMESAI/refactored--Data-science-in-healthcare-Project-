@@ -148,3 +148,55 @@ def read_execution_history(logs_dir: Path, limit: Optional[int] = None) -> List[
             continue
     records.reverse()
     return records[:limit] if limit else records
+
+
+def write_execution_manifest(
+    logs_dir: Path,
+    execution_id: str,
+    manifest_data: Dict[str, object],
+) -> Path:
+    """Write or update an execution manifest inside logs/manifests/ atomically."""
+    manifests_dir = Path(logs_dir) / "manifests"
+    manifests_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = manifests_dir / f"{execution_id}.manifest.json"
+    tmp_path = manifests_dir / f"{execution_id}.manifest.json.tmp"
+    tmp_path.write_text(json.dumps(manifest_data, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp_path.replace(manifest_path)
+    return manifest_path
+
+
+def find_interrupted_executions(logs_dir: Path) -> List[Dict[str, object]]:
+    """Return any execution manifests left in RUNNING state (interrupted runs)."""
+    manifests_dir = Path(logs_dir) / "manifests"
+    if not manifests_dir.exists():
+        return []
+    interrupted: List[Dict[str, object]] = []
+    for mf in sorted(manifests_dir.glob("*.manifest.json")):
+        try:
+            data = json.loads(mf.read_text(encoding="utf-8"))
+            if data.get("status") == "RUNNING":
+                data["manifest_path"] = str(mf)
+                interrupted.append(data)
+        except (OSError, json.JSONDecodeError):
+            continue
+    return interrupted
+
+
+def find_duplicate_execution(
+    logs_dir: Path,
+    source_sha256: str,
+    competency: str,
+    pipeline_version: str,
+) -> Optional[Dict[str, object]]:
+    """Check whether an identical (sha256, competency, pipeline_version) already succeeded."""
+    if not source_sha256:
+        return None
+    for event in read_execution_history(logs_dir):
+        if (
+            event.get("source_sha256") == source_sha256
+            and event.get("competency") == competency
+            and event.get("pipeline_version") == pipeline_version
+            and event.get("validation_status") in {"PASSED", "PASSED_WITH_WARNINGS"}
+        ):
+            return event
+    return None

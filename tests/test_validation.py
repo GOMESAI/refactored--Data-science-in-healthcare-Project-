@@ -45,3 +45,28 @@ def test_validation_fails_on_blocking_errors() -> None:
     report = validate_admissions_dataset(empty)
     assert report.status == "FAILED"
     assert len(report.errors) >= 2
+
+
+def test_validation_warns_on_negative_los_and_value() -> None:
+    df = pd.DataFrame(
+        [
+            {
+                "MUNIC_RES": "314330",
+                "MUNIC_MOV": "314330",
+                "DIAG_PRINC": "F322",
+                "SEXO": "3",
+                "IDADE": "15",
+                "IDADE_ANOS": 15,
+                "DT_INTER": pd.Timestamp("2024-01-10"),
+                "DT_SAIDA": pd.Timestamp("2024-01-12"),
+                "ANO_INTER": 2024,
+                "DIAS_PERM": -1,
+                "VAL_TOT": -50.0,
+                "IDENT": "1",
+            }
+        ]
+    )
+    report = validate_admissions_dataset(df, munic_res_code="314330")
+    assert report.status == "PASSED_WITH_WARNINGS"
+    assert any("DIAS_PERM" in w for w in report.warnings)
+    assert any("VAL_TOT" in w for w in report.warnings)

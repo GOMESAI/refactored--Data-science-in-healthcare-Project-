@@ -20,6 +20,7 @@ from acquisition.services.acquisition_service import (
 )
 from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
+    find_interrupted_executions,
     import_manual_dbc,
     list_raw_dbc_files,
     read_execution_history,
@@ -177,10 +178,17 @@ def render_app() -> None:
                         else:
                             st.success(f"Validation status: {status}")
 
-                        m1, m2, m3 = st.columns(3)
-                        m1.metric("Records Read", result["audit"].get("raw_rows", 0))
-                        m2.metric("Records Validated", result["audit"].get("after_date_validation", 0))
-                        m3.metric("Rejected (Traceable)", result["audit"].get("rejected_rows", 0))
+                        m1, m2, m3, m4 = st.columns(4)
+                        audit = result["audit"]
+                        m1.metric("Raw MG Read", audit.get("raw_rows", 0))
+                        m2.metric("Montes Claros (314330)", audit.get("after_munic_res_filter", 0))
+                        m3.metric("Validated (0–17)", audit.get("after_date_validation", 0))
+                        m4.metric("Rejected in Target MOC", audit.get("rejected_target_municipality", 0))
+                        st.caption(
+                            f"Reconciliation balanced: {audit.get('reconciliation_balanced')} · "
+                            f"Geographic excluded: {audit.get('rejected_stage_1_geography', 0)} · "
+                            f"All-stage unique rejected: {audit.get('rejected_rows', 0)}"
+                        )
 
                         if val["errors"]:
                             st.error("Blocking Errors:\n" + "\n".join(f"- {e}" for e in val["errors"]))
@@ -221,6 +229,9 @@ def render_app() -> None:
                 st.success(f"Synced: {', '.join(sync_res['updated_files'])}")
             except Exception as exc:
                 st.error(f"Dashboard sync failed: {exc}")
+        interrupted = find_interrupted_executions(logs_dir)
+        if interrupted:
+            st.warning(f"Detected {len(interrupted)} interrupted RUNNING manifest(s) in logs/manifests/.")
         history = read_execution_history(logs_dir)
         if not history:
             st.info("No pilot executions logged yet.")

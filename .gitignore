@@ -26,6 +26,7 @@ data/validated/*.parquet
 logs/*.log
 logs/*.jsonl
 logs/*.json
+logs/manifests/
 .env
 *.pem
 *.key

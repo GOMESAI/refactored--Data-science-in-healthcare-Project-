@@ -44,6 +44,8 @@ The **Health Data Acquisition Manager** operates directly inside the existing re
 ## 3. Shared Execution & Audit Trail
 
 Every pilot execution writes:
-- `logs/execution_history.jsonl` (structured JSON lines with `execution_id`, `timestamp`, `source_file`, `competency`, `extraction_mode`, `records_read`, `records_processed`, `validation_status`, `output_locations`, `errors`, `warnings`)
+- `logs/execution_history.jsonl` (structured JSON lines with `execution_id`, `timestamp`, `pipeline_version`, `rules_version`, `uf`, `source_file`, `source_url`, `source_sha256`, `competency`, `extraction_mode`, `records_read`, `records_processed`, `reconciliation`, `validation_status`, `manifest_path`, `output_locations`, `errors`, `warnings`)
+- `logs/manifests/<execution_id>.manifest.json` (`RUNNING` -> `COMPLETED`/`FAILED` execution manifest for interrupted-run detection)
 - `logs/acquisition.log` (standard log stream)
-- `docs/pilot_extraction_report.md` (technical report summarizing observed columns, audit counts, and validation checks)
+- `docs/pilot_extraction_report.md` (technical report with stage-by-stage mathematical reconciliation, observed columns, and validation checks)
+- `acquisition/services/dashboard_sync.py` (synchronized static snapshot for `PAINEL_ESTUDOS.html` and `index.html`)

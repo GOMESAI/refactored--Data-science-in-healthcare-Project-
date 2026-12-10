@@ -9,8 +9,10 @@ from typing import Callable, Dict, Iterable, Optional
 
 from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
+    find_duplicate_execution,
     import_manual_dbc,
     record_execution_event,
+    write_execution_manifest,
 )
 from acquisition.services.integrity_checker import (
     compute_sha256,
@@ -18,8 +20,11 @@ from acquisition.services.integrity_checker import (
     validate_dbc_file,
 )
 from src.extract_pilot import export_dataframe, load_config, read_dbc_to_dataframe
-from src.transform_clean import transform_with_rejected
+from src.transform_clean import ETL_VERSION, RULES_VERSION, transform_with_rejected
 from src.validate_data import validate_admissions_dataset
+
+PIPELINE_VERSION = ETL_VERSION
+FULL_EXTRACTION_CONFIRM_PHRASE = "AUTHORIZE_FULL_2015_2025"
 
 MODE_MANUAL = "MANUAL"
 MODE_PILOT_DOWNLOAD = "PILOT_DOWNLOAD"
@@ -191,14 +196,29 @@ def download_pilot_competency(
         raise
 
 
+def _load_companion_meta(dbc_path: Path, default_uf: str) -> Dict[str, Optional[str]]:
+    """Read companion .meta.json if present for source URL and UF traceability."""
+    meta_path = dbc_path.with_name(f"{dbc_path.name}.meta.json")
+    info: Dict[str, Optional[str]] = {"source_url": None, "uf": default_uf}
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            origin = str(meta.get("source_origin") or "")
+            info["source_url"] = origin if origin.startswith(("ftp://", "http://", "https://")) else None
+            info["uf"] = str(meta.get("uf") or default_uf).upper()
+        except (OSError, json.JSONDecodeError):
+            pass
+    return info
+
+
 def _write_pilot_report(
     report_path: Path,
     execution_event: Dict[str, object],
-    audit_counts: Dict[str, int],
+    audit_counts: Dict[str, object],
     validation_dict: Dict[str, object],
     columns_found: list[str],
 ) -> Path:
-    """Generate docs/pilot_extraction_report.md from verified pilot run outputs."""
+    """Generate docs/pilot_extraction_report.md with balanced stage-by-stage reconciliation."""
     report_path.parent.mkdir(parents=True, exist_ok=True)
     checks_rows = "\n".join(
         f"| `{c['check']}` | {c['status']} | {c['detail']} |"
@@ -208,24 +228,57 @@ def _write_pilot_report(
     warnings_md = "\n".join(f"- {w}" for w in execution_event.get("warnings", [])) or "- None"
     cols_md = ", ".join(f"`{c}`" for c in columns_found)
 
+    raw_rows = int(audit_counts.get("raw_rows", 0))
+    s1_rej = int(audit_counts.get("rejected_stage_1_geography", 0))
+    after_m = int(audit_counts.get("after_munic_res_filter", 0))
+    s2_rej = int(audit_counts.get("rejected_stage_2_age", 0))
+    after_a = int(audit_counts.get("after_age_0_17_filter", 0))
+    s3_rej = int(audit_counts.get("rejected_stage_3_dates", 0))
+    final_v = int(audit_counts.get("after_date_validation", 0))
+    target_rej = int(audit_counts.get("rejected_target_municipality", s2_rej + s3_rej))
+    uniq_rej = int(audit_counts.get("rejected_rows", 0))
+    multi_total = int(audit_counts.get("multiple_rejection_records_total", 0))
+    multi_target = int(audit_counts.get("multiple_rejection_records_target", 0))
+    balanced = bool(audit_counts.get("reconciliation_balanced", False))
+
+    rule_events = audit_counts.get("rejection_events_by_rule") or {}
+    target_rule_events = audit_counts.get("target_rejection_events_by_rule") or {}
+    rules_rows = "\n".join(
+        f"| `{rule}` | {cnt} | {target_rule_events.get(rule, 0)} |"
+        for rule, cnt in rule_events.items()
+    )
+
     content = f"""# Pilot Extraction Technical Report
 
 - **Execution ID:** `{execution_event['execution_id']}`
 - **Timestamp (UTC):** {execution_event['timestamp']}
+- **Pipeline / Rules Version:** `{execution_event.get('pipeline_version', PIPELINE_VERSION)}` / `{execution_event.get('rules_version', RULES_VERSION)}`
+- **State / Competency:** `{execution_event.get('uf', 'MG')}` / `{execution_event['competency']}`
 - **Source File:** `{execution_event['source_file']}`
-- **Competency:** `{execution_event['competency']}`
+- **Source SHA-256:** `{execution_event.get('source_sha256', '')}`
+- **Source URL:** `{execution_event.get('source_url') or 'local_manual_import'}`
 - **Extraction Mode:** `{execution_event['extraction_mode']}`
 - **Validation Status:** `{execution_event['validation_status']}`
+- **Reconciliation Balanced:** `{balanced}`
 
-## 1. Record & Audit Counts
+## 1. Stage-by-Stage Mathematical Reconciliation
 
-| Metric | Count |
-| --- | ---: |
-| Raw records read from DBC | {audit_counts.get('raw_rows', 0)} |
-| After `MUNIC_RES` filter | {audit_counts.get('after_munic_res_filter', 0)} |
-| After `0–17` age filter | {audit_counts.get('after_age_0_17_filter', 0)} |
-| After date consistency validation | {audit_counts.get('after_date_validation', 0)} |
-| Rejected records (saved separately) | {audit_counts.get('rejected_rows', 0)} |
+| Processing Stage | Records Remaining | Rejected in Stage | Mathematical Verification |
+| --- | ---: | ---: | --- |
+| Stage 0 · Raw AIH records read (`{execution_event.get('uf', 'MG')}`) | {raw_rows} | 0 | Input total |
+| Stage 1 · Primary geography (`MUNIC_RES` filter) | {after_m} | {s1_rej} | `{raw_rows} - {s1_rej} = {after_m}` |
+| Stage 2 · Age range `0–17` (`COD_IDADE` + `IDADE`) | {after_a} | {s2_rej} | `{after_m} - {s2_rej} = {after_a}` |
+| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | {final_v} | {s3_rej} | `{after_a} - {s3_rej} = {final_v}` |
+| **Target Municipality Rejected (`Stages 2 + 3`)** | — | **{target_rej}** | `{after_m} - {final_v} = {target_rej}` |
+| **All-Stage Unique Rejected Records (`Stages 1 + 2 + 3`)** | — | **{uniq_rej}** | `{raw_rows} - {final_v} = {uniq_rej}` |
+
+- **Records failing multiple rules simultaneously:** `{multi_total}` overall (`{multi_target}` within target municipality).
+
+### Rejection Events by Quality Rule (Event Counts vs. Unique Rejected Records)
+
+| Quality Rule | All-Record Rule Events | Target-Municipality Rule Events |
+| --- | ---: | ---: |
+{rules_rows}
 
 ## 2. Observed Columns in Source File
 
@@ -248,7 +301,7 @@ def _write_pilot_report(
 {json.dumps(execution_event.get('output_locations', {}), indent=2, ensure_ascii=False)}
 ```
 """
-    report_path.write_text(content, encoding="utf-8")
+    report_path.write_text(content, encoding="utf-8", newline="\n")
     return report_path
 
 
@@ -261,99 +314,167 @@ def run_pilot_extraction(
     verify_decompress: bool = True,
     report_path: Optional[Path] = None,
     dashboard_paths: Optional[Iterable[Path]] = None,
+    prevent_duplicate: bool = False,
 ) -> Dict[str, object]:
-    """Execute end-to-end pilot extraction, transformation, validation, report, and logs."""
+    """Execute end-to-end pilot extraction, reconciliation, validation, manifest, report, and logs."""
     cfg = load_config(Path(config_path))
     acq_cfg = cfg.get("acquisition", {})
     processed_dir = Path(acq_cfg.get("processed_dir", "data/processed"))
     validated_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
     logs_dir = Path(acq_cfg.get("logs_dir", "logs"))
+    default_uf = str(acq_cfg.get("default_uf", "MG")).upper()
 
     exec_id = f"exec-{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}-{uuid.uuid4().hex[:6]}"
     src_dbc = Path(dbc_path)
-    integrity = validate_dbc_file(src_dbc, verify_decompress=verify_decompress)
-    if not integrity.valid:
-        fail_event = {
+    comp_meta = _load_companion_meta(src_dbc, default_uf=default_uf)
+
+    manifest_path = write_execution_manifest(
+        logs_dir,
+        exec_id,
+        {
             "execution_id": exec_id,
-            "timestamp": _utc_now_iso(),
-            "source_file": str(src_dbc),
+            "started_at": _utc_now_iso(),
+            "status": "RUNNING",
+            "pipeline_version": PIPELINE_VERSION,
+            "rules_version": RULES_VERSION,
+            "uf": comp_meta["uf"],
             "competency": competency,
+            "source_file": str(src_dbc),
+            "source_url": comp_meta["source_url"],
             "extraction_mode": mode,
-            "records_read": 0,
-            "records_processed": 0,
-            "validation_status": "FAILED",
-            "output_locations": {},
-            "errors": [integrity.error or "Invalid DBC integrity."],
-            "warnings": [],
-        }
-        record_execution_event(logs_dir, fail_event)
-        raise ValueError(integrity.error)
-
-    raw_df = read_dbc_to_dataframe(src_dbc)
-    raw_exports = export_dataframe(raw_df, processed_dir, f"{src_dbc.stem}_raw", formats=output_formats)
-
-    munic_code = cfg.get("scope", {}).get("municipality_ibge_code")
-    prefixes = {k: v["prefixes"] for k, v in cfg.get("icd10_target_groups", {}).items()}
-    clean_df, rejected_df, audit = transform_with_rejected(
-        raw_df,
-        munic_res_code=munic_code,
-        group_prefixes=prefixes,
+        },
     )
 
-    val_report = validate_admissions_dataset(clean_df, munic_res_code=munic_code)
-    val_exports = export_dataframe(clean_df, validated_dir, f"{src_dbc.stem}_validated", formats=output_formats)
+    try:
+        integrity = validate_dbc_file(src_dbc, verify_decompress=verify_decompress)
+        if not integrity.valid:
+            fail_event = {
+                "execution_id": exec_id,
+                "timestamp": _utc_now_iso(),
+                "pipeline_version": PIPELINE_VERSION,
+                "rules_version": RULES_VERSION,
+                "uf": comp_meta["uf"],
+                "source_file": str(src_dbc),
+                "source_url": comp_meta["source_url"],
+                "source_sha256": integrity.sha256,
+                "competency": competency,
+                "extraction_mode": mode,
+                "records_read": 0,
+                "records_processed": 0,
+                "validation_status": "FAILED",
+                "output_locations": {},
+                "manifest_path": str(manifest_path),
+                "errors": [integrity.error or "Invalid DBC integrity."],
+                "warnings": [],
+            }
+            record_execution_event(logs_dir, fail_event)
+            write_execution_manifest(logs_dir, exec_id, {**fail_event, "status": "FAILED"})
+            raise ValueError(integrity.error)
 
-    output_locations: Dict[str, object] = {
-        "raw_converted": raw_exports,
-        "validated": val_exports,
-    }
-    if not rejected_df.empty:
-        rej_exports = export_dataframe(rejected_df, validated_dir, f"{src_dbc.stem}_rejected", formats=("csv",))
-        output_locations["rejected"] = rej_exports
+        prior_run = find_duplicate_execution(logs_dir, integrity.sha256, competency, PIPELINE_VERSION)
+        if prior_run is not None and prevent_duplicate:
+            raise RuntimeError(
+                f"Duplicate execution blocked: matches completed run {prior_run.get('execution_id')} "
+                f"for sha256={integrity.sha256[:12]} and competency={competency}."
+            )
 
-    event = {
-        "execution_id": exec_id,
-        "timestamp": _utc_now_iso(),
-        "source_file": str(src_dbc),
-        "competency": competency,
-        "extraction_mode": mode,
-        "records_read": int(len(raw_df)),
-        "records_processed": int(len(clean_df)),
-        "validation_status": val_report.status,
-        "output_locations": output_locations,
-        "errors": val_report.errors,
-        "warnings": val_report.warnings,
-    }
-    generated_report = _write_pilot_report(
-        Path(report_path) if report_path else Path("docs/pilot_extraction_report.md"),
-        event,
-        audit,
-        val_report.to_dict(),
-        list(raw_df.columns),
-    )
-    event["output_locations"]["pilot_report"] = str(generated_report)
-    record_execution_event(logs_dir, event)
+        raw_df = read_dbc_to_dataframe(src_dbc)
+        raw_exports = export_dataframe(raw_df, processed_dir, f"{src_dbc.stem}_raw", formats=output_formats)
 
-    dashboard_sync_result: Optional[Dict[str, object]] = None
-    if dashboard_paths is not None:
-        dashboard_sync_result = sync_dashboard_from_latest(
-            config_path=config_path,
-            logs_dir=logs_dir,
-            html_paths=dashboard_paths,
-            event=event,
-            audit=audit,
-            validated_df=clean_df,
+        munic_code = cfg.get("scope", {}).get("municipality_ibge_code")
+        prefixes = {k: v["prefixes"] for k, v in cfg.get("icd10_target_groups", {}).items()}
+        clean_df, rejected_df, audit = transform_with_rejected(
+            raw_df,
+            munic_res_code=munic_code,
+            group_prefixes=prefixes,
         )
 
-    result: Dict[str, object] = {
-        "execution": event,
-        "audit": audit,
-        "validation": val_report.to_dict(),
-        "columns_found": list(raw_df.columns),
-    }
-    if dashboard_sync_result is not None:
-        result["dashboard_sync"] = dashboard_sync_result["updated_files"]
-    return result
+        val_report = validate_admissions_dataset(clean_df, munic_res_code=munic_code)
+        warnings = list(val_report.warnings)
+        if prior_run is not None:
+            warnings.append(
+                f"Duplicate execution reprocessed identical input previously completed by {prior_run.get('execution_id')}."
+            )
+
+        val_exports = export_dataframe(clean_df, validated_dir, f"{src_dbc.stem}_validated", formats=output_formats)
+
+        output_locations: Dict[str, object] = {
+            "raw_converted": raw_exports,
+            "validated": val_exports,
+        }
+        if not rejected_df.empty:
+            rej_exports = export_dataframe(rejected_df, validated_dir, f"{src_dbc.stem}_rejected", formats=("csv",))
+            output_locations["rejected"] = rej_exports
+
+        event: Dict[str, object] = {
+            "execution_id": exec_id,
+            "timestamp": _utc_now_iso(),
+            "pipeline_version": PIPELINE_VERSION,
+            "rules_version": RULES_VERSION,
+            "uf": comp_meta["uf"],
+            "source_file": str(src_dbc),
+            "source_url": comp_meta["source_url"],
+            "source_sha256": integrity.sha256,
+            "competency": competency,
+            "extraction_mode": mode,
+            "records_read": int(len(raw_df)),
+            "records_processed": int(len(clean_df)),
+            "reconciliation": audit,
+            "validation_status": val_report.status,
+            "output_locations": output_locations,
+            "manifest_path": str(manifest_path),
+            "errors": list(val_report.errors),
+            "warnings": warnings,
+        }
+        generated_report = _write_pilot_report(
+            Path(report_path) if report_path else Path("docs/pilot_extraction_report.md"),
+            event,
+            audit,
+            val_report.to_dict(),
+            list(raw_df.columns),
+        )
+        event["output_locations"]["pilot_report"] = str(generated_report)
+        record_execution_event(logs_dir, event)
+        write_execution_manifest(
+            logs_dir,
+            exec_id,
+            {**event, "status": "COMPLETED", "completed_at": _utc_now_iso()},
+        )
+
+        dashboard_sync_result: Optional[Dict[str, object]] = None
+        if dashboard_paths is not None:
+            dashboard_sync_result = sync_dashboard_from_latest(
+                config_path=config_path,
+                logs_dir=logs_dir,
+                html_paths=dashboard_paths,
+                event=event,
+                audit=audit,
+                validated_df=clean_df,
+            )
+
+        val_dict = val_report.to_dict()
+        val_dict["warnings"] = warnings
+        result: Dict[str, object] = {
+            "execution": event,
+            "audit": audit,
+            "validation": val_dict,
+            "columns_found": list(raw_df.columns),
+        }
+        if dashboard_sync_result is not None:
+            result["dashboard_sync"] = dashboard_sync_result["updated_files"]
+        return result
+    except Exception as exc:
+        if manifest_path.exists():
+            try:
+                cur = json.loads(manifest_path.read_text(encoding="utf-8"))
+                if cur.get("status") == "RUNNING":
+                    cur["status"] = "FAILED"
+                    cur["failed_at"] = _utc_now_iso()
+                    cur["error"] = str(exc)
+                    write_execution_manifest(logs_dir, exec_id, cur)
+            except (OSError, json.JSONDecodeError):
+                pass
+        raise
 
 
 def import_and_run_manual(
@@ -376,12 +497,21 @@ def import_and_run_manual(
     return {"import": import_info, **pipeline_info}
 
 
-def run_full_extraction(config_path: Path = Path("config/project_config.yaml")) -> None:
-    """Mode 3: Explicitly locked until pilot extraction is validated and approved."""
+def run_full_extraction(
+    config_path: Path = Path("config/project_config.yaml"),
+    confirm_authorized: bool = False,
+    confirmation_phrase: str = "",
+) -> None:
+    """Mode 3: Explicitly locked until pilot approval, config unlock, and explicit confirmation."""
     cfg = load_config(Path(config_path))
     acq_cfg = cfg.get("acquisition", {})
     if not acq_cfg.get("pilot_approved", False) or not acq_cfg.get("full_extraction_enabled", False):
         raise PermissionError(
             "MODE 3 (FULL_EXTRACTION) is DISABLED until the pilot extraction is validated and approved."
         )
-    raise NotImplementedError("Full extraction orchestration awaits post-pilot approval.")
+    if not confirm_authorized or confirmation_phrase != FULL_EXTRACTION_CONFIRM_PHRASE:
+        raise PermissionError(
+            "MODE 3 requires explicit CLI/Python confirmation "
+            f"(confirm_authorized=True and confirmation_phrase='{FULL_EXTRACTION_CONFIRM_PHRASE}')."
+        )
+    raise NotImplementedError("Full extraction orchestration awaits Phase 5 batch scheduling authorization.")

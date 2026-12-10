@@ -1,21 +1,36 @@
 # Pilot Extraction Technical Report
 
-- **Execution ID:** `exec-20261209T235811Z-5fed10`
-- **Timestamp (UTC):** 2026-12-10T00:00:09+00:00
+- **Execution ID:** `exec-20261210T081424Z-ede190`
+- **Timestamp (UTC):** 2026-12-10T08:16:42+00:00
+- **Pipeline / Rules Version:** `1.1.0` / `2024.1-pilot-verified`
+- **State / Competency:** `MG` / `2024-01`
 - **Source File:** `data\raw\sihsus\RDMG2401.dbc`
-- **Competency:** `2024-01`
+- **Source SHA-256:** `aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c`
+- **Source URL:** `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2401.dbc`
 - **Extraction Mode:** `PILOT_DOWNLOAD`
 - **Validation Status:** `PASSED`
+- **Reconciliation Balanced:** `True`
 
-## 1. Record & Audit Counts
+## 1. Stage-by-Stage Mathematical Reconciliation
 
-| Metric | Count |
-| --- | ---: |
-| Raw records read from DBC | 122143 |
-| After `MUNIC_RES` filter | 2803 |
-| After `0–17` age filter | 407 |
-| After date consistency validation | 407 |
-| Rejected records (saved separately) | 121736 |
+| Processing Stage | Records Remaining | Rejected in Stage | Mathematical Verification |
+| --- | ---: | ---: | --- |
+| Stage 0 · Raw AIH records read (`MG`) | 122143 | 0 | Input total |
+| Stage 1 · Primary geography (`MUNIC_RES` filter) | 2803 | 119340 | `122143 - 119340 = 2803` |
+| Stage 2 · Age range `0–17` (`COD_IDADE` + `IDADE`) | 407 | 2396 | `2803 - 2396 = 407` |
+| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | 407 | 0 | `407 - 0 = 407` |
+| **Target Municipality Rejected (`Stages 2 + 3`)** | — | **2396** | `2803 - 407 = 2396` |
+| **All-Stage Unique Rejected Records (`Stages 1 + 2 + 3`)** | — | **121736** | `122143 - 407 = 121736` |
+
+- **Records failing multiple rules simultaneously:** `105063` overall (`0` within target municipality).
+
+### Rejection Events by Quality Rule (Event Counts vs. Unique Rejected Records)
+
+| Quality Rule | All-Record Rule Events | Target-Municipality Rule Events |
+| --- | ---: | ---: |
+| `MUNIC_RES_MISMATCH` | 119340 | 0 |
+| `AGE_OUT_OF_RANGE_OR_INVALID` | 107459 | 2396 |
+| `INVALID_OR_INCONSISTENT_DATES` | 0 | 0 |
 
 ## 2. Observed Columns in Source File
 
@@ -33,6 +48,8 @@
 | `munic_res_filter` | PASS | All rows match MUNIC_RES=314330 |
 | `missing_values` | PASS | No null values in dataset |
 | `ident_continuity` | PASS | Single IDENT code: {'1': 407} |
+| `dias_perm_consistency` | PASS | All DIAS_PERM values >= 0 |
+| `val_tot_consistency` | PASS | All VAL_TOT values >= 0 |
 
 ### Blocking Errors
 - None

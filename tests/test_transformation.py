@@ -91,3 +91,38 @@ def test_transform_with_rejected_tracks_all_exclusion_reasons() -> None:
         "INVALID_OR_INCONSISTENT_DATES",
     }
     assert audit["rejected_rows"] == 3
+    assert audit["rejected_stage_1_geography"] == 1
+    assert audit["rejected_stage_2_age"] == 1
+    assert audit["rejected_stage_3_dates"] == 1
+    assert audit["rejected_target_municipality"] == 2
+    assert audit["reconciliation_balanced"] is True
+
+
+def test_reconciliation_handles_multi_reason_without_double_counting() -> None:
+    df = pd.DataFrame(
+        [
+            {"MUNIC_RES": "314330", "DIAG_PRINC": "F320", "SEXO": "1", "COD_IDADE": "4", "IDADE": "15", "DT_INTER": "20240105", "DT_SAIDA": "20240107", "IDENT": "1"},
+            {"MUNIC_RES": "314330", "DIAG_PRINC": "F320", "SEXO": "3", "COD_IDADE": "4", "IDADE": "25", "DT_INTER": "20240110", "DT_SAIDA": "20240105", "IDENT": "1"},  # fails age AND dates
+            {"MUNIC_RES": "310620", "DIAG_PRINC": "F320", "SEXO": "1", "COD_IDADE": "4", "IDADE": "30", "DT_INTER": "20240105", "DT_SAIDA": "20240108", "IDENT": "1"},  # fails geo AND age
+        ]
+    )
+    clean, rejected, audit = transform_with_rejected(
+        df,
+        munic_res_code="314330",
+        group_prefixes={
+            "depressive_episodes": ["F32", "F33"],
+            "mood_disorders": ["F30", "F31", "F34", "F38", "F39"],
+            "mental_behavioral_disorders": ["F"],
+        },
+    )
+    assert len(clean) == 1
+    assert len(rejected) == 2  # Never double-counted as > 2 unique rejected records
+    assert audit["rejected_rows"] == 2
+    assert audit["rejected_stage_1_geography"] == 1
+    assert audit["rejected_stage_2_age"] == 1
+    assert audit["rejected_stage_3_dates"] == 0
+    assert audit["rejected_target_municipality"] == 1
+    assert audit["multiple_rejection_records_total"] == 2
+    assert audit["multiple_rejection_records_target"] == 1
+    assert audit["reconciliation_balanced"] is True
+    assert "AGE_OUT_OF_RANGE_OR_INVALID|INVALID_OR_INCONSISTENT_DATES" in set(rejected["ALL_REJECTION_REASONS"])

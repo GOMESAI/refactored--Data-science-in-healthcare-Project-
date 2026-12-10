@@ -1,8 +1,9 @@
 """Stage 1 (Data Engineering / Data Quality) ETL pipeline for SIH/SUS records.
 
-Applies config-driven geographic filtering, age standardization (0–17 years and 5 strata),
-date validation, ICD-10 grouping, and IDENT continuity flagging while keeping rejected
-records traceable.
+Applies config-driven geographic filtering (`MUNIC_RES`), SIH/SUS age normalization
+(`COD_IDADE` + `IDADE` for 0–17 years and 5 strata), date consistency validation,
+mutually exclusive ICD-10 primary grouping, IDENT continuity flagging, and mathematically
+balanced stage-by-stage reconciliation with multi-reason rejection tracking.
 """
 
 import argparse
@@ -14,11 +15,14 @@ import pandas as pd
 from src.extract_pilot import load_config, read_source_dataframe
 from src.quality_checks import summarize_quality
 
+ETL_VERSION = "1.1.0"
+RULES_VERSION = "2024.1-pilot-verified"
+
 
 def normalize_sih_age_years(df: pd.DataFrame) -> pd.Series:
     """Normalize SIH/SUS age to completed years using COD_IDADE when available.
 
-    Official SIH/SUS COD_IDADE mapping observed in RD microdata:
+    Observed SIH/SUS COD_IDADE mapping in RD microdata:
       - '2': days (0–30 days -> 0 completed years / < 1 year)
       - '3': months (1–11 months -> 0 completed years / < 1 year; >= 12 -> months // 12)
       - '4': years (1–99)
@@ -54,12 +58,17 @@ def assign_age_stratum(age_years: float) -> str | None:
 
 
 def map_icd10_group(code: str, group_prefixes: Dict[str, List[str]]) -> str:
-    """Classify a DIAG_PRINC code into a configured target diagnostic group."""
+    """Classify DIAG_PRINC into mutually exclusive configured groups (longest prefix first)."""
     clean_code = str(code or "").strip().upper()
+    candidates: List[Tuple[int, str]] = []
     for group_name, prefixes in group_prefixes.items():
-        valid_prefixes = [p.upper() for p in prefixes if p and p != "TBD_IN_PILOT"]
-        if any(clean_code.startswith(prefix) for prefix in valid_prefixes):
-            return group_name
+        for raw_prefix in prefixes:
+            prefix = str(raw_prefix or "").strip().upper()
+            if prefix and prefix != "TBD_IN_PILOT" and clean_code.startswith(prefix):
+                candidates.append((len(prefix), group_name))
+    if candidates:
+        candidates.sort(key=lambda item: item[0], reverse=True)
+        return candidates[0][1]
     return "other_or_unmapped"
 
 
@@ -67,60 +76,145 @@ def transform_with_rejected(
     df: pd.DataFrame,
     munic_res_code: str | None = None,
     group_prefixes: Dict[str, List[str]] | None = None,
-) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, int]]:
-    """Clean and standardize SIH/SUS records, returning (clean_df, rejected_df, audit)."""
+) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, object]]:
+    """Clean and standardize SIH/SUS records with exact stage-by-stage reconciliation.
+
+    Evaluates all quality rules per row so unique rejected records are never double-counted,
+    multiple failing reasons are preserved in `ALL_REJECTION_REASONS`, and sequential stage
+    funnel counts reconcile mathematically with zero unallocated rows.
+    """
     work = df.copy()
-    audit: Dict[str, int] = {"raw_rows": int(len(work))}
-    rejected_parts: List[pd.DataFrame] = []
+    raw_rows = int(len(work))
 
+    # Stage 1 rule: primary territory (MUNIC_RES)
     if munic_res_code and munic_res_code != "TBD_IN_PILOT" and "MUNIC_RES" in work.columns:
-        keep_mask = work["MUNIC_RES"].astype(str).str.strip() == str(munic_res_code)
-        if (~keep_mask).any():
-            rej = work[~keep_mask].copy()
-            rej["REJECTION_REASON"] = "MUNIC_RES_MISMATCH"
-            rejected_parts.append(rej)
-        work = work[keep_mask].copy()
-    audit["after_munic_res_filter"] = int(len(work))
+        munic_ok = work["MUNIC_RES"].astype(str).str.strip() == str(munic_res_code)
+    else:
+        munic_ok = pd.Series(True, index=work.index)
 
+    # Stage 2 rule: standardized age 0–17
     work["IDADE_ANOS"] = normalize_sih_age_years(work)
     work["FAIXA_ETARIA"] = work["IDADE_ANOS"].apply(assign_age_stratum)
-    age_mask = work["FAIXA_ETARIA"].notna()
-    if (~age_mask).any():
-        rej = work[~age_mask].copy()
-        rej["REJECTION_REASON"] = "AGE_OUT_OF_RANGE_OR_INVALID"
-        rejected_parts.append(rej)
-    work = work[age_mask].copy()
-    audit["after_age_0_17_filter"] = int(len(work))
+    age_ok = work["FAIXA_ETARIA"].notna()
 
-    work["DT_INTER"] = pd.to_datetime(work.get("DT_INTER"), errors="coerce")
-    work["DT_SAIDA"] = pd.to_datetime(work.get("DT_SAIDA"), errors="coerce")
-    valid_dates = work["DT_INTER"].notna() & work["DT_SAIDA"].notna() & (work["DT_SAIDA"] >= work["DT_INTER"])
-    if (~valid_dates).any():
-        rej = work[~valid_dates].copy()
-        rej["REJECTION_REASON"] = "INVALID_OR_INCONSISTENT_DATES"
-        rejected_parts.append(rej)
-    work = work[valid_dates].copy()
-    audit["after_date_validation"] = int(len(work))
+    # Stage 3 rule: valid admission/discharge dates with DT_SAIDA >= DT_INTER
+    dt_inter = pd.to_datetime(work.get("DT_INTER"), errors="coerce")
+    dt_saida = pd.to_datetime(work.get("DT_SAIDA"), errors="coerce")
+    dates_ok = dt_inter.notna() & dt_saida.notna() & (dt_saida >= dt_inter)
+    work["DT_INTER"] = dt_inter
+    work["DT_SAIDA"] = dt_saida
 
-    work["ANO_INTER"] = work["DT_INTER"].dt.year
+    valid_mask = munic_ok & age_ok & dates_ok
+
+    # Sequential funnel metrics (strictly additive & balanced)
+    rejected_stage_1_geo = int((~munic_ok).sum())
+    after_munic_res = int(munic_ok.sum())
+
+    target_age_fail = munic_ok & (~age_ok)
+    rejected_stage_2_age = int(target_age_fail.sum())
+    after_age_0_17 = int((munic_ok & age_ok).sum())
+
+    target_date_fail_only = munic_ok & age_ok & (~dates_ok)
+    rejected_stage_3_dates = int(target_date_fail_only.sum())
+    final_validated = int(valid_mask.sum())
+
+    # Rule-level failure events across ALL rows (may sum >= unique_rejected_records when >1 fails)
+    rule_events = {
+        "MUNIC_RES_MISMATCH": int((~munic_ok).sum()),
+        "AGE_OUT_OF_RANGE_OR_INVALID": int((~age_ok).sum()),
+        "INVALID_OR_INCONSISTENT_DATES": int((~dates_ok).sum()),
+    }
+    target_rule_events = {
+        "AGE_OUT_OF_RANGE_OR_INVALID": int((munic_ok & (~age_ok)).sum()),
+        "INVALID_OR_INCONSISTENT_DATES": int((munic_ok & (~dates_ok)).sum()),
+    }
+
+    fail_count_per_row = (~munic_ok).astype(int) + (~age_ok).astype(int) + (~dates_ok).astype(int)
+    multi_reason_total = int((fail_count_per_row > 1).sum())
+    multi_reason_target = int((munic_ok & (fail_count_per_row > 1)).sum())
+
+    # Classify each unique rejected row once with primary stage + full failing rule list
+    rej_mask = ~valid_mask
+    if rej_mask.any():
+        rejected_df = work.loc[rej_mask].copy()
+        m_fail = ~munic_ok.loc[rej_mask]
+        a_fail = ~age_ok.loc[rej_mask]
+        d_fail = ~dates_ok.loc[rej_mask]
+
+        primary_reason = pd.Series("INVALID_OR_INCONSISTENT_DATES", index=rejected_df.index)
+        primary_stage = pd.Series("STAGE_3_DATES", index=rejected_df.index)
+
+        primary_reason = primary_reason.mask(a_fail, "AGE_OUT_OF_RANGE_OR_INVALID")
+        primary_stage = primary_stage.mask(a_fail, "STAGE_2_AGE")
+
+        primary_reason = primary_reason.mask(m_fail, "MUNIC_RES_MISMATCH")
+        primary_stage = primary_stage.mask(m_fail, "STAGE_1_GEOGRAPHY")
+
+        reason_tokens = pd.DataFrame(
+            {
+                "m": m_fail.map({True: "MUNIC_RES_MISMATCH", False: ""}),
+                "a": a_fail.map({True: "AGE_OUT_OF_RANGE_OR_INVALID", False: ""}),
+                "d": d_fail.map({True: "INVALID_OR_INCONSISTENT_DATES", False: ""}),
+            },
+            index=rejected_df.index,
+        )
+        all_reasons = reason_tokens.apply(
+            lambda r: "|".join(tok for tok in (r["m"], r["a"], r["d"]) if tok),
+            axis=1,
+        )
+
+        rejected_df["REJECTION_STAGE"] = primary_stage
+        rejected_df["REJECTION_REASON"] = primary_reason
+        rejected_df["ALL_REJECTION_REASONS"] = all_reasons
+        rejected_df["REJECTION_RULE_COUNT"] = fail_count_per_row.loc[rej_mask].astype(int)
+    else:
+        rejected_df = pd.DataFrame(
+            columns=list(work.columns)
+            + ["REJECTION_STAGE", "REJECTION_REASON", "ALL_REJECTION_REASONS", "REJECTION_RULE_COUNT"]
+        )
+
+    clean_df = work.loc[valid_mask].copy()
+    clean_df["ANO_INTER"] = clean_df["DT_INTER"].dt.year
     prefixes = group_prefixes or {}
-    work["GRUPO_CID10"] = work["DIAG_PRINC"].apply(lambda c: map_icd10_group(c, prefixes))
-    work["TIPO_AIH"] = work["IDENT"].astype(str).str.strip()
+    clean_df["GRUPO_CID10"] = clean_df["DIAG_PRINC"].apply(lambda c: map_icd10_group(c, prefixes))
+    clean_df["TIPO_AIH"] = clean_df["IDENT"].astype(str).str.strip() if "IDENT" in clean_df.columns else ""
 
-    rejected_df = (
-        pd.concat(rejected_parts, ignore_index=True)
-        if rejected_parts
-        else pd.DataFrame(columns=list(work.columns) + ["REJECTION_REASON"])
+    unique_rejected = int(len(rejected_df))
+    target_rejected_unique = int(rejected_stage_2_age + rejected_stage_3_dates)
+    balanced = (
+        raw_rows == after_munic_res + rejected_stage_1_geo
+        and after_munic_res == after_age_0_17 + rejected_stage_2_age
+        and after_age_0_17 == final_validated + rejected_stage_3_dates
+        and raw_rows == final_validated + unique_rejected
+        and after_munic_res == final_validated + target_rejected_unique
     )
-    audit["rejected_rows"] = int(len(rejected_df))
-    return work, rejected_df, audit
+
+    audit: Dict[str, object] = {
+        "etl_version": ETL_VERSION,
+        "rules_version": RULES_VERSION,
+        "raw_rows": raw_rows,
+        "after_munic_res_filter": after_munic_res,
+        "after_age_0_17_filter": after_age_0_17,
+        "after_date_validation": final_validated,
+        "rejected_rows": unique_rejected,
+        "rejected_stage_1_geography": rejected_stage_1_geo,
+        "rejected_stage_2_age": rejected_stage_2_age,
+        "rejected_stage_3_dates": rejected_stage_3_dates,
+        "rejected_target_municipality": target_rejected_unique,
+        "multiple_rejection_records_total": multi_reason_total,
+        "multiple_rejection_records_target": multi_reason_target,
+        "rejection_events_by_rule": rule_events,
+        "target_rejection_events_by_rule": target_rule_events,
+        "reconciliation_balanced": balanced,
+    }
+    return clean_df, rejected_df, audit
 
 
 def transform_admissions(
     df: pd.DataFrame,
     munic_res_code: str | None = None,
     group_prefixes: Dict[str, List[str]] | None = None,
-) -> Tuple[pd.DataFrame, Dict[str, int]]:
+) -> Tuple[pd.DataFrame, Dict[str, object]]:
     """Clean and standardize SIH/SUS records while tracking exclusion counts."""
     clean_df, _, audit = transform_with_rejected(
         df,

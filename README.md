@@ -1,191 +1,286 @@
-# Health Data Science & Engineering Applied Project (SIH/SUS)
+# Health Data Science & Engineering — SIH/SUS
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![Stack](https://img.shields.io/badge/Stack-Python_%7C_Pandas_%7C_SQL_%7C_Power_BI-16a34a?style=for-the-badge)](#)
 [![Data Source](https://img.shields.io/badge/Source-DATASUS_SIH%2FSUS-0f172a?style=for-the-badge)](#)
 [![Status](https://img.shields.io/badge/Status-Pilot_Approved_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
 
-> **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
-> Explore the 4-week roadmap, test the **Interactive Harness Demo** tab, audit the 10 SIH/SUS fields, log progress, and export JSON/Markdown backups directly from the browser.
+> **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)  
+> Follow the engineering roadmap, read equivalent EN/PT-BR documentation, inspect pilot reconciliation results, test the **Harness (Demo)** sandbox, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
 
 ---
 
-## 1. Purpose, Extraction Harness & Technical Architecture
+## 1. Executive Summary
 
-- **Purpose:** Transform public healthcare data into clear, reproducible, and actionable insights for hospital management and public health, combining practical healthcare experience with **Python, Pandas, SQL, automated data quality testing, and Power BI**.
-- **Current Status:** Real pilot competency **`MG / 2024-01` (`RDMG2401.dbc`)** extracted, validated (`PASSED`, `407` AIHs aged `0–17` in Montes Claros / `314330`), and approved after human review. **Mode 3 (full 2015–2025 series)** remains **locked** until explicit authorization.
+This project applies **Data Engineering, Data Science, and controlled automation** to transform complex public hospital admission records from Brazil’s **SIH/SUS (DATASUS)** into structured, verifiable, and reproducible datasets focused on pediatric and adolescent mental health (**ages 0–17**) among residents of **Montes Claros (Minas Gerais, Brazil)** across **2015–2025** (subject to coverage verification).
 
-### 5-Layer Architecture (with Integrated Extraction Harness)
+Rather than building isolated scripts or ad-hoc spreadsheets, the repository integrates a controlled **Extraction Harness (`acquisition/`)**, modular **Python + Pandas ETL & data validation (`src/`)**, automated **Pytest quality suites (`tests/`)**, relational **SQL models & queries (`sql/`)**, documented methodological safeguards (`docs/`), and a bilingual static interactive dashboard (`index.html` / `PAINEL_ESTUDOS.html`).
+
+- **Current Real State:** Competency **`MG / 2024-01` (`RDMG2401.dbc`)** was acquired via controlled single-competency download, decompressed safely without altering the raw file, transformed with `COD_IDADE` normalization and `MUNIC_RES = 314330`, validated (**`407` pediatric AIHs**, zero blocking errors, balanced stage reconciliation), and approved after human review. **Mode 3 (full 2015–2025 series extraction)** remains intentionally **locked**.
+
+---
+
+## 2. Context and Relevance
+
+Understanding patterns of hospital admissions related to mental and behavioral disorders among children and adolescents is essential for hospital planning, specialized mental-health network organization, and public health surveillance. Brazil’s public Hospital Information System (**SIH/SUS**, managed by DATASUS) aggregates administrative Hospital Admission Authorizations (**AIHs**) across public and contracted SUS hospitals.
+
+However, administrative hospitalization databases are complex and cannot simply be charted straight from raw files without context:
+- Territorial accuracy requires distinguishing municipality of residence (`MUNIC_RES`, Montes Claros `314330`) from municipality of hospitalization (`MUNIC_MOV`).
+- Pediatric age stratification (`0–17` years) requires understanding SIH/SUS multi-unit age encoding (`COD_IDADE` + `IDADE`), where infants under 1 year are encoded in days or months and centenarians wrap numerically.
+- Epidemiological interpretation must explicitly delimit conclusions to **recorded SUS hospital admissions**—never presenting SIH/SUS hospitalizations as total community prevalence or outpatient emergency demand.
+
+---
+
+## 3. Research Problem and Analytical Gap
+
+Public healthcare databases in Brazil are openly accessible, yet transforming them into organized, verifiable, and territorially contextualized research datasets typically requires specialized acquisition, standardization, encoding verification, and validation procedures before consistent quantitative analysis can begin.
+
+The **operational and analytical gap** addressed by this project is:
+
+> **The difficulty of turning raw, multi-file administrative hospitalization records (`SIH/SUS .dbc`) into organized, traceable, mathematically reconciled, and reproducible datasets suited for specific territorial, demographic, and epidemiological inquiries.**
+
+Specifically, raw data workflows often suffer from:
+1. **Acquisition and format complexity:** proprietary `.dbc` compression, inconsistent local exports, accidental bulk downloads, and undocumented encoding differences between TabNet summaries and Reduced AIH (`RD`) microdata.
+2. **Insufficient standardization and quality control:** missing or unverified age-unit rules (`COD_IDADE`), muddled exclusion counts across geography vs. quality filters, and unlogged discarded rows.
+3. **Low reproducibility and traceability:** manual file handling without cryptographic hashes, version tracking, execution histories, or automated regression tests.
+
+---
+
+## 4. Technological Differentiation and Applied Innovation
+
+**Core Innovation Concept:**  
+*Integrated application of Data Engineering, Data Science, and automation technologies to strengthen research processes and the acquisition, collection, processing, validation, and organization of public healthcare data.*
+
+The project’s differentiation does not lie merely in writing scripts or rendering a dashboard—it lies in uniting these technologies into a **controlled, auditable, end-to-end research workflow** structured around four pillars:
+
+### A. Automation of Healthcare Research and Data Collection
+- **Implemented (`acquisition/`):** Automates single-competency verification and download from official DATASUS FTP, manual `.dbc` import, cryptographic **SHA-256** duplicate detection, raw file preservation, execution manifest tracking (`RUNNING` → `COMPLETED`/`FAILED`), isolated extraction logs (`logs/execution_history.jsonl`), technical report generation (`docs/pilot_extraction_report.md`), and dashboard snapshot synchronization (`acquisition/services/dashboard_sync.py`).
+- **Planned / Locked:** Multi-year batch orchestration (**Mode 3**, 2015–2025) remains disabled in configuration and code until explicit post-pilot authorization.
+
+### B. Data Engineering Applied to Healthcare
+- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`) → **SQL** schema and analytical queries (`sql/`) → **Pytest** automated checks (`tests/`) → **Power BI** planned visualization layer → structured documentation (`docs/`, `config/`).
+
+### C. Reproducibility and Reliability
+- Every execution produces versioned pipeline metadata (`pipeline_version`, `rules_version`), SHA-256 checksums, preserved untouched raw `.dbc` inputs, stage-by-stage mathematical reconciliation with traceable rejected CSVs (`*_rejected.csv`), blocking errors separated from epidemiological warnings, and automated unit tests (`pytest`).
+
+### D. Transformation of Data into Knowledge
+```text
+Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Validation & Reconciliation → Structured Storage → Contextualized Analysis → Bilingual Documentation
+```
+
+---
+
+## 5. Advantages and Value Proposition
+
+| Audience | Concrete Value Provided |
+| :--- | :--- |
+| **Researchers & Students** | Documented analytical workflow, verified SIH/SUS field dictionary, reproducible Python + Pytest pipeline, explicit exclusion audit, and transparent limitations. |
+| **Public Health Managers & Professionals** | Territorially delimited data (`MUNIC_RES = 314330`), standardized 5 pediatric strata (`0–17`), and traceable diagnostic grouping to support public-health discussions without unverified causal claims. |
+| **Data Engineering & Technology** | Real-world application of acquisition control, cryptographic integrity, crash-resilient execution manifests, automated testing, and static-vs-backend separation. |
+
+> **Scope Disclaimer:** This project is strictly a **data engineering, organization, and epidemiological analysis infrastructure**—not a clinical diagnostic or patient treatment decision system.
+
+---
+
+## 6. Project Objectives
+
+- **General Objective:** Develop a reproducible Data Engineering and Data Science solution applied to public health using SIH/SUS data to acquire, organize, validate, and analyze hospital admission records related to mental and behavioral health among residents aged **0–17** in **Montes Claros, MG (2015–2025)**.
+- **Specific Objectives:**
+  1. Implement controlled data acquisition procedures with safety gates and original-file preservation.
+  2. Automate decompression, transformation, validation, reporting, and snapshot synchronization stages.
+  3. Inspect and document SIH/SUS variables directly against real microdata (`docs/data_dictionary.md`).
+  4. Codify verifiable quality rules (`COD_IDADE`, `MUNIC_RES`, dates, `IDENT`, `DIAS_PERM`, `VAL_TOT`) in Python.
+  5. Maintain relational SQL schema and analytical queries aligned with AIH-unit safeguards (`sql/`).
+  6. Support subsequent Power BI visual exploration after historical validation.
+  7. Document readmission, `IDENT`, ICD-10, and 2025 coverage limitations explicitly.
+  8. Guarantee transparency, auditability, and reproducibility through automated tests.
+
+---
+
+## 7. Scope and Epidemiological Delimitation
+
+| Dimension | Defined Criterion |
+| :--- | :--- |
+| **Municipality of residence** | **Montes Claros (MG)** via `MUNIC_RES = "314330"` (6-digit IBGE verified in `RDMG2401.dbc`); `MUNIC_MOV` retained supplementary only |
+| **Target population** | Residents aged **0 to 17 years** (`COD_IDADE` + `IDADE` normalized) |
+| **5 Age strata** | `< 1 year` · `1–4 years` · `5–9 years` · `10–14 years` · `15–17 years` |
+| **Intended period** | **2015 to 2025** (*monthly consolidation of 2025 must be verified prior to full-year comparison*) |
+| **Primary source & setting** | **SIH/SUS (`RD` reduced AIH microdata)** via DATASUS — **exclusively hospital admissions** |
+| **ICD-10 target groups (`DIAG_PRINC`)** | Mutually exclusive primary assignment: **Depressive episodes** (`F32–F33`), **Other mood disorders** (`F30–F31`, `F34–F39`), **Other Chapter V mental/behavioral disorders** (`F00–F29`, `F40–F99`), and **Intentional self-harm** (`X60–X84`) |
+
+---
+
+## 8. Technical Architecture
 
 ```text
-  [1] DATASUS / SIH-SUS (Official Public Source · .dbc microdata)
+  [1] DATASUS / SIH-SUS (Official FTP · RD*.dbc microdata)
                │
                ▼
   [2] Extraction Harness — HEALTH DATA ACQUISITION MANAGER (acquisition/)
-      • Local GUI (Streamlit) & PowerShell CLI sharing the same Python core
-      • Mode 1: Manual .dbc import   • Mode 2: Controlled 1-competency pilot
-      • Mode 3: Full 2015–2025 (LOCKED until approval)
-      • SHA-256 duplicate/integrity guard + execution logs (logs/)
+      • Local GUI (Streamlit: acquisition/app.py) & CLI (acquisition/cli.py)
+      • Mode 1: Manual DBC Import | Mode 2: Single-Competency Pilot | Mode 3: Locked
+      • SHA-256 verification, duplicate guard, manifests (logs/manifests/), JSONL history
                │
                ▼
   [3] Python + Pandas ETL & Quality Validation (src/)
-      • extract_pilot.py → transform_clean.py → validate_data.py
-      • Reproducible rules (COD_IDADE, MUNIC_RES=314330, ICD-10, IDENT)
+      • extract_pilot.py (ASCII-safe pyreaddbc decompression, CSV/Parquet export)
+      • transform_clean.py (Stage 1–3 funnel, multi-reason rejection tracking)
+      • validate_data.py (blocking errors vs. epidemiological & LOS/value warnings)
                │
                ▼
-  [4] SQL & Power BI (sql/ + .pbix)
-      • Relational schema, IDENT-aware queries, slicers & KPI visuals
+  [4] SQL Modeling & Power BI (sql/ -> planned .pbix)
+      • Relational star schema (sql/schema.sql) & analytical queries (sql/epidemiological_queries.sql)
                │
                ▼
-  [5] Technical Report & Reproducibility (tests/, docs/, config/)
-      • Automated pytest suite (20 tests), data dictionary & limitations
+  [5] Reproducibility, Reports & Bilingual Dashboard (tests/, docs/, index.html)
+      • 27 Pytest automated checks, Markdown technical reports, GitHub Pages UI (Demo + Real Log Import)
 ```
 
-### What Is the Extraction Harness?
+---
 
-Think of the Python scripts (`src/`) as the **engine** that cleans and checks hospital data. The **Extraction Harness (`acquisition/`)** is the **cockpit and safety belt** around that engine — built so researchers, healthcare managers, and evaluators can operate the pipeline safely without manually editing code or risking data corruption:
+## 9. Extraction Harness
 
-1. **Pilot-first safety (no accidental bulk downloads):** Instead of downloading years of raw files blindly, it checks availability and processes **one authorized month at a time** (or lets you import a local `.dbc` file) and keeps full-period extraction (**Mode 3**) locked until you explicitly approve the pilot.
-2. **Evidence integrity & zero overwrite:** Every `.dbc` file is checked for integrity (`pyreaddbc`), hashed with **SHA-256** to detect duplicates, and preserved untouched in `data/raw/sihsus/`.
-3. **Traceable audit trail:** Every run automatically creates CSV/Parquet outputs, separates rejected rows (never silently discarded), updates `docs/pilot_extraction_report.md`, and logs an immutable execution record in `logs/execution_history.jsonl`.
-4. **Two ways to operate (plus a live Web Demo):** Run locally via the **visual interface** (`streamlit run acquisition/app.py`) or **PowerShell terminal** (`python -m acquisition.cli`), or test the workflow safely in the **`⚙️ Harness (Demo)`** tab of the live web dashboard.
+Think of `src/` as the data-processing engine and **`acquisition/`** as its **operational control layer and safety belt**:
+
+1. **Mode 1 — Manual Import (`import-dbc`):** Accepts a local `.dbc` file, verifies extension, non-zero byte size, and real decompression (`pyreaddbc`), computes SHA-256 to prevent duplicates, copies into `data/raw/sihsus/` without altering or overwriting originals, and writes `.meta.json` provenance.
+2. **Mode 2 — Controlled Pilot (`download-pilot` / `run-pilot`):** Permits only **one UF and one competency month** per execution; checks remote availability and byte size on `ftp.datasus.gov.br` before promoting `.part` → `.dbc`, logs `source_url` and `source_sha256`, executes ETL + validation + reconciliation report, and detects duplicate runs.
+3. **Mode 3 — Complete Series 2015–2025 (`full-extract`):** Remains **disabled by default**. Executing it requires **all three**: `pilot_approved: true` in YAML, `full_extraction_enabled: true` in YAML, and explicit CLI/Python confirmation (`--confirm AUTHORIZE_FULL_2015_2025`). Static frontend changes cannot authorize or execute real extractions.
 
 ---
 
-## 2. Project Identity and Scope
+## 10. Pipeline, Development Stages & Actual Implementation Status
 
-- **Topic:** Epidemiological analysis of hospital admissions for mental and behavioral disorders among children and adolescents in Montes Claros (MG, Brazil), emphasizing depressive episodes and intentional self-harm.
-- **General Objective:** Analyze hospital admissions of residents aged **0 to 17 years** in **Montes Claros (MG)** using public **SIH/SUS (DATASUS)** data to identify frequency, demographic profile, diagnoses, and temporal evolution across **2015–2025**, conditioned on data availability and consistency.
+| Component | Current Status | Evidence |
+| :--- | :--- | :--- |
+| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `pytest` (`27 passed`) & live `RDMG2401.dbc` run |
+| Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, PARTIALLY TESTED** | Python module imports verified; interactive browser session verified only manually/by user |
+| Python ETL, Reconciliation & Validation (`src/`) | **IMPLEMENTED AND TESTED** | Balanced reconciliation & multi-reason tests passing; verified on real `RDMG2401.dbc` |
+| Pilot Technical Report & Data Dictionary (`docs/`) | **IMPLEMENTED AND UPDATED** | `docs/pilot_extraction_report.md` & `docs/data_dictionary.md` reflect `RDMG2401.dbc` |
+| Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html`) | **IMPLEMENTED AND TESTED** | Headless Edge DOM + PT/EN + SHA-256 sync verified; clearly marks DEMO vs REAL imported logs |
+| SQL Schema & Analytical Queries (`sql/`) | **IMPLEMENTED, NOT EXECUTED AGAINST LIVE DB** | DDL & SELECT scripts written; database load awaits Phase 3 analytics stage |
+| Full Historical Extraction 2015–2025 (`Mode 3`) | **LOCKED / PENDING** | Batch scheduler intentionally paused until explicit post-pilot authorization |
+| Power BI Dashboard (`bi/*.pbix`) | **PENDING** | Scheduled for Stage 3 after multi-year validation |
 
-| Dimension | Defined Criterion |
-| --- | --- |
-| **Place of residence** | Montes Claros (MG) via `MUNIC_RES` (primary); `MUNIC_MOV` supplementary only |
-| **Target population** | Children and adolescents aged **0 to 17 years** |
-| **Age groups (5 strata)** | `< 1 year` · `1–4 years` · `5–9 years` · `10–14 years` · `15–17 years` |
-| **Intended period** | **2015 to 2025** (*verify monthly consolidation of 2025 before treating as full year*) |
-| **Primary source** | **SIH/SUS** via **DATASUS** (official technical documentation + TabNet / `RD` microdata) |
-| **Care scope** | **Exclusively hospital admissions** (excluding outpatient emergency visits without admission) |
-| **Diagnoses (ICD-10)** | Mental & behavioral disorders · Mood disorders · Depressive episodes · Intentional self-harm |
-
----
-
-## 3. Unified 4-Week Roadmap & Engineering Stages
-
-| Stage / Week | Engineering Focus | Stack | Key Deliverables & Milestones | Files |
-| --- | --- | --- | --- | --- |
-| **Pre-Extraction** | Official verification & environment setup | DATASUS · Python · YAML | Confirm format with all 10 fields, Montes Claros IBGE code, `IDADE`/`IDENT` rules, ICD-10 codes, 2025 coverage, and `config/project_config.yaml`. | [recursos.md](./recursos.md) |
-| **Week 1** | Delimitation & pilot extraction | SIH/SUS · Python | Understand AIH workflow, validate `MUNIC_RES`, audit the 10 fields in `docs/data_dictionary.md`, and run `src/extract_pilot.py`. | [semana-01.md](./anotacoes/semana-01.md) |
-| **Week 2 · Stage 1** | **Data Engineering / Data Quality** *(Top Priority)* | Python · Pandas · Pytest | Implement ingestion, cleaning, 0–17 filter, 5 age strata, ICD-10 grouping in `src/transform_clean.py`, rules in `docs/transformation_rules.md`, and quality tests. | [semana-02.md](./anotacoes/semana-02.md) |
-| **Week 3 · Stage 2** | **Data Modeling & SQL Analysis** | SQL | Design relational tables in `sql/schema.sql`, write analytical queries in `sql/epidemiological_queries.sql`, and audit `DIAS_PERM`, `VAL_TOT`, and `IDENT`. | [semana-03.md](./anotacoes/semana-03.md) |
-| **Week 4 · Stages 3 & 4** | **Business Intelligence, Reproducibility & Report** | Power BI · Pytest · Report | Build interactive Power BI dashboard, finalize 7 reproducibility checks, and write technical report with dedicated readmissions & limitations section. | [semana-04.md](./anotacoes/semana-04.md) |
+> **Static Web vs. Local Execution:** GitHub Pages (`index.html`) is strictly a **static client-side viewer and interactive demonstration sandbox**. It does **not** execute Python or connect to DATASUS FTP; however, evaluators can inspect the audited demo snapshot or import local `.json`/`.jsonl` logs generated by the real Python Harness without overwriting the demonstration snapshot.
 
 ---
 
-## 4. The 10 SIH/SUS Fields to Validate in the Pilot Extraction
+## 11. Data Dictionary Highlights (`RDMG2401.dbc`)
 
-> Full dictionary template maintained in [docs/data_dictionary.md](./docs/data_dictionary.md). Do not assume all fields exist in every DATASUS format prior to pilot inspection.
+Verified across `122,143` MG rows (`113` source columns) — full table in [docs/data_dictionary.md](./docs/data_dictionary.md):
 
-| Field | Expected Description | Methodological Consideration |
-| --- | --- | --- |
-| `MUNIC_RES` | Municipality of residence | Primary geographic criterion (Montes Claros/MG — verify IBGE code format in DATASUS) |
-| `MUNIC_MOV` | Municipality of hospitalization | Supplementary analysis only (never replace `MUNIC_RES`) |
-| `DIAG_PRINC` | Principal diagnosis (ICD-10) | Verify exact official ICD-10 codes before extraction |
-| `SEXO` | Patient sex | Standardize coding in `src/transform_clean.py` |
-| `IDADE` | Age | Check encoding for infants `< 1 year` (days/months vs. years in SIH/SUS) |
-| `DT_INTER` | Admission date | Validate ISO parsing and consistency |
-| `DT_SAIDA` | Discharge date | Validate format and coherence (`DT_SAIDA >= DT_INTER`) |
-| `DIAS_PERM` | Length of stay (days) | Analyze only if available and consistent |
-| `VAL_TOT` | Total AIH value | Analyze only if available and consistent |
-| `IDENT` | AIH type identifier | Essential to separate initial/normal AIHs from continuation AIHs |
+- **`MUNIC_RES` / `MUNIC_MOV`:** 6-digit IBGE municipality strings (`314330` = Montes Claros, MG).
+- **`IDADE` + `COD_IDADE`:** Multi-unit age encoding observed directly: `'2'` = days (`0–30` → `< 1 year`), `'3'` = months (`1–11` → `< 1 year`), `'4'` = years (`1–99`), `'5'` = `100+` years (`100 + IDADE`).
+- **`SEXO`:** `'1'` (Male) and `'3'` (Female) in RD microdata (not `'2'`).
+- **`DIAG_PRINC` & secondary fields:** 3–4 char ICD-10 string; deprecated `DIAG_SECUN` is `'0000'` across all `122,143` rows, whereas `DIAGSEC1..DIAGSEC9` (paired with `TPDISEC1..9`) store secondary diagnoses.
+- **`DT_INTER` / `DT_SAIDA`:** `YYYYMMDD` strings (`2024-01` billing competency contains admissions from `2023` and `2024`).
+- **`DIAS_PERM` & `VAL_TOT`:** Non-negative numeric length of stay and total AIH BRL value (`0.0+`).
+- **`IDENT`:** `'1'` (`121,572` MG / `407` target 0–17) and `'5'` (`571` MG / `0` target 0–17). *(See Section 13.4 for official manual verification status.)*
 
 ---
 
-## 5. Reproducibility & Epidemiological Rigor
+## 12. Reproducibility and Quality Assurance
 
-### 7 Reproducibility Artifacts
-1. **Data dictionary:** [docs/data_dictionary.md](./docs/data_dictionary.md)
-2. **Transformation rules:** [docs/transformation_rules.md](./docs/transformation_rules.md)
-3. **Configuration files:** [config/project_config.yaml](./config/project_config.yaml)
-4. **Organized source & SQL code:** [src/](./src/) and [sql/](./sql/)
-5. **Execution instructions:** documented below in Section 6
-6. **Pinned dependencies:** [requirements.txt](./requirements.txt)
-7. **Automated quality tests:** [tests/test_data_quality.py](./tests/test_data_quality.py)
-
-### Golden Rules (Anti-Bias & Anti-Extrapolation)
-- **Intentional self-harm ≠ Suicide attempts:** Never assume automatic equivalence; explain this distinction explicitly in Power BI notes and the technical report.
-- **Readmissions & SIH/SUS Limitations:** Public SIH/SUS files lack a stable individual patient identifier:
-  - **Do not claim** that distinct records belong to the same individual;
-  - **Do not compute** individual readmission rates without authorized record linkage;
-  - **Clearly distinguish** number of admissions, number of AIHs (`IDENT`), and unique patients;
-  - **Document** this limitation as an opportunity for future linked-data studies.
-- **2025 Coverage:** Confirm directly in DATASUS whether 2025 is complete or partial before plotting annual trends.
+1. **Data dictionary:** [docs/data_dictionary.md](./docs/data_dictionary.md)  
+2. **Transformation rules:** [docs/transformation_rules.md](./docs/transformation_rules.md)  
+3. **Configuration:** [config/project_config.yaml](./config/project_config.yaml)  
+4. **Modular Python & SQL code:** [src/](./src/), [acquisition/](./acquisition/), [sql/](./sql/)  
+5. **Reproducible instructions:** Section 16 below  
+6. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
+7. **Automated test suite (`27` tests):** [tests/](./tests/)
 
 ---
 
-## 6. Execution Instructions & Repository Structure
+## 13. Readmissions and Methodological Limitations
 
-```text
-.
-├── index.html                        # Live bilingual GitHub Pages dashboard
-├── PAINEL_ESTUDOS.html               # Local mirror of the interactive dashboard
-├── README.md                         # Project documentation (this file)
-├── pyproject.toml                    # Pytest configuration
-├── requirements.txt                  # Python dependencies
-├── .gitignore                        # Excludes raw DBC, processed datasets & logs
-├── .nojekyll                         # Clean GitHub Pages static hosting
-├── acquisition/                      # HEALTH DATA ACQUISITION MANAGER (Harness)
-│   ├── app.py                        # Local Streamlit GUI entry point
-│   ├── cli.py                        # PowerShell / Terminal CLI entry point
-│   ├── services/                     # Shared acquisition, integrity & file services
-│   └── ui/                           # Streamlit interface components
-├── config/
-│   └── project_config.yaml           # Scope, acquisition, age strata & ICD-10 config
-├── docs/
-│   ├── data_dictionary.md            # 10 SIH/SUS fields + derived columns
-│   ├── transformation_rules.md       # Cleaning, quality & epidemiological rules
-│   ├── pilot_extraction_report.md    # Auto-generated pilot technical report
-│   └── system_architecture.md        # Harness & pipeline system architecture
-├── src/
-│   ├── extract_pilot.py              # DBC/CSV reader & Parquet/CSV exporter
-│   ├── transform_clean.py            # Stage 1 Python + Pandas ETL pipeline
-│   ├── validate_data.py              # Errors vs. warnings validation module
-│   └── quality_checks.py             # Reusable data-quality checks
-├── sql/
-│   ├── schema.sql                    # Stage 2 relational schema
-│   └── epidemiological_queries.sql   # Analytical SQL queries
-├── tests/
-│   ├── test_acquisition.py           # Harness, duplicate & Mode 3 lock tests
-│   ├── test_extraction.py            # DBC/CSV & Parquet export tests
-│   ├── test_transformation.py        # Transformation & rejected-row tests
-│   ├── test_validation.py            # Validation errors vs. warnings tests
-│   └── test_data_quality.py          # Core quality checks suite
-├── data/
-│   ├── raw/sihsus/                   # Preserved original .dbc files (gitignored)
-│   ├── processed/                    # Converted raw CSV/Parquet (gitignored)
-│   └── validated/                    # Validated outputs & rejected trace (gitignored)
-├── logs/                             # Structured JSONL execution history (gitignored)
-├── cronograma.md                     # Detailed 4-week schedule
-├── recursos.md                       # Official references & study tracks
-└── anotacoes/                        # Weekly technical & daily logs
-    ├── semana-01.md
-    ├── semana-02.md
-    ├── semana-03.md
-    └── semana-04.md
-```
+> **Versão equivalente em Português:** Disponível integralmente na aba **Escopo Completo (README) → PT-BR** do painel interativo (`PAINEL_ESTUDOS.html` / `index.html`) como *6. Reinternações e Limitações Metodológicas*.
 
-### Quick Start (Reproduce Locally)
+### 13.1. Background
+Investigating hospital readmissions is central to understanding hospital service utilization, severe clinical recurrence, and continuity of outpatient vs. inpatient mental healthcare for children and adolescents.
+
+### 13.2. Individual Identification Limitations
+Public **SIH/SUS (`RD`) microdata do not contain a stable, persistent individual patient identifier** (such as a verified national longitudinal patient key) capable of reliably linking separate hospitalizations to the same person over time. Therefore, **distinct AIH records cannot automatically be attributed to the same individual**.
+
+### 13.3. Distinguishing AIHs, Hospital Admissions, and Patients
+These three units of observation are **not interchangeable**:
+- **AIH administrative record:** A billing/authorization unit issued under SIH/SUS (`N_AIH` + `IDENT`). A single prolonged hospital stay can generate more than one AIH (e.g., initial authorization plus long-stay continuation billing).
+- **Hospitalization event (admission episode):** A clinical episode of inpatient care from admission (`DT_INTER`) to discharge (`DT_SAIDA`).
+- **Individual patient:** A unique child or adolescent—which **cannot be reliably counted** from anonymized public RD microdata alone.
+
+### 13.4. `IDENT` Field Analysis and Documentary Verification Status
+In the real pilot file `RDMG2401.dbc`, inspection confirmed two observed values for `IDENT` (`'1'`: `121,572` MG / `407` validated 0–17; `'5'`: `571` MG / `0` validated 0–17) alongside field `SEQ_AIH5`. In accordance with scientific traceability rules:
+- Because **no official DATASUS SIH/SUS technical manual PDF is stored inside this repository**, exact administrative definitions for all `IDENT` subtypes (normal/initial AIH vs. long-stay continuation AIH) are preserved as **pending verification against external official DATASUS documentation** before multi-year quantitative aggregation.
+- Under all circumstances, a continuation AIH must **never** automatically be counted as an independent new hospitalization or a patient readmission.
+
+### 13.5. Limitations in Calculating Readmission Rates
+Without authorized patient-level record linkage, **this project does not compute or report individual readmission rates** as though children or adolescents were tracked longitudinally. Published metrics are strictly restricted to **AIH record counts** stratified by `IDENT`, age stratum, sex, and ICD-10 group.
+
+### 13.6. Future Research Opportunities
+Future longitudinal studies—conducted under formal ethics approval, institutional authorization, and Brazil’s Data Protection Law (**LGPD**)—could link SIH/SUS records with authorized identifiers to examine:
+- Recurrence of psychiatric hospital admissions in youth;
+- Inter-admission time intervals;
+- Continuity of care between hospital discharge and psychosocial care centers (CAPS);
+- Longitudinal hospital utilization trajectories.
+
+### Positioning Statement
+> **Recognizing the limitations of individual identification and avoiding conclusions that cannot be supported by the available data are essential to scientific quality, transparency, and reproducibility.**
+
+---
+
+## 14. Scientific Limitations and Responsibility
+
+- Never equate **AIH counts** with **unique patients**.
+- Hospital admissions capture severe inpatient episodes billed to SUS—never total population mental health incidence or prevalence.
+- **Intentional self-harm (`X60–X84`) ≠ Suicide attempts:** coding in emergency/inpatient settings does not automatically establish suicidal intent; both concepts must remain explicitly separated.
+- **2025 coverage:** verify monthly DATASUS consolidation status directly before comparing 2025 against full prior years.
+
+---
+
+## 15. Results and Current Status (Audited Pilot `RDMG2401.dbc`)
+
+Verified real pilot execution (`exec-20261210T081424Z-ede190`, `pipeline_version=1.1.0`, `rules_version=2024.1-pilot-verified`, `validation_status=PASSED`):
+
+| Stage / Metric | Remaining AIHs | Excluded in Stage | Mathematical Verification |
+| :--- | ---: | ---: | :--- |
+| Stage 0 · Raw AIHs read (`MG / 2024-01`) | `122,143` | `0` | Raw `RDMG2401.dbc` input |
+| Stage 1 · Primary residence filter (`MUNIC_RES = 314330`) | `2,803` | `119,340` | `122,143 − 119,340 = 2,803` |
+| Stage 2 · Age range `0–17` (`COD_IDADE` normalized) | `407` | `2,396` | `2,803 − 2,396 = 407` |
+| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | `407` | `0` | `407 − 0 = 407` |
+| **Target Municipality Rejected (`Stages 2 + 3`)** | — | **`2,396`** | `2,803 − 407 = 2,396` |
+| **All-Stage Unique Rejected Records (`Stages 1 + 2 + 3`)** | — | **`121,736`** | `122,143 − 407 = 121,736` |
+
+- **Records failing multiple rules simultaneously:** `105,063` overall (records outside `314330` that also fell outside ages `0–17`; `0` multi-rule failures within `314330`), tracked in `ALL_REJECTION_REASONS` without double-counting unique records (`reconciliation_balanced = True`).
+- **Validated Montes Claros `0–17` Age Strata (`407` AIHs, `IDENT = '1'`):** `< 1 year`: `153` · `1–4 years`: `69` · `5–9 years`: `96` · `10–14 years`: `44` · `15–17 years`: `45`.
+- **Mutually Exclusive Primary ICD-10 Groups (`407` AIHs):** `Depressive episodes (F32–F33)`: `7` · `Other mood disorders (F30–F31, F34–F39)`: `0` · `Other Chapter V (F00–F29, F40–F99)`: `3` *(Total Chapter V `F00–F99` = `7 + 0 + 3 = 10` AIHs)* · `Intentional self-harm (X60–X84)`: `0` · `Other pediatric hospitalizations`: `397`.
+
+---
+
+## 16. Execution Instructions (Windows PowerShell)
 
 ```powershell
-# 1. Install dependencies and run automated test suite
+# 1. Enter repository root and install dependencies
+cd "c:\Users\bruna\OneDrive\Área de Trabalho\Ciência de dados em saúde desenvolvida com suporte de IA"
 pip install -r requirements.txt
+
+# 2. Run automated test suite (27 tests)
 pytest -v
 
-# 2. Launch the local Graphical Extraction Harness (Streamlit)
-streamlit run acquisition/app.py
+# 3. Launch local Streamlit Acquisition Harness (GUI)
+python -m streamlit run acquisition/app.py
 
-# 3. Or run the shared Harness from PowerShell CLI
+# 4. Run real pilot commands from CLI
 python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
 python -m acquisition.cli download-pilot --uf MG --year 2024 --month 1
 python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
 python -m acquisition.cli history
+python -m acquisition.cli interrupted
+
+# 5. Synchronize static dashboard snapshot with latest execution logs
+python -m acquisition.cli sync-dashboard
+
+# 6. Publish updates to GitHub / GitHub Pages
+git add README.md PAINEL_ESTUDOS.html index.html acquisition/ src/ config/ docs/ tests/ .gitignore
+git status --short
+git commit -m "Upgrade Harness reconciliation and README"
+git push -u origin main
 ```

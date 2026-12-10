@@ -125,6 +125,27 @@ def validate_admissions_dataset(
             warnings.append(msg)
             checks.append({"check": "coverage_2025", "status": "WARN", "detail": msg})
 
+    # Length of stay (DIAS_PERM) and total value (VAL_TOT) consistency warnings
+    if row_count > 0 and "DIAS_PERM" in df.columns:
+        los_vals = pd.to_numeric(df["DIAS_PERM"], errors="coerce")
+        invalid_los = int((los_vals.isna() | (los_vals < 0)).sum())
+        if invalid_los > 0:
+            msg = f"DIAS_PERM has {invalid_los} missing/negative values; inspect before computing LOS averages."
+            warnings.append(msg)
+            checks.append({"check": "dias_perm_consistency", "status": "WARN", "detail": msg})
+        else:
+            checks.append({"check": "dias_perm_consistency", "status": "PASS", "detail": "All DIAS_PERM values >= 0"})
+
+    if row_count > 0 and "VAL_TOT" in df.columns:
+        val_vals = pd.to_numeric(df["VAL_TOT"], errors="coerce")
+        invalid_val = int((val_vals.isna() | (val_vals < 0)).sum())
+        if invalid_val > 0:
+            msg = f"VAL_TOT has {invalid_val} missing/negative values; inspect before aggregating costs."
+            warnings.append(msg)
+            checks.append({"check": "val_tot_consistency", "status": "WARN", "detail": msg})
+        else:
+            checks.append({"check": "val_tot_consistency", "status": "PASS", "detail": "All VAL_TOT values >= 0"})
+
     status = "FAILED" if errors else ("PASSED_WITH_WARNINGS" if warnings else "PASSED")
     return ValidationReport(
         status=status,

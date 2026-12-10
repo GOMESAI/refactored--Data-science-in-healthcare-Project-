@@ -926,80 +926,76 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             <span class="badge badge-primary">FULL SPECIFICATION</span>
           </div>
           <article class="readme-document">
-            <h1>Health Data Science &amp; Engineering Applied Project (SIH/SUS)</h1>
+            <h1>Health Data Science &amp; Engineering — SIH/SUS</h1>
             <blockquote>
-              <strong>Live Interactive Mode:</strong> Track all checklists, the 7 reproducibility artifacts, the 10 SIH/SUS fields, incremental logs, and try the <strong>Harness (Demo)</strong> workflow here. Use <strong>Export JSON</strong> in the header to back up or sync across devices.
+              <strong>Live Interactive Mode:</strong> Explore equivalent EN/PT documentation, audit the 10 SIH/SUS fields, track milestones, and replay or import real logs in <strong>⚙️ Harness (Demo)</strong>.
               <div class="btn-row" style="margin-top:8px;">
-                <button type="button" onclick="window.__goTab('harness')">⚙️ Open Harness (Demo)</button>
+                <button type="button" onclick="window.__goTab('harness')">⚙️ Open Harness (Demo / Real Log)</button>
                 <button type="button" onclick="window.__goTab('checklist')">✅ Open Checklists</button>
                 <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Fields</button>
                 <button type="button" onclick="window.__goTab('notes')">📝 Open Notebook &amp; Logs</button>
               </div>
             </blockquote>
 
-            <h2>1. Purpose, Extraction Harness &amp; Technical Architecture</h2>
+            <h2>1. Scientific Context &amp; Research Problem</h2>
             <ul>
-              <li><strong>Purpose:</strong> Transform public healthcare data into reproducible, actionable insights for hospital management and public health using <strong>Python, Pandas, SQL, Pytest, and Power BI</strong>.</li>
-              <li><strong>Integrated Pipeline Flow:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Technical Report &amp; Tests (tests/, docs/)</code>.</li>
-              <li><strong>Status:</strong> Pilot <code>RDMG2401.dbc</code> (MG 2024-01) extracted, validated (<code>407</code> AIHs aged <code>0–17</code> in Montes Claros / <code>314330</code>), and approved after human review. Mode 3 (full 2015–2025 series) remains <strong>locked</strong> until authorization.</li>
+              <li><strong>Scope:</strong> Hospitalizations for mental and behavioral disorders among residents aged <strong>0–17 years</strong> in <strong>Montes Claros (MG)</strong>, using public <strong>SIH/SUS (DATASUS)</strong> microdata across <strong>2015–2025</strong> (verification of 2025 monthly coverage required). Strictly limited to recorded hospital admissions—not total community prevalence.</li>
+              <li><strong>Analytical Gap Addressed:</strong> The operational difficulty of transforming complex, compressed administrative hospitalization databases (<code>.dbc</code>) into organized, mathematically reconciled, traceable, and reproducible datasets suitable for territorial and epidemiological investigation.</li>
             </ul>
 
-            <h3>What Is the Extraction Harness?</h3>
+            <h2>2. Technological Differentiation &amp; Applied Innovation</h2>
+            <p><strong>Core Concept:</strong> <em>Integrated application of Data Engineering, Data Science, and automation technologies to strengthen research workflows and the acquisition, processing, validation, and organization of public healthcare data.</em></p>
             <ul>
-              <li><strong>In simple terms:</strong> If the Python scripts (<code>src/</code>) are the data-processing engine, the <strong>Extraction Harness (<code>acquisition/</code>)</strong> is the <strong>cockpit and safety belt</strong> around it so anyone can collect and validate files without corrupting original data or triggering accidental bulk downloads.</li>
-              <li><strong>Its core role:</strong> (1) Verifies integrity with <code>pyreaddbc</code> &amp; <strong>SHA-256</strong> to block duplicates and keep original <code>.dbc</code> files untouched; (2) operates in 3 controlled modes — <em>Mode 1</em> (manual import), <em>Mode 2</em> (single pilot download), and <em>Mode 3</em> (full 2015–2025, locked until pilot approval); (3) runs validation, logs rejected rows traceably, and records every step in <code>logs/execution_history.jsonl</code>.</li>
-              <li><strong>How to use it:</strong> Run locally via the visual Streamlit app (<code>streamlit run acquisition/app.py</code>) or PowerShell CLI (<code>python -m acquisition.cli --help</code>), or explore the replayable sandbox in the <strong>⚙️ Harness (Demo)</strong> tab.</li>
+              <li><strong>A. Automation of Healthcare Research &amp; Collection:</strong> Controlled single-competency DATASUS acquisition, manual <code>.dbc</code> import, cryptographic SHA-256 duplicate prevention, crash-resilient execution manifests, automated validation reports, and dashboard snapshot sync (full 2015–2025 Mode 3 remains locked until authorization).</li>
+              <li><strong>B. Data Engineering Applied to Healthcare:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Pytest (tests/)</code> → planned <code>Power BI (.pbix)</code>.</li>
+              <li><strong>C. Reproducibility &amp; Reliability:</strong> Untouched raw files, versioned transformation rules (<code>COD_IDADE</code>, <code>MUNIC_RES=314330</code>), stage-by-stage reconciliation separating target exclusions from out-of-territory records, and automated tests.</li>
+              <li><strong>D. Transformation of Data into Knowledge:</strong> <code>Acquisition → Automation → Processing → Validation → Structured Storage → Analysis → Bilingual Documentation</code>.</li>
             </ul>
 
-            <h2>2. Project Identity &amp; Scope</h2>
+            <h2>3. Value Proposition &amp; Project Objectives</h2>
+            <ul>
+              <li><strong>For Researchers &amp; Students:</strong> Documented workflow, real-pilot dictionary, explicit rejection audit, and reproducible code.</li>
+              <li><strong>For Public Health Managers:</strong> Territorially filtered records (<code>314330</code>), 5 standard pediatric strata, and transparent diagnostic distinctions—designed strictly as an <strong>analytical infrastructure</strong>, not a clinical diagnostic or treatment tool.</li>
+              <li><strong>For Data Engineering:</strong> Practical pipeline governance, integrity hashing, separated blocking errors vs. warnings, and clear separation between local Python execution and static GitHub Pages presentation.</li>
+            </ul>
+
+            <h2>4. Integrated Pipeline &amp; Audited Pilot Reconciliation (<code>RDMG2401.dbc</code>)</h2>
             <table>
-              <thead><tr><th>Dimension</th><th>Defined Criterion</th></tr></thead>
+              <thead><tr><th>Stage / Indicator</th><th>AIHs Remaining</th><th>Excluded</th><th>Mathematical Verification</th></tr></thead>
               <tbody>
-                <tr><td><strong>Residence</strong></td><td>Montes Claros (MG) via <code>MUNIC_RES</code> (primary); <code>MUNIC_MOV</code> supplementary only</td></tr>
-                <tr><td><strong>Target population</strong></td><td>Children and adolescents aged <strong>0 to 17 years</strong></td></tr>
-                <tr><td><strong>5 Age strata</strong></td><td><code>&lt; 1 year</code> · <code>1–4 years</code> · <code>5–9 years</code> · <code>10–14 years</code> · <code>15–17 years</code></td></tr>
-                <tr><td><strong>Intended period</strong></td><td><strong>2015 to 2025</strong> (verify monthly coverage of 2025 before treating as full year)</td></tr>
-                <tr><td><strong>Primary source</strong></td><td><strong>SIH/SUS</strong> via <strong>DATASUS</strong> (technical docs + TabNet / <code>RD</code> microdata)</td></tr>
-                <tr><td><strong>Care scope</strong></td><td><strong>Hospital admissions only</strong> (no outpatient emergency visits without admission)</td></tr>
-                <tr><td><strong>Diagnoses (ICD-10)</strong></td><td>Mental &amp; behavioral disorders · Mood disorders · Depressive episodes · Intentional self-harm</td></tr>
+                <tr><td>Stage 0 · Raw MG input (<code>2024-01</code>)</td><td>122,143</td><td>0</td><td><code>RDMG2401.dbc</code> (SHA-256 verified)</td></tr>
+                <tr><td>Stage 1 · Primary geography (<code>MUNIC_RES=314330</code>)</td><td>2,803</td><td>119,340</td><td><code>122,143 − 119,340 = 2,803</code></td></tr>
+                <tr><td>Stage 2 · Age range <code>0–17</code> (<code>COD_IDADE</code>)</td><td>407</td><td>2,396</td><td><code>2,803 − 2,396 = 407</code></td></tr>
+                <tr><td>Stage 3 · Dates (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code></td></tr>
+                <tr><td><strong>Target MOC Rejected / Total Unique Rejected</strong></td><td>—</td><td><strong>2,396 / 121,736</strong></td><td><code>reconciliation_balanced = true</code></td></tr>
+              </tbody>
+            </table>
+            <p><strong>Pilot Breakdown (407 AIHs, all <code>IDENT='1'</code>):</strong> Ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>. Mutually exclusive ICD-10 primary groups: <code>Depressive episodes (F32–F33): 7</code>, <code>Other mood disorders (F30–F39 excl. F32–F33): 0</code>, <code>Other Chapter V (F00–F99): 3</code> (Total Chapter V = <code>10</code> AIHs), <code>Intentional self-harm (X60–X84): 0</code>, <code>Other pediatric: 397</code>.</p>
+
+            <h2>5. All 10 SIH/SUS Fields (<code>docs/data_dictionary.md</code>)</h2>
+            <table>
+              <thead><tr><th>Field</th><th>Observed Format (<code>RDMG2401.dbc</code>)</th><th>Methodological Guardrail</th></tr></thead>
+              <tbody>
+                <tr><td><code>MUNIC_RES</code> / <code>MUNIC_MOV</code></td><td>6-digit IBGE string (<code>314330</code> = Montes Claros)</td><td>Use <code>MUNIC_RES</code> primary; <code>MUNIC_MOV</code> supplementary only</td></tr>
+                <tr><td><code>DIAG_PRINC</code></td><td>3–4 char uppercase ICD-10; secondary in <code>DIAGSEC1..9</code></td><td>Intentional self-harm ≠ automatic suicide attempt</td></tr>
+                <tr><td><code>SEXO</code></td><td>String <code>'1'</code> (Male) / <code>'3'</code> (Female)</td><td>Verify against SIH/SUS RD layout (not <code>'2'</code>)</td></tr>
+                <tr><td><code>IDADE</code> + <code>COD_IDADE</code></td><td><code>2</code>=days, <code>3</code>=months, <code>4</code>=years, <code>5</code>=100+ yrs</td><td>Normalizes infants <code>&lt; 1 year</code> and excludes centenarians</td></tr>
+                <tr><td><code>DT_INTER</code> / <code>DT_SAIDA</code></td><td><code>YYYYMMDD</code> strings</td><td>Validate <code>DT_SAIDA &gt;= DT_INTER</code>; check 2025 coverage</td></tr>
+                <tr><td><code>DIAS_PERM</code> / <code>VAL_TOT</code></td><td>Non-negative numeric values</td><td>Flagged in validation if missing or negative</td></tr>
+                <tr><td><code>IDENT</code></td><td>Observed <code>'1'</code> &amp; <code>'5'</code> (plus <code>SEQ_AIH5</code>)</td><td>Do not equate AIHs with patients; see Section 6.4</td></tr>
               </tbody>
             </table>
 
-            <h2>3. Integrated 4-Week &amp; 4-Stage Roadmap</h2>
-            <table>
-              <thead><tr><th>Week / Stage</th><th>Focus</th><th>Stack</th><th>Key Files &amp; Deliverables</th></tr></thead>
-              <tbody>
-                <tr><td><strong>Pre-Extraction &amp; Week 1</strong></td><td>Verification &amp; pilot extraction</td><td>DATASUS · Python</td><td><code>config/project_config.yaml</code>, <code>docs/data_dictionary.md</code>, <code>src/extract_pilot.py</code></td></tr>
-                <tr><td><strong>Week 2 · Stage 1</strong></td><td><strong>Data Engineering / Data Quality</strong></td><td>Python · Pandas · Pytest</td><td><code>src/transform_clean.py</code>, <code>src/quality_checks.py</code>, <code>docs/transformation_rules.md</code>, <code>tests/test_data_quality.py</code></td></tr>
-                <tr><td><strong>Week 3 · Stage 2</strong></td><td><strong>Data Modeling &amp; SQL</strong></td><td>SQL</td><td><code>sql/schema.sql</code>, <code>sql/epidemiological_queries.sql</code>, <code>IDENT</code> &amp; consistency analysis</td></tr>
-                <tr><td><strong>Week 4 · Stages 3 &amp; 4</strong></td><td><strong>BI, Reproducibility &amp; Report</strong></td><td>Power BI · Pytest · Report</td><td>Interactive Power BI dashboard, 7 reproducibility artifacts verified, full technical report + readmissions section</td></tr>
-              </tbody>
-            </table>
-
-            <h2>4. All 10 SIH/SUS Fields (<code>docs/data_dictionary.md</code>)</h2>
-            <table>
-              <thead><tr><th>Field</th><th>Expected Description</th><th>Methodological Consideration</th></tr></thead>
-              <tbody>
-                <tr><td><code>MUNIC_RES</code></td><td>Municipality of residence</td><td>Primary geographic filter (Montes Claros/MG — verify IBGE code format in DATASUS)</td></tr>
-                <tr><td><code>MUNIC_MOV</code></td><td>Municipality of admission</td><td>Optional supplementary comparison (never replace <code>MUNIC_RES</code>)</td></tr>
-                <tr><td><code>DIAG_PRINC</code></td><td>Principal diagnosis (ICD-10)</td><td>Verify exact official ICD-10 codes before extraction</td></tr>
-                <tr><td><code>SEXO</code></td><td>Patient sex</td><td>Standardize coding in <code>src/transform_clean.py</code></td></tr>
-                <tr><td><code>IDADE</code></td><td>Age</td><td>Verify encoding for infants &lt; 1 year (days/months vs. years in SIH/SUS)</td></tr>
-                <tr><td><code>DT_INTER</code></td><td>Admission date</td><td>Validate ISO date parsing and consistency</td></tr>
-                <tr><td><code>DT_SAIDA</code></td><td>Discharge date</td><td>Validate coherence (<code>DT_SAIDA &gt;= DT_INTER</code>)</td></tr>
-                <tr><td><code>DIAS_PERM</code></td><td>Length of stay (days)</td><td>Analyze only if available and consistent</td></tr>
-                <tr><td><code>VAL_TOT</code></td><td>Total AIH value</td><td>Analyze only if available and consistent</td></tr>
-                <tr><td><code>IDENT</code></td><td>AIH type identifier</td><td>Essential to separate initial/normal AIHs from continuation AIHs</td></tr>
-              </tbody>
-            </table>
-
-            <h2>5. 7 Reproducibility Artifacts &amp; Golden Rules</h2>
+            <h2>6. Readmissions and Methodological Limitations</h2>
             <ul>
-              <li><strong>Reproducibility artifacts:</strong> Data dictionary (<code>docs/data_dictionary.md</code>), Transformation rules (<code>docs/transformation_rules.md</code>), Config (<code>config/project_config.yaml</code>), Organized code (<code>src/</code> &amp; <code>sql/</code>), Execution instructions (<code>README.md</code>), Dependencies (<code>requirements.txt</code>), and Quality tests (<code>tests/test_data_quality.py</code>).</li>
-              <li><strong>Intentional self-harm ≠ Suicide attempts:</strong> Never presume automatic equivalence; explain explicitly.</li>
-              <li><strong>Readmissions limitation:</strong> Public SIH/SUS lacks a stable individual ID; distinguish <strong>admissions</strong>, <strong>AIHs (<code>IDENT</code>)</strong>, and <strong>unique patients</strong>.</li>
-              <li><strong>2025 coverage:</strong> Confirm complete vs. partial consolidation in DATASUS before plotting annual trends.</li>
+              <li><strong>6.1. Background:</strong> Studying hospital readmissions matters for evaluating service utilization, clinical recurrence, and continuity of youth mental healthcare.</li>
+              <li><strong>6.2. Individual Identification Limitations:</strong> Public SIH/SUS (<code>RD</code>) files lack a stable longitudinal individual patient ID; distinct records cannot automatically be attributed to the same child or adolescent.</li>
+              <li><strong>6.3. Distinguishing AIHs, Admissions, and Patients:</strong> An <strong>AIH</strong> is an administrative billing authorization; a <strong>hospitalization</strong> is a care episode; an <strong>individual patient</strong> is a person. These units are not interchangeable.</li>
+              <li><strong>6.4. <code>IDENT</code> Field Analysis &amp; Verification Status:</strong> Pilot data showed <code>IDENT</code> values <code>'1'</code> and <code>'5'</code> (with <code>SEQ_AIH5</code>). Because no official DATASUS SIH/SUS manual PDF is stored inside this repository, exact administrative subtype definitions remain flagged for external official dictionary verification. A continuation AIH must never be counted automatically as a new admission or readmission.</li>
+              <li><strong>6.5. Limitations in Calculating Readmission Rates:</strong> Without authorized person-level linkage, this project does <strong>not</strong> compute individual readmission rates and restricts outputs to AIH counts.</li>
+              <li><strong>6.6. Future Research Opportunities:</strong> Authorized linkage under ethics approval and Brazil’s <strong>LGPD</strong> could later investigate admission recurrence, inter-admission intervals, continuity of CAPS/hospital care, and longitudinal utilization trajectories.</li>
             </ul>
+            <blockquote><strong>Positioning Statement:</strong> Recognizing the limitations of individual identification and avoiding conclusions that cannot be supported by the available data are essential to scientific quality, transparency, and reproducibility.</blockquote>
           </article>
         `
       },
@@ -1221,80 +1217,76 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             <span class="badge badge-primary">DOCUMENTO COMPLETO</span>
           </div>
           <article class="readme-document">
-            <h1>Projeto Aplicado de Engenharia &amp; Ciência de Dados em Saúde (SIH/SUS)</h1>
+            <h1>Engenharia &amp; Ciência de Dados em Saúde — SIH/SUS</h1>
             <blockquote>
-              <strong>Modo Interativo Online:</strong> Acompanhe checklists, os 7 artefatos de reprodutibilidade, a auditoria dos 10 campos do SIH/SUS, registros incrementais e teste o fluxo do <strong>Harness (Demo)</strong> aqui. Use <strong>Exportar JSON</strong> no topo para salvar backup.
+              <strong>Modo Interativo Online:</strong> Leia a documentação científica equivalente em PT/EN, audite os 10 campos do SIH/SUS, acompanhe os marcos e teste ou importe logs reais em <strong>⚙️ Harness (Demo)</strong>.
               <div class="btn-row" style="margin-top:8px;">
-                <button type="button" onclick="window.__goTab('harness')">⚙️ Abrir Harness (Demo)</button>
+                <button type="button" onclick="window.__goTab('harness')">⚙️ Abrir Harness (Demo / Log Real)</button>
                 <button type="button" onclick="window.__goTab('checklist')">✅ Abrir Checklists</button>
                 <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Campos</button>
                 <button type="button" onclick="window.__goTab('notes')">📝 Abrir Caderno &amp; Registros</button>
               </div>
             </blockquote>
 
-            <h2>1. Propósito, Extraction Harness &amp; Arquitetura Técnica</h2>
+            <h2>1. Contexto Científico &amp; Lacuna Analítica</h2>
             <ul>
-              <li><strong>Propósito:</strong> Transformar dados públicos de saúde em informações claras, reproduzíveis e acionáveis com <strong>Python, Pandas, SQL, Pytest e Power BI</strong>.</li>
-              <li><strong>Fluxo Integrado do Pipeline:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Relatório Técnico &amp; Testes (tests/, docs/)</code>.</li>
-              <li><strong>Status:</strong> Piloto <code>RDMG2401.dbc</code> (MG 2024-01) extraído, validado (<code>407</code> AIHs de <code>0–17</code> anos em Montes Claros / <code>314330</code>) e homologado após revisão humana. Modo 3 (série 2015–2025) segue <strong>bloqueado</strong> até nova autorização.</li>
+              <li><strong>Escopo:</strong> Internações por transtornos mentais e comportamentais de residentes de <strong>0–17 anos</strong> em <strong>Montes Claros (MG)</strong>, com dados públicos do <strong>SIH/SUS (DATASUS)</strong> para <strong>2015–2025</strong> (mediante verificação de cobertura mensal de 2025). Delimitado exclusivamente a internações hospitalares registradas—não reflete toda a morbidade da população.</li>
+              <li><strong>Lacuna Analítica Endereçada:</strong> A dificuldade de transformar bases públicas hospitalares complexas e compactadas (<code>.dbc</code>) em conjuntos organizados, matematicamente reconciliados, rastreáveis e reproduzíveis para investigação territorial e epidemiológica.</li>
             </ul>
 
-            <h3>O que é o Extraction Harness?</h3>
+            <h2>2. Diferencial Tecnológico &amp; Inovação Aplicada</h2>
+            <p><strong>Conceito Central:</strong> <em>Aplicação integrada de Engenharia de Dados, Ciência de Dados e tecnologias de automação para qualificar processos de pesquisa e a aquisição, coleta, tratamento, validação e organização de dados públicos em saúde.</em></p>
             <ul>
-              <li><strong>Em linguagem simples:</strong> Se os scripts em Python (<code>src/</code>) são o "motor" que limpa e valida os dados, o <strong>Extraction Harness (<code>acquisition/</code>)</strong> é o <strong>painel de controle com cinto de segurança e caixa-preta</strong> em volta desse motor — garantindo que ninguém apague dados originais nem baixe anos inteiros por engano antes da validação.</li>
-              <li><strong>Sua função primordial:</strong> (1) Conferir integridade com <code>pyreaddbc</code> e <strong>SHA-256</strong> contra duplicidades, mantendo o <code>.dbc</code> original intacto; (2) organizar a coleta em 3 modos — <em>Modo 1</em> (importar arquivo local), <em>Modo 2</em> (baixar 1 mês piloto controlado) e <em>Modo 3</em> (série completa 2015–2025, travado até aprovação); (3) acionar a validação, isolar rejeitados de forma rastreável e gravar histórico em <code>logs/execution_history.jsonl</code>.</li>
-              <li><strong>Como usar na prática:</strong> Execute localmente pela interface visual (<code>streamlit run acquisition/app.py</code>) ou terminal PowerShell (<code>python -m acquisition.cli --help</code>), ou experimente a simulação interativa na aba <strong>⚙️ Harness (Demo)</strong>.</li>
+              <li><strong>A. Automação da Pesquisa e Coleta em Saúde:</strong> Verificação e download controlado de competência única no DATASUS, importação manual de <code>.dbc</code>, prevenção de duplicidades via SHA-256, manifestos resilientes a falhas, relatórios automáticos de validação e sincronização do painel (Modo 3 completo 2015–2025 permanece travado até autorização).</li>
+              <li><strong>B. Engenharia de Dados Aplicada à Saúde:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Pytest (tests/)</code> → <code>Power BI (.pbix planejado)</code>.</li>
+              <li><strong>C. Reprodutibilidade e Confiabilidade:</strong> Originais intactos, regras versionadas (<code>COD_IDADE</code>, <code>MUNIC_RES=314330</code>), reconciliação por etapas separando exclusões geográficas de rejeições no município-alvo e suíte automatizada.</li>
+              <li><strong>D. Transformação de Dados em Conhecimento:</strong> <code>Aquisição → Automação → Processamento → Validação → Organização → Análise → Documentação Bilíngue</code>.</li>
             </ul>
 
-            <h2>2. Identidade &amp; Delimitação do Projeto</h2>
+            <h2>3. Proposta de Valor &amp; Objetivos do Projeto</h2>
+            <ul>
+              <li><strong>Para Pesquisadores e Estudantes:</strong> Fluxo documentado, dicionário validado no piloto, auditoria de exclusões e pipeline reproduzível.</li>
+              <li><strong>Para Gestores e Profissionais de Saúde:</strong> Informação delimitada por território (<code>314330</code>), 5 faixas pediátricas e distinções diagnósticas claras—atuando estritamente como <strong>infraestrutura analítica</strong>, não como sistema de decisão clínica.</li>
+              <li><strong>Para Engenharia de Dados e Tecnologia:</strong> Governança de coleta, integridade criptográfica, manifestos de execução e separação honesta entre motor Python local e interface estática no GitHub Pages.</li>
+            </ul>
+
+            <h2>4. Arquitetura Integrada &amp; Reconciliação do Piloto (<code>RDMG2401.dbc</code>)</h2>
             <table>
-              <thead><tr><th>Dimensão</th><th>Critério Definido</th></tr></thead>
+              <thead><tr><th>Etapa / Indicador</th><th>AIHs Restantes</th><th>Excluídos</th><th>Conferência Matemática</th></tr></thead>
               <tbody>
-                <tr><td><strong>Local de residência</strong></td><td>Montes Claros (MG) via <code>MUNIC_RES</code> (principal); <code>MUNIC_MOV</code> apenas complementar</td></tr>
-                <tr><td><strong>População-alvo</strong></td><td>Crianças e adolescentes de <strong>0 a 17 anos</strong></td></tr>
-                <tr><td><strong>5 Faixas etárias</strong></td><td><code>&lt; 1 ano</code> · <code>1 a 4 anos</code> · <code>5 a 9 anos</code> · <code>10 a 14 anos</code> · <code>15 a 17 anos</code></td></tr>
-                <tr><td><strong>Período pretendido</strong></td><td><strong>2015 a 2025</strong> (verificar cobertura mensal de 2025 antes de considerar ano completo)</td></tr>
-                <tr><td><strong>Fonte principal</strong></td><td><strong>SIH/SUS</strong> via <strong>DATASUS</strong> (documentação técnica + TabNet / microdados <code>RD</code>)</td></tr>
-                <tr><td><strong>Escopo assistencial</strong></td><td><strong>Exclusivamente internações hospitalares</strong> (sem urgência ambulatorial sem internação)</td></tr>
-                <tr><td><strong>Diagnósticos (CID-10)</strong></td><td>Transtornos mentais/comportamentais · Transtornos do humor · Episódios depressivos · Lesões autoprovocadas</td></tr>
+                <tr><td>Etapa 0 · AIHs brutas lidas MG (<code>2024-01</code>)</td><td>122.143</td><td>0</td><td><code>RDMG2401.dbc</code> (SHA-256 conferido)</td></tr>
+                <tr><td>Etapa 1 · Território primário (<code>MUNIC_RES=314330</code>)</td><td>2.803</td><td>119.340</td><td><code>122.143 − 119.340 = 2.803</code></td></tr>
+                <tr><td>Etapa 2 · Faixa etária <code>0–17</code> (<code>COD_IDADE</code>)</td><td>407</td><td>2.396</td><td><code>2.803 − 2.396 = 407</code></td></tr>
+                <tr><td>Etapa 3 · Datas (<code>DT_SAIDA &gt;= DT_INTER</code>)</td><td>407</td><td>0</td><td><code>407 − 0 = 407</code></td></tr>
+                <tr><td><strong>Rejeitados no Alvo MOC / Rejeitados Únicos Totais</strong></td><td>—</td><td><strong>2.396 / 121.736</strong></td><td><code>reconciliation_balanced = true</code></td></tr>
+              </tbody>
+            </table>
+            <p><strong>Distribuição do Piloto (407 AIHs, todas <code>IDENT='1'</code>):</strong> Faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>. Categorias CID-10 mutuamente exclusivas: <code>Episódios depressivos (F32–F33): 7</code>, <code>Outros transtornos do humor (F30–F39 exc. F32–F33): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code> AIHs), <code>Lesões autoprovocadas (X60–X84): 0</code>, <code>Demais causas pediátricas: 397</code>.</p>
+
+            <h2>5. Os 10 Campos do SIH/SUS (<code>docs/data_dictionary.md</code>)</h2>
+            <table>
+              <thead><tr><th>Campo</th><th>Formato Observado (<code>RDMG2401.dbc</code>)</th><th>Regra Metodológica</th></tr></thead>
+              <tbody>
+                <tr><td><code>MUNIC_RES</code> / <code>MUNIC_MOV</code></td><td>IBGE 6 dígitos (<code>314330</code> = Montes Claros)</td><td><code>MUNIC_RES</code> primário; <code>MUNIC_MOV</code> apenas complementar</td></tr>
+                <tr><td><code>DIAG_PRINC</code></td><td>CID-10 3–4 caracteres; secundários em <code>DIAGSEC1..9</code></td><td>Lesão autoprovocada ≠ tentativa de suicídio automática</td></tr>
+                <tr><td><code>SEXO</code></td><td>String <code>'1'</code> (Masculino) / <code>'3'</code> (Feminino)</td><td>Validado nos microdados RD (não <code>'2'</code>)</td></tr>
+                <tr><td><code>IDADE</code> + <code>COD_IDADE</code></td><td><code>2</code>=dias, <code>3</code>=meses, <code>4</code>=anos, <code>5</code>=100+ anos</td><td>Normaliza <code>&lt; 1 ano</code> e exclui centenários</td></tr>
+                <tr><td><code>DT_INTER</code> / <code>DT_SAIDA</code></td><td>Strings <code>YYYYMMDD</code></td><td>Validar <code>DT_SAIDA &gt;= DT_INTER</code>; checar cobertura 2025</td></tr>
+                <tr><td><code>DIAS_PERM</code> / <code>VAL_TOT</code></td><td>Numéricos não negativos</td><td>Sinalizados na validação se ausentes ou negativos</td></tr>
+                <tr><td><code>IDENT</code></td><td>Observados <code>'1'</code> e <code>'5'</code> (com <code>SEQ_AIH5</code>)</td><td>Não equiparar AIHs a pacientes; ver Seção 6.4</td></tr>
               </tbody>
             </table>
 
-            <h2>3. Roteiro Integrado em 4 Semanas &amp; 4 Etapas</h2>
-            <table>
-              <thead><tr><th>Semana / Etapa</th><th>Foco</th><th>Stack</th><th>Arquivos &amp; Entregáveis</th></tr></thead>
-              <tbody>
-                <tr><td><strong>Pré-Extração &amp; Semana 1</strong></td><td>Conferência &amp; piloto</td><td>DATASUS · Python</td><td><code>config/project_config.yaml</code>, <code>docs/data_dictionary.md</code>, <code>src/extract_pilot.py</code></td></tr>
-                <tr><td><strong>Semana 2 · Etapa 1</strong></td><td><strong>Data Engineering / Data Quality</strong></td><td>Python · Pandas · Pytest</td><td><code>src/transform_clean.py</code>, <code>src/quality_checks.py</code>, <code>docs/transformation_rules.md</code>, <code>tests/test_data_quality.py</code></td></tr>
-                <tr><td><strong>Semana 3 · Etapa 2</strong></td><td><strong>Modelagem de Dados &amp; SQL</strong></td><td>SQL</td><td><code>sql/schema.sql</code>, <code>sql/epidemiological_queries.sql</code>, auditoria de <code>IDENT</code> e consistência</td></tr>
-                <tr><td><strong>Semana 4 · Etapas 3 e 4</strong></td><td><strong>BI, Reprodutibilidade &amp; Relatório</strong></td><td>Power BI · Pytest · Texto</td><td>Dashboard Power BI, validação dos 7 artefatos de reprodutibilidade e relatório técnico completo + seção de reinternações</td></tr>
-              </tbody>
-            </table>
-
-            <h2>4. Os 10 Campos do SIH/SUS (<code>docs/data_dictionary.md</code>)</h2>
-            <table>
-              <thead><tr><th>Campo</th><th>Descrição Esperada</th><th>Ponto de Atenção Metodológica</th></tr></thead>
-              <tbody>
-                <tr><td><code>MUNIC_RES</code></td><td>Município de residência</td><td>Critério geográfico principal (Montes Claros/MG — confirmar padrão IBGE no DATASUS)</td></tr>
-                <tr><td><code>MUNIC_MOV</code></td><td>Município de internação</td><td>Análise complementar eventual (não substituir <code>MUNIC_RES</code>)</td></tr>
-                <tr><td><code>DIAG_PRINC</code></td><td>Diagnóstico principal (CID-10)</td><td>Conferir códigos oficiais antes da extração</td></tr>
-                <tr><td><code>SEXO</code></td><td>Sexo do paciente</td><td>Padronizar codificação em <code>src/transform_clean.py</code></td></tr>
-                <tr><td><code>IDADE</code></td><td>Idade</td><td>Conferir codificação de menores de 1 ano (dias/meses vs. anos no SIH/SUS)</td></tr>
-                <tr><td><code>DT_INTER</code></td><td>Data da internação</td><td>Validar parsing ISO e consistência</td></tr>
-                <tr><td><code>DT_SAIDA</code></td><td>Data da saída</td><td>Validar coerência (<code>DT_SAIDA &gt;= DT_INTER</code>)</td></tr>
-                <tr><td><code>DIAS_PERM</code></td><td>Dias de permanência</td><td>Analisar somente se disponível e consistente</td></tr>
-                <tr><td><code>VAL_TOT</code></td><td>Valor total da AIH</td><td>Analisar somente se disponível e consistente</td></tr>
-                <tr><td><code>IDENT</code></td><td>Identificação do tipo de AIH</td><td>Essencial para distinguir AIH inicial/normal de AIH de continuação</td></tr>
-              </tbody>
-            </table>
-
-            <h2>5. Os 7 Pilares de Reprodutibilidade &amp; Regras de Ouro</h2>
+            <h2>6. Reinternações e Limitações Metodológicas</h2>
             <ul>
-              <li><strong>Artefatos de reprodutibilidade:</strong> Dicionário de dados (<code>docs/data_dictionary.md</code>), Regras de transformação (<code>docs/transformation_rules.md</code>), Configuração (<code>config/project_config.yaml</code>), Código organizado (<code>src/</code> e <code>sql/</code>), Instruções de execução (<code>README.md</code>), Dependências (<code>requirements.txt</code>) e Testes de qualidade (<code>tests/test_data_quality.py</code>).</li>
-              <li><strong>Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca presumir equivalência automática; explicar explicitamente.</li>
-              <li><strong>Limitação de reinternações:</strong> o SIH/SUS público não tem ID individual estável; diferenciar <strong>internações</strong>, <strong>AIHs (<code>IDENT</code>)</strong> e <strong>pacientes</strong>.</li>
-              <li><strong>Cobertura de 2025:</strong> confirmar no DATASUS se 2025 está completo ou parcial antes de interpretar tendências.</li>
+              <li><strong>6.1. Contextualização:</strong> Investigar reinternações é relevante para compreender padrões de utilização hospitalar, recorrência clínica e continuidade do cuidado em saúde mental infantojuvenil.</li>
+              <li><strong>6.2. Limitação de Identificação Individual:</strong> O SIH/SUS público (<code>RD</code>) não oferece identificador individual estável que garanta rastreamento longitudinal da mesma pessoa; registros distintos não podem ser automaticamente atribuídos ao mesmo indivíduo.</li>
+              <li><strong>6.3. Diferenciação entre AIHs, Internações e Pacientes:</strong> <strong>AIH</strong> é um registro administrativo/faturamento; <strong>internação</strong> é o episódio hospitalar; <strong>paciente</strong> é o indivíduo único. Essas unidades não são intercambiáveis.</li>
+              <li><strong>6.4. Investigação do Campo <code>IDENT</code> e Status Documental:</strong> O piloto apresentou <code>IDENT</code> <code>'1'</code> e <code>'5'</code> (além de <code>SEQ_AIH5</code>). Como não há PDF oficial do manual técnico SIH/SUS armazenado neste repositório, as definições administrativas exatas permanecem sinalizadas para conferência externa em documentação oficial DATASUS. AIHs de continuação nunca devem ser interpretadas automaticamente como nova internação ou reinternação.</li>
+              <li><strong>6.5. Limitações para Cálculo de Taxas de Reinternação:</strong> Sem linkage autorizado por paciente, o projeto <strong>não calcula nem apresenta taxas individuais de reinternação</strong>, restringindo métricas a contagens de registros de AIH.</li>
+              <li><strong>6.6. Oportunidades para Pesquisas Futuras:</strong> Pesquisas longitudinais futuras com acesso autorizado a bases vinculadas (sob aprovação ética e <strong>LGPD</strong>) poderão analisar recorrência de internações, intervalos entre eventos, continuidade do cuidado CAPS/hospital e trajetórias assistenciais.</li>
             </ul>
+            <blockquote><strong>Posicionamento Metodológico:</strong> Reconhecer as limitações de identificação individual e evitar conclusões que não possam ser sustentadas pelos dados disponíveis é essencial para a qualidade científica, transparência e reprodutibilidade.</blockquote>
           </article>
         `
       }
@@ -1666,6 +1658,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
     let harnessDemoTimer = null;
     let harnessDemoMode = 'mode2';
     let harnessMode3Message = '';
+    let harnessImportError = '';
 
     function t() { return I18N[state.lang] || I18N.en; }
 
@@ -2637,10 +2630,14 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
     // <HARNESS_SNAPSHOT_START>
     const DEFAULT_HARNESS_SNAPSHOT = {
-      "execution_id": "exec-20261209T235811Z-5fed10",
+      "execution_id": "exec-20261210T081424Z-ede190",
+      "timestamp": "2026-12-10T08:16:42+00:00",
+      "pipeline_version": "1.1.0",
+      "rules_version": "2024.1-pilot-verified",
       "competency": "2024-01",
       "uf": "MG",
       "source_file": "data/raw/sihsus/RDMG2401.dbc",
+      "source_url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2401.dbc",
       "size_bytes": 9548183,
       "sha256": "aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c",
       "validation_status": "PASSED",
@@ -2650,6 +2647,19 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       "after_munic_res": 2803,
       "records_processed": 407,
       "rejected_rows": 121736,
+      "reconciliation": {
+        "raw_rows": 122143,
+        "rejected_stage_1_geography": 119340,
+        "after_munic_res": 2803,
+        "rejected_stage_2_age": 2396,
+        "after_age_0_17": 407,
+        "rejected_stage_3_dates": 0,
+        "final_validated": 407,
+        "rejected_target_municipality": 2396,
+        "unique_rejected_records": 121736,
+        "multiple_rejection_records_target": 0,
+        "reconciliation_balanced": true
+      },
       "age_strata": [
         {
           "labelEn": "< 1 year",
@@ -2684,8 +2694,13 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           "count": 7
         },
         {
-          "labelEn": "Mental & behavioral disorders (other F00–F99)",
-          "labelPt": "Transtornos mentais (outros F00–F99)",
+          "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+          "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+          "count": 0
+        },
+        {
+          "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+          "labelPt": "Outros transtornos Cap. V (F00–F29, F40–F99)",
           "count": 3
         },
         {
@@ -2708,31 +2723,71 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       return JSON.parse(JSON.stringify(DEFAULT_HARNESS_SNAPSHOT));
     }
 
+    function validateImportedHarnessPayload(parsed) {
+      if (!parsed || typeof parsed !== 'object') {
+        return { ok: false, reasonEn: 'Empty or non-object JSON payload.', reasonPt: 'JSON vazio ou inválido.' };
+      }
+      const exec = parsed.execution && typeof parsed.execution === 'object' ? parsed.execution : parsed;
+      const validStatuses = ['PASSED', 'PASSED_WITH_WARNINGS', 'FAILED', 'RUNNING', 'UNKNOWN'];
+      const hasExecId = typeof exec.execution_id === 'string' && exec.execution_id.trim().length > 0;
+      const hasRead = Number.isFinite(Number(exec.records_read)) && Number(exec.records_read) >= 0;
+      const hasProc = Number.isFinite(Number(exec.records_processed)) && Number(exec.records_processed) >= 0;
+      const hasStatus = typeof exec.validation_status === 'string' && validStatuses.includes(exec.validation_status);
+      if (!hasExecId || !hasRead || !hasProc || !hasStatus) {
+        return {
+          ok: false,
+          reasonEn: 'Invalid log format: expected execution_id, numeric records_read/records_processed, and validation_status (PASSED/FAILED).',
+          reasonPt: 'Estrutura de log inválida: esperado execution_id, records_read/records_processed numéricos e validation_status (PASSED/FAILED).'
+        };
+      }
+      return { ok: true, exec, audit: parsed.audit || exec.reconciliation || null, parsed };
+    }
+
     function renderHarness() {
       const container = document.getElementById('tab-harness');
       if (!container) return;
       const isEn = state.lang === 'en';
-      const snap = state.harnessSnapshot || cloneDefaultHarnessSnapshot();
+      const isRealLog = Boolean(state.harnessImportedSnapshot);
+      const snap = isRealLog ? state.harnessImportedSnapshot : cloneDefaultHarnessSnapshot();
+      const rec = snap.reconciliation || {
+        raw_rows: snap.records_read,
+        rejected_stage_1_geography: Math.max(0, snap.records_read - snap.after_munic_res),
+        after_munic_res: snap.after_munic_res,
+        rejected_stage_2_age: Math.max(0, snap.after_munic_res - snap.records_processed),
+        after_age_0_17: snap.records_processed,
+        rejected_stage_3_dates: 0,
+        final_validated: snap.records_processed,
+        rejected_target_municipality: Math.max(0, snap.after_munic_res - snap.records_processed),
+        unique_rejected_records: snap.rejected_rows,
+        multiple_rejection_records_target: 0,
+        reconciliation_balanced: snap.records_read === (snap.records_processed + snap.rejected_rows)
+      };
+
+      const isFailedOrIncomplete = snap.validation_status === 'FAILED' || snap.validation_status === 'RUNNING' || rec.reconciliation_balanced === false;
+      const sourceBadgeCls = isFailedOrIncomplete ? 'badge-danger' : (isRealLog ? 'badge-success' : 'badge-primary');
+      const sourceBadgeText = isRealLog
+        ? (isEn ? `REAL · IMPORTED LOG (${snap.validation_status})` : `REAL · LOG IMPORTADO (${snap.validation_status})`)
+        : (isEn ? 'DEMO · AUDITED PILOT SNAPSHOT' : 'DEMO · SNAPSHOT AUDITADO DO PILOTO');
 
       const steps = [
         isEn
           ? `[1/6] Checking official DATASUS FTP (${snap.uf} · ${snap.competency} -> ${snap.source_file.split('/').pop()})`
           : `[1/6] Verificando fonte oficial DATASUS FTP (${snap.uf} · ${snap.competency} -> ${snap.source_file.split('/').pop()})`,
         isEn
-          ? `[2/6] Integrity & SHA-256 verified (${snap.size_bytes.toLocaleString()} bytes) + ASCII-safe pyreaddbc decompression`
-          : `[2/6] Integridade SHA-256 verificada (${snap.size_bytes.toLocaleString()} bytes) + descompressão isolada pyreaddbc`,
+          ? `[2/6] Integrity & SHA-256 verified (${snap.size_bytes ? snap.size_bytes.toLocaleString() + ' bytes' : (snap.sha256 ? snap.sha256.slice(0, 12) + '...' : 'checked')})`
+          : `[2/6] Integridade SHA-256 verificada (${snap.size_bytes ? snap.size_bytes.toLocaleString() + ' bytes' : (snap.sha256 ? snap.sha256.slice(0, 12) + '...' : 'conferido')})`,
         isEn
-          ? `[3/6] Geographic filter MUNIC_RES="314330": ${snap.records_read.toLocaleString()} -> ${snap.after_munic_res.toLocaleString()} AIH records`
-          : `[3/6] Filtro territorial MUNIC_RES="314330": ${snap.records_read.toLocaleString()} -> ${snap.after_munic_res.toLocaleString()} AIHs`,
+          ? `[3/6] Stage 1 Geography (MUNIC_RES="314330"): ${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()} target AIHs`
+          : `[3/6] Etapa 1 Geografia (MUNIC_RES="314330"): ${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()} AIHs do município`,
         isEn
-          ? `[4/6] COD_IDADE normalization ('2'=days, '3'=months, '4'=years, '5'=100+) -> ${snap.records_processed.toLocaleString()} validated AIHs (0–17 yrs)`
-          : `[4/6] Normalização COD_IDADE ('2'=dias, '3'=meses, '4'=anos, '5'=100+) -> ${snap.records_processed.toLocaleString()} AIHs validadas (0–17 anos)`,
+          ? `[4/6] Stage 2 Age 0–17 (COD_IDADE): ${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()} target pediatric AIHs`
+          : `[4/6] Etapa 2 Idade 0–17 (COD_IDADE): ${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()} AIHs pediátricas`,
         isEn
-          ? `[5/6] ICD-10 grouping & IDENT continuity audit (${snap.rejected_rows.toLocaleString()} rejected rows logged traceably)`
-          : `[5/6] Agrupamento CID-10 & auditoria IDENT (${snap.rejected_rows.toLocaleString()} rejeitados rastreáveis em CSV)`,
+          ? `[5/6] Stage 3 Dates & ICD-10: ${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${rec.final_validated.toLocaleString()} validated (unique rejected=${rec.unique_rejected_records.toLocaleString()})`
+          : `[5/6] Etapa 3 Datas & CID-10: ${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${rec.final_validated.toLocaleString()} validadas (rejeitados únicos=${rec.unique_rejected_records.toLocaleString()})`,
         isEn
-          ? `[6/6] Execution ${snap.execution_id} finished: status=${snap.validation_status} · outputs saved & report updated`
-          : `[6/6] Execução ${snap.execution_id} concluída: status=${snap.validation_status} · saídas e relatório atualizados`
+          ? `[6/6] Execution ${snap.execution_id} · status=${snap.validation_status} · reconciliation_balanced=${rec.reconciliation_balanced}`
+          : `[6/6] Execução ${snap.execution_id} · status=${snap.validation_status} · reconciliado=${rec.reconciliation_balanced}`
       ];
 
       const modeDesc = {
@@ -2740,43 +2795,47 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ? 'Validates a local official .dbc file, computes SHA-256 to prevent duplicates, copies into data/raw/sihsus/ preserving original, and runs ETL + validation.'
           : 'Valida um arquivo .dbc oficial local, calcula SHA-256 contra duplicidade, copia para data/raw/sihsus/ preservando o original e executa ETL + validação.',
         mode2: isEn
-          ? 'Checks remote availability on ftp.datasus.gov.br for ONE selected UF + competency, verifies byte size, logs origin URL, and executes the pilot pipeline.'
-          : 'Verifica disponibilidade em ftp.datasus.gov.br para UMA única UF + competência, valida tamanho em bytes, registra URL de origem e executa o pipeline piloto.',
+          ? 'Checks remote availability on ftp.datasus.gov.br for ONE selected UF + competency, verifies byte size, logs origin URL & hash, and executes the pilot pipeline.'
+          : 'Verifica disponibilidade em ftp.datasus.gov.br para UMA única UF + competência, valida tamanho em bytes, registra URL e hash de origem e executa o pipeline piloto.',
         mode3: isEn
-          ? 'Batch orchestration for the full 2015–2025 period. Remains LOCKED by safety guardrail until pilot approval and explicit authorization.'
-          : 'Orquestração em lote da série 2015–2025. Permanece BLOQUEADA por trava de segurança até homologação do piloto e autorização explícita.'
+          ? 'Batch orchestration for the full 2015–2025 period. Remains LOCKED by backend safety guardrail; a static UI change never authorizes full extraction.'
+          : 'Orquestração em lote da série 2015–2025. Permanece BLOQUEADA por trava no backend; nenhuma alteração visual no navegador autoriza extração completa.'
       };
 
-      const maxStratum = Math.max(1, ...snap.age_strata.map(s => s.count));
+      const maxStratum = Math.max(1, ...(snap.age_strata || []).map(s => s.count));
       const stepPct = Math.round((harnessDemoStep / steps.length) * 100);
-      const showResults = harnessDemoStep >= steps.length;
+      const showResults = isRealLog || harnessDemoStep >= steps.length;
 
       container.innerHTML = `
         <div class="card">
-          <div class="callout info" style="padding:14px 16px;">
+          <div class="callout ${isRealLog ? '' : 'info'}" style="padding:14px 16px;">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
               <div style="flex:1; min-width:260px;">
-                <p class="callout-title">${isEn ? 'SANDBOX / INTERACTIVE DEMO · HEALTH DATA ACQUISITION MANAGER' : 'MODO DEMONSTRAÇÃO INTERATIVA (SANDBOX) · HEALTH DATA ACQUISITION MANAGER'}</p>
-                <h2 style="margin-bottom:6px;">${isEn ? 'Interactive Extraction Harness Experience for Evaluators & Managers' : 'Experiência Interativa do Harness para Avaliadores e Gestores'}</h2>
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:6px;">
+                  <span class="badge ${sourceBadgeCls} mono">${escapeHtml(sourceBadgeText)}</span>
+                  <span class="badge badge-muted mono">v${escapeHtml(snap.pipeline_version || '1.1.0')} · ${escapeHtml(snap.rules_version || '2024.1-pilot-verified')}</span>
+                </div>
+                <h2 style="margin-bottom:6px;">${isEn ? 'Extraction Harness: Audited Sandbox & Real Log Viewer' : 'Extraction Harness: Sandbox Auditado & Leitor de Logs Reais'}</h2>
                 <p class="muted" style="color:var(--text);">
                   ${isEn
-                    ? 'Static browsers (GitHub Pages) do not run Python or DATASUS FTP directly. This sandbox safely replays the verified Python execution workflow using the real audited pilot snapshot and allows updating the snapshot from <code>logs/execution_history.jsonl</code> when full series are ready.'
-                    : 'Navegadores estáticos (GitHub Pages) não executam Python nem FTP do DATASUS diretamente. Este sandbox reproduz de forma fiel e segura o fluxo Python real com o snapshot auditado do piloto e permite atualizar os números importando <code>logs/execution_history.jsonl</code> quando tudo estiver pronto.'}
+                    ? 'Static browsers (GitHub Pages) do not execute Python or DATASUS FTP directly. Use this panel to replay the audited pilot demo OR import real <code>logs/execution_history.jsonl</code> outputs generated locally by Python without overwriting the demo baseline.'
+                    : 'Navegadores estáticos (GitHub Pages) não executam Python nem FTP do DATASUS diretamente. Use este painel para reproduzir o fluxo auditado (DEMO) OU importar um log real <code>logs/execution_history.jsonl</code> gerado pelo Python local sem sobrescrever o snapshot padrão.'}
                 </p>
               </div>
               <div class="btn-row">
-                <button id="harnessUpdateBtn" type="button">${isEn ? '📂 Update from Real Log (.jsonl/.json)' : '📂 Atualizar via Log Real (.jsonl/.json)'}</button>
+                <button id="harnessUpdateBtn" type="button">${isEn ? '📂 Import Real Log (.jsonl/.json)' : '📂 Importar Log Real (.jsonl/.json)'}</button>
                 <input id="harnessSnapshotInput" type="file" accept=".json,.jsonl,application/json" class="hidden" />
-                <button id="harnessRestoreDefaultBtn" type="button">${isEn ? '↺ Restore Audited Pilot' : '↺ Restaurar Piloto Auditado'}</button>
+                <button id="harnessRestoreDefaultBtn" type="button">${isEn ? '↺ Restore Audited Demo' : '↺ Restaurar Demo Auditado'}</button>
               </div>
             </div>
+            ${harnessImportError ? `<p class="muted" style="color:var(--danger); margin:8px 0 0; font-weight:600;">${escapeHtml(harnessImportError)}</p>` : ''}
           </div>
         </div>
 
         <div class="card">
           <div class="sec-head">
             <div>
-              <h2>${isEn ? '1. Select Extraction Mode & Trigger Automation' : '1. Selecionar Modo de Extração & Disparar Automação'}</h2>
+              <h2>${isEn ? '1. Extraction Modes & Pipeline Simulation' : '1. Modos de Extração & Simulação do Pipeline'}</h2>
               <p class="muted">${escapeHtml(isEn ? snap.noteEn : snap.notePt)}</p>
             </div>
             <span class="badge ${snap.mode3_locked ? 'badge-warning' : 'badge-success'} mono">
@@ -2795,49 +2854,73 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             <div class="btn-row" style="margin-top:10px;">
               ${harnessDemoMode === 'mode3' && snap.mode3_locked
                 ? `<button id="harnessRunBtn" type="button" style="border-color:var(--warning); color:var(--warning);">${isEn ? '🔒 Test Mode 3 Safety Lock' : '🔒 Testar Trava de Segurança do Modo 3'}</button>`
-                : `<button id="harnessRunBtn" type="button" class="btn-primary">${harnessDemoRunning ? (isEn ? '⏳ Running Pipeline...' : '⏳ Executando Pipeline...') : (isEn ? '▶ Run Pilot Extraction (Demo)' : '▶ Executar Extração (Demo)')}</button>`
+                : `<button id="harnessRunBtn" type="button" class="btn-primary">${harnessDemoRunning ? (isEn ? '⏳ Replaying Stages...' : '⏳ Simulando Etapas...') : (isEn ? '▶ Run Execution Replay (Demo)' : '▶ Executar Simulação (Demo)')}</button>`
               }
-              <button id="harnessResetDemoBtn" type="button">${isEn ? '↺ Restart Demo' : '↺ Reiniciar Painel Demo'}</button>
-              <span class="badge badge-muted mono">${escapeHtml(snap.uf)} · ${escapeHtml(snap.competency)} · ${escapeHtml(snap.source_file)}</span>
+              <button id="harnessResetDemoBtn" type="button">${isEn ? '↺ Restart Replay' : '↺ Reiniciar Simulação'}</button>
+              <span class="badge badge-muted mono">${escapeHtml(snap.uf)} · ${escapeHtml(snap.competency)} · ${escapeHtml(snap.execution_id)}</span>
             </div>
           </div>
 
           <div class="progress-head">
-            <span>${isEn ? 'Simulated Pipeline Progress' : 'Progresso Simulado do Pipeline'}</span>
-            <span class="mono" style="color:var(--primary); font-weight:700;">${stepPct}%</span>
+            <span>${isEn ? (isRealLog ? 'Imported Execution Trace' : 'Simulated Pipeline Replay') : (isRealLog ? 'Trilha da Execução Importada' : 'Progresso Simulado do Pipeline')}</span>
+            <span class="mono" style="color:var(--primary); font-weight:700;">${isRealLog ? '100%' : stepPct + '%'}</span>
           </div>
-          <div class="bar-bg"><div class="bar-fill ${showResults ? 'success' : ''}" style="width:${stepPct}%"></div></div>
+          <div class="bar-bg"><div class="bar-fill ${showResults && !isFailedOrIncomplete ? 'success' : ''}" style="width:${isRealLog ? 100 : stepPct}%"></div></div>
 
           <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
             ${steps.map((txt, i) => {
-              const done = i < harnessDemoStep;
-              const current = harnessDemoRunning && i === harnessDemoStep;
+              const done = isRealLog || i < harnessDemoStep;
+              const current = !isRealLog && harnessDemoRunning && i === harnessDemoStep;
               return `
                 <div class="subcard" style="flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px; opacity:${done || current ? '1' : '0.45'};">
                   <span class="mono" style="font-size:12px;">${escapeHtml(txt)}</span>
-                  <span class="badge ${done ? 'badge-success' : current ? 'badge-warning' : 'badge-muted'}">
-                    ${done ? 'PASS' : current ? 'RUNNING' : 'IDLE'}
+                  <span class="badge ${isFailedOrIncomplete && i === steps.length - 1 && done ? 'badge-danger' : done ? 'badge-success' : current ? 'badge-warning' : 'badge-muted'}">
+                    ${isFailedOrIncomplete && i === steps.length - 1 && done ? snap.validation_status : done ? 'PASS' : current ? 'RUNNING' : 'IDLE'}
                   </span>
                 </div>
               `;
             }).join('')}
           </div>
-          ${harnessMode3Message ? `<div class="callout" style="margin-top:12px;"><p class="callout-title">PermissionError (Safety Guardrail Active)</p><p class="mono" style="margin:0; font-size:12px;">${escapeHtml(harnessMode3Message)}</p></div>` : ''}
+          ${harnessMode3Message ? `<div class="callout" style="margin-top:12px;"><p class="callout-title">PermissionError (Backend Guardrail Active)</p><p class="mono" style="margin:0; font-size:12px;">${escapeHtml(harnessMode3Message)}</p></div>` : ''}
         </div>
 
         ${showResults ? `
           <div class="grid-4">
-            <div class="card"><p class="muted">${isEn ? 'Raw Records Read' : 'AIHs Brutas Lidas'}</p><p class="kpi-value mono">${snap.records_read.toLocaleString()}</p><p class="muted">MG (${escapeHtml(snap.competency)})</p></div>
-            <div class="card"><p class="muted">${isEn ? 'Residents 314330' : 'Residentes 314330'}</p><p class="kpi-value mono">${snap.after_munic_res.toLocaleString()}</p><p class="muted">MUNIC_RES = 314330</p></div>
-            <div class="card"><p class="muted">${isEn ? 'Validated (0–17 yrs)' : 'Validadas (0–17 anos)'}</p><p class="kpi-value mono" style="color:var(--success);">${snap.records_processed.toLocaleString()}</p><p class="muted">Status: ${escapeHtml(snap.validation_status)}</p></div>
-            <div class="card"><p class="muted">${isEn ? 'Traceable Rejected' : 'Rejeitados Rastreáveis'}</p><p class="kpi-value mono">${snap.rejected_rows.toLocaleString()}</p><p class="muted">*_rejected.csv</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Raw MG AIHs Read' : 'AIHs Brutas MG'}</p><p class="kpi-value mono">${rec.raw_rows.toLocaleString()}</p><p class="muted">${escapeHtml(snap.uf)} (${escapeHtml(snap.competency)})</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Target MOC (314330)' : 'Alvo MOC (314330)'}</p><p class="kpi-value mono">${rec.after_munic_res.toLocaleString()}</p><p class="muted">−${rec.rejected_stage_1_geography.toLocaleString()} ${isEn ? 'outside MOC' : 'fora de MOC'}</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Validated (0–17 yrs)' : 'Validadas (0–17 anos)'}</p><p class="kpi-value mono" style="color:${isFailedOrIncomplete ? 'var(--danger)' : 'var(--success)'};">${rec.final_validated.toLocaleString()}</p><p class="muted">${escapeHtml(snap.validation_status)}</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Rejected in MOC / Total' : 'Rejeitados MOC / Total'}</p><p class="kpi-value mono">${rec.rejected_target_municipality.toLocaleString()} / ${rec.unique_rejected_records.toLocaleString()}</p><p class="muted">${rec.reconciliation_balanced ? (isEn ? 'Balanced ✓' : 'Reconciliado ✓') : (isEn ? 'Mismatch !' : 'Divergência !')}</p></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-head" style="border-bottom:none; margin-bottom:4px; padding-bottom:0;">
+              <h3>${isEn ? 'Stage-by-Stage Mathematical Reconciliation' : 'Reconciliação Matemática por Etapa'}</h3>
+              <span class="badge ${rec.reconciliation_balanced ? 'badge-success' : 'badge-danger'} mono">${rec.reconciliation_balanced ? 'BALANCED' : 'UNBALANCED'}</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>${isEn ? 'Stage' : 'Etapa'}</th><th>${isEn ? 'Remaining' : 'Restantes'}</th><th>${isEn ? 'Rejected in Stage' : 'Excluídos na Etapa'}</th><th>${isEn ? 'Verification Formula' : 'Conferência Matemática'}</th></tr></thead>
+                <tbody>
+                  <tr><td>Stage 1 · ${isEn ? 'Geography (MUNIC_RES=314330)' : 'Território (MUNIC_RES=314330)'}</td><td class="mono">${rec.after_munic_res.toLocaleString()}</td><td class="mono">${rec.rejected_stage_1_geography.toLocaleString()}</td><td class="mono">${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()}</td></tr>
+                  <tr><td>Stage 2 · ${isEn ? 'Age 0–17 (COD_IDADE)' : 'Idade 0–17 (COD_IDADE)'}</td><td class="mono">${rec.after_age_0_17.toLocaleString()}</td><td class="mono">${rec.rejected_stage_2_age.toLocaleString()}</td><td class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()}</td></tr>
+                  <tr><td>Stage 3 · ${isEn ? 'Dates (DT_SAIDA >= DT_INTER)' : 'Datas (DT_SAIDA >= DT_INTER)'}</td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono">${rec.rejected_stage_3_dates.toLocaleString()}</td><td class="mono">${rec.after_age_0_17.toLocaleString()} − ${rec.rejected_stage_3_dates.toLocaleString()} = ${rec.final_validated.toLocaleString()}</td></tr>
+                  <tr class="highlight"><td><strong>${isEn ? 'Summary (MOC Rejected / All-Stage Unique)' : 'Resumo (Rejeitados MOC / Únicos Totais)'}</strong></td><td class="mono">${rec.final_validated.toLocaleString()}</td><td class="mono"><strong>${rec.rejected_target_municipality.toLocaleString()} / ${rec.unique_rejected_records.toLocaleString()}</strong></td><td class="mono">${rec.after_munic_res.toLocaleString()} − ${rec.final_validated.toLocaleString()} = ${rec.rejected_target_municipality.toLocaleString()}</td></tr>
+                </tbody>
+              </table>
+            </div>
+            ${(snap.errors && snap.errors.length) || (snap.warnings && snap.warnings.length) ? `
+              <div style="margin-top:10px;">
+                ${(snap.errors || []).map(e => `<p class="muted" style="color:var(--danger); margin:2px 0;">⛔ ${escapeHtml(e)}</p>`).join('')}
+                ${(snap.warnings || []).map(w => `<p class="muted" style="color:var(--warning); margin:2px 0;">⚠️ ${escapeHtml(w)}</p>`).join('')}
+              </div>
+            ` : ''}
           </div>
 
           <div class="grid-2">
             <div class="card">
               <h3>${isEn ? 'Validated Age Strata (COD_IDADE normalized)' : 'Faixas Etárias Validadas (COD_IDADE normalizado)'}</h3>
               <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-                ${snap.age_strata.map(s => `
+                ${(snap.age_strata || []).map(s => `
                   <div>
                     <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
                       <span>${escapeHtml(isEn ? s.labelEn : s.labelPt)}</span>
@@ -2849,16 +2932,16 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               </div>
             </div>
             <div class="card">
-              <h3>${isEn ? 'Target ICD-10 Groups (DIAG_PRINC · 0–17 AIHs)' : 'Grupos CID-10 Alvo (DIAG_PRINC · AIHs 0–17)'}</h3>
+              <h3>${isEn ? 'Mutually Exclusive ICD-10 Groups (DIAG_PRINC)' : 'Grupos CID-10 Mutuamente Exclusivos (DIAG_PRINC)'}</h3>
               <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-                ${snap.icd10_groups.map(g => `
+                ${(snap.icd10_groups || []).map(g => `
                   <div class="subcard" style="flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px;">
                     <span>${escapeHtml(isEn ? g.labelEn : g.labelPt)}</span>
                     <span class="badge ${g.count > 0 ? 'badge-primary' : 'badge-muted'} mono">${g.count}</span>
                   </div>
                 `).join('')}
               </div>
-              <p class="muted" style="margin-top:10px;">${isEn ? 'Reminder: counts represent AIH hospitalization records, not unique patients.' : 'Lembrete metodológico: contagens representam registros de AIH, nunca pacientes únicos.'}</p>
+              <p class="muted" style="margin-top:10px;">${isEn ? 'Reminder: counts represent AIH hospitalization records, never unique patients. Self-harm ≠ suicide attempt.' : 'Lembrete metodológico: contagens representam registros de AIH, nunca pacientes únicos. Lesão autoprovocada ≠ tentativa de suicídio.'}</p>
             </div>
           </div>
         ` : ''}
@@ -2870,7 +2953,8 @@ python -m streamlit run acquisition/app.py
 
 # Terminal CLI execution (same shared acquisition/services engine)
 python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
-python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD</pre>
+python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli sync-dashboard</pre>
         </div>
       `;
 
@@ -2931,25 +3015,62 @@ python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --compet
               const rawText = String(reader.result || '').trim();
               const lines = rawText.split(/\r?\n/).filter(Boolean);
               const parsed = lines.length > 1 ? JSON.parse(lines[lines.length - 1]) : JSON.parse(rawText);
-              const exec = parsed.execution || parsed;
-              if (!exec || typeof exec !== 'object') throw new Error('Invalid');
-              const base = state.harnessSnapshot || cloneDefaultHarnessSnapshot();
-              state.harnessSnapshot = {
+              const check = validateImportedHarnessPayload(parsed);
+              if (!check.ok) {
+                harnessImportError = isEn ? check.reasonEn : check.reasonPt;
+                renderHarness();
+                return;
+              }
+              harnessImportError = '';
+              const exec = check.exec;
+              const recIn = check.audit || {};
+              const base = cloneDefaultHarnessSnapshot();
+              const rawCount = Number(exec.records_read);
+              const procCount = Number(exec.records_processed);
+              const s1Rej = Number(recIn.rejected_stage_1_geography ?? 0);
+              const afterM = Number(recIn.after_munic_res_filter ?? recIn.after_munic_res ?? Math.max(0, rawCount - s1Rej));
+              const s2Rej = Number(recIn.rejected_stage_2_age ?? 0);
+              const afterA = Number(recIn.after_age_0_17_filter ?? recIn.after_age_0_17 ?? Math.max(0, afterM - s2Rej));
+              const s3Rej = Number(recIn.rejected_stage_3_dates ?? 0);
+              const uniqRej = Number(recIn.rejected_rows ?? recIn.unique_rejected_records ?? Math.max(0, rawCount - procCount));
+              state.harnessImportedSnapshot = {
                 ...base,
-                execution_id: exec.execution_id || base.execution_id,
-                competency: exec.competency || base.competency,
+                execution_id: exec.execution_id,
+                pipeline_version: exec.pipeline_version || base.pipeline_version,
+                rules_version: exec.rules_version || base.rules_version,
+                uf: exec.uf || base.uf,
+                competency: exec.competency || 'unknown',
                 source_file: exec.source_file || base.source_file,
-                validation_status: exec.validation_status || base.validation_status,
-                records_read: Number(exec.records_read ?? base.records_read),
-                records_processed: Number(exec.records_processed ?? base.records_processed),
-                after_munic_res: Number((parsed.audit && parsed.audit.after_munic_res_filter) ?? exec.after_munic_res ?? base.after_munic_res),
-                rejected_rows: Number((parsed.audit && parsed.audit.rejected_rows) ?? exec.rejected_rows ?? Math.max(0, Number(exec.records_read ?? base.records_read) - Number(exec.records_processed ?? base.records_processed)))
+                sha256: exec.source_sha256 || exec.sha256 || '',
+                validation_status: exec.validation_status,
+                records_read: rawCount,
+                after_munic_res: afterM,
+                records_processed: procCount,
+                rejected_rows: uniqRej,
+                errors: Array.isArray(exec.errors) ? exec.errors : [],
+                warnings: Array.isArray(exec.warnings) ? exec.warnings : [],
+                reconciliation: {
+                  raw_rows: rawCount,
+                  rejected_stage_1_geography: s1Rej,
+                  after_munic_res: afterM,
+                  rejected_stage_2_age: s2Rej,
+                  after_age_0_17: afterA,
+                  rejected_stage_3_dates: s3Rej,
+                  final_validated: procCount,
+                  rejected_target_municipality: Number(recIn.rejected_target_municipality ?? (s2Rej + s3Rej)),
+                  unique_rejected_records: uniqRej,
+                  multiple_rejection_records_target: Number(recIn.multiple_rejection_records_target ?? 0),
+                  reconciliation_balanced: recIn.reconciliation_balanced !== undefined ? Boolean(recIn.reconciliation_balanced) : (rawCount === procCount + uniqRej)
+                },
+                noteEn: `Imported REAL local log (${exec.execution_id}). Audited DEMO snapshot remains preserved separately.`,
+                notePt: `Log REAL local importado (${exec.execution_id}). Snapshot DEMO auditado continua preservado separadamente.`
               };
               saveState();
               harnessDemoStep = steps.length;
               renderHarness();
             } catch (err) {
-              alert(isEn ? 'Could not parse JSON/JSONL snapshot.' : 'Não foi possível ler o arquivo JSON/JSONL.');
+              harnessImportError = isEn ? 'Could not parse JSON/JSONL file.' : 'Não foi possível ler o arquivo JSON/JSONL.';
+              renderHarness();
             }
           };
           reader.readAsText(f);
@@ -2960,7 +3081,8 @@ python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --compet
       const restoreBtn = document.getElementById('harnessRestoreDefaultBtn');
       if (restoreBtn) {
         restoreBtn.addEventListener('click', () => {
-          state.harnessSnapshot = cloneDefaultHarnessSnapshot();
+          state.harnessImportedSnapshot = null;
+          harnessImportError = '';
           saveState();
           harnessDemoStep = steps.length;
           renderHarness();
