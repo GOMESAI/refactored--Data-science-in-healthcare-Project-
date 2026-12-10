@@ -18,6 +18,7 @@ from acquisition.services.acquisition_service import (
     run_full_extraction,
     run_pilot_extraction,
 )
+from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
     import_manual_dbc,
     list_raw_dbc_files,
@@ -165,6 +166,7 @@ def render_app() -> None:
                             mode=mode_run,
                             config_path=CONFIG_PATH,
                             output_formats=formats or ("csv",),
+                            dashboard_paths=(Path("PAINEL_ESTUDOS.html"), Path("index.html")),
                         )
                         val = result["validation"]
                         status = val["status"]
@@ -187,6 +189,11 @@ def render_app() -> None:
 
                         st.subheader("Validation Checks")
                         st.dataframe(pd.DataFrame(val["checks"]), use_container_width=True)
+                        if result.get("dashboard_sync"):
+                            st.info(
+                                "Harness Demo HTML updated automatically: "
+                                + ", ".join(f"`{p}`" for p in result["dashboard_sync"])
+                            )
                     except Exception as exc:
                         st.error(f"Pilot execution failed: {exc}")
 
@@ -204,6 +211,16 @@ def render_app() -> None:
 
     with tab_history:
         st.subheader("Execution History (`logs/execution_history.jsonl`)")
+        if st.button("🔄 Sync Harness Demo HTML (`PAINEL_ESTUDOS.html` & `index.html`)"):
+            try:
+                sync_res = sync_dashboard_from_latest(
+                    config_path=CONFIG_PATH,
+                    logs_dir=logs_dir,
+                    html_paths=(Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+                )
+                st.success(f"Synced: {', '.join(sync_res['updated_files'])}")
+            except Exception as exc:
+                st.error(f"Dashboard sync failed: {exc}")
         history = read_execution_history(logs_dir)
         if not history:
             st.info("No pilot executions logged yet.")

@@ -22,6 +22,7 @@ from acquisition.services.acquisition_service import (
     run_full_extraction,
     run_pilot_extraction,
 )
+from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
     import_manual_dbc,
     list_raw_dbc_files,
@@ -57,6 +58,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--competency", required=True, help="Competency label (e.g. 2024-01)")
     p_run.add_argument("--mode", default=MODE_MANUAL, choices=[MODE_MANUAL, MODE_PILOT_DOWNLOAD])
     p_run.add_argument("--formats", nargs="+", default=["csv", "parquet"], help="Output formats")
+    p_run.add_argument(
+        "--no-sync-dashboard",
+        action="store_true",
+        help="Skip auto-updating DEFAULT_HARNESS_SNAPSHOT in PAINEL_ESTUDOS.html and index.html",
+    )
+
+    p_sync = sub.add_parser(
+        "sync-dashboard",
+        help="Update DEFAULT_HARNESS_SNAPSHOT in HTML dashboards from latest execution log",
+    )
+    p_sync.add_argument(
+        "--html",
+        nargs="+",
+        default=["PAINEL_ESTUDOS.html", "index.html"],
+        help="Dashboard HTML files to update",
+    )
 
     sub.add_parser("list-raw", help="List .dbc files currently stored in data/raw/sihsus/")
     sub.add_parser("history", help="Show execution history from logs/execution_history.jsonl")
@@ -101,15 +118,26 @@ def main() -> int:
         return 0
 
     if args.command == "run-pilot":
+        target_htmls = None if args.no_sync_dashboard else (Path("PAINEL_ESTUDOS.html"), Path("index.html"))
         res = run_pilot_extraction(
             Path(args.file),
             competency=args.competency,
             mode=args.mode,
             config_path=Path(args.config),
             output_formats=args.formats,
+            dashboard_paths=target_htmls,
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0 if res["validation"]["status"] != "FAILED" else 1
+
+    if args.command == "sync-dashboard":
+        sync_res = sync_dashboard_from_latest(
+            config_path=Path(args.config),
+            logs_dir=logs_dir,
+            html_paths=[Path(p) for p in args.html],
+        )
+        print(json.dumps(sync_res, indent=2, ensure_ascii=False))
+        return 0
 
     if args.command == "list-raw":
         print(json.dumps(list_raw_dbc_files(raw_dir), indent=2, ensure_ascii=False))

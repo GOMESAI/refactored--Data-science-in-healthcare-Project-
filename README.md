@@ -3,35 +3,52 @@
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![Stack](https://img.shields.io/badge/Stack-Python_%7C_Pandas_%7C_SQL_%7C_Power_BI-16a34a?style=for-the-badge)](#)
 [![Data Source](https://img.shields.io/badge/Source-DATASUS_SIH%2FSUS-0f172a?style=for-the-badge)](#)
-[![Status](https://img.shields.io/badge/Status-Planning_%26_Pre--Extraction-f59e0b?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/Status-Pilot_Approved_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
 
 > **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
-> Track the 4-week roadmap, audit the 10 SIH/SUS fields, monitor the **7 reproducibility artifacts**, log incremental progress, and export JSON/Markdown backups directly from the browser.
+> Explore the 4-week roadmap, test the **Interactive Harness Demo** tab, audit the 10 SIH/SUS fields, log progress, and export JSON/Markdown backups directly from the browser.
 
 ---
 
-## 1. Purpose and Technical Architecture
+## 1. Purpose, Extraction Harness & Technical Architecture
 
 - **Purpose:** Transform public healthcare data into clear, reproducible, and actionable insights for hospital management and public health, combining practical healthcare experience with **Python, Pandas, SQL, automated data quality testing, and Power BI**.
-- **Current Status:** Reproducible engineering skeleton and planning documentation ready. No real DATASUS numbers or rates have been extracted yet; all quantitative results depend on official dictionary verification and pilot extraction.
+- **Current Status:** Real pilot competency **`MG / 2024-01` (`RDMG2401.dbc`)** extracted, validated (`PASSED`, `407` AIHs aged `0–17` in Montes Claros / `314330`), and approved after human review. **Mode 3 (full 2015–2025 series)** remains **locked** until explicit authorization.
 
-### 5-Layer Architecture
+### 5-Layer Architecture (with Integrated Extraction Harness)
 
 ```text
-  [1] DATASUS / SIH-SUS (Public Healthcare Source)
+  [1] DATASUS / SIH-SUS (Official Public Source · .dbc microdata)
                │
                ▼
-  [2] Python + Pandas (src/ — Extraction, Cleaning, Validation & Rules)
+  [2] Extraction Harness — HEALTH DATA ACQUISITION MANAGER (acquisition/)
+      • Local GUI (Streamlit) & PowerShell CLI sharing the same Python core
+      • Mode 1: Manual .dbc import   • Mode 2: Controlled 1-competency pilot
+      • Mode 3: Full 2015–2025 (LOCKED until approval)
+      • SHA-256 duplicate/integrity guard + execution logs (logs/)
                │
                ▼
-  [3] SQL (sql/ — Relational Modeling, Queries & Epidemiological Metrics)
+  [3] Python + Pandas ETL & Quality Validation (src/)
+      • extract_pilot.py → transform_clean.py → validate_data.py
+      • Reproducible rules (COD_IDADE, MUNIC_RES=314330, ICD-10, IDENT)
                │
                ▼
-  [4] Power BI (Interactive Dashboard, Filters & Analytical Visuals)
+  [4] SQL & Power BI (sql/ + .pbix)
+      • Relational schema, IDENT-aware queries, slicers & KPI visuals
                │
                ▼
-  [5] Technical Report & Reproducibility (tests/, docs/, config/ & Limitations)
+  [5] Technical Report & Reproducibility (tests/, docs/, config/)
+      • Automated pytest suite (20 tests), data dictionary & limitations
 ```
+
+### What Is the Extraction Harness?
+
+Think of the Python scripts (`src/`) as the **engine** that cleans and checks hospital data. The **Extraction Harness (`acquisition/`)** is the **cockpit and safety belt** around that engine — built so researchers, healthcare managers, and evaluators can operate the pipeline safely without manually editing code or risking data corruption:
+
+1. **Pilot-first safety (no accidental bulk downloads):** Instead of downloading years of raw files blindly, it checks availability and processes **one authorized month at a time** (or lets you import a local `.dbc` file) and keeps full-period extraction (**Mode 3**) locked until you explicitly approve the pilot.
+2. **Evidence integrity & zero overwrite:** Every `.dbc` file is checked for integrity (`pyreaddbc`), hashed with **SHA-256** to detect duplicates, and preserved untouched in `data/raw/sihsus/`.
+3. **Traceable audit trail:** Every run automatically creates CSV/Parquet outputs, separates rejected rows (never silently discarded), updates `docs/pilot_extraction_report.md`, and logs an immutable execution record in `logs/execution_history.jsonl`.
+4. **Two ways to operate (plus a live Web Demo):** Run locally via the **visual interface** (`streamlit run acquisition/app.py`) or **PowerShell terminal** (`python -m acquisition.cli`), or test the workflow safely in the **`⚙️ Harness (Demo)`** tab of the live web dashboard.
 
 ---
 

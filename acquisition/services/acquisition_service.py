@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Dict, Iterable, Optional
 
+from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
     import_manual_dbc,
     record_execution_event,
@@ -259,6 +260,7 @@ def run_pilot_extraction(
     output_formats: Iterable[str] = ("csv", "parquet"),
     verify_decompress: bool = True,
     report_path: Optional[Path] = None,
+    dashboard_paths: Optional[Iterable[Path]] = None,
 ) -> Dict[str, object]:
     """Execute end-to-end pilot extraction, transformation, validation, report, and logs."""
     cfg = load_config(Path(config_path))
@@ -332,12 +334,26 @@ def run_pilot_extraction(
     event["output_locations"]["pilot_report"] = str(generated_report)
     record_execution_event(logs_dir, event)
 
-    return {
+    dashboard_sync_result: Optional[Dict[str, object]] = None
+    if dashboard_paths is not None:
+        dashboard_sync_result = sync_dashboard_from_latest(
+            config_path=config_path,
+            logs_dir=logs_dir,
+            html_paths=dashboard_paths,
+            event=event,
+            audit=audit,
+            validated_df=clean_df,
+        )
+
+    result: Dict[str, object] = {
         "execution": event,
         "audit": audit,
         "validation": val_report.to_dict(),
         "columns_found": list(raw_df.columns),
     }
+    if dashboard_sync_result is not None:
+        result["dashboard_sync"] = dashboard_sync_result["updated_files"]
+    return result
 
 
 def import_and_run_manual(

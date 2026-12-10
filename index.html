@@ -928,19 +928,27 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           <article class="readme-document">
             <h1>Health Data Science &amp; Engineering Applied Project (SIH/SUS)</h1>
             <blockquote>
-              <strong>Live Interactive Mode:</strong> Track all checklists, the 7 reproducibility artifacts, the 10 SIH/SUS fields, and incremental logs here. Use <strong>Export JSON</strong> in the header to back up or sync across devices.
+              <strong>Live Interactive Mode:</strong> Track all checklists, the 7 reproducibility artifacts, the 10 SIH/SUS fields, incremental logs, and try the <strong>Harness (Demo)</strong> workflow here. Use <strong>Export JSON</strong> in the header to back up or sync across devices.
               <div class="btn-row" style="margin-top:8px;">
+                <button type="button" onclick="window.__goTab('harness')">⚙️ Open Harness (Demo)</button>
                 <button type="button" onclick="window.__goTab('checklist')">✅ Open Checklists</button>
                 <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Fields</button>
                 <button type="button" onclick="window.__goTab('notes')">📝 Open Notebook &amp; Logs</button>
               </div>
             </blockquote>
 
-            <h2>1. Purpose &amp; 5-Layer Architecture</h2>
+            <h2>1. Purpose, Extraction Harness &amp; Technical Architecture</h2>
             <ul>
               <li><strong>Purpose:</strong> Transform public healthcare data into reproducible, actionable insights for hospital management and public health using <strong>Python, Pandas, SQL, Pytest, and Power BI</strong>.</li>
-              <li><strong>Pipeline Flow:</strong> <code>DATASUS (SIH/SUS)</code> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Technical Report &amp; Reproducibility (tests/, docs/, config/)</code>.</li>
-              <li><strong>Status:</strong> Engineering structure and planning ready. No real DATASUS numbers extracted yet; all quantitative claims depend on pilot validation.</li>
+              <li><strong>Integrated Pipeline Flow:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Technical Report &amp; Tests (tests/, docs/)</code>.</li>
+              <li><strong>Status:</strong> Pilot <code>RDMG2401.dbc</code> (MG 2024-01) extracted, validated (<code>407</code> AIHs aged <code>0–17</code> in Montes Claros / <code>314330</code>), and approved after human review. Mode 3 (full 2015–2025 series) remains <strong>locked</strong> until authorization.</li>
+            </ul>
+
+            <h3>What Is the Extraction Harness?</h3>
+            <ul>
+              <li><strong>In simple terms:</strong> If the Python scripts (<code>src/</code>) are the data-processing engine, the <strong>Extraction Harness (<code>acquisition/</code>)</strong> is the <strong>cockpit and safety belt</strong> around it so anyone can collect and validate files without corrupting original data or triggering accidental bulk downloads.</li>
+              <li><strong>Its core role:</strong> (1) Verifies integrity with <code>pyreaddbc</code> &amp; <strong>SHA-256</strong> to block duplicates and keep original <code>.dbc</code> files untouched; (2) operates in 3 controlled modes — <em>Mode 1</em> (manual import), <em>Mode 2</em> (single pilot download), and <em>Mode 3</em> (full 2015–2025, locked until pilot approval); (3) runs validation, logs rejected rows traceably, and records every step in <code>logs/execution_history.jsonl</code>.</li>
+              <li><strong>How to use it:</strong> Run locally via the visual Streamlit app (<code>streamlit run acquisition/app.py</code>) or PowerShell CLI (<code>python -m acquisition.cli --help</code>), or explore the replayable sandbox in the <strong>⚙️ Harness (Demo)</strong> tab.</li>
             </ul>
 
             <h2>2. Project Identity &amp; Scope</h2>
@@ -1215,19 +1223,27 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           <article class="readme-document">
             <h1>Projeto Aplicado de Engenharia &amp; Ciência de Dados em Saúde (SIH/SUS)</h1>
             <blockquote>
-              <strong>Modo Interativo Online:</strong> Acompanhe checklists, os 7 artefatos de reprodutibilidade, a auditoria dos 10 campos do SIH/SUS e registros incrementais aqui. Use <strong>Exportar JSON</strong> no topo para salvar backup ou sincronizar.
+              <strong>Modo Interativo Online:</strong> Acompanhe checklists, os 7 artefatos de reprodutibilidade, a auditoria dos 10 campos do SIH/SUS, registros incrementais e teste o fluxo do <strong>Harness (Demo)</strong> aqui. Use <strong>Exportar JSON</strong> no topo para salvar backup.
               <div class="btn-row" style="margin-top:8px;">
+                <button type="button" onclick="window.__goTab('harness')">⚙️ Abrir Harness (Demo)</button>
                 <button type="button" onclick="window.__goTab('checklist')">✅ Abrir Checklists</button>
                 <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Campos</button>
                 <button type="button" onclick="window.__goTab('notes')">📝 Abrir Caderno &amp; Registros</button>
               </div>
             </blockquote>
 
-            <h2>1. Propósito &amp; Arquitetura em 5 Camadas</h2>
+            <h2>1. Propósito, Extraction Harness &amp; Arquitetura Técnica</h2>
             <ul>
               <li><strong>Propósito:</strong> Transformar dados públicos de saúde em informações claras, reproduzíveis e acionáveis com <strong>Python, Pandas, SQL, Pytest e Power BI</strong>.</li>
-              <li><strong>Fluxo do Pipeline:</strong> <code>DATASUS (SIH/SUS)</code> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Relatório Técnico &amp; Reprodutibilidade (tests/, docs/, config/)</code>.</li>
-              <li><strong>Status:</strong> Estrutura reproduzível e planejamento prontos. Nenhum número real extraído do DATASUS ainda; toda conclusão depende da extração-piloto.</li>
+              <li><strong>Fluxo Integrado do Pipeline:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Power BI</code> → <code>Relatório Técnico &amp; Testes (tests/, docs/)</code>.</li>
+              <li><strong>Status:</strong> Piloto <code>RDMG2401.dbc</code> (MG 2024-01) extraído, validado (<code>407</code> AIHs de <code>0–17</code> anos em Montes Claros / <code>314330</code>) e homologado após revisão humana. Modo 3 (série 2015–2025) segue <strong>bloqueado</strong> até nova autorização.</li>
+            </ul>
+
+            <h3>O que é o Extraction Harness?</h3>
+            <ul>
+              <li><strong>Em linguagem simples:</strong> Se os scripts em Python (<code>src/</code>) são o "motor" que limpa e valida os dados, o <strong>Extraction Harness (<code>acquisition/</code>)</strong> é o <strong>painel de controle com cinto de segurança e caixa-preta</strong> em volta desse motor — garantindo que ninguém apague dados originais nem baixe anos inteiros por engano antes da validação.</li>
+              <li><strong>Sua função primordial:</strong> (1) Conferir integridade com <code>pyreaddbc</code> e <strong>SHA-256</strong> contra duplicidades, mantendo o <code>.dbc</code> original intacto; (2) organizar a coleta em 3 modos — <em>Modo 1</em> (importar arquivo local), <em>Modo 2</em> (baixar 1 mês piloto controlado) e <em>Modo 3</em> (série completa 2015–2025, travado até aprovação); (3) acionar a validação, isolar rejeitados de forma rastreável e gravar histórico em <code>logs/execution_history.jsonl</code>.</li>
+              <li><strong>Como usar na prática:</strong> Execute localmente pela interface visual (<code>streamlit run acquisition/app.py</code>) ou terminal PowerShell (<code>python -m acquisition.cli --help</code>), ou experimente a simulação interativa na aba <strong>⚙️ Harness (Demo)</strong>.</li>
             </ul>
 
             <h2>2. Identidade &amp; Delimitação do Projeto</h2>
@@ -2619,36 +2635,74 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       `;
     }
 
+    // <HARNESS_SNAPSHOT_START>
     const DEFAULT_HARNESS_SNAPSHOT = {
-      execution_id: 'exec-20261209T235811Z-5fed10',
-      competency: '2024-01',
-      uf: 'MG',
-      source_file: 'data/raw/sihsus/RDMG2401.dbc',
-      size_bytes: 9548183,
-      sha256: 'aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c',
-      validation_status: 'PASSED',
-      pilot_approved: true,
-      mode3_locked: true,
-      records_read: 122143,
-      after_munic_res: 2803,
-      records_processed: 407,
-      rejected_rows: 121736,
-      age_strata: [
-        { labelEn: '< 1 year', labelPt: 'Menores de 1 ano', count: 153 },
-        { labelEn: '1 to 4 years', labelPt: '1 a 4 anos', count: 69 },
-        { labelEn: '5 to 9 years', labelPt: '5 a 9 anos', count: 96 },
-        { labelEn: '10 to 14 years', labelPt: '10 a 14 anos', count: 44 },
-        { labelEn: '15 to 17 years', labelPt: '15 a 17 anos', count: 45 }
+      "execution_id": "exec-20261209T235811Z-5fed10",
+      "competency": "2024-01",
+      "uf": "MG",
+      "source_file": "data/raw/sihsus/RDMG2401.dbc",
+      "size_bytes": 9548183,
+      "sha256": "aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c",
+      "validation_status": "PASSED",
+      "pilot_approved": true,
+      "mode3_locked": true,
+      "records_read": 122143,
+      "after_munic_res": 2803,
+      "records_processed": 407,
+      "rejected_rows": 121736,
+      "age_strata": [
+        {
+          "labelEn": "< 1 year",
+          "labelPt": "Menores de 1 ano",
+          "count": 153
+        },
+        {
+          "labelEn": "1 to 4 years",
+          "labelPt": "1 a 4 anos",
+          "count": 69
+        },
+        {
+          "labelEn": "5 to 9 years",
+          "labelPt": "5 a 9 anos",
+          "count": 96
+        },
+        {
+          "labelEn": "10 to 14 years",
+          "labelPt": "10 a 14 anos",
+          "count": 44
+        },
+        {
+          "labelEn": "15 to 17 years",
+          "labelPt": "15 a 17 anos",
+          "count": 45
+        }
       ],
-      icd10_groups: [
-        { labelEn: 'Depressive episodes (F32–F33)', labelPt: 'Episódios depressivos (F32–F33)', count: 7 },
-        { labelEn: 'Mental & behavioral disorders (other F00–F99)', labelPt: 'Transtornos mentais (outros F00–F99)', count: 3 },
-        { labelEn: 'Intentional self-harm (X60–X84 in DIAG_PRINC)', labelPt: 'Lesões autoprovocadas (X60–X84 em DIAG_PRINC)', count: 0 },
-        { labelEn: 'Other pediatric hospitalizations (0–17)', labelPt: 'Demais internações pediátricas (0–17)', count: 397 }
+      "icd10_groups": [
+        {
+          "labelEn": "Depressive episodes (F32–F33)",
+          "labelPt": "Episódios depressivos (F32–F33)",
+          "count": 7
+        },
+        {
+          "labelEn": "Mental & behavioral disorders (other F00–F99)",
+          "labelPt": "Transtornos mentais (outros F00–F99)",
+          "count": 3
+        },
+        {
+          "labelEn": "Intentional self-harm (X60–X84 in DIAG_PRINC)",
+          "labelPt": "Lesões autoprovocadas (X60–X84 em DIAG_PRINC)",
+          "count": 0
+        },
+        {
+          "labelEn": "Other pediatric hospitalizations (0–17)",
+          "labelPt": "Demais internações pediátricas (0–17)",
+          "count": 397
+        }
       ],
-      noteEn: 'Pilot RDMG2401.dbc approved after human literary review (project developer). Mode 3 stays locked until full-extraction phase authorization.',
-      notePt: 'Piloto RDMG2401.dbc homologado após revisão literária humana (desenvolvedor do projeto). Modo 3 permanece bloqueado até autorização da etapa completa.'
+      "noteEn": "Latest run on RDMG2401.dbc (2024-01) approved after human review. Mode 3 stays locked until full-extraction phase authorization.",
+      "notePt": "Última execução em RDMG2401.dbc (2024-01) homologado após revisão humana. Modo 3 permanece bloqueado até autorização da etapa completa."
     };
+    // <HARNESS_SNAPSHOT_END>
 
     function cloneDefaultHarnessSnapshot() {
       return JSON.parse(JSON.stringify(DEFAULT_HARNESS_SNAPSHOT));
