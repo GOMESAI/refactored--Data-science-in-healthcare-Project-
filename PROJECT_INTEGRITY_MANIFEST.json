@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "2.3.0",
-  "release_date": "2026-12-12T20:26:55+00:00",
+  "release_date": "2026-12-12T21:43:29+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "70075a59c1ddd70f907d6018559a536685c3196e",
+  "git_commit": "fd7eb032b9f918c3e3d14cd685e41aadf159a996",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 53,
   "artifacts": [
@@ -70,8 +70,8 @@
     },
     {
       "path": "acquisition/ui/local_interface.py",
-      "size_bytes": 13306,
-      "sha256": "f842c8a1d74ef00a590b94412164b55f3c8bf36811c1e08e9f87e0c75ee476c0"
+      "size_bytes": 18912,
+      "sha256": "ed3765caed034b4f47b96e6a13839539d74823847e80cb1350905399f4504dee"
     },
     {
       "path": "AUTHORS.md",
@@ -140,8 +140,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 265558,
-      "sha256": "33b9d51aa98a7a89e36d8c039abe67557003f76b3c2474ad890eb0deb0c15c78"
+      "size_bytes": 282588,
+      "sha256": "7653b81dc678485a461eec4fdb691dfe78d4c10c8a3bdcc7102f60c3924d3747"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -150,8 +150,8 @@
     },
     {
       "path": "PAINEL_ESTUDOS.html",
-      "size_bytes": 265558,
-      "sha256": "33b9d51aa98a7a89e36d8c039abe67557003f76b3c2474ad890eb0deb0c15c78"
+      "size_bytes": 282588,
+      "sha256": "7653b81dc678485a461eec4fdb691dfe78d4c10c8a3bdcc7102f60c3924d3747"
     },
     {
       "path": "PROJECT_METADATA.json",

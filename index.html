@@ -1027,7 +1027,8 @@
           body: 'The <strong>Health Data Engineering &amp; Science — SIH/SUS</strong> project emerged from the need to make public healthcare data more accessible, organized, reliable, and useful for knowledge generation. Where transforming large databases into intelligible information remains a challenge for researchers, students, and managers, this initiative builds an integrated infrastructure for acquisition, processing, validation, and analysis using Data Engineering and Data Science. Its purpose is to support diverse audiences with greater transparency, traceability, and reproducibility—contributing to research, epidemiological understanding, and higher-quality information for health management, bringing data, knowledge, and society closer together. <em>(Analytical and methodological infrastructure only — not a clinical decision system.)</em>',
           btnBrief: '📄 Open Full Project Brief',
           btnLog: '➕ Log New Progress',
-          btnChecklist: '✅ Go to Active Checklist'
+          btnChecklist: '✅ Go to Active Checklist',
+          btnAnalytics: '📊 Epidemiological Analytics'
         },
         kpis: {
           currentStage: 'Current Plan Stage',
@@ -1035,7 +1036,7 @@
           fieldsAudited: 'SIH/SUS Fields Audited',
           fieldsSub: 'Validate in pilot extraction',
           reproTitle: 'Reproducibility Artifacts',
-          reproSub: '7 pillars for repo replication',
+          reproSub: '8 pillars for repo replication',
           deliverables: 'Deliverables & Activity',
           milestonesWord: 'milestones',
           fieldsWord: 'fields',
@@ -1056,9 +1057,9 @@
           lead: 'Before drawing any quantitative conclusion, every step must verify:',
           items: [
             '<strong>Clear delimitation:</strong> problem, population (0–17), territory (Montes Claros/MG), period (2015–2025), source (SIH/SUS), and hospital-only care scope.',
-            '<strong>Reproducible ETL (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code>, and tested with <code>pytest</code>.',
-            '<strong>Epidemiological rigor (Stage 2):</strong> SQL queries distinguishing hospitalizations, AIHs (<code>IDENT</code>), and unique patients; caution with readmissions and 2025 partial coverage.',
-            '<strong>BI & Reporting (Stages 3 & 4):</strong> Power BI dashboard and technical report with explicit limitations and zero unverified claims.'
+            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, cross-tabulating Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, and tested with <code>pytest</code> (35 tests).',
+            '<strong>Epidemiological Rigor (Stage 2):</strong> Separate hospitalizations, AIHs (<code>IDENT</code>), and unique patients; never infer suicide attempts from <code>X60–X84</code>, preserve valid 0-day stays/outliers, and note partial 2025 coverage.',
+            '<strong>BI, Security &amp; Integrity (Stages 3 &amp; 4):</strong> Power BI dashboard, defensive static scanner (<code>security_guard.py</code>), SHA-256 artifact manifest (<code>PROJECT_INTEGRITY_MANIFEST.json</code>), and technical report with explicit limitations and zero unverified claims.'
           ]
         },
         pipelineTitle: 'Complete Journey (4 Weeks & 4 Engineering Stages)',
@@ -1083,9 +1084,9 @@
             pills: ['< 1 yr', '1–4 yrs', '5–9 yrs', '10–14 yrs', '15–17 yrs']
           },
           {
-            title: '🩺 ICD-10 Diagnoses & Period',
-            desc: 'Intended period <strong>2015–2025</strong> (verify 2025 monthly coverage). ICD-10 codes verified in official tables prior to final extraction.',
-            pills: ['Mental/behav. disorders', 'Mood', 'Depressive episodes', 'Self-harm']
+            title: '🩺 ICD-10 Dimensions, LOS & Period',
+            desc: 'Intended period <strong>2015–2025</strong>. Analytical engine isolates <strong>Cap. V × Age</strong> (<code>10</code>), <strong>Secondary Cap. V</strong> (<code>DIAGSEC1..9: 0/397</code>), independent <strong>X60–X84</strong> (Groups A–C: <code>0</code>), and <strong>DIAS_PERM</strong> (Cap. V mean <code>4.20d</code>) without double-counting.',
+            pills: ['Cap. V × Age', 'DIAGSEC1..9', 'X60–X84 (A/B/C)', 'DIAS_PERM']
           }
         ],
         scheduleTitle: 'Weekly Schedule & Engineering Stages',
@@ -1107,16 +1108,16 @@
         routineBlocks: [
           { title: '1. Official Docs & Data Architecture', pct: '35%', desc: 'Review SIH/SUS dictionaries, ICD-10 tables, and Python/SQL/Power BI patterns while updating docs/.' },
           { title: '2. Hands-On Coding, SQL & BI Execution', pct: '55%', desc: 'Implement Python + Pandas ETL in src/, SQL models/queries in sql/, and Power BI visuals keeping raw files untouched.' },
-          { title: '3. Rigor, Quality Tests & Incremental Logs', pct: '10%', desc: 'Run pytest quality checks, verify the 6 rigor rules & 7 reproducibility artifacts, and log progress.' }
+          { title: '3. Rigor, Quality Tests & Incremental Logs', pct: '10%', desc: 'Run pytest (35 tests), verify the 8 rigor rules, 8 reproducibility/integrity artifacts & SHA-256 manifest, and log progress.' }
         ],
         rigorTitle: '🛡️ Epidemiological Rigor Lens',
         clearRigorBtn: 'Clear checks',
         rigorHint: 'Verify before consolidating any extraction, SQL query, or dashboard visual:',
-        reproSectionTitle: '🔁 7 Reproducibility Pillars (Stage 4 Verification)',
-        reproSectionHint: 'Ensure any developer cloning this repository can install, test, and reproduce the full pipeline:',
+        reproSectionTitle: '🔁 8 Reproducibility & Integrity Pillars (Stage 4 Verification)',
+        reproSectionHint: 'Ensure any developer cloning this repository can install, test, audit security, and reproduce the full pipeline:',
         reproWord: 'artifacts',
-        antiExtrapTitle: '⚠️ Anti-Extrapolation Rules (Mandatory in SQL, Power BI & Report)',
-        antiExtrapBody: '<strong>1. Self-harm ≠ Suicide attempts:</strong> never assume automatic equivalence; explain this distinction explicitly.<br /><strong>2. Readmissions in SIH/SUS:</strong> public files lack a stable individual ID — <strong>never claim</strong> separate records belong to the same person, <strong>never compute</strong> individual readmission rates, and separate <strong>admissions × AIHs (<span class="mono">IDENT</span>) × patients</strong>.<br /><strong>3. 2025 coverage:</strong> confirm in DATASUS whether 2025 is complete or partial before plotting annual trends.',
+        antiExtrapTitle: '⚠️ Anti-Extrapolation Rules (Mandatory in Python, SQL, Power BI & Report)',
+        antiExtrapBody: '<strong>1. Self-harm ≠ Suicide attempts:</strong> never assume automatic equivalence; explain this distinction explicitly.<br /><strong>2. Readmissions in SIH/SUS:</strong> public files lack a stable individual ID — <strong>never claim</strong> separate records belong to the same person, <strong>never compute</strong> individual readmission rates, and separate <strong>admissions × AIHs (<span class="mono">IDENT</span>) × patients</strong>.<br /><strong>3. 2025 coverage:</strong> confirm in DATASUS whether 2025 is complete or partial before plotting annual trends.<br /><strong>4. No Double-Counting &amp; Length of Stay (<span class="mono">DIAS_PERM</span>):</strong> keep primary Chapter V, secondary <span class="mono">DIAGSEC1..9</span>, and independent <span class="mono">X60–X84</span> cohorts deduplicated by unique <span class="mono">N_AIH</span>; never impute missing ages proportionally; preserve valid <span class="mono">0</span>-day stays and extreme values without silent removal.',
         fieldsTitle: '🧾 Audit of the 10 SIH/SUS Fields (Pilot Extraction)',
         fieldsHint: 'Do not assume availability between TabNet and microdata — validate and mirror findings into docs/data_dictionary.md.',
         fieldsValidatedWord: 'validated',
@@ -1167,18 +1168,20 @@
         sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
-          { title: 'Python + Pandas & Pytest (Stage 1 & Stage 4)', desc: 'Config-driven ETL pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/quality_checks.py</span>) and automated data-quality tests (<span class="mono">tests/test_data_quality.py</span>).' },
+          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 35 automated <span class="mono">pytest</span> checks.' },
           { title: 'SQL Modeling & Power BI (Stage 2 & Stage 3)', desc: 'Relational schema (<span class="mono">sql/schema.sql</span>), analytical queries (<span class="mono">sql/epidemiological_queries.sql</span>), and Power BI dashboard with DAX metrics and explicit limitations.' }
         ],
-        cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Power BI',
+        cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Integrity',
         cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
-        cheatBody: `# Setup & Reproducibility Tests (Stage 4)
+        cheatBody: `# Setup, Security Audit & Reproducibility Tests (35 tests)
 pip install -r requirements.txt
 pytest -v
+python -m acquisition.cli security-audit
+python -m acquisition.cli build-manifest
 
-# Stage 1 ETL Pipeline (Python + Pandas)
-python -m src.extract_pilot --input data/raw/piloto_sih.csv
-python -m src.transform_clean --input data/raw/piloto_sih.csv --output data/processed/sih_clean.csv
+# Stage 1 Pilot & Epidemiological Expansion (Python + Pandas)
+python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli sync-dashboard
 
 # Stage 2 SQL Guardrail
 SELECT ano_inter, ident_codigo, COUNT(*) AS total_registros_aih
@@ -1220,6 +1223,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             <blockquote>
               <strong>Live Interactive Mode:</strong> Explore equivalent EN/PT documentation, audit the 10 SIH/SUS fields, track milestones, and replay or import real logs in <strong>⚙️ Harness (Demo)</strong>.
               <div class="btn-row" style="margin-top:8px;">
+                <button type="button" onclick="window.__goTab('analytics')">📊 Epidemiological Analytics (Cap. V × Age)</button>
                 <button type="button" onclick="window.__goTab('harness')">⚙️ Open Harness (Demo / Real Log)</button>
                 <button type="button" onclick="window.__goTab('checklist')">✅ Open Checklists</button>
                 <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Fields</button>
@@ -1271,6 +1275,14 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             </div>
             <p><strong>Pilot Breakdown &amp; 2015–2025 Coverage:</strong> Validated <code>407</code> AIHs (all <code>IDENT='1'</code>): ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>; mutually exclusive ICD-10 groups: <code>F32–F33: 7</code>, <code>Other mood (F30–F39): 0</code>, <code>Other Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Other pediatric: 397</code>. <strong>Temporal Coverage Matrix (<code>2015–2025</code>):</strong> <code>1/132</code> monthly MG competencies validated (<code>2024-01</code>); <code>131/132</code> remain <code>PENDING_VERIFICATION</code> (Mode 3 remains locked).</p>
 
+            <h3>4.1. Epidemiological Expansion &amp; Length of Stay (<code>v2.3.0</code> · <code>src/epidemiological_analytics.py</code>)</h3>
+            <ul>
+              <li><strong>Chapter V × Normalized Age (<code>10</code> primary AIHs):</strong> <code>F32–F33</code> (<code>7</code>: <code>3</code> in <code>10–14y</code>, <code>4</code> in <code>15–17y</code>), <code>F30–F31/F34–F39</code> (<code>0</code>), and <code>Other Cap. V</code> (<code>3</code>: <code>1</code> in <code>5–9y</code>, <code>2</code> in <code>15–17y</code>) — computed directly from deduplicated <code>N_AIH</code> records with zero proportional imputation.</li>
+              <li><strong>Secondary Chapter V Across Non-Primary Accepted AIHs (<code>397</code> AIHs):</strong> Inspected <code>DIAGSEC1..9</code>, <code>CID_ASSO</code>, <code>CID_MORTE</code>, and <code>CID_NOTIF</code> (while <code>DIAG_SECUN</code> is zeroed <code>'0000'</code> post-201501): <code>42</code> carried non-psychiatric secondary ICD-10 codes, <code>355</code> had no secondary code, and <strong><code>0</code></strong> carried a Chapter V secondary code.</li>
+              <li><strong>Self-Harm (<code>X60–X84</code>) Independent Dimension:</strong> Evaluated separately in Groups A (with Cap. V), B (without Cap. V), and C (insufficient secondary info): <strong><code>0</code></strong> AIHs across all positions in <code>RDMG2401.dbc</code>. <em><code>X60–X84</code> is never equated automatically with suicide attempt.</em></li>
+              <li><strong>Length of Stay (<code>DIAS_PERM</code>, <code>407/407</code> valid):</strong> <code>0</code> nulls, <code>0</code> mismatches against <code>DT_SAIDA - DT_INTER</code>, and <code>63</code> valid zero-day stays preserved. Chapter V (<code>n=10</code>): <code>42</code> total days, mean <strong><code>4.20d</code></strong>, median <strong><code>2.0d</code></strong>, range <code>0–12</code>, SD <code>4.02</code>; Other pediatric (<code>n=397</code>): mean <strong><code>5.92d</code></strong>; All accepted (<code>n=407</code>): mean <strong><code>5.88d</code></strong>, median <strong><code>3.0d</code></strong>, range <code>0–97</code>.</li>
+            </ul>
+
             <h2>5. 10 Core SIH/SUS Fields + 3 Complementary Structural Fields (<code>docs/data_dictionary.md</code>)</h2>
             <p class="muted"><code>config/project_config.yaml</code> defines 10 core target fields (<code>#1–#10</code>). Accurate epidemiological interpretation in RD microdata also requires 3 complementary structural fields (<code>C1–C3</code>).</p>
             <div class="table-wrap">
@@ -1304,6 +1316,13 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
               <li><strong>6.6. Future Research Opportunities:</strong> Authorized linkage under ethics approval and Brazil’s <strong>LGPD</strong> could later investigate admission recurrence, inter-admission intervals, continuity of CAPS/hospital care, and longitudinal utilization trajectories.</li>
             </ul>
             <blockquote><strong>Positioning Statement:</strong> Recognizing the limitations of individual identification and avoiding conclusions that cannot be supported by the available data are essential to scientific quality, transparency, and reproducibility.</blockquote>
+
+            <h2>7. Security Audit, SHA-256 Integrity &amp; Intellectual Property Provenance (<code>v2.3.0</code>)</h2>
+            <ul>
+              <li><strong>Authorship &amp; Provenance:</strong> Project created and maintained by <strong>Gabriel Gomes da Silva</strong> (<code>AUTHORS.md</code>, <code>COPYRIGHT.md</code>, <code>PROJECT_ORIGIN.md</code>, <code>INTELLECTUAL_PROPERTY.md</code>, <code>CREATOR_GLOSSARY.md</code>, and <code>PROJECT_METADATA.json</code>).</li>
+              <li><strong>Defensive Controls (<code>acquisition/services/security_guard.py</code>):</strong> Audits repository templates, scripts, and dashboards for prompt injection, unauthorized bulk export patterns, leaked credentials, sensitive Windows local paths, and unsafe code/markup without covert tracking or deceptive traps; remediated findings documented in <code>docs/SECURITY_AUDIT.md</code>.</li>
+              <li><strong>Cryptographic Integrity &amp; CSP:</strong> Every published release artifact is indexed in <code>PROJECT_INTEGRITY_MANIFEST.json</code> via SHA-256 checksums, paired with HTML <code>Content-Security-Policy</code> headers and DOM badge sanitization. Static client PIN gating provides visual convenience only and does not replace repository visibility rules.</li>
+            </ul>
           </article>
         `
       },
@@ -1343,7 +1362,8 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           body: 'O projeto <strong>Engenharia &amp; Ciência de Dados em Saúde — SIH/SUS</strong> nasceu da necessidade de tornar dados públicos de saúde mais acessíveis, organizados, confiáveis e úteis para a produção de conhecimento. Em um cenário no qual transformar grandes bases de dados em informações compreensíveis ainda representa um desafio para pesquisadores, estudantes e gestores, a iniciativa propõe uma infraestrutura integrada de aquisição, processamento, validação e análise de dados, utilizando tecnologias de Engenharia e Ciência de Dados. Seu propósito é oferecer suporte técnico e metodológico para que diferentes públicos possam explorar informações de saúde com maior transparência, rastreabilidade e reprodutibilidade, contribuindo para pesquisas, compreensão de cenários epidemiológicos e qualificação da informação que apoia a gestão em saúde. Mais do que apresentar números, o projeto busca aproximar dados, conhecimento e sociedade. <em>(Infraestrutura analítica e metodológica — não é sistema de decisão clínica.)</em>',
           btnBrief: '📄 Ler Escopo Completo',
           btnLog: '➕ Registrar Novo Avanço',
-          btnChecklist: '✅ Ir para Checklist Ativo'
+          btnChecklist: '✅ Ir para Checklist Ativo',
+          btnAnalytics: '📊 Analítico (Cap. V × Idade)'
         },
         kpis: {
           currentStage: 'Etapa Atual do Plano',
@@ -1351,7 +1371,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           fieldsAudited: 'Campos SIH/SUS Auditados',
           fieldsSub: 'Validar na extração-piloto',
           reproTitle: 'Artefatos de Reprodutibilidade',
-          reproSub: '7 pilares para replicar o repo',
+          reproSub: '8 pilares para replicar o repo',
           deliverables: 'Entregáveis & Atividade',
           milestonesWord: 'marcos',
           fieldsWord: 'campos',
@@ -1372,9 +1392,9 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           lead: 'Antes de qualquer conclusão quantitativa, todas as etapas devem verificar:',
           items: [
             '<strong>Delimitação clara:</strong> problema, população (0–17), território (Montes Claros/MG), período (2015–2025), fonte (SIH/SUS) e escopo apenas hospitalar.',
-            '<strong>ETL reproduzível (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e testado com <code>pytest</code>.',
-            '<strong>Rigor epidemiológico (Etapa 2):</strong> consultas SQL diferenciando internações, AIHs (<code>IDENT</code>) e pacientes únicos; cautela com reinternações e cobertura parcial de 2025.',
-            '<strong>BI & Relatório (Etapas 3 e 4):</strong> dashboard no Power BI e relatório técnico com limitações explícitas e zero conclusões sem evidência.'
+            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, cruzando Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (35 testes).',
+            '<strong>Rigor epidemiológico (Etapa 2):</strong> distinguir internações, AIHs (<code>IDENT</code>) e pacientes únicos; nunca inferir tentativa de suicídio de <code>X60–X84</code>, preservar estadias de 0 dia/extremos e checar cobertura parcial de 2025.',
+            '<strong>BI, Segurança &amp; Integridade (Etapas 3 e 4):</strong> dashboard Power BI, scanner estático defensivo (<code>security_guard.py</code>), manifesto SHA-256 (<code>PROJECT_INTEGRITY_MANIFEST.json</code>) e relatório técnico com limitações explícitas e zero conclusões sem evidência.'
           ]
         },
         pipelineTitle: 'Jornada Completa (4 Semanas e 4 Etapas de Engenharia)',
@@ -1399,9 +1419,9 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             pills: ['< 1 ano', '1–4 anos', '5–9 anos', '10–14 anos', '15–17 anos']
           },
           {
-            title: '🩺 Diagnósticos (CID-10) & Série',
-            desc: 'Período pretendido <strong>2015–2025</strong> (checar cobertura mensal de 2025). Códigos CID-10 conferidos em fonte oficial antes da extração final.',
-            pills: ['Transt. mentais/comp.', 'Humor', 'Depressão', 'Lesões autoprovocadas']
+            title: '🩺 Dimensões CID-10, Permanência & Série',
+            desc: 'Período pretendido <strong>2015–2025</strong>. Motor analítico separa <strong>Cap. V × Idade</strong> (<code>10</code>), <strong>Secundário Cap. V</strong> (<code>DIAGSEC1..9: 0/397</code>), dimensão <strong>X60–X84</strong> (Grupos A–C: <code>0</code>) e <strong>DIAS_PERM</strong> (média Cap. V <code>4,20d</code>) sem dupla contagem.',
+            pills: ['Cap. V × Idade', 'DIAGSEC1..9', 'X60–X84 (A/B/C)', 'DIAS_PERM']
           }
         ],
         scheduleTitle: 'Cronograma Semanal & Etapas de Engenharia',
@@ -1423,16 +1443,16 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         routineBlocks: [
           { title: '1. Documentação Oficial & Arquitetura', pct: '35%', desc: 'Consultar dicionário do SIH/SUS, tabela CID-10 oficial e padrões de Python/SQL/Power BI atualizando docs/.' },
           { title: '2. Código, Modelagem SQL & Power BI', pct: '55%', desc: 'Desenvolver ETL Python + Pandas em src/, modelagem e consultas em sql/ e visuais no Power BI preservando dados brutos.' },
-          { title: '3. Rigor, Testes Pytest & Registros', pct: '10%', desc: 'Rodar pytest, checar os 6 pontos de rigor e os 7 pilares de reprodutibilidade e registrar avanços.' }
+          { title: '3. Rigor, Testes Pytest & Registros', pct: '10%', desc: 'Rodar pytest (35 testes), checar os 8 pontos de rigor, os 8 pilares de reprodutibilidade/integridade SHA-256 e registrar avanços.' }
         ],
         rigorTitle: '🛡️ Lente de Rigor Epidemiológico',
         clearRigorBtn: 'Limpar checks',
         rigorHint: 'Marque antes de consolidar qualquer extração, consulta SQL ou gráfico:',
-        reproSectionTitle: '🔁 7 Pilares de Reprodutibilidade (Verificação Etapa 4)',
-        reproSectionHint: 'Garanta que qualquer desenvolvedor que baixar o repositório consiga instalar, testar e reproduzir os resultados:',
+        reproSectionTitle: '🔁 8 Pilares de Reprodutibilidade & Integridade (Verificação Etapa 4)',
+        reproSectionHint: 'Garanta que qualquer desenvolvedor que baixar o repositório consiga instalar, auditar segurança, testar e reproduzir os resultados:',
         reproWord: 'artefatos',
-        antiExtrapTitle: '⚠️ Regras Anti-Extrapolação (Obrigatórias no SQL, Power BI e Relatório)',
-        antiExtrapBody: '<strong>1. Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca assumir equivalência automática; explicar a distinção no relatório.<br /><strong>2. Reinternações no SIH/SUS:</strong> a base pública não tem identificador individual estável — <strong>não afirmar</strong> que registros pertencem à mesma pessoa, <strong>não calcular</strong> taxa individual de reinternação e diferenciar <strong>internações × AIHs (<span class="mono">IDENT</span>) × pacientes</strong>.<br /><strong>3. Cobertura de 2025:</strong> confirmar diretamente no DATASUS se o ano está completo ou parcial antes de interpretá-lo na tendência histórica.',
+        antiExtrapTitle: '⚠️ Regras Anti-Extrapolação (Obrigatórias no Python, SQL, Power BI e Relatório)',
+        antiExtrapBody: '<strong>1. Lesões autoprovocadas ≠ Tentativas de suicídio:</strong> nunca assumir equivalência automática; explicar a distinção no relatório.<br /><strong>2. Reinternações no SIH/SUS:</strong> a base pública não tem identificador individual estável — <strong>não afirmar</strong> que registros pertencem à mesma pessoa, <strong>não calcular</strong> taxa individual de reinternação e diferenciar <strong>internações × AIHs (<span class="mono">IDENT</span>) × pacientes</strong>.<br /><strong>3. Cobertura de 2025:</strong> confirmar diretamente no DATASUS se o ano está completo ou parcial antes de interpretá-lo na tendência histórica.<br /><strong>4. Não Dupla Contagem &amp; Permanência (<span class="mono">DIAS_PERM</span>):</strong> manter Cap. V principal, <span class="mono">DIAGSEC1..9</span> secundário e <span class="mono">X60–X84</span> deduplicados por <span class="mono">N_AIH</span> único; jamais distribuir idades ausentes proporcionalmente; preservar estadias válidas de <span class="mono">0</span> dia e valores extremos sem descarte silencioso.',
         fieldsTitle: '🧾 Auditoria dos 10 Campos do SIH/SUS (Extração-Piloto)',
         fieldsHint: 'Não presuma disponibilidade entre TabNet e microdados — valide e espelhe em docs/data_dictionary.md.',
         fieldsValidatedWord: 'validados',
@@ -1483,18 +1503,20 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
-          { title: 'Python + Pandas & Pytest (Etapa 1 e Etapa 4)', desc: 'Pipeline ETL configurável (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/quality_checks.py</span>) e testes automatizados (<span class="mono">tests/test_data_quality.py</span>).' },
+          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 35 testes automatizados (<span class="mono">pytest</span>).' },
           { title: 'Modelagem SQL & Power BI (Etapa 2 e Etapa 3)', desc: 'Schema relacional (<span class="mono">sql/schema.sql</span>), consultas analíticas (<span class="mono">sql/epidemiological_queries.sql</span>) e dashboard Power BI com medidas DAX e notas metodológicas.' }
         ],
-        cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Power BI',
+        cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Integridade',
         cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
-        cheatBody: `# Ambiente & Testes de Reprodutibilidade (Etapa 4)
+        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (35 testes)
 pip install -r requirements.txt
 pytest -v
+python -m acquisition.cli security-audit
+python -m acquisition.cli build-manifest
 
-# Etapa 1 — Pipeline ETL (Python + Pandas)
-python -m src.extract_pilot --input data/raw/piloto_sih.csv
-python -m src.transform_clean --input data/raw/piloto_sih.csv --output data/processed/sih_clean.csv
+# Etapa 1 — Piloto, Expansão Epidemiológica & Sincronização
+python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli sync-dashboard
 
 # Etapa 2 — Consulta SQL com Regra de Rigor
 SELECT ano_inter, ident_codigo, COUNT(*) AS total_registros_aih
@@ -1536,6 +1558,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             <blockquote>
               <strong>Modo Interativo Online:</strong> Leia a documentação científica equivalente em PT/EN, audite os 10 campos do SIH/SUS, acompanhe os marcos e teste ou importe logs reais em <strong>⚙️ Harness (Demo)</strong>.
               <div class="btn-row" style="margin-top:8px;">
+                <button type="button" onclick="window.__goTab('analytics')">📊 Análises Epidemiológicas (Cap. V × Idade)</button>
                 <button type="button" onclick="window.__goTab('harness')">⚙️ Abrir Harness (Demo / Log Real)</button>
                 <button type="button" onclick="window.__goTab('checklist')">✅ Abrir Checklists</button>
                 <button type="button" onclick="window.__goTab('method')">🔬 Rigor, Repro &amp; Campos</button>
@@ -1587,6 +1610,14 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             </div>
             <p><strong>Distribuição do Piloto &amp; Cobertura 2015–2025:</strong> <code>407</code> AIHs validadas (todas <code>IDENT='1'</code>): faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>; CID-10 mutuamente exclusivo: <code>F32–F33: 7</code>, <code>Outros humor (F30–F39): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Demais pediátricas: 397</code>. <strong>Matriz de Cobertura (<code>2015–2025</code>):</strong> <code>1/132</code> competências mensais MG validadas (<code>2024-01</code>); <code>131/132</code> permanecem como <code>PENDING_VERIFICATION</code> (Modo 3 bloqueado).</p>
 
+            <h3>4.1. Expansão Epidemiológica &amp; Tempo de Permanência (<code>v2.3.0</code> · <code>src/epidemiological_analytics.py</code>)</h3>
+            <ul>
+              <li><strong>Capítulo V × Idade Normalizada (<code>10</code> AIHs principais):</strong> <code>F32–F33</code> (<code>7</code>: <code>3</code> em <code>10–14a</code>, <code>4</code> em <code>15–17a</code>), <code>F30–F31/F34–F39</code> (<code>0</code>) e <code>Outros Cap. V</code> (<code>3</code>: <code>1</code> em <code>5–9a</code>, <code>2</code> em <code>15–17a</code>) — apurado por <code>N_AIH</code> único sem imputação proporcional.</li>
+              <li><strong>Diagnósticos Secundários do Cap. V entre as Demais AIHs Aceitas (<code>397</code>):</strong> Inspecionados <code>DIAGSEC1..9</code>, <code>CID_ASSO</code>, <code>CID_MORTE</code> e <code>CID_NOTIF</code> (com <code>DIAG_SECUN</code> zerado <code>'0000'</code> pós-201501): <code>42</code> possuem CID-10 secundário não psiquiátrico, <code>355</code> não têm secundário e <strong><code>0</code></strong> possuem secundário do Capítulo V.</li>
+              <li><strong>Lesões Autoprovocadas (<code>X60–X84</code>) — Dimensão Independente:</strong> Avaliadas nos Grupos A (com Cap. V), B (sem Cap. V) e C (informação insuficiente): <strong><code>0</code></strong> AIHs em qualquer posição diagnóstica no piloto. <em>Nunca se equipara <code>X60–X84</code> automaticamente a tentativa de suicídio.</em></li>
+              <li><strong>Tempo de Permanência (<code>DIAS_PERM</code>, <code>407/407</code> válidos):</strong> <code>0</code> nulos, <code>0</code> divergências contra <code>DT_SAIDA - DT_INTER</code> e <code>63</code> internações de <code>0</code> dia preservadas. Capítulo V (<code>n=10</code>): <code>42</code> dias totais, média <strong><code>4,20d</code></strong>, mediana <strong><code>2,0d</code></strong>, amplitude <code>0–12</code>, DP <code>4,02</code>; Demais pediátricas (<code>n=397</code>): média <strong><code>5,92d</code></strong>; Total aceito (<code>n=407</code>): média <strong><code>5,88d</code></strong>, mediana <strong><code>3,0d</code></strong>, amplitude <code>0–97</code>.</li>
+            </ul>
+
             <h2>5. Os 10 Campos Principais do SIH/SUS + 3 Campos Estruturais Complementares (<code>docs/data_dictionary.md</code>)</h2>
             <p class="muted">O <code>config/project_config.yaml</code> define os 10 campos principais monitorados (<code>#1–#10</code>). Nos microdados RD, outros 3 campos estruturais complementares (<code>C1–C3</code>) são essenciais para evitar vieses metodológicos.</p>
             <div class="table-wrap">
@@ -1620,6 +1651,13 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <li><strong>6.6. Oportunidades para Pesquisas Futuras:</strong> Pesquisas longitudinais futuras com acesso autorizado a bases vinculadas (sob aprovação ética e <strong>LGPD</strong>) poderão analisar recorrência de internações, intervalos entre eventos, continuidade do cuidado CAPS/hospital e trajetórias assistenciais.</li>
             </ul>
             <blockquote><strong>Posicionamento Metodológico:</strong> Reconhecer as limitações de identificação individual e evitar conclusões que não possam ser sustentadas pelos dados disponíveis é essencial para a qualidade científica, transparência e reprodutibilidade.</blockquote>
+
+            <h2>7. Auditoria de Segurança, Integridade SHA-256 &amp; Propriedade Intelectual (<code>v2.3.0</code>)</h2>
+            <ul>
+              <li><strong>Autoria e Proveniência:</strong> Projeto idealizado e desenvolvido por <strong>Gabriel Gomes da Silva</strong> (<code>AUTHORS.md</code>, <code>COPYRIGHT.md</code>, <code>PROJECT_ORIGIN.md</code>, <code>INTELLECTUAL_PROPERTY.md</code>, <code>CREATOR_GLOSSARY.md</code> e <code>PROJECT_METADATA.json</code>).</li>
+              <li><strong>Controles Defensivos (<code>acquisition/services/security_guard.py</code>):</strong> Varre modelos, scripts Python e HTML do repositório contra injeção de prompt, exfiltração em massa não autorizada, exposição de segredos, caminhos locais Windows e marcações inseguras sem telemetria oculta; achados e correções registrados em <code>docs/SECURITY_AUDIT.md</code>.</li>
+              <li><strong>Integridade Criptográfica e CSP:</strong> Todo o código e documentação da versão publicada são auditáveis por hash SHA-256 em <code>PROJECT_INTEGRITY_MANIFEST.json</code>, com cabeçalho HTML <code>Content-Security-Policy</code> e sanitização de DOM. A trava por PIN no navegador oferece apenas fricção visual, sem substituir controles do repositório público.</li>
+            </ul>
           </article>
         `
       }
@@ -1703,7 +1741,9 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       { id: 'r-3', enTitle: 'IDADE Encoding (< 1 yr)', enDesc: 'Verified SIH/SUS documentation for days/months encoding before mapping the 5 age strata in Python?', ptTitle: 'Codificação de IDADE (< 1 ano)', ptDesc: 'Validei na documentação do SIH/SUS como dias/meses são codificados antes de mapear as 5 faixas em Python?' },
       { id: 'r-4', enTitle: 'AIH Continuity (IDENT)', enDesc: 'Checked IDENT in Python/SQL to avoid counting continuation AIHs as independent new admissions?', ptTitle: 'Continuidade de AIH (IDENT)', ptDesc: 'Investiguei IDENT em Python/SQL para não confundir AIH de continuação com nova internação?' },
       { id: 'r-5', enTitle: 'Mandatory ICD-10 Distinction', enDesc: 'Made clear that intentional self-harm does not automatically equal suicide attempt?', ptTitle: 'Distinção CID-10 Obrigatória', ptDesc: 'Deixei claro que nem toda lesão autoprovocada equivale automaticamente a tentativa de suicídio?' },
-      { id: 'r-6', enTitle: 'Readmissions Limitation', enDesc: 'Avoided claiming distinct records belong to the same person or computing individual readmission rates?', ptTitle: 'Limitação de Reinternações', ptDesc: 'Evitei afirmar que registros distintos são da mesma pessoa ou calcular taxa individual de reinternação?' }
+      { id: 'r-6', enTitle: 'Readmissions Limitation', enDesc: 'Avoided claiming distinct records belong to the same person or computing individual readmission rates?', ptTitle: 'Limitação de Reinternações', ptDesc: 'Evitei afirmar que registros distintos são da mesma pessoa ou calcular taxa individual de reinternação?' },
+      { id: 'r-7', enTitle: 'Non-Overlap Across Analytical Dimensions', enDesc: 'Kept primary Cap. V, secondary DIAGSEC1..9, and independent X60–X84 cohorts deduplicated by unique N_AIH without proportional age imputation?', ptTitle: 'Não Sobreposição Analítica (N_AIH)', ptDesc: 'Mantive Cap. V principal, secundários DIAGSEC1..9 e X60–X84 deduplicados por N_AIH único sem imputação proporcional de idade?' },
+      { id: 'r-8', enTitle: 'Length of Stay Semantics (DIAS_PERM)', enDesc: 'Verified DIAS_PERM against DT_SAIDA - DT_INTER while preserving valid 0-day stays and outliers with explicit denominators?', ptTitle: 'Semântica de Permanência (DIAS_PERM)', ptDesc: 'Validei DIAS_PERM frente a DT_SAIDA - DT_INTER preservando internações de 0 dia e extremos com denominadores explícitos?' }
     ];
 
     const REPRO_META = [
@@ -1713,7 +1753,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       { id: 'rep-4', enTitle: '4. Organized Source & SQL Code', enDesc: 'Modular scripts in src/ and relational SQL in sql/', ptTitle: '4. Código Organizado (Python & SQL)', ptDesc: 'Scripts modulares em src/ e modelagem/queries em sql/' },
       { id: 'rep-5', enTitle: '5. Execution Instructions', enDesc: 'README.md step-by-step commands tested from a clean setup', ptTitle: '5. Instruções de Execução', ptDesc: 'Comandos passo a passo do README.md testados do zero' },
       { id: 'rep-6', enTitle: '6. Pinned Dependencies', enDesc: 'requirements.txt complete and verified in clean virtualenv', ptTitle: '6. Dependências Utilizadas', ptDesc: 'requirements.txt completo e verificado em ambiente virtual limpo' },
-      { id: 'rep-7', enTitle: '7. Quality Verification Tests', enDesc: 'tests/test_data_quality.py passing with pytest -v', ptTitle: '7. Testes de Qualidade', ptDesc: 'tests/test_data_quality.py passando com pytest -v' }
+      { id: 'rep-7', enTitle: '7. Quality Verification Tests', enDesc: 'tests/test_data_quality.py & 35 Pytest checks passing with pytest -v', ptTitle: '7. Testes de Qualidade', ptDesc: 'tests/ e 35 verificações Pytest passando com pytest -v' },
+      { id: 'rep-8', enTitle: '8. Security Audit & SHA-256 Manifest', enDesc: 'security-audit clean & PROJECT_INTEGRITY_MANIFEST.json synced', ptTitle: '8. Auditoria de Segurança & Manifesto SHA-256', ptDesc: 'security-audit limpo e PROJECT_INTEGRITY_MANIFEST.json sincronizado' }
     ];
 
     const AUTOMATION_META = [
@@ -1746,7 +1787,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       { id: 'd-2', stepEn: 'Week 2 · Stage 1', stepPt: 'Semana 2 · Etapa 1', titleEn: 'Python + Pandas ETL Pipeline & Transformation Rules', titlePt: 'Pipeline Python + Pandas & Regras Documentadas', hint: 'src/transform_clean.py + docs/transformation_rules.md' },
       { id: 'd-3', stepEn: 'Week 3 · Stage 2', stepPt: 'Semana 3 · Etapa 2', titleEn: 'SQL Schema & Epidemiological Analytical Queries', titlePt: 'Modelagem SQL & Consultas Epidemiológicas', hint: 'sql/schema.sql + sql/epidemiological_queries.sql' },
       { id: 'd-4', stepEn: 'Week 4 · Stage 3', stepPt: 'Semana 4 · Etapa 3', titleEn: 'Interactive Power BI Dashboard', titlePt: 'Dashboard Interativo no Power BI', hint: 'bi/painel_sih_moc_0_17.pbix' },
-      { id: 'd-5', stepEn: 'Week 4 · Stage 4', stepPt: 'Semana 4 · Etapa 4', titleEn: 'Quality Test Suite (Pytest) & Technical Report', titlePt: 'Testes Pytest & Relatório Técnico + Reinternações', hint: 'tests/test_data_quality.py + relatorio_tecnico.pdf' }
+      { id: 'd-5', stepEn: 'Week 4 · Stage 4', stepPt: 'Semana 4 · Etapa 4', titleEn: 'Quality Test Suite (Pytest) & Technical Report', titlePt: 'Testes Pytest & Relatório Técnico + Reinternações', hint: 'tests/test_data_quality.py + relatorio_tecnico.pdf' },
+      { id: 'd-6', stepEn: 'v2.3.0 · Expansion & Security', stepPt: 'v2.3.0 · Expansão & Segurança', titleEn: 'Epidemiological Expansion (Cap. V × Age, DIAS_PERM), Security Audit & SHA-256 Manifest', titlePt: 'Expansão Epidemiológica (Cap. V × Idade, DIAS_PERM), Auditoria de Segurança & Manifesto SHA-256', hint: 'src/epidemiological_analytics.py + docs/SECURITY_AUDIT.md + PROJECT_INTEGRITY_MANIFEST.json' }
     ];
 
     const NOTEBOOK_SCHEMAS = {
@@ -1814,7 +1856,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       'f-5': { verified: true, note: 'Paired with COD_IDADE: 2=days (<1y), 3=months (<1y), 4=years (1–99), 5=100+ years' },
       'f-6': { verified: true, note: 'YYYYMMDD string (in 2024-01 competency, 407 AIHs span 2023 [218] and 2024 [189])' },
       'f-7': { verified: true, note: 'YYYYMMDD string; all 407 validated rows satisfy DT_SAIDA >= DT_INTER' },
-      'f-8': { verified: true, note: 'Integer days >= 0 present in all rows' },
+      'f-8': { verified: true, note: 'Integer days >= 0 present in all 407/407 rows (63 zeros, Cap. V mean=4.20d / median=2.0d vs all=5.88d; DT_SAIDA-DT_INTER=0 mismatches)' },
       'f-9': { verified: true, note: 'Float BRL >= 0.0 present in all rows' },
       'f-10': { verified: true, note: 'String 1 = AIH Normal (407/407 in MOC 0–17; MG overall had 121,572 [1] and 571 [5])' }
     };
@@ -1875,7 +1917,11 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           : { verified: false, note: '' };
       });
       const deliverables = {};
-      DELIVERABLES_META.forEach(d => { deliverables[d.id] = { done: false, path: '' }; });
+      DELIVERABLES_META.forEach(d => {
+        deliverables[d.id] = d.id === 'd-6'
+          ? { done: true, path: 'src/epidemiological_analytics.py + acquisition/services/security_guard.py + PROJECT_INTEGRITY_MANIFEST.json' }
+          : { done: false, path: '' };
+      });
       const automation = {};
       AUTOMATION_META.forEach(a => { automation[a.id] = ['auto-1', 'auto-2', 'auto-3', 'auto-4', 'auto-5', 'auto-6', 'auto-7'].includes(a.id); });
 
@@ -2139,7 +2185,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <p class="muted" style="color:var(--text);">${tr.introHero.body}</p>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn-primary" onclick="window.__goTab('notes')">${escapeHtml(tr.introHero.btnLog)}</button>
+              <button type="button" class="btn-primary" onclick="window.__goTab('analytics')">${escapeHtml(tr.introHero.btnAnalytics)}</button>
+              <button type="button" onclick="window.__goTab('notes')">${escapeHtml(tr.introHero.btnLog)}</button>
               <button type="button" onclick="window.__goTab('checklist')">${escapeHtml(tr.introHero.btnChecklist)}</button>
               <button type="button" onclick="window.__goTab('guide')">${escapeHtml(tr.introHero.btnBrief)}</button>
             </div>
@@ -3712,6 +3759,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 </p>
               </div>
               <div class="btn-row">
+                <button id="harnessOpenAnalyticsTopBtn" type="button" class="btn-primary">${isEn ? '📊 Open Analytics (Cap. V × Age)' : '📊 Abrir Cruzamento (Cap. V × Idade)'}</button>
                 <button id="harnessUpdateBtn" type="button">${isEn ? '📂 Import Real Log (.jsonl/.json)' : '📂 Importar Log Real (.jsonl/.json)'}</button>
                 <input id="harnessSnapshotInput" type="file" accept=".json,.jsonl,application/json" class="hidden" />
                 <button id="harnessRestoreDefaultBtn" type="button">${isEn ? '↺ Restore Audited Demo' : '↺ Restaurar Demo Auditado'}</button>
@@ -3858,6 +3906,58 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <p class="muted" style="margin-top:10px;">${isEn ? 'Reminder: counts represent AIH hospitalization records, never unique patients. Self-harm ≠ suicide attempt.' : 'Lembrete metodológico: contagens representam registros de AIH, nunca pacientes únicos. Lesão autoprovocada ≠ tentativa de suicídio.'}</p>
             </div>
           </div>
+
+          ${snap.epidemiological_analytics ? (() => {
+            const ep = snap.epidemiological_analytics;
+            const cv = ep.chapter_v_by_age || {};
+            const sec = ep.secondary_chapter_v || {};
+            const sh = ep.self_harm_x60_x84 || {};
+            const capvLos = (ep.length_of_stay && ep.length_of_stay.cohorts && ep.length_of_stay.cohorts.principal_chapter_v) || {};
+            const allLos = (ep.length_of_stay && ep.length_of_stay.cohorts && ep.length_of_stay.cohorts.all_accepted_aihs) || {};
+            const ages = ['< 1 year', '1 to 4 years', '5 to 9 years', '10 to 14 years', '15 to 17 years'];
+            const ageShort = isEn ? ['<1y', '1–4y', '5–9y', '10–14y', '15–17y'] : ['<1a', '1–4a', '5–9a', '10–14a', '15–17a'];
+            return `
+              <div class="card" id="harnessEpidemiologyCard">
+                <div class="sec-head">
+                  <div>
+                    <h3>${isEn ? 'Epidemiological Cross-Tabulation Preview (Cap. V × Age, Secondary, X60–X84 & DIAS_PERM)' : 'Cruzamento Epidemiológico Atualizado (Cap. V × Idade, Secundários, X60–X84 & DIAS_PERM)'}</h3>
+                    <p class="muted" style="margin-top:2px;">${isEn ? 'Integrated directly from the latest validated pilot snapshot:' : 'Integrado diretamente do snapshot validado mais recente:'} <span class="mono">total_capV=${cv.total_chapter_v_primary_aihs || 0} · sec_capV=${sec.secondary_chapter_v_aih_count || 0} · X60–X84=${sh.total_self_harm_aihs || 0}</span></p>
+                  </div>
+                  <button id="harnessOpenAnalyticsBtn" type="button" class="btn-primary">${isEn ? 'Open Full Analytics Tab →' : 'Abrir Análises Epidemiológicas →'}</button>
+                </div>
+                <div class="table-wrap" style="margin-top:8px;">
+                  <table class="responsive-cards">
+                    <thead>
+                      <tr>
+                        <th>${isEn ? 'Chapter V Subgroup' : 'Subgrupo CID-10 Cap. V'}</th>
+                        ${ageShort.map(lbl => `<th>${escapeHtml(lbl)}</th>`).join('')}
+                        <th>${isEn ? 'Total (%)' : 'Total (%)'}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${(cv.subgroups || []).map(sub => `
+                        <tr>
+                          <td data-label="${isEn ? 'Chapter V Subgroup' : 'Subgrupo'}">${escapeHtml(isEn ? sub.labelEn : sub.labelPt)}</td>
+                          ${(sub.ages || []).map((a, idx) => `<td data-label="${escapeHtml(ageShort[idx])}" class="mono">${a.count}</td>`).join('')}
+                          <td data-label="Total" class="mono"><strong>${sub.total}</strong> (${Number(sub.pctOfChapterV || 0).toFixed(1)}%)</td>
+                        </tr>
+                      `).join('')}
+                      <tr class="highlight">
+                        <td data-label="${isEn ? 'Total Cap. V' : 'Total Cap. V'}"><strong>${isEn ? 'Total Chapter V (Primary)' : 'Total Capítulo V (Principal)'}</strong></td>
+                        ${ages.map((ak, idx) => `<td data-label="${escapeHtml(ageShort[idx])}" class="mono"><strong>${(cv.age_totals && cv.age_totals[ak]) || 0}</strong></td>`).join('')}
+                        <td data-label="Total" class="mono"><strong>${cv.total_chapter_v_primary_aihs || 0}</strong> (100.0%)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="btn-row" style="margin-top:10px;">
+                  <span class="badge badge-primary mono">${isEn ? 'Secondary Cap. V (non-primary)' : 'Secundário Cap. V (não-principal)'}: ${sec.secondary_chapter_v_aih_count || 0} / ${sec.total_non_chapter_v_primary_aihs || 0}</span>
+                  <span class="badge badge-muted mono">${isEn ? 'Self-Harm X60–X84 (A/B/C)' : 'Lesões X60–X84 (A/B/C)'}: ${sh.total_self_harm_aihs || 0}</span>
+                  <span class="badge badge-success mono">${isEn ? 'Mean LOS Cap. V vs All' : 'Média DIAS_PERM Cap. V vs Geral'}: ${capvLos.mean_days != null ? capvLos.mean_days.toFixed(2) : 'N/A'}d vs ${allLos.mean_days != null ? allLos.mean_days.toFixed(2) : 'N/A'}d</span>
+                </div>
+              </div>
+            `;
+          })() : ''}
         ` : ''}
 
         <div class="card">
@@ -3916,6 +4016,15 @@ python -m acquisition.cli sync-dashboard</pre>
           renderHarness();
         });
       }
+
+      [document.getElementById('harnessOpenAnalyticsBtn'), document.getElementById('harnessOpenAnalyticsTopBtn')].forEach(openAnBtn => {
+        if (openAnBtn) {
+          openAnBtn.addEventListener('click', () => {
+            const tabBtn = document.querySelector('.tab-btn[data-tab="analytics"]') || document.querySelector('[data-tab="analytics"]');
+            if (tabBtn) tabBtn.click();
+          });
+        }
+      });
 
       const updBtn = document.getElementById('harnessUpdateBtn');
       const snapInput = document.getElementById('harnessSnapshotInput');

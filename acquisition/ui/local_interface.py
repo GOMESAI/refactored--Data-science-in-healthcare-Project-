@@ -26,9 +26,90 @@ from acquisition.services.file_manager import (
     list_raw_dbc_files,
     read_execution_history,
 )
+from src.epidemiological_analytics import build_epidemiological_analytics
 from src.extract_pilot import load_config
 
 CONFIG_PATH = Path("config/project_config.yaml")
+
+
+def _render_epidemiological_summary(ep: dict, key_prefix: str = "ep") -> None:
+    """Render Chapter V x Age, Secondary Cap. V, X60-X84, and DIAS_PERM metrics inside Streamlit."""
+    if not ep:
+        st.info("Epidemiological expansion data unavailable for this execution yet.")
+        return
+    cv = ep.get("chapter_v_by_age", {})
+    sec = ep.get("secondary_chapter_v", {})
+    sh = ep.get("self_harm_x60_x84", {})
+    los = ep.get("length_of_stay", {})
+    rec = ep.get("reconciliation", {})
+    cohorts = los.get("cohorts", {})
+    capv_los = cohorts.get("principal_chapter_v", {})
+    all_los = cohorts.get("all_accepted_aihs", {})
+
+    st.subheader("Epidemiological Expansion — Chapter V × Age, Secondary Cap. V, X60–X84 & DIAS_PERM")
+    k1, k2, k3, k4, k5 = st.columns(5)
+    k1.metric("Accepted AIHs", rec.get("total_accepted_aihs", ep.get("total_accepted_aihs", 0)))
+    k2.metric("Principal Cap. V (F00–F99)", cv.get("total_chapter_v_primary_aihs", 0))
+    k3.metric("Secondary Cap. V (non-primary)", sec.get("secondary_chapter_v_aih_count", 0))
+    k4.metric("Self-Harm X60–X84 (Groups A–C)", sh.get("total_self_harm_aihs", 0))
+    k5.metric(
+        "Cap. V Mean LOS (vs All)",
+        f"{capv_los.get('mean_days', 'N/A')}d",
+        delta=f"All: {all_los.get('mean_days', 'N/A')}d",
+        delta_color="off",
+    )
+
+    sub_rows = []
+    for sub in cv.get("subgroups", []):
+        row = {"Subgroup (DIAG_PRINC)": sub.get("labelEn")}
+        for age in sub.get("ages", []):
+            row[age.get("ageEn", "")] = age.get("count", 0)
+        row["Total"] = sub.get("total", 0)
+        row["% of Cap. V"] = f"{sub.get('pctOfChapterV', 0):.1f}%"
+        sub_rows.append(row)
+    if sub_rows:
+        st.markdown("**1. CID-10 Chapter V × Normalized Age Group (`COD_IDADE`)**")
+        st.dataframe(pd.DataFrame(sub_rows), use_container_width=True, key=f"{key_prefix}_cv_age")
+
+    st.caption(
+        f"Secondary schema columns inspected (`DIAGSEC1..9`, `CID_*`): {len(sec.get('schema_columns_inspected', []))} · "
+        f"Non-primary non-Cap. V with secondary ICD: {sec.get('secondary_non_chapter_v_count', 0)} · "
+        f"No secondary ICD: {sec.get('no_secondary_recorded_count', 0)} · "
+        f"Reconciliation consistent: `{rec.get('reconciliation_consistent', True)}`"
+    )
+
+    los_rows = []
+    for item in los.get("by_chapter_v_subgroup", []):
+        los_rows.append(
+            {
+                "Cohort / Subgroup": item.get("labelEn"),
+                "AIHs": item.get("aih_count", 0),
+                "Valid LOS": item.get("valid_los_count", 0),
+                "Total Days": item.get("total_days", 0),
+                "Mean Days": item.get("mean_days") if item.get("mean_days") is not None else "N/A",
+                "Median Days": item.get("median_days") if item.get("median_days") is not None else "N/A",
+                "Min–Max": f"{item['min_days']}–{item['max_days']}" if item.get("min_days") is not None else "N/A",
+                "Std Dev": item.get("std_days") if item.get("std_days") is not None else "N/A",
+            }
+        )
+    for key_c in ("principal_chapter_v", "secondary_chapter_v", "any_chapter_v_unique", "all_accepted_aihs"):
+        c_item = cohorts.get(key_c)
+        if c_item:
+            los_rows.append(
+                {
+                    "Cohort / Subgroup": c_item.get("labelEn"),
+                    "AIHs": c_item.get("aih_count", 0),
+                    "Valid LOS": c_item.get("valid_los_count", 0),
+                    "Total Days": c_item.get("total_days", 0),
+                    "Mean Days": c_item.get("mean_days") if c_item.get("mean_days") is not None else "N/A",
+                    "Median Days": c_item.get("median_days") if c_item.get("median_days") is not None else "N/A",
+                    "Min–Max": f"{c_item['min_days']}–{c_item['max_days']}" if c_item.get("min_days") is not None else "N/A",
+                    "Std Dev": c_item.get("std_days") if c_item.get("std_days") is not None else "N/A",
+                }
+            )
+    if los_rows:
+        st.markdown("**2. Length of Stay (`DIAS_PERM`) Summary**")
+        st.dataframe(pd.DataFrame(los_rows), use_container_width=True, key=f"{key_prefix}_los")
 
 
 def render_app() -> None:
@@ -200,6 +281,9 @@ def render_app() -> None:
 
                         st.subheader("Validation Checks")
                         st.dataframe(pd.DataFrame(val["checks"]), use_container_width=True)
+                        ep_exec = result.get("execution", {}).get("epidemiological_analytics")
+                        if ep_exec:
+                            _render_epidemiological_summary(ep_exec, key_prefix="pilot_run")
                         if result.get("dashboard_sync"):
                             st.info(
                                 "Harness Demo HTML updated automatically: "
@@ -207,6 +291,18 @@ def render_app() -> None:
                             )
                     except Exception as exc:
                         st.error(f"Pilot execution failed: {exc}")
+
+        history_now = read_execution_history(logs_dir)
+        if history_now:
+            latest_ep = history_now[-1].get("epidemiological_analytics")
+            if not latest_ep:
+                val_parquet = Path(acq_cfg.get("validated_dir", "data/validated")) / f"{Path(history_now[-1].get('source_file', 'RDMG2401')).stem}_validated.parquet"
+                if val_parquet.exists():
+                    latest_ep = build_epidemiological_analytics(pd.read_parquet(val_parquet))
+            if latest_ep:
+                with st.expander("📊 Latest Audited Pilot — Epidemiological Expansion (Cap. V × Age, Secondary, X60–X84 & DIAS_PERM)", expanded=True):
+                    st.caption(f"Execution: `{history_now[-1].get('execution_id', 'latest')}` · `{history_now[-1].get('competency', '')}`")
+                    _render_epidemiological_summary(latest_ep, key_prefix="latest_pilot")
 
     with tab_coverage:
         st.subheader("Temporal Coverage Matrix (2015–2025)")
@@ -261,6 +357,8 @@ def render_app() -> None:
             st.info("No pilot executions logged yet.")
         else:
             st.dataframe(pd.DataFrame(history), use_container_width=True)
+            if history[-1].get("epidemiological_analytics"):
+                _render_epidemiological_summary(history[-1]["epidemiological_analytics"], key_prefix="hist_latest")
 
         report_file = Path("docs/pilot_extraction_report.md")
         if report_file.exists():
