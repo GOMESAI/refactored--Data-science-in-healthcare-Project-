@@ -1,0 +1,26 @@
+{
+  "project_name": "Health Data Science & Engineering — SIH/SUS",
+  "creator": "Gabriel Gomes da Silva",
+  "version": "2.3.0",
+  "release_date": "2026-12-12",
+  "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
+  "live_panel": "https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/",
+  "scope": {
+    "territory": "Montes Claros (MG), Brazil",
+    "municipality_ibge_code": "314330",
+    "population": "Residents aged 0–17 years",
+    "source": "DATASUS SIH/SUS Reduced AIH (RD*.dbc)",
+    "intended_period": "2015–2025",
+    "care_setting": "Hospital inpatient admissions only"
+  },
+  "governance_artifacts": [
+    "AUTHORS.md",
+    "COPYRIGHT.md",
+    "PROJECT_ORIGIN.md",
+    "INTELLECTUAL_PROPERTY.md",
+    "CREATOR_GLOSSARY.md",
+    "SECURITY.md",
+    "SECURITY_CHANGELOG.md",
+    "PROJECT_INTEGRITY_MANIFEST.json"
+  ]
+}

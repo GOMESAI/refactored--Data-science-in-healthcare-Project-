@@ -1,0 +1,14 @@
+# Methodology Specification — Health Data Engineering & SIH/SUS Analytics
+
+This specification consolidates the methodological rules governing ingestion, filtering, epidemiological stratification, and limitation boundaries across the **Health Data Science & Engineering — SIH/SUS** pipeline.
+
+1. **Observational Unit & Setting:** Exclusively SUS-funded **inpatient Hospital Admission Authorizations (`AIHs` from `RD*.dbc`)**; outpatient emergency care without inpatient authorization is outside scope.
+2. **Unit Separation Safeguard:** An **AIH administrative billing record** (`N_AIH` + `IDENT`), a **hospitalization episode**, and an **individual patient** are distinct entities. Public anonymized `RD` microdata do **not** provide a verified longitudinal patient ID; individual readmission rates are never computed without authorized linkage under ethics and LGPD approval.
+3. **`IDENT` & `SEQ_AIH5` Verification:** Primary DATASUS layout `IT_SIHSUS_1603.pdf` defines `IDENT` (`char(1)`) as *Identificação do tipo da AIH* and `SEQ_AIH5` (`char(3)`) as *Sequencial de longa permanência (AIH tipo 5)*. Full code-value domain confirmation remains flagged as pending external verification against the complete *Manual Técnico Operacional do SIH/SUS*.
+4. **Territorial Criterion:** Primary filtering strictly enforces `MUNIC_RES = "314330"` (Montes Claros/MG); `MUNIC_MOV` is retained only for supplementary hospital-location checks.
+5. **Pediatric Age Normalization:** Uses `COD_IDADE` (`2`=days, `3`=months, `4`=years, `5`=100+ yrs) paired with `IDADE` before slicing `0–17` years into `<1`, `1–4`, `5–9`, `10–14`, and `15–17` strata. Missing or unclassifiable ages are never inferred from diagnoses.
+6. **Diagnostic Precedence & Separation:** Principal `DIAG_PRINC` maps into mutually exclusive primary categories; secondary positions (`DIAGSEC1..9`, `CID_ASSO`, `CID_MORTE`, `CID_NOTIF`) and self-inflicted injuries (`X60–X84`) remain separated as independent analytical dimensions, avoiding any automatic inference of suicidal intent or double-counting across overlapping cohorts.
+7. **Administrative Duration (`DIAS_PERM`):** Reported with explicit denominators (`n = valid_los_count`), cross-checked against `(DT_SAIDA - DT_INTER).days`, preserving zero-day admissions and extreme durations without silent outlier removal.
+8. **Temporal Coverage (`2015–2025`):** Tracked strictly competency-by-competency in [temporal_coverage_report.md](./temporal_coverage_report.md) (`1/132` validated: `MG 2024-01`; `131/132` `PENDING_VERIFICATION`; Mode 3 locked).
+
+*See detailed transformation thresholds in [transformation_rules.md](./transformation_rules.md) and field provenance in [data_dictionary.md](./data_dictionary.md).*

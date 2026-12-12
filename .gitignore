@@ -31,7 +31,11 @@ logs/manifests/
 *.pem
 *.key
 
-# OS & editor files
+# OS & editor files & local archive snapshots
 .DS_Store
 Thumbs.db
 .vscode/
+PAINEL_ESTUDOS_INTERATIVO.zip
+PAINEL_ESTUDOS_ZIP.zip
+PAINEL_ESTUDOS_PARA_GOOGLE_DRIVE/
+PONTO_DE_CONTINUACAO.md

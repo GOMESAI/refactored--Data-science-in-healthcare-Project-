@@ -19,6 +19,7 @@ from acquisition.services.integrity_checker import (
     find_duplicate_by_hash,
     validate_dbc_file,
 )
+from src.epidemiological_analytics import compute_epidemiological_expansion
 from src.extract_pilot import export_dataframe, load_config, read_dbc_to_dataframe
 from src.transform_clean import ETL_VERSION, RULES_VERSION, transform_with_rejected
 from src.validate_data import validate_admissions_dataset
@@ -217,6 +218,7 @@ def _write_pilot_report(
     audit_counts: Dict[str, object],
     validation_dict: Dict[str, object],
     columns_found: list[str],
+    epidemio_analytics: Optional[Dict[str, object]] = None,
 ) -> Path:
     """Generate docs/pilot_extraction_report.md with balanced stage-by-stage reconciliation."""
     report_path.parent.mkdir(parents=True, exist_ok=True)
@@ -251,6 +253,16 @@ def _write_pilot_report(
         f"| `{rule}` | {cnt} | {target_rule_events.get(rule, 0)} |"
         for rule, cnt in rule_events.items()
     )
+
+    ep_rec = (epidemio_analytics or {}).get("reconciliation") or {}
+    los_sub = (epidemio_analytics or {}).get("length_of_stay", {}).get("by_chapter_v_subgroup") or []
+    los_rows = "\n".join(
+        f"| {r['labelEn']} | {r['aih_count']} | {r['valid_los_count']} | {r['total_days']} | "
+        f"{r['mean_days'] if r['mean_days'] is not None else 'N/A'} | "
+        f"{r['median_days'] if r['median_days'] is not None else 'N/A'} | "
+        f"{r['min_days'] if r['min_days'] is not None else 'N/A'}–{r['max_days'] if r['max_days'] is not None else 'N/A'} |"
+        for r in los_sub
+    ) or "| (not computed) | 0 | 0 | 0 | N/A | N/A | N/A |"
 
     content = f"""# Pilot Extraction Technical Report
 
@@ -317,6 +329,19 @@ def _write_pilot_report(
 ```json
 {json.dumps(execution_event.get('output_locations', {}), indent=2, ensure_ascii=False)}
 ```
+
+## 5. Epidemiological Expansion & Length of Stay (`DIAS_PERM`)
+
+- **Total Accepted AIHs (`unique N_AIH`):** `{ep_rec.get('total_accepted_aihs', final_v)}`
+- **Chapter V (`F00–F99`) Principal Diagnosis:** `{ep_rec.get('principal_chapter_v_aihs', 0)}`
+- **AIHs with Secondary Chapter V Diagnoses (non-primary):** `{ep_rec.get('secondary_chapter_v_aihs', 0)}`
+- **Any Chapter V (deduplicated union):** `{ep_rec.get('any_chapter_v_unique_aihs', 0)}`
+- **Self-Inflicted Injury (`X60–X84`) Independent Dimension:** `{ep_rec.get('self_harm_x60_x84_aihs', 0)}` *(overlap with primary Cap. V = `{ep_rec.get('overlap_x60_x84_and_principal_chapv', 0)}`)*
+- **Valid `DIAS_PERM` Records:** `{ep_rec.get('valid_los_aihs', 0)}` / `{ep_rec.get('total_accepted_aihs', final_v)}` (`reconciliation_consistent = {ep_rec.get('reconciliation_consistent', True)}`)
+
+| Chapter V Subgroup | AIHs | Valid LOS (`n`) | Total Days | Mean Days | Median Days | Min–Max |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+{los_rows}
 """
     report_path.write_text(content, encoding="utf-8", newline="\n")
     return report_path
@@ -414,6 +439,7 @@ def run_pilot_extraction(
             )
 
         val_exports = export_dataframe(clean_df, validated_dir, f"{src_dbc.stem}_validated", formats=output_formats)
+        epidemio_analytics = compute_epidemiological_expansion(clean_df)
 
         output_locations: Dict[str, object] = {
             "raw_converted": raw_exports,
@@ -439,6 +465,7 @@ def run_pilot_extraction(
             "records_read": int(len(raw_df)),
             "records_processed": int(len(clean_df)),
             "reconciliation": audit,
+            "epidemiological_summary": epidemio_analytics.get("reconciliation", {}),
             "validation_status": val_report.status,
             "validation_summary": {
                 "total_checks": len(val_report.checks),
@@ -457,6 +484,7 @@ def run_pilot_extraction(
             audit,
             val_report.to_dict(),
             list(raw_df.columns),
+            epidemio_analytics=epidemio_analytics,
         )
         event["output_locations"]["pilot_report"] = str(generated_report)
         record_execution_event(logs_dir, event)

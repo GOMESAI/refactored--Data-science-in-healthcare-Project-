@@ -1,0 +1,277 @@
+{
+  "project_name": "Health Data Science & Engineering — SIH/SUS",
+  "creator": "Gabriel Gomes da Silva",
+  "version": "2.3.0",
+  "release_date": "2026-12-12T20:26:55+00:00",
+  "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
+  "git_commit": "70075a59c1ddd70f907d6018559a536685c3196e",
+  "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
+  "artifact_count": 53,
+  "artifacts": [
+    {
+      "path": ".gitignore",
+      "size_bytes": 745,
+      "sha256": "f1ed869b919f696a182a780d652ed170829bf3520a867468f75b55d511a7f29d"
+    },
+    {
+      "path": "acquisition/__init__.py",
+      "size_bytes": 93,
+      "sha256": "a82928152da4bf766aa19c4ef3eb439110e500394264c45717c74bcdd49b1ca4"
+    },
+    {
+      "path": "acquisition/app.py",
+      "size_bytes": 258,
+      "sha256": "9f40281a91649957fb672cf4e0fb86e4e0026621da0ac349ae1469c096933c1f"
+    },
+    {
+      "path": "acquisition/cli.py",
+      "size_bytes": 8954,
+      "sha256": "7124df44615b1da99e132beab75563fe5267d88ea8593f355407c3d8447117c0"
+    },
+    {
+      "path": "acquisition/services/__init__.py",
+      "size_bytes": 86,
+      "sha256": "39fb42e218c0533d10f1bb992ef7ef9249d4642866e33af0ad33c9878557fd00"
+    },
+    {
+      "path": "acquisition/services/acquisition_service.py",
+      "size_bytes": 25050,
+      "sha256": "ffc2d82a838c13162530f7df279898d727e2821150e80154bd0ded90002ab06d"
+    },
+    {
+      "path": "acquisition/services/coverage_checker.py",
+      "size_bytes": 12109,
+      "sha256": "5c75e2bf7e46ea4db4f10e9155d16e9b77cf0846e5884278e981a3d55f13e7fd"
+    },
+    {
+      "path": "acquisition/services/dashboard_sync.py",
+      "size_bytes": 18322,
+      "sha256": "04c1ff03ae1f65a41e5db24b418179bd4f2b8aadbe9fce05993d142f4f168fc1"
+    },
+    {
+      "path": "acquisition/services/file_manager.py",
+      "size_bytes": 7368,
+      "sha256": "6b2f5da819b4067a4ff6161721fb93b23cde861a8cc11c9b6db4f161ee46c211"
+    },
+    {
+      "path": "acquisition/services/integrity_checker.py",
+      "size_bytes": 2665,
+      "sha256": "09ca7855966e7c91e6ee69683177168e4e12de9e1ae15bed24cfb48db172c057"
+    },
+    {
+      "path": "acquisition/services/security_guard.py",
+      "size_bytes": 10252,
+      "sha256": "beaca714cf8c21ea5d1493b56ac6f107652dcc507dc3c52cfeddcc7da6152b71"
+    },
+    {
+      "path": "acquisition/ui/__init__.py",
+      "size_bytes": 84,
+      "sha256": "e3326467ab0b6cd0fc171900f88528d199034352388c82a3f1bb270fe5231fc5"
+    },
+    {
+      "path": "acquisition/ui/local_interface.py",
+      "size_bytes": 13306,
+      "sha256": "f842c8a1d74ef00a590b94412164b55f3c8bf36811c1e08e9f87e0c75ee476c0"
+    },
+    {
+      "path": "AUTHORS.md",
+      "size_bytes": 1940,
+      "sha256": "20c3ab40394d6f81c91652331ae71aedeee61c07c1f885a40c9202f6a9b36667"
+    },
+    {
+      "path": "config/project_config.yaml",
+      "size_bytes": 2716,
+      "sha256": "05cc54dd73422f7283d3c619599a27be918781f1e363ace8df17147f423d8c20"
+    },
+    {
+      "path": "COPYRIGHT.md",
+      "size_bytes": 1352,
+      "sha256": "42ca625c4b3710ee4fe5e085d43d9a4eaad4af94257cc3f30a15e44fada375e5"
+    },
+    {
+      "path": "CREATOR_GLOSSARY.md",
+      "size_bytes": 8509,
+      "sha256": "62bd268dc010800ec46b42051f0b77c522beb9c0ffa17783ec1a9a0c6c41aab8"
+    },
+    {
+      "path": "docs/data_dictionary.md",
+      "size_bytes": 7051,
+      "sha256": "c5d244c740c24ee6fd56072d736c6b28503f06a74a2ce80c5e1f0404764f16e1"
+    },
+    {
+      "path": "docs/EPIDEMIOLOGICAL_EXPANSION.md",
+      "size_bytes": 4154,
+      "sha256": "072f1324a4cb6f3403e1fc3d5d45cd95599285f10cb85945e48ea17b3423589e"
+    },
+    {
+      "path": "docs/METHODOLOGY.md",
+      "size_bytes": 2745,
+      "sha256": "da1b2a97024464310dc048e7031c65e3d659a491e6411d12613b5cbd8ed3d1e5"
+    },
+    {
+      "path": "docs/pilot_extraction_report.md",
+      "size_bytes": 6062,
+      "sha256": "2228bbcef2045210f4147eb0ee703d4ad15a12b0819c488cf83ee912850203b3"
+    },
+    {
+      "path": "docs/PROMPT_SECURITY.md",
+      "size_bytes": 2583,
+      "sha256": "511b8a8e01411ae4ba93a7e9eedbee6eaf5003ad056be671798aa3849549d741"
+    },
+    {
+      "path": "docs/SECURITY_AUDIT.md",
+      "size_bytes": 9244,
+      "sha256": "ed064638b5b0bd75f747ae8c66fbac46d44313b88923c927bca36627033f0162"
+    },
+    {
+      "path": "docs/system_architecture.md",
+      "size_bytes": 3022,
+      "sha256": "bbc9b93522e978dbfff1549b47273afe595671e0d38627bd99ebacb017ac1c9f"
+    },
+    {
+      "path": "docs/temporal_coverage_report.md",
+      "size_bytes": 1722,
+      "sha256": "dc9e3eed7cf359626a561683e1acd307ec3093475ee424282cf37387d9e4748e"
+    },
+    {
+      "path": "docs/transformation_rules.md",
+      "size_bytes": 4190,
+      "sha256": "2b0db15f0605c4ed3ea79ee2691452713d7e46f65df153b26ed9f372da9dd408"
+    },
+    {
+      "path": "index.html",
+      "size_bytes": 265558,
+      "sha256": "33b9d51aa98a7a89e36d8c039abe67557003f76b3c2474ad890eb0deb0c15c78"
+    },
+    {
+      "path": "INTELLECTUAL_PROPERTY.md",
+      "size_bytes": 4351,
+      "sha256": "6d7555feb73415572a34a89a7d01c329b58a26e667242a8a1eed30eb521fedb6"
+    },
+    {
+      "path": "PAINEL_ESTUDOS.html",
+      "size_bytes": 265558,
+      "sha256": "33b9d51aa98a7a89e36d8c039abe67557003f76b3c2474ad890eb0deb0c15c78"
+    },
+    {
+      "path": "PROJECT_METADATA.json",
+      "size_bytes": 896,
+      "sha256": "e6189a64bf3e9f6bbb1c4e4b93ebc2f6957f60640f422b4760c716d6092ea5fd"
+    },
+    {
+      "path": "PROJECT_ORIGIN.md",
+      "size_bytes": 1988,
+      "sha256": "6bf332179952011922ed466438db091a14f633a259f1fb9a97f545a9848600e9"
+    },
+    {
+      "path": "pyproject.toml",
+      "size_bytes": 67,
+      "sha256": "e8c4628ed8f1f109ed9455dff39a67374c0711c7e24e6a5114517abe41fb61db"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 31234,
+      "sha256": "afe411c97e0b19f4ae0a88bc2119aed34a1b457d15dcff43a72759055c1f8c58"
+    },
+    {
+      "path": "requirements.txt",
+      "size_bytes": 123,
+      "sha256": "aaae3ecf9d6540b00ac4a5363ef8ae7e91f5d72fee557b39d353e3010b6078b6"
+    },
+    {
+      "path": "SECURITY.md",
+      "size_bytes": 2329,
+      "sha256": "740f4b0b468f5f75eff0fc28d1087ffd0b546b9da185c0cdb033fb39442a0945"
+    },
+    {
+      "path": "SECURITY_CHANGELOG.md",
+      "size_bytes": 1382,
+      "sha256": "81b1289a37010abffa440c0faf048b401c51650503f44d95c100a720f77290f7"
+    },
+    {
+      "path": "sql/epidemiological_queries.sql",
+      "size_bytes": 1600,
+      "sha256": "5d18b4737743d81d57f9addac45dac7d7166dd16ef9b7b114b3541b64abda6c7"
+    },
+    {
+      "path": "sql/schema.sql",
+      "size_bytes": 1461,
+      "sha256": "c08ad0d17570903c43e25d4d5f943ed50e520c608faf6a4b98b5a4021b910137"
+    },
+    {
+      "path": "src/__init__.py",
+      "size_bytes": 82,
+      "sha256": "4488ea5799a289bc13b906801f42c50c43d450592e47caba6e8a56d5f0cd8eeb"
+    },
+    {
+      "path": "src/epidemiological_analytics.py",
+      "size_bytes": 28480,
+      "sha256": "c2a1b3467c8e49432a9ad417be7f77161ebd9e57c755181f722a85a19eea9da7"
+    },
+    {
+      "path": "src/extract_pilot.py",
+      "size_bytes": 4735,
+      "sha256": "f50d328b2968b60a607962654d1badb44c606877f629ee452436240c166afc70"
+    },
+    {
+      "path": "src/quality_checks.py",
+      "size_bytes": 2330,
+      "sha256": "3e0a14e993e9cde00c7209b677010af9d708593d8f2a02edc7ae8e026e0e5123"
+    },
+    {
+      "path": "src/transform_clean.py",
+      "size_bytes": 13003,
+      "sha256": "5549323a25b9e52dc745a0a4fb9a9cfdbe78c9d9d296e605e0471463bbe2fb5b"
+    },
+    {
+      "path": "src/validate_data.py",
+      "size_bytes": 7197,
+      "sha256": "c3615cf789c390cc75dda15e2c21ae8abd232f5a9e889e24f80f3da34621e0c3"
+    },
+    {
+      "path": "tests/test_acquisition.py",
+      "size_bytes": 9504,
+      "sha256": "6da7580145bb49a08f08fa454f570d7f296185beb49225a8dd455f8d340c1170"
+    },
+    {
+      "path": "tests/test_coverage.py",
+      "size_bytes": 4223,
+      "sha256": "0d1179d2f318e9c8099c7f97b554d22d689dc7bea000dc8bc137d4e02a4ccd0a"
+    },
+    {
+      "path": "tests/test_dashboard_sync.py",
+      "size_bytes": 4256,
+      "sha256": "8bb721d1a7afd2dd656de7fa17fe26046330f6ef4fb55159cb4c471541a943a8"
+    },
+    {
+      "path": "tests/test_data_quality.py",
+      "size_bytes": 2350,
+      "sha256": "6e532bb51f00658dd0207d280ac77f19f5c2f7931217e31409c7a6d964632515"
+    },
+    {
+      "path": "tests/test_epidemiology.py",
+      "size_bytes": 5745,
+      "sha256": "3d40f318ea257a215a6bedade413c60dd7aa5eefd1ebb5bf74b5ce22c26e6594"
+    },
+    {
+      "path": "tests/test_extraction.py",
+      "size_bytes": 1405,
+      "sha256": "3558777e88f5a8e725f50a816dd299af177c0228f977efda7677079e4e907ee8"
+    },
+    {
+      "path": "tests/test_security.py",
+      "size_bytes": 2409,
+      "sha256": "ff323e75cd0b29870f2efc3e8ec5f193cf6fe227cb9aa557f05da76c39328aca"
+    },
+    {
+      "path": "tests/test_transformation.py",
+      "size_bytes": 6988,
+      "sha256": "58792198d8f8730431a0b5f905734b5c64c2c1cd3566158ab1cb534b0f5d9286"
+    },
+    {
+      "path": "tests/test_validation.py",
+      "size_bytes": 2463,
+      "sha256": "3607c1a8a3cf152816a5aeb2535527feb47bf86ee13260c8f29889be53080d2d"
+    }
+  ]
+}

@@ -16,6 +16,7 @@ import pandas as pd
 from acquisition.services.coverage_checker import build_coverage_matrix
 from acquisition.services.file_manager import read_execution_history
 from acquisition.services.integrity_checker import compute_sha256
+from src.epidemiological_analytics import compute_epidemiological_expansion
 from src.extract_pilot import load_config
 
 SNAPSHOT_START_MARKER = "// <HARNESS_SNAPSHOT_START>"
@@ -170,6 +171,7 @@ def build_dashboard_snapshot(
 
     df = validated_df if validated_df is not None else _load_validated_df(event)
     distributions = summarize_validated_dataframe(df)
+    epidemio_analytics = compute_epidemiological_expansion(df)
 
     source_file = str(event.get("source_file", "")).replace("\\", "/")
     src_meta = _read_source_metadata(str(event.get("source_file", "")), default_uf)
@@ -320,6 +322,7 @@ def build_dashboard_snapshot(
         },
         "age_strata": distributions["age_strata"],
         "icd10_groups": distributions["icd10_groups"],
+        "epidemiological_analytics": epidemio_analytics,
         "noteEn": f"Latest run on {src_name} ({comp}) {approval_en}. {lock_note_en}",
         "notePt": f"Última execução em {src_name} ({comp}) {approval_pt}. {lock_note_pt}",
     }

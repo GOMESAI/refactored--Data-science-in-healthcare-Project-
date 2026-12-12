@@ -1,5 +1,7 @@
 # Health Data Science & Engineering — SIH/SUS
 
+**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v2.3.0`  
+
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![Stack](https://img.shields.io/badge/Stack-Python_%7C_Pandas_%7C_SQL_%7C_Power_BI-16a34a?style=for-the-badge)](#)
 [![Data Source](https://img.shields.io/badge/Source-DATASUS_SIH%2FSUS-0f172a?style=for-the-badge)](#)
@@ -144,8 +146,8 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
       • Relational star schema (sql/schema.sql) & analytical queries (sql/epidemiological_queries.sql)
                │
                ▼
-  [5] Reproducibility, Reports & Bilingual Dashboard (tests/, docs/, index.html)
-      • 27 Pytest automated checks, Markdown technical reports, GitHub Pages UI (Demo + Real Log Import)
+  [5] Reproducibility, Security & Bilingual Dashboard (tests/, docs/, index.html)
+      • 35 Pytest automated checks, security_guard static audit, SHA-256 integrity manifest, GitHub Pages UI (incl. Epidemiological Analytics tab)
 ```
 
 ---
@@ -209,12 +211,13 @@ Generated directly from local raw files, integrity checks, and `logs/execution_h
 ## 12. Reproducibility and Quality Assurance
 
 1. **Data dictionary:** [docs/data_dictionary.md](./docs/data_dictionary.md)  
-2. **Transformation rules:** [docs/transformation_rules.md](./docs/transformation_rules.md)  
+2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md)  
 3. **Configuration:** [config/project_config.yaml](./config/project_config.yaml)  
 4. **Modular Python & SQL code:** [src/](./src/), [acquisition/](./acquisition/), [sql/](./sql/)  
-5. **Reproducible instructions:** Section 16 below  
-6. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
-7. **Automated test suite (`27` tests):** [tests/](./tests/)
+5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  
+6. **Authorship & IP provenance:** [AUTHORS.md](./AUTHORS.md) · [COPYRIGHT.md](./COPYRIGHT.md) · [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md) · [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md) · [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md)  
+7. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
+8. **Automated test suite (`35` tests):** [tests/](./tests/)
 
 ---
 
@@ -283,26 +286,35 @@ Verified real pilot execution (`exec-20261210T081424Z-ede190`, `pipeline_version
 - **Validated Montes Claros `0–17` Age Strata (`407` AIHs, `IDENT = '1'`):** `< 1 year`: `153` · `1–4 years`: `69` · `5–9 years`: `96` · `10–14 years`: `44` · `15–17 years`: `45`.
 - **Mutually Exclusive Primary ICD-10 Groups (`407` AIHs):** `Depressive episodes (F32–F33)`: `7` · `Other mood disorders (F30–F31, F34–F39)`: `0` · `Other Chapter V (F00–F29, F40–F99)`: `3` *(Total Chapter V `F00–F99` = `7 + 0 + 3 = 10` AIHs)* · `Intentional self-harm (X60–X84)`: `0` · `Other pediatric hospitalizations`: `397`.
 
+### 15.1. Epidemiological Expansion Summary (`RDMG2401.dbc`, Verified)
+Computed deterministically via [src/epidemiological_analytics.py](./src/epidemiological_analytics.py) and synchronized into the interactive dashboard tab **Epidemiological Analytics** (full tables in [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md)):
+- **Chapter V Primary × Age (`10` AIHs):** `F32–F33` (`7`: `3` in `10–14 yrs`, `4` in `15–17 yrs`) · `F30–F31, F34–F39` (`0`) · `Other Cap. V` (`3`: `1` in `5–9 yrs`, `2` in `15–17 yrs`).
+- **Secondary Chapter V Across Non-Primary Accepted AIHs (`397` AIHs):** `42` carried non-psychiatric secondary ICD-10 codes (`DIAGSEC1..9` / `TPDISEC1..9`), `355` carried no secondary code, and **`0`** carried a Chapter V secondary code (`DIAG_SECUN` is structurally zeroed `'0000'` per DATASUS post-201501 spec).
+- **Intentional Self-Harm (`X60–X84`) Cohort Groups A / B / C:** **`0`** AIHs across all diagnostic positions in `RDMG2401.dbc`. *Rule preserved: `X60–X84` is never equated with suicide attempt without clinical confirmation.*
+- **Length of Stay (`DIAS_PERM`, `407/407` non-null):** Chapter V (`n = 10`): `42` total days, mean **`4.20`**, median **`2.0`**, range `0–12`, SD `4.02`; Other pediatric AIHs (`n = 397`): mean **`5.92`**, median **`3.0`**, range `0–97`; All accepted (`n = 407`): mean **`5.88`**, median **`3.0`**, `63` zero-day stays.
+
 ---
 
 ## 16. Execution Instructions (Windows PowerShell)
 
 ```powershell
 # 1. Enter repository root and install dependencies
-cd "c:\Users\bruna\OneDrive\Área de Trabalho\Ciência de dados em saúde desenvolvida com suporte de IA"
+cd "<path-to-repository>\Ciência de dados em saúde desenvolvida com suporte de IA"
 pip install -r requirements.txt
 
-# 2. Run automated test suite (27 tests)
+# 2. Run automated test suite (35 tests)
 pytest -v
 
 # 3. Launch local Streamlit Acquisition Harness (GUI)
 python -m streamlit run acquisition/app.py
 
-# 4. Run real pilot & temporal coverage matrix commands from CLI
+# 4. Run real pilot, security audit & integrity manifest commands from CLI
 python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
 python -m acquisition.cli download-pilot --uf MG --year 2024 --month 1
 python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
 python -m acquisition.cli coverage-matrix --uf MG
+python -m acquisition.cli security-audit
+python -m acquisition.cli build-manifest
 python -m acquisition.cli history
 python -m acquisition.cli interrupted
 
@@ -310,8 +322,15 @@ python -m acquisition.cli interrupted
 python -m acquisition.cli sync-dashboard
 
 # 6. Publish updates to GitHub / GitHub Pages
-git add README.md PAINEL_ESTUDOS.html index.html acquisition/ src/ config/ docs/ tests/ .gitignore
+git add README.md PAINEL_ESTUDOS.html index.html AUTHORS.md COPYRIGHT.md PROJECT_ORIGIN.md INTELLECTUAL_PROPERTY.md CREATOR_GLOSSARY.md SECURITY.md SECURITY_CHANGELOG.md PROJECT_METADATA.json PROJECT_INTEGRITY_MANIFEST.json acquisition/ src/ config/ docs/ sql/ tests/ .gitignore
 git status --short
-git commit -m "Upgrade Harness reconciliation and README"
+git commit -m "v2.3.0: epidemiological expansion, security audit, and IP provenance"
 git push -u origin main
 ```
+
+---
+
+## 17. Intellectual Property, Attribution & Security Notice
+
+- **Creator & Copyright Holder:** **Gabriel Gomes da Silva** (`GOMESAI`) — see [AUTHORS.md](./AUTHORS.md), [COPYRIGHT.md](./COPYRIGHT.md), [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md), [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md), and [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md).
+- **Security Policy & Vulnerability Reporting:** See [SECURITY.md](./SECURITY.md) and [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md). All published repository files are verifiable against SHA-256 digests in [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json).

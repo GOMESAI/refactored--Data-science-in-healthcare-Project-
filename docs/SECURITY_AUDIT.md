@@ -1,0 +1,63 @@
+# Security Audit Report — SIH/SUS Health Data Engineering & Science (v2.3.0)
+
+- **Audited Repository:** `refactored--Data-science-in-healthcare-Project-`
+- **Project Owner / Author:** Gabriel Gomes da Silva (`GOMESAI`)
+- **Audit Date:** 2026-12-12
+- **Scope:** Public GitHub repository, static GitHub Pages bundle (`index.html` / `PAINEL_ESTUDOS.html`), Python acquisition harness (`acquisition/`), ETL & epidemiological analytics (`src/`), YAML configuration (`config/`), Git commit history, logs, and dependencies (`requirements.txt`).
+- **Automated Scanner:** [acquisition/services/security_guard.py](../acquisition/services/security_guard.py) (`python -m acquisition.cli security-audit`)
+
+---
+
+## 1. Executive Summary
+
+A full defensive audit was executed across workspace source files, HTML/JavaScript dashboard bundles, Python acquisition/ETL modules, and Git commit history prior to finalizing v2.3.0.
+
+- **Critical Findings in Current `HEAD`:** `0` (`0` cloud/Git tokens, `0` private keys, `0` hardcoded FTP credentials, `0` raw DATASUS microdata committed to Git).
+- **Remediated Issues (`HEAD` v2.3.0):** `5` issues (`2` Medium, `3` Low/Hardening) fixed in working tree code, templates, configuration, and `.gitignore`.
+- **Historical & Architectural Residual Risks:** `2` legacy artifacts present in earlier public Git commits (`5f339e6`, `6dbf915`) and inherent public static client limitations on GitHub Pages (public visibility, client-side JavaScript inspectability).
+
+---
+
+## 2. Vulnerability & Risk Register
+
+| ID | Severity | Component / File | Description | Potential Impact | Evidence (Redacted / Safe) | Remediation Applied | Verification Procedure |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `SEC-AUD-01` | **MEDIUM** | `PAINEL_ESTUDOS.html`, `index.html`, Git commit `6dbf915` | Plaintext default numeric PIN hint embedded inside a JavaScript source comment near `SECURITY_PIN_SHA256`. | Any visitor viewing HTML source or raw GitHub files could infer the temporary UI PIN immediately, defeating the convenience lock. | Legacy HTML comment next to `SECURITY_PIN_SHA256` constant (resolved in `HEAD`; retained in immutable commit `6dbf915`). Literal hint **omitted** per secret-redaction policy. | Removed plaintext hint comment completely from `PAINEL_ESTUDOS.html` and `index.html`; updated `SECURITY_CHANGELOG.md` and `README.md` without exposing PIN values. Users rotating the PIN compute SHA-256 directly via Python/PowerShell. | `pytest tests/test_security.py::test_html_dashboards_have_csp_attribution_and_no_plaintext_pin_hint` (`PASSED`) + `security-audit` rule `SEC-002` (`0` hits). |
+| `SEC-AUD-02` | **MEDIUM** | `PAINEL_ESTUDOS.html`, `index.html` | Missing Content Security Policy (`CSP`) meta header and unescaped `state.lastSavedAt` interpolated into the save badge DOM node (`DOM-XSS` defense-in-depth gap). | If malformed JSON state imported into `localStorage` carried HTML/script characters in `lastSavedAt` (or third-party script injection occurred), unsanitized markup could enter the DOM. | Absence of `<meta http-equiv="Content-Security-Policy">` before v2.3.0; template literal rendering inside `updateSaveBadge()`. | Added `<meta http-equiv="Content-Security-Policy" content="default-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; ...">` and sanitized `lastSavedAt` strictly in `updateSaveBadge()` using `escapeHtml()`. | Headless Edge DOM inspection confirming strict CSP meta element & `pytest tests/test_security.py` (`PASSED`). |
+| `SEC-AUD-03` | **LOW** | `README.md` (`L292`), `PONTO_DE_CONTINUACAO.md`, Git commit `5f339e6` | Hardcoded local Windows user folder path exposed in public CLI examples. | Reveals local OS username and directory hierarchy (`OSINT` workstation metadata exposure). | `README.md` before v2.3.0 contained local Windows profile folder path (verified in commit `5f339e6`). | Replaced with portable `<path-to-repository>` placeholder in `README.md`; added `PONTO_DE_CONTINUACAO.md` to `.gitignore`; added `PRIV-001` regex check to `security_guard.py`. | `python -m acquisition.cli security-audit` scans workspace markdown & HTML for local `Users` path patterns. |
+| `SEC-AUD-04` | **LOW** | `acquisition/ui/local_interface.py` | Manual Streamlit `.dbc` upload used `uploaded.name` directly when constructing temporary staging path. | Defense-in-depth path handling risk if a crafted multipart filename included directory traversal separators (`../`). | Line handling temporary file staging inside `local_interface.py` Mode 1 tab. | Normalized uploaded filename with `Path(uploaded.name).name` (strip directory segments) prior to writing temp buffer and invoking `import_dbc_file()`. | Code inspection + `pytest tests/test_acquisition.py` & `tests/test_security.py`. |
+| `SEC-AUD-05` | **LOW** | `.gitignore` (repository root) | Untracked local backup archives (`PAINEL_ESTUDOS_INTERATIVO.zip`, `PAINEL_ESTUDOS_ZIP.zip`, `PAINEL_ESTUDOS_PARA_GOOGLE_DRIVE/`, `PONTO_DE_CONTINUACAO.md`) were not ignored by Git. | Accidental `git add .` could publish redundant offline archive bundles or personal continuation notes to the public remote repository. | Pre-v2.3.0 `git status` reported those 4 untracked local entries. | Added explicit entries to `.gitignore` while continuing to exclude `data/raw/`, `data/processed/`, `data/validated/`, `.venv/`, and local temp caches. | `git check-ignore` / `git status` verification without staging ignored artifacts. |
+| `SEC-AUD-06` | **INFO** | `acquisition/services/acquisition_service.py` | Official DATASUS open-data distribution endpoint (`ftp.datasus.gov.br`) operates over plain anonymous FTP without TLS encryption. | Transport channel is unencrypted (`MITM` tampering theoretically possible on untrusted networks). *No sensitive patient PII is transmitted because DATASUS RD files are public anonymized releases.* | `ftp.datasus.gov.br` host configuration in `config/project_config.yaml` and `ftplib.FTP` client. | Recorded full byte size and `SHA-256` checksum of downloaded artifacts immediately after `.part` promotion (`_meta.json`, `logs/execution_history.jsonl`, and `PROJECT_INTEGRITY_MANIFEST.json`) + `pyreaddbc` decompression integrity validation. | `acquisition/services/integrity_checker.py` + `tests/test_acquisition.py` (`PASSED`). |
+| `SEC-AUD-07` | **INFO** | Client-side UI (`PAINEL_ESTUDOS.html` PIN check) | Static HTML/CSS/JS PIN gate executes purely in browser JavaScript. | **Bypassable by design:** anyone cloning the repository or inspecting browser memory/DOM can view public repository contents. Must **not** be misrepresented as cryptographic confidentiality or DRM. | `SECURITY_PIN_SHA256` evaluation inside browser `<script>`. | Explicitly documented in UI copy, `SECURITY.md`, and `INTELLECTUAL_PROPERTY.md` that the PIN provides presentation friction only—not IP secrecy or DRM. | UI documentation review + removal of misleading copy-protection claims. |
+
+---
+
+## 3. Historical Git Exposure & Policy on History Rewriting
+
+Earlier commits in the public repository (`5f339e6` containing a local Windows folder string and `6dbf915` containing the legacy default PIN hint comment) remain inspectable in immutable Git commit history until/unless a dedicated history-rewrite maintenance window (`git filter-repo`) is authorized by the repository owner.
+
+- **Constraint Observed:** Historical commits were **not** rewritten or force-pushed during this audit to avoid breaking contributor clones or altering published commit hashes silently.
+- **Recommended Action for Owner:** Rotate the temporary UI PIN (`SECURITY_PIN_SHA256`) at convenience using PowerShell/Python SHA-256 generation as documented in `SECURITY.md`, and decide whether a dedicated `git filter-repo` cleanup of pre-v2.3.0 metadata commits is desired later.
+
+---
+
+## 4. Prompt Injection & IP Exfiltration Guardrails
+
+Implemented in [acquisition/services/security_guard.py](../acquisition/services/security_guard.py) and documented in [docs/PROMPT_SECURITY.md](./PROMPT_SECURITY.md):
+
+1. Scans all repository `.py`, `.md`, `.html`, `.js`, `.yaml`, `.yml`, `.json`, `.txt`, and `.sql` files (excluding `data/`, `.git/`, `__pycache__/`, and self-definition rule tables where applicable) for:
+   - Prompt injection directives (`PI-001`, `PI-002`)
+   - Unauthorized external exfiltration endpoints (`EXF-001`, `EXF-002`)
+   - Hardcoded secrets / PEM keys / PIN hint comments (`SEC-001`, `SEC-002`)
+   - Local user path leaks (`PRIV-001`)
+   - Unsafe execution patterns (`yaml.load` without `SafeLoader` `CODE-001`, `subprocess(..., shell=True)` `CODE-002`)
+2. Persists structured security events to `logs/security_events.jsonl` with **strict secret masking** (no matched token or secret value written to logs).
+3. Does **not** deploy covert browser telemetry, tracking beacons, fingerprinting, or misleading fake-credential honeypots.
+
+---
+
+## 5. Verification Checklist
+
+1. Run static security scan: `python -m acquisition.cli security-audit` (expected exit code `0`, `0 CRITICAL / 0 HIGH`).
+2. Generate cryptographic repository hash manifest: `python -m acquisition.cli build-manifest` → writes `PROJECT_INTEGRITY_MANIFEST.json`.
+3. Execute automated regression & security suite: `pytest -v`.

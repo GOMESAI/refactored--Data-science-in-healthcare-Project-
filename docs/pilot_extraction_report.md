@@ -1,7 +1,7 @@
 # Pilot Extraction Technical Report
 
-- **Execution ID:** `exec-20261210T091000Z-f16151`
-- **Timestamp (UTC):** 2026-12-10T09:12:06+00:00
+- **Execution ID:** `exec-20261212T202314Z-e6bf81`
+- **Timestamp (UTC):** 2026-12-12T20:24:18+00:00
 - **Pipeline / Rules Version:** `1.1.0` / `2024.1-pilot-verified`
 - **State / Competency:** `MG` / `2024-01`
 - **Source File:** `data\raw\sihsus\RDMG2401.dbc` (9548183 bytes)
@@ -69,7 +69,7 @@
 - None
 
 ### Non-Blocking Warnings
-- Duplicate execution reprocessed identical input previously completed by exec-20261210T083118Z-c3dfac.
+- Duplicate execution reprocessed identical input previously completed by exec-20261210T091000Z-f16151.
 
 ## 4. Output Locations
 ```json
@@ -87,3 +87,18 @@
   }
 }
 ```
+
+## 5. Epidemiological Expansion & Length of Stay (`DIAS_PERM`)
+
+- **Total Accepted AIHs (`unique N_AIH`):** `407`
+- **Chapter V (`F00–F99`) Principal Diagnosis:** `10`
+- **AIHs with Secondary Chapter V Diagnoses (non-primary):** `0`
+- **Any Chapter V (deduplicated union):** `10`
+- **Self-Inflicted Injury (`X60–X84`) Independent Dimension:** `0` *(overlap with primary Cap. V = `0`)*
+- **Valid `DIAS_PERM` Records:** `407` / `407` (`reconciliation_consistent = True`)
+
+| Chapter V Subgroup | AIHs | Valid LOS (`n`) | Total Days | Mean Days | Median Days | Min–Max |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Depressive episodes (F32–F33) | 7 | 7 | 16 | 2.29 | 2.0 | 0–8 |
+| Other mood disorders (F30–F31, F34–F39) | 0 | 0 | 0 | N/A | N/A | N/A–N/A |
+| Other Chapter V disorders (F00–F29, F40–F99) | 3 | 3 | 26 | 8.67 | 8.0 | 6–12 |

@@ -83,12 +83,13 @@ def render_app() -> None:
         if uploaded is not None and st.button("Validate & Import DBC", type="primary"):
             try:
                 with tempfile.TemporaryDirectory() as tmpdir:
-                    tmp_file = Path(tmpdir) / uploaded.name
+                    safe_filename = Path(uploaded.name).name
+                    tmp_file = Path(tmpdir) / safe_filename
                     tmp_file.write_bytes(uploaded.getbuffer())
                     res = import_manual_dbc(
                         tmp_file,
                         raw_dir=raw_dir,
-                        source_origin=f"streamlit_upload:{uploaded.name}",
+                        source_origin=f"streamlit_upload:{safe_filename}",
                         competency=comp_manual,
                     )
                 if res["status"] == "duplicate":

@@ -30,6 +30,11 @@ from acquisition.services.file_manager import (
     list_raw_dbc_files,
     read_execution_history,
 )
+from acquisition.services.security_guard import (
+    audit_repository_security,
+    generate_project_integrity_manifest,
+    record_security_events,
+)
 from src.extract_pilot import load_config
 
 
@@ -88,6 +93,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cov = sub.add_parser("coverage-matrix", help="Audit 2015–2025 monthly competency coverage matrix")
     p_cov.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
     p_cov.add_argument("--remote", action="store_true", help="Also query DATASUS FTP directory listing (no file download)")
+    sub.add_parser("security-audit", help="Run defensive prompt-injection, secret & exfiltration audit")
+    sub.add_parser("build-manifest", help="Generate SHA-256 PROJECT_INTEGRITY_MANIFEST.json")
     p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
     p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase")
     return parser
@@ -173,6 +180,18 @@ def main() -> int:
         )
         summary = {k: v for k, v in cov.items() if k != "entries"}
         print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "security-audit":
+        rep = audit_repository_security(Path("."))
+        if rep["events"]:
+            record_security_events(logs_dir, rep["events"])
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0 if (rep["severity_counts"].get("CRITICAL", 0) == 0 and rep["severity_counts"].get("HIGH", 0) == 0) else 1
+
+    if args.command == "build-manifest":
+        man = generate_project_integrity_manifest(Path("."))
+        print(json.dumps({k: v for k, v in man.items() if k != "artifacts"}, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "full-extract":

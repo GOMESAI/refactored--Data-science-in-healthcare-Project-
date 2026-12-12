@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="author" content="Gabriel Gomes da Silva" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Health Data Science &amp; Engineering Panel — SIH/SUS</title>
   <style>
     :root {
@@ -633,6 +635,37 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       overflow-wrap: anywhere;
     }
+    .stacked-track {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+    .stacked-seg { height: 100%; }
+    .seg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .hbar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+    .site-footer {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
 
     @page {
       size: A4 portrait;
@@ -795,6 +828,7 @@
       <button data-tab="method" class="tab-btn"></button>
       <button data-tab="notes" class="tab-btn"></button>
       <button data-tab="deliverables" class="tab-btn"></button>
+      <button data-tab="analytics" class="tab-btn"></button>
       <button data-tab="harness" class="tab-btn"></button>
     </nav>
 
@@ -927,8 +961,14 @@
       <div class="grid-2" id="sourcesAndCheatsheet"></div>
     </section>
 
+    <!-- TAB: EPIDEMIOLOGICAL ANALYTICS (CID-10 & LENGTH OF STAY) -->
+    <section id="tab-analytics" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;"></section>
+
     <!-- TAB: HARNESS INTERACTIVE DEMO (SANDBOX) -->
     <section id="tab-harness" class="tab-panel hidden" style="display:flex; flex-direction:column; gap:14px;"></section>
+
+    <!-- Ownership & Provenance Footer -->
+    <footer class="card site-footer" id="ownershipFooter"></footer>
 
   </div>
 
@@ -973,7 +1013,13 @@
           method: '🔬 Rigor, Reproducibility & Fields',
           notes: '📝 Notebook & Logs',
           deliverables: '📦 Deliverables & Sources',
+          analytics: '📊 Epidemiological Analytics',
           harness: '⚙️ Harness (Demo)'
+        },
+        footerMeta: {
+          attribution: 'Created and developed by Gabriel Gomes da Silva — Health Data Science & Engineering — SIH/SUS.',
+          repoLabel: 'Public Repository',
+          version: 'v2.3.0 · Integrity Manifest SHA-256'
         },
         introHero: {
           badge: 'PROJECT OVERVIEW · INSTITUTIONAL PRESENTATION',
@@ -1283,7 +1329,13 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           method: '🔬 Rigor, Reprodutibilidade & Campos',
           notes: '📝 Caderno & Registros',
           deliverables: '📦 Entregáveis & Fontes',
+          analytics: '📊 Analítico (CID-10 & Perm.)',
           harness: '⚙️ Harness (Demo)'
+        },
+        footerMeta: {
+          attribution: 'Criado e desenvolvido por Gabriel Gomes da Silva — Engenharia & Ciência de Dados em Saúde — SIH/SUS.',
+          repoLabel: 'Repositório Público',
+          version: 'v2.3.0 · Manifesto de Integridade SHA-256'
         },
         introHero: {
           badge: 'APRESENTAÇÃO DO PROJETO · VISÃO INSTITUCIONAL',
@@ -1961,7 +2013,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
     function updateSaveBadge() {
       const el = document.getElementById('saveStatusBadge');
       if (!el) return;
-      el.textContent = state.lastSavedAt ? `● ${t().savedLocally} (${state.lastSavedAt})` : `● ${t().savedLocally}`;
+      const safeTs = state.lastSavedAt ? String(state.lastSavedAt).replace(/[^0-9:]/g, '').slice(0, 8) : '';
+      el.textContent = safeTs ? `● ${t().savedLocally} (${safeTs})` : `● ${t().savedLocally}`;
     }
 
     function getAllTasksForSection(secId) {
@@ -2028,6 +2081,17 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       document.querySelectorAll('#tabsNav .tab-btn').forEach(btn => {
         btn.textContent = tr.tabs[btn.dataset.tab] || btn.dataset.tab;
       });
+
+      const footer = document.getElementById('ownershipFooter');
+      if (footer && tr.footerMeta) {
+        footer.innerHTML = `
+          <span><strong>${escapeHtml(tr.footerMeta.attribution)}</strong></span>
+          <span class="btn-row">
+            <span class="badge badge-muted mono">${escapeHtml(tr.footerMeta.version)}</span>
+            <a href="https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-weight:600; text-decoration:none;">${escapeHtml(tr.footerMeta.repoLabel)} ↗</a>
+          </span>
+        `;
+      }
     }
 
     function switchTab(tabId) {
@@ -2035,6 +2099,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       saveState();
       document.querySelectorAll('#tabsNav .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tabId));
+      if (tabId === 'analytics') renderAnalytics();
     }
     window.__goTab = switchTab;
 
@@ -2913,8 +2978,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
     // <HARNESS_SNAPSHOT_START>
     const DEFAULT_HARNESS_SNAPSHOT = {
-      "execution_id": "exec-20261210T091000Z-f16151",
-      "timestamp": "2026-12-10T09:12:06+00:00",
+      "execution_id": "exec-20261212T202314Z-e6bf81",
+      "timestamp": "2026-12-12T20:24:18+00:00",
       "pipeline_version": "1.1.0",
       "rules_version": "2024.1-pilot-verified",
       "competency": "2024-01",
@@ -3022,6 +3087,506 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           "count": 397
         }
       ],
+      "epidemiological_analytics": {
+        "analytics_version": "1.0.0",
+        "total_accepted_aihs": 407,
+        "unique_n_aih_count": 407,
+        "chapter_v_by_age": {
+          "total_chapter_v_primary_aihs": 10,
+          "missing_or_invalid_age_count": 0,
+          "age_totals": {
+            "< 1 year": 0,
+            "1 to 4 years": 0,
+            "5 to 9 years": 1,
+            "10 to 14 years": 3,
+            "15 to 17 years": 6
+          },
+          "subgroups": [
+            {
+              "subgroupKey": "depressive_episodes",
+              "labelEn": "Depressive episodes (F32–F33)",
+              "labelPt": "Episódios depressivos (F32–F33)",
+              "total": 7,
+              "pctOfChapterV": 70.0,
+              "ages": [
+                {
+                  "ageEn": "< 1 year",
+                  "agePt": "Menores de 1 ano",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "1 to 4 years",
+                  "agePt": "1 a 4 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "5 to 9 years",
+                  "agePt": "5 a 9 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "10 to 14 years",
+                  "agePt": "10 a 14 anos",
+                  "count": 3,
+                  "pctWithinSubgroup": 42.9,
+                  "pctWithinChapterV": 30.0
+                },
+                {
+                  "ageEn": "15 to 17 years",
+                  "agePt": "15 to 17 anos",
+                  "count": 4,
+                  "pctWithinSubgroup": 57.1,
+                  "pctWithinChapterV": 40.0
+                }
+              ]
+            },
+            {
+              "subgroupKey": "mood_disorders",
+              "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+              "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+              "total": 0,
+              "pctOfChapterV": 0.0,
+              "ages": [
+                {
+                  "ageEn": "< 1 year",
+                  "agePt": "Menores de 1 ano",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "1 to 4 years",
+                  "agePt": "1 a 4 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "5 to 9 years",
+                  "agePt": "5 a 9 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "10 to 14 years",
+                  "agePt": "10 a 14 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "15 to 17 years",
+                  "agePt": "15 to 17 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                }
+              ]
+            },
+            {
+              "subgroupKey": "mental_behavioral_disorders",
+              "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+              "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+              "total": 3,
+              "pctOfChapterV": 30.0,
+              "ages": [
+                {
+                  "ageEn": "< 1 year",
+                  "agePt": "Menores de 1 ano",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "1 to 4 years",
+                  "agePt": "1 a 4 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "5 to 9 years",
+                  "agePt": "5 a 9 anos",
+                  "count": 1,
+                  "pctWithinSubgroup": 33.3,
+                  "pctWithinChapterV": 10.0
+                },
+                {
+                  "ageEn": "10 to 14 years",
+                  "agePt": "10 a 14 anos",
+                  "count": 0,
+                  "pctWithinSubgroup": 0.0,
+                  "pctWithinChapterV": 0.0
+                },
+                {
+                  "ageEn": "15 to 17 years",
+                  "agePt": "15 to 17 anos",
+                  "count": 2,
+                  "pctWithinSubgroup": 66.7,
+                  "pctWithinChapterV": 20.0
+                }
+              ]
+            }
+          ],
+          "drilldown_rows": [
+            {
+              "subgroupKey": "depressive_episodes",
+              "subgroupEn": "Depressive episodes (F32–F33)",
+              "subgroupPt": "Episódios depressivos (F32–F33)",
+              "ageEn": "10 to 14 years",
+              "agePt": "10 a 14 anos",
+              "aihCount": 3,
+              "pctWithinSubgroup": 42.9
+            },
+            {
+              "subgroupKey": "depressive_episodes",
+              "subgroupEn": "Depressive episodes (F32–F33)",
+              "subgroupPt": "Episódios depressivos (F32–F33)",
+              "ageEn": "15 to 17 years",
+              "agePt": "15 to 17 anos",
+              "aihCount": 4,
+              "pctWithinSubgroup": 57.1
+            },
+            {
+              "subgroupKey": "mental_behavioral_disorders",
+              "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+              "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+              "ageEn": "5 to 9 years",
+              "agePt": "5 a 9 anos",
+              "aihCount": 1,
+              "pctWithinSubgroup": 33.3
+            },
+            {
+              "subgroupKey": "mental_behavioral_disorders",
+              "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+              "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+              "ageEn": "15 to 17 years",
+              "agePt": "15 to 17 anos",
+              "aihCount": 2,
+              "pctWithinSubgroup": 66.7
+            }
+          ],
+          "reconciled": true
+        },
+        "secondary_chapter_v": {
+          "schema_columns_inspected": [
+            "DIAGSEC1",
+            "DIAGSEC2",
+            "DIAGSEC3",
+            "DIAGSEC4",
+            "DIAGSEC5",
+            "DIAGSEC6",
+            "DIAGSEC7",
+            "DIAGSEC8",
+            "DIAGSEC9",
+            "CID_ASSO",
+            "CID_MORTE",
+            "CID_NOTIF"
+          ],
+          "diag_secun_present": true,
+          "diag_secun_non_zero_count": 0,
+          "total_accepted_aihs": 407,
+          "total_non_chapter_v_primary_aihs": 397,
+          "secondary_chapter_v_aih_count": 0,
+          "secondary_non_chapter_v_count": 42,
+          "no_secondary_recorded_count": 355,
+          "unavailable_secondary_schema_count": 0,
+          "primary_chapter_v_with_secondary_chapter_v": 0,
+          "subgroup_distribution": [
+            {
+              "subgroupKey": "depressive_episodes",
+              "labelEn": "Depressive episodes (F32–F33)",
+              "labelPt": "Episódios depressivos (F32–F33)",
+              "uniqueAihCount": 0
+            },
+            {
+              "subgroupKey": "mood_disorders",
+              "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+              "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+              "uniqueAihCount": 0
+            },
+            {
+              "subgroupKey": "mental_behavioral_disorders",
+              "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+              "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+              "uniqueAihCount": 0
+            }
+          ],
+          "detail_rows": [],
+          "age_distribution": [
+            {
+              "labelEn": "< 1 year",
+              "labelPt": "Menores de 1 ano",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "1 to 4 years",
+              "labelPt": "1 a 4 anos",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "5 to 9 years",
+              "labelPt": "5 a 9 anos",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "10 to 14 years",
+              "labelPt": "10 a 14 anos",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "15 to 17 years",
+              "labelPt": "15 to 17 anos",
+              "count": 0,
+              "pct": 0.0
+            }
+          ],
+          "principal_vs_secondary_comparison": {
+            "principal_chapter_v": 10,
+            "secondary_chapter_v_only": 0,
+            "any_chapter_v_unique_aihs": 10
+          },
+          "reconciled_remaining_partition": true
+        },
+        "self_harm_x60_x84": {
+          "total_self_harm_aihs": 0,
+          "secondary_schema_available": true,
+          "groups": [
+            {
+              "group": "A",
+              "labelEn": "X60–X84 with associated Chapter V diagnosis",
+              "labelPt": "X60–X84 com diagnóstico associado do Cap. V",
+              "count": 0
+            },
+            {
+              "group": "B",
+              "labelEn": "X60–X84 without identified Chapter V diagnosis",
+              "labelPt": "X60–X84 sem diagnóstico identificado do Cap. V",
+              "count": 0
+            },
+            {
+              "group": "C",
+              "labelEn": "X60–X84 with insufficient diagnostic information",
+              "labelPt": "X60–X84 com informação diagnóstica insuficiente",
+              "count": 0
+            }
+          ],
+          "position_counts": {
+            "principal": 0,
+            "secondary": 0,
+            "associated": 0
+          },
+          "age_distribution": [
+            {
+              "labelEn": "< 1 year",
+              "labelPt": "Menores de 1 ano",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "1 to 4 years",
+              "labelPt": "1 a 4 anos",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "5 to 9 years",
+              "labelPt": "5 a 9 anos",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "10 to 14 years",
+              "labelPt": "10 a 14 anos",
+              "count": 0,
+              "pct": 0.0
+            },
+            {
+              "labelEn": "15 to 17 years",
+              "labelPt": "15 to 17 anos",
+              "count": 0,
+              "pct": 0.0
+            }
+          ],
+          "detail_rows": []
+        },
+        "length_of_stay": {
+          "dias_perm_available": true,
+          "dt_diff_mismatch_count": 0,
+          "by_chapter_v_subgroup": [
+            {
+              "subgroupKey": "depressive_episodes",
+              "labelEn": "Depressive episodes (F32–F33)",
+              "labelPt": "Episódios depressivos (F32–F33)",
+              "aih_count": 7,
+              "valid_los_count": 7,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 1,
+              "total_days": 16,
+              "mean_days": 2.29,
+              "median_days": 2.0,
+              "min_days": 0,
+              "max_days": 8,
+              "std_days": 2.63
+            },
+            {
+              "subgroupKey": "mood_disorders",
+              "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+              "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+              "aih_count": 0,
+              "valid_los_count": 0,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 0,
+              "total_days": 0,
+              "mean_days": null,
+              "median_days": null,
+              "min_days": null,
+              "max_days": null,
+              "std_days": null
+            },
+            {
+              "subgroupKey": "mental_behavioral_disorders",
+              "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+              "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+              "aih_count": 3,
+              "valid_los_count": 3,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 0,
+              "total_days": 26,
+              "mean_days": 8.67,
+              "median_days": 8.0,
+              "min_days": 6,
+              "max_days": 12,
+              "std_days": 3.06
+            }
+          ],
+          "cohorts": {
+            "principal_chapter_v": {
+              "labelEn": "Principal Chapter V diagnosis (F00–F99)",
+              "labelPt": "Diagnóstico principal no Cap. V (F00–F99)",
+              "aih_count": 10,
+              "valid_los_count": 10,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 1,
+              "total_days": 42,
+              "mean_days": 4.2,
+              "median_days": 2.0,
+              "min_days": 0,
+              "max_days": 12,
+              "std_days": 4.02
+            },
+            "secondary_chapter_v": {
+              "labelEn": "Secondary Chapter V diagnosis (non-primary)",
+              "labelPt": "Diagnóstico secundário no Cap. V (não principal)",
+              "aih_count": 0,
+              "valid_los_count": 0,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 0,
+              "total_days": 0,
+              "mean_days": null,
+              "median_days": null,
+              "min_days": null,
+              "max_days": null,
+              "std_days": null
+            },
+            "any_chapter_v_unique": {
+              "labelEn": "Any Chapter V diagnosis (deduplicated AIHs)",
+              "labelPt": "Qualquer diagnóstico no Cap. V (AIHs únicas)",
+              "aih_count": 10,
+              "valid_los_count": 10,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 1,
+              "total_days": 42,
+              "mean_days": 4.2,
+              "median_days": 2.0,
+              "min_days": 0,
+              "max_days": 12,
+              "std_days": 4.02
+            },
+            "self_harm_with_chapter_v": {
+              "labelEn": "X60–X84 with Chapter V association",
+              "labelPt": "X60–X84 com associação ao Cap. V",
+              "aih_count": 0,
+              "valid_los_count": 0,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 0,
+              "total_days": 0,
+              "mean_days": null,
+              "median_days": null,
+              "min_days": null,
+              "max_days": null,
+              "std_days": null
+            },
+            "self_harm_without_chapter_v": {
+              "labelEn": "X60–X84 without Chapter V association",
+              "labelPt": "X60–X84 sem associação ao Cap. V",
+              "aih_count": 0,
+              "valid_los_count": 0,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 0,
+              "total_days": 0,
+              "mean_days": null,
+              "median_days": null,
+              "min_days": null,
+              "max_days": null,
+              "std_days": null
+            },
+            "remaining_non_chapv_non_x": {
+              "labelEn": "Other pediatric accepted AIHs",
+              "labelPt": "Demais AIHs pediátricas aceitas",
+              "aih_count": 397,
+              "valid_los_count": 397,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 62,
+              "total_days": 2350,
+              "mean_days": 5.92,
+              "median_days": 3.0,
+              "min_days": 0,
+              "max_days": 97,
+              "std_days": 9.48
+            },
+            "all_accepted_aihs": {
+              "labelEn": "All accepted inpatient AIHs (benchmark)",
+              "labelPt": "Todas as AIHs hospitalares aceitas (referência)",
+              "aih_count": 407,
+              "valid_los_count": 407,
+              "missing_or_invalid_los_count": 0,
+              "zero_day_los_count": 63,
+              "total_days": 2392,
+              "mean_days": 5.88,
+              "median_days": 3.0,
+              "min_days": 0,
+              "max_days": 97,
+              "std_days": 9.38
+            }
+          }
+        },
+        "reconciliation": {
+          "total_accepted_aihs": 407,
+          "principal_chapter_v_aihs": 10,
+          "secondary_chapter_v_aihs": 0,
+          "any_chapter_v_unique_aihs": 10,
+          "self_harm_x60_x84_aihs": 0,
+          "overlap_x60_x84_and_principal_chapv": 0,
+          "overlap_x60_x84_and_secondary_chapv": 0,
+          "valid_los_aihs": 407,
+          "missing_or_invalid_los_aihs": 0,
+          "missing_or_unclassifiable_age_aihs": 0,
+          "missing_principal_diag_aihs": 0,
+          "reconciliation_consistent": true
+        }
+      },
       "noteEn": "Latest run on RDMG2401.dbc (2024-01) approved after human review. Mode 3 stays locked until full-extraction phase authorization.",
       "notePt": "Última execução em RDMG2401.dbc (2024-01) homologado após revisão humana. Modo 3 permanece bloqueado até autorização da etapa completa."
     };
@@ -3396,6 +3961,7 @@ python -m acquisition.cli sync-dashboard</pre>
                 sha256: exec.source_sha256 || exec.sha256 || '',
                 size_bytes: Number(exec.size_bytes ?? base.size_bytes ?? 0),
                 decompression_ok: exec.decompression_ok !== undefined ? Boolean(exec.decompression_ok) : true,
+                epidemiological_analytics: exec.epidemiological_analytics || parsed.epidemiological_analytics || null,
                 validation_status: exec.validation_status,
                 records_read: rawCount,
                 after_munic_res: afterM,
@@ -3449,8 +4015,266 @@ python -m acquisition.cli sync-dashboard</pre>
           saveState();
           harnessDemoStep = steps.length;
           renderHarness();
+          if (state.activeTab === 'analytics') renderAnalytics();
         });
       }
+    }
+
+    let analyticsMode = 'count';
+    function getActiveEpidemioSnapshot() {
+      const isRealLog = Boolean(state.harnessImportedSnapshot);
+      const snap = isRealLog ? state.harnessImportedSnapshot : cloneDefaultHarnessSnapshot();
+      return { isRealLog, snap, ep: snap.epidemiological_analytics || null };
+    }
+
+    function renderAnalytics() {
+      const container = document.getElementById('tab-analytics');
+      if (!container) return;
+      const isEn = state.lang === 'en';
+      const { isRealLog, snap, ep } = getActiveEpidemioSnapshot();
+
+      if (!ep) {
+        container.innerHTML = `<div class="card"><p class="muted">${isEn ? 'Epidemiological expansion data unavailable in this imported snapshot. Run sync-dashboard or restore the audited pilot.' : 'Dados da expansão epidemiológica indisponíveis neste log importado. Execute sync-dashboard ou restaure o piloto auditado.'}</p></div>`;
+        return;
+      }
+
+      const capV = ep.chapter_v_by_age || {};
+      const sec = ep.secondary_chapter_v || {};
+      const xh = ep.self_harm_x60_x84 || {};
+      const los = ep.length_of_stay || {};
+      const rec = ep.reconciliation || {};
+      const subgroups = capV.subgroups || [];
+      const colors = { depressive_episodes: '#3b82f6', mood_disorders: '#f59e0b', mental_behavioral_disorders: '#14b8a6' };
+      const ageCols = ['< 1 year', '1 to 4 years', '5 to 9 years', '10 to 14 years', '15 to 17 years'];
+      const agePtMap = { '< 1 year': '< 1 ano', '1 to 4 years': '1–4 anos', '5 to 9 years': '5–9 anos', '10 to 14 years': '10–14 anos', '15 to 17 years': '15–17 anos' };
+
+      const maxAgeTotal = Math.max(1, ...ageCols.map(a => Number((capV.age_totals || {})[a] || 0)));
+      const totalCapV = Number(capV.total_chapter_v_primary_aihs || 0);
+      const totalRemaining = Math.max(1, Number(sec.total_non_chapter_v_primary_aihs || 0));
+      const losSubgroups = los.by_chapter_v_subgroup || [];
+      const maxMeanLos = Math.max(1, ...losSubgroups.map(r => Number(r.mean_days || 0)), Number(((los.cohorts || {}).all_accepted_aihs || {}).mean_days || 0));
+      const maxMedianLos = Math.max(1, ...losSubgroups.map(r => Number(r.median_days || 0)), Number(((los.cohorts || {}).all_accepted_aihs || {}).median_days || 0));
+      const sourceBadgeCls = isRealLog ? 'badge-success' : 'badge-primary';
+      const sourceBadgeTxt = isRealLog ? (isEn ? 'REAL · IMPORTED LOG' : 'REAL · LOG IMPORTADO') : (isEn ? 'DEMO · AUDITED PILOT SNAPSHOT' : 'DEMO · SNAPSHOT AUDITADO DO PILOTO');
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="sec-head" style="border-bottom:none; padding-bottom:0;">
+            <div>
+              <div class="badges" style="margin-bottom:4px;">
+                <span class="badge ${sourceBadgeCls} mono">${escapeHtml(sourceBadgeTxt)}</span>
+                <span class="badge badge-muted mono">${escapeHtml(snap.uf)} · ${escapeHtml(snap.competency)} · ${escapeHtml(snap.execution_id)}</span>
+              </div>
+              <h2>${isEn ? 'Epidemiological Expansion — Accepted Inpatient AIHs' : 'Expansão Epidemiológica — AIHs Hospitalares Aceitas'}</h2>
+              <p class="muted">${isEn ? 'Strictly derived from accepted inpatient AIH records (unique N_AIH counts — never equated to unique patients or community prevalence).' : 'Derivado estritamente de AIHs hospitalares aceitas (contagens por N_AIH único — nunca equivalentes a pacientes únicos ou prevalência populacional).'}</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="anModeCountBtn" class="${analyticsMode === 'count' ? 'active' : ''}">${isEn ? 'AIH Counts' : 'Contagens (AIHs)'}</button>
+              <button type="button" id="anModePctBtn" class="${analyticsMode === 'pct' ? 'active' : ''}">${isEn ? '% Share' : '% Proporção'}</button>
+            </div>
+          </div>
+          <div class="grid-4" style="margin-top:12px;">
+            <div class="subcard"><p class="muted">${isEn ? 'Accepted AIHs (Total)' : 'AIHs Aceitas (Total)'}</p><p class="kpi-value mono">${Number(ep.total_accepted_aihs || 0).toLocaleString()}</p><p class="muted mono">${isEn ? 'Unique N_AIH' : 'N_AIH únicos'}: ${Number(ep.unique_n_aih_count || 0).toLocaleString()}</p></div>
+            <div class="subcard"><p class="muted">${isEn ? 'Chapter V Principal (F00–F99)' : 'Cap. V Principal (F00–F99)'}</p><p class="kpi-value mono">${totalCapV.toLocaleString()}</p><p class="muted">${isEn ? 'Missing/invalid age' : 'Idade inválida'}: ${Number(capV.missing_or_invalid_age_count || 0)}</p></div>
+            <div class="subcard"><p class="muted">${isEn ? 'Secondary Cap. V (non-primary)' : 'Cap. V Secundário (não princ.)'}</p><p class="kpi-value mono">${Number(sec.secondary_chapter_v_aih_count || 0).toLocaleString()}</p><p class="muted">${Number(sec.secondary_non_chapter_v_count || 0)} ${isEn ? 'other secondary recorded' : 'outros diagn. sec.'}</p></div>
+            <div class="subcard"><p class="muted">${isEn ? 'Self-Harm X60–X84 (Separate)' : 'Lesões X60–X84 (Dimensão Separada)'}</p><p class="kpi-value mono">${Number(xh.total_self_harm_aihs || 0).toLocaleString()}</p><p class="muted">${isEn ? 'Never equated to suicide attempts' : 'Não equivale a tentativa de suicídio'}</p></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>${isEn ? '1.1 CID-10 Chapter V × Normalized Age Group (COD_IDADE)' : '1.1 Capítulo V (CID-10) × Faixa Etária Normalizada (COD_IDADE)'}</h2>
+              <p class="muted">${isEn ? 'Mutually exclusive primary diagnosis subgroups reconciled against all accepted Chapter V AIHs.' : 'Subgrupos mutuamente exclusivos no diagnóstico principal, reconciliados com o total aceito do Capítulo V.'}</p>
+            </div>
+            <span class="badge ${capV.reconciled ? 'badge-success' : 'badge-danger'} mono">${capV.reconciled ? 'RECONCILED' : 'MISMATCH'}</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:10px;">
+            ${subgroups.map(s => `<span class="badge badge-muted"><span class="seg-dot" style="background:${colors[s.subgroupKey] || '#64748b'};"></span>${escapeHtml(isEn ? s.labelEn : s.labelPt)}: <strong class="mono">${s.total}</strong></span>`).join('')}
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            ${ageCols.map(ageEn => {
+              const rowSum = Number((capV.age_totals || {})[ageEn] || 0);
+              const pctAll = totalCapV > 0 ? ((rowSum / totalCapV) * 100).toFixed(1) : '0.0';
+              const denom = analyticsMode === 'pct' ? Math.max(1, totalCapV) : maxAgeTotal;
+              return `
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
+                    <span>${escapeHtml(isEn ? ageEn : agePtMap[ageEn])}</span>
+                    <span class="mono">${analyticsMode === 'pct' ? `${pctAll}% (${rowSum} AIHs)` : `${rowSum} AIHs (${pctAll}%)`}</span>
+                  </div>
+                  <div class="stacked-track">
+                    ${subgroups.map(sg => {
+                      const cell = (sg.ages || []).find(c => c.ageEn === ageEn);
+                      const cnt = cell ? Number(cell.count || 0) : 0;
+                      const w = (cnt / denom) * 100;
+                      const tip = `${isEn ? sg.labelEn : sg.labelPt} (${ageEn}): ${cnt} AIHs (${cell ? cell.pctWithinChapterV : 0}%)`;
+                      return w > 0 ? `<div class="stacked-seg" title="${escapeHtml(tip)}" style="width:${w.toFixed(1)}%; background:${colors[sg.subgroupKey] || '#64748b'};"></div>` : '';
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="table-wrap" style="margin-top:14px;">
+            <table class="responsive-cards">
+              <thead><tr><th>${isEn ? 'Chapter V Subgroup' : 'Subgrupo Cap. V'}</th>${ageCols.map(a => `<th>${escapeHtml(isEn ? a : agePtMap[a])}</th>`).join('')}<th>Total (%)</th></tr></thead>
+              <tbody>
+                ${subgroups.map(sg => `
+                  <tr>
+                    <td data-label="${isEn ? 'Subgroup' : 'Subgrupo'}"><strong>${escapeHtml(isEn ? sg.labelEn : sg.labelPt)}</strong></td>
+                    ${ageCols.map(a => {
+                      const cell = (sg.ages || []).find(c => c.ageEn === a);
+                      const cnt = cell ? cell.count : 0;
+                      const pct = cell ? cell.pctWithinSubgroup : 0;
+                      return `<td data-label="${escapeHtml(isEn ? a : agePtMap[a])}" class="mono">${analyticsMode === 'pct' ? `${pct}%` : `${cnt}`} <span class="muted" style="font-size:11px;">(${analyticsMode === 'pct' ? cnt : `${pct}%`})</span></td>`;
+                    }).join('')}
+                    <td data-label="Total (%)" class="mono"><strong>${sg.total}</strong> (${sg.pctOfChapterV}%)</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <details style="margin-top:10px;">
+            <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? 'View non-zero age × subgroup drill-down rows' : 'Abrir detalhamento por faixa etária × subgrupo'}</summary>
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead><tr><th>${isEn ? 'Diagnostic Subgroup' : 'Subgrupo Diagnóstico'}</th><th>${isEn ? 'Age Group' : 'Faixa Etária'}</th><th>${isEn ? 'AIH Count' : 'AIHs'}</th><th>${isEn ? '% in Subgroup' : '% no Subgrupo'}</th></tr></thead>
+                <tbody>
+                  ${(capV.drilldown_rows || []).map(r => `<tr><td data-label="${isEn ? 'Subgroup' : 'Subgrupo'}">${escapeHtml(isEn ? r.subgroupEn : r.subgroupPt)}</td><td data-label="${isEn ? 'Age' : 'Faixa'}">${escapeHtml(isEn ? r.ageEn : r.agePt)}</td><td data-label="AIHs" class="mono">${r.aihCount}</td><td data-label="%" class="mono">${r.pctWithinSubgroup}%</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h3>${isEn ? '1.2 AIHs with secondary mental and behavioral disorder diagnoses' : '1.2 AIHs com diagnósticos secundários de transtornos mentais e comportamentais'}</h3>
+                <p class="muted">${isEn ? `Inspected ${(sec.schema_columns_inspected || []).length} source positions across ${sec.total_non_chapter_v_primary_aihs || 0} non-Chapter-V accepted AIHs (never classified as primary psychiatric admissions).` : `Inspecionadas ${(sec.schema_columns_inspected || []).length} posições nas ${sec.total_non_chapter_v_primary_aihs || 0} AIHs sem Cap. V principal (não classificadas como internações psiquiátricas primárias).`}</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${[
+                { lbl: isEn ? 'Secondary Chapter V (F00–F99) unique AIHs' : 'AIHs únicas com Cap. V secundário (F00–F99)', cnt: sec.secondary_chapter_v_aih_count || 0, cls: '#3b82f6' },
+                { lbl: isEn ? 'Other non-Chapter-V secondary code recorded' : 'Outro diagnóstico secundário não-Cap. V registrado', cnt: sec.secondary_non_chapter_v_count || 0, cls: '#14b8a6' },
+                { lbl: isEn ? 'No secondary diagnosis recorded' : 'Sem diagnóstico secundário registrado', cnt: sec.no_secondary_recorded_count || 0, cls: '#64748b' }
+              ].map(item => `
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
+                    <span>${escapeHtml(item.lbl)}</span>
+                    <span class="mono"><strong>${item.cnt}</strong> (${((item.cnt / totalRemaining) * 100).toFixed(1)}%)</span>
+                  </div>
+                  <div class="bar-bg sm"><div class="hbar-fill" style="width:${Math.round((item.cnt / totalRemaining) * 100)}%; background:${item.cls};"></div></div>
+                </div>
+              `).join('')}
+            </div>
+            <p class="muted" style="margin-top:10px;">
+              ${isEn
+                ? `Principal Chapter V (${(sec.principal_vs_secondary_comparison || {}).principal_chapter_v || 0}) vs. Secondary-only Chapter V (${(sec.principal_vs_secondary_comparison || {}).secondary_chapter_v_only || 0}). DIAG_SECUN zeroed post-201501 (${sec.diag_secun_non_zero_count || 0} active).`
+                : `Cap. V Principal (${(sec.principal_vs_secondary_comparison || {}).principal_chapter_v || 0}) vs. Apenas Secundário (${(sec.principal_vs_secondary_comparison || {}).secondary_chapter_v_only || 0}). DIAG_SECUN zerado pós-201501 (${sec.diag_secun_non_zero_count || 0} ativos).`}
+            </p>
+            <details style="margin-top:8px;">
+              <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? `Secondary Chapter V subgroup & detail (${(sec.detail_rows || []).length} combinations)` : `Subgrupos e tabela detalhada (${(sec.detail_rows || []).length} combinações)`}</summary>
+              <p class="muted" style="margin:6px 0;">${(sec.detail_rows || []).length ? '' : (isEn ? 'No accepted non-Chapter-V AIH carried a Chapter V secondary code in this competency.' : 'Nenhuma AIH aceita nesta competência apresentou diagnóstico secundário do Capítulo V.')}</p>
+              ${(sec.detail_rows || []).length ? `<div class="table-wrap"><table class="responsive-cards"><thead><tr><th>DIAG_PRINC</th><th>${isEn ? 'Secondary Cap. V' : 'Cap. V Secundário'}</th><th>AIHs</th></tr></thead><tbody>${sec.detail_rows.map(r => `<tr><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc)}</td><td data-label="Cap. V Sec." class="mono">${escapeHtml(r.secondaryCode)} (${escapeHtml(isEn ? r.subgroupEn : r.subgroupPt)})</td><td data-label="AIHs" class="mono">${r.aihCount}</td></tr>`).join('')}</tbody></table></div>` : ''}
+            </details>
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h3>${isEn ? '1.3 Self-Inflicted Injuries (X60–X84 · Separate Dimension)' : '1.3 Lesões Autoprovocadas (X60–X84 · Dimensão Separada)'}</h3>
+                <p class="muted">${isEn ? 'Evaluated independently across principal, secondary, and associated positions.' : 'Avaliada independentemente nas posições principal, secundária e associadas.'}</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              ${(xh.groups || []).map(g => `
+                <div class="subcard" style="flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px;">
+                  <span><strong>${escapeHtml(g.group)}.</strong> ${escapeHtml(isEn ? g.labelEn : g.labelPt)}</span>
+                  <span class="badge ${g.count > 0 ? 'badge-warning' : 'badge-muted'} mono">${g.count}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="callout" style="margin-top:10px;">
+              <p class="callout-title">${isEn ? 'Methodological Safeguard (X60–X84)' : 'Salvaguarda Metodológica (X60–X84)'}</p>
+              <p class="muted" style="color:var(--text);">${isEn ? 'X60–X84 codes never automatically imply suicide attempt or establish psychiatric diagnosis. Kept separate from Chapter V primary counts.' : 'Códigos X60–X84 não equivalem automaticamente a tentativa de suicídio nem estabelecem diagnóstico psiquiátrico. Dimensão mantida separada do Cap. V principal.'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <div>
+              <h2>${isEn ? '2. Length of Stay Analysis (DIAS_PERM)' : '2. Análise de Tempo de Permanência Hospitalar (DIAS_PERM)'}</h2>
+              <p class="muted">${isEn ? 'Administrative SIH/SUS stay days (validated 100% matching DT_SAIDA − DT_INTER in pilot; outliers & 0-day stays preserved without silent removal).' : 'Dias administrativos de permanência (100% compatível com DT_SAIDA − DT_INTER no piloto; extremos e 0 dias preservados sem remoção silenciosa).'}</p>
+            </div>
+            <span class="badge badge-muted mono">dt_diff_mismatch: ${Number(los.dt_diff_mismatch_count || 0)}</span>
+          </div>
+          <div class="grid-3">
+            ${['principal_chapter_v', 'any_chapter_v_unique', 'all_accepted_aihs'].map(k => {
+              const c = (los.cohorts || {})[k] || {};
+              return `<div class="subcard"><p class="muted">${escapeHtml(isEn ? c.labelEn : c.labelPt)}</p><p class="kpi-value mono">${c.mean_days !== null && c.mean_days !== undefined ? `${c.mean_days}d` : 'N/A'} <span class="muted" style="font-size:12px;">(${isEn ? 'median' : 'mediana'} ${c.median_days !== null && c.median_days !== undefined ? `${c.median_days}d` : 'N/A'})</span></p><p class="muted mono">n=${c.valid_los_count || 0} valid · ${c.total_days || 0} days · min=${c.min_days ?? '—'} max=${c.max_days ?? '—'}</p></div>`;
+            }).join('')}
+          </div>
+          <div class="grid-2" style="margin-top:12px;">
+            <div>
+              <h3>${isEn ? 'Mean Length of Stay by Chapter V Subgroup (Days)' : 'Média de Permanência por Subgrupo do Cap. V (Dias)'}</h3>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                ${losSubgroups.map(r => `
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
+                      <span>${escapeHtml(isEn ? r.labelEn : r.labelPt)} (n=${r.valid_los_count})</span>
+                      <span class="mono">${r.mean_days !== null ? `${r.mean_days} d` : 'N/A (n=0)'}</span>
+                    </div>
+                    <div class="bar-bg sm"><div class="hbar-fill" style="width:${r.mean_days !== null ? Math.round((r.mean_days / maxMeanLos) * 100) : 0}%; background:${colors[r.subgroupKey] || '#3b82f6'};"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <h3>${isEn ? 'Median & Range Comparison (Min / Median / Max · Std)' : 'Mediana & Amplitude (Mín / Mediana / Máx · DP)'}</h3>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                ${losSubgroups.map(r => `
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
+                      <span>${escapeHtml(isEn ? r.labelEn : r.labelPt)}</span>
+                      <span class="mono">${r.median_days !== null ? `${r.median_days} d [${r.min_days}–${r.max_days}] sd=${r.std_days}` : 'N/A'}</span>
+                    </div>
+                    <div class="bar-bg sm"><div class="hbar-fill" style="width:${r.median_days !== null ? Math.round((r.median_days / maxMedianLos) * 100) : 0}%; background:var(--success);"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+          <p class="muted" style="margin-top:10px;">${isEn ? 'Administrative LOS caution: DIAS_PERM reflects SIH/SUS hospital billing cycles (0-day admissions represent same-day discharge/transfer; secondary Chapter V cohorts have n=0 in this competency).' : 'Nota metodológica sobre DIAS_PERM: reflete ciclos administrativos de faturamento SIH/SUS (internações de 0 dia indicam alta/transferência no mesmo dia; coortes de Cap. V secundário e X60–X84 têm n=0 nesta competência).'}</p>
+        </div>
+
+        <div class="card">
+          <div class="sec-head">
+            <h3>${isEn ? '3. Analytical Reconciliation & Overlap Integrity Check' : '3. Reconciliação Analítica e Integridade de Sobreposições'}</h3>
+            <span class="badge ${rec.reconciliation_consistent ? 'badge-success' : 'badge-danger'} mono">${rec.reconciliation_consistent ? 'CONSISTENT' : 'CHECK'}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="responsive-cards">
+              <thead><tr><th>${isEn ? 'Reconciliation Indicator' : 'Indicador de Reconciliação'}</th><th>${isEn ? 'Count (AIHs)' : 'Contagem (AIHs)'}</th><th>${isEn ? 'Methodological Verification' : 'Verificação Metodológica'}</th></tr></thead>
+              <tbody>
+                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Total accepted inpatient AIHs' : 'Total de AIHs hospitalares aceitas'}</td><td data-label="AIHs" class="mono"><strong>${rec.total_accepted_aihs || 0}</strong></td><td data-label="${isEn ? 'Verification' : 'Verificação'}">Unique <code>N_AIH</code> (${ep.unique_n_aih_count || 0})</td></tr>
+                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Principal Chapter V / Secondary Chapter V / Any Chapter V' : 'Cap. V Principal / Cap. V Secundário / Qualquer Cap. V'}</td><td data-label="AIHs" class="mono">${rec.principal_chapter_v_aihs || 0} / ${rec.secondary_chapter_v_aihs || 0} / <strong>${rec.any_chapter_v_unique_aihs || 0}</strong></td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Deduplicated union (zero double-counting)' : 'União deduplicada (zero dupla contagem)'}</td></tr>
+                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Self-harm X60–X84 (overlap Cap. V primary / secondary)' : 'Lesões X60–X84 (sobreposição Cap. V princ. / sec.)'}</td><td data-label="AIHs" class="mono">${rec.self_harm_x60_x84_aihs || 0} (${rec.overlap_x60_x84_and_principal_chapv || 0} / ${rec.overlap_x60_x84_and_secondary_chapv || 0})</td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Independent dimension never summed blindly' : 'Dimensão independente nunca somada cegamente'}</td></tr>
+                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Valid DIAS_PERM / Missing analytical age or diag' : 'DIAS_PERM válidos / Idade ou diag. ausentes'}</td><td data-label="AIHs" class="mono">${rec.valid_los_aihs || 0} / ${rec.missing_or_unclassifiable_age_aihs || 0} + ${rec.missing_principal_diag_aihs || 0}</td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Reconciled with source Parquet' : 'Reconciliado com o Parquet validado'}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const cntBtn = document.getElementById('anModeCountBtn');
+      const pctBtn = document.getElementById('anModePctBtn');
+      if (cntBtn) cntBtn.addEventListener('click', () => { analyticsMode = 'count'; renderAnalytics(); });
+      if (pctBtn) pctBtn.addEventListener('click', () => { analyticsMode = 'pct'; renderAnalytics(); });
     }
 
     function renderAll() {
@@ -3462,6 +4286,7 @@ python -m acquisition.cli sync-dashboard</pre>
       renderNotebook();
       renderDeliverables();
       renderHarness();
+      if (state.activeTab === 'analytics') renderAnalytics();
     }
 
     function downloadFile(filename, content, mime) {
@@ -3618,7 +4443,7 @@ python -m acquisition.cli sync-dashboard</pre>
       renderAll();
     });
 
-    // Temporary PIN hash (default temporary PIN: 2401). Replace via PowerShell for your private PIN:
+    // Configurable session copy-lock SHA-256 hash (update privately via PowerShell SECURITY_PIN_SHA256; UI deterrence only).
     const SECURITY_PIN_SHA256 = '66ba11c8b57047bc31dcba9dde802fb5f9d55940b0d98e692d4b47f6eead97ad';
     let copyUnlocked = false;
     let pendingCopyAction = null;
