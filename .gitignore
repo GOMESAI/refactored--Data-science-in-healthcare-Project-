@@ -28,8 +28,13 @@ logs/*.jsonl
 logs/*.json
 logs/manifests/
 .env
+.env.*
+!.env.example
 *.pem
 *.key
+.coverage
+htmlcov/
+*.tmp
 
 # OS & editor files & local archive snapshots
 .DS_Store

@@ -241,6 +241,7 @@ def generate_project_integrity_manifest(
     """Generate cryptographic SHA-256 manifest for project source, documentation, config, and dashboard."""
     root = Path(root_dir)
     include_prefixes = (
+        ".github/",
         "acquisition/",
         "src/",
         "config/",
@@ -249,12 +250,14 @@ def generate_project_integrity_manifest(
         "docs/",
     )
     include_root_files = {
+        "LICENSE",
         "README.md",
         "PAINEL_ESTUDOS.html",
         "index.html",
         "requirements.txt",
         "pyproject.toml",
         ".gitignore",
+        ".gitattributes",
         "AUTHORS.md",
         "COPYRIGHT.md",
         "PROJECT_ORIGIN.md",

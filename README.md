@@ -3,12 +3,23 @@
 **Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v2.4.0`  
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-0ea5e9?style=for-the-badge)](./LICENSE)
 [![Stack](https://img.shields.io/badge/Stack-Python_%7C_Pandas_%7C_SQL_%7C_Power_BI-16a34a?style=for-the-badge)](#)
 [![Data Source](https://img.shields.io/badge/Source-DATASUS_SIH%2FSUS-0f172a?style=for-the-badge)](#)
-[![Status](https://img.shields.io/badge/Status-Pilot_Approved_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/Status-2024_12m_Validated_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
 
 > **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)  
-> Follow the engineering roadmap, read equivalent EN/PT-BR documentation, inspect pilot reconciliation results, audit 2015–2025 coverage, test the **Harness (Demo)** sandbox, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
+> Follow the engineering roadmap, read equivalent EN/PT-BR documentation, inspect pilot & 12-month reconciliation results, audit 2015–2025 coverage, test the **Harness (Demo)** sandbox, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
+
+### Quick Recruiter & Tech Lead Snapshot
+
+| Evaluation Area | Concrete Repository Evidence |
+| :--- | :--- |
+| **Domain & Public Health Scope** | Pediatric & adolescent mental-health inpatient admissions (`0–17` yrs, Montes Claros/MG, `MUNIC_RES = 314330`) from Brazilian SUS public microdata (`DATASUS / SIH-SUS`). |
+| **Engineering & Quality Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, relational **SQL** (`sql/`), **`37` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR`). |
+| **Validated Status vs. Governance Gate** | Single-month pilot `RDMG2401.dbc` (`407` AIHs) homologated & controlled 12-month `2024` cohort (`12/132` validated: `5,281` `0–17` AIHs, `115` Cap. V); **Mode 3 (`2015–2025`, `120/132` pending) stays locked**. |
+| **Methodological Guardrails** | Strict separation of **AIH billing records ≠ hospital episodes ≠ unique patients**; **`X60–X84` never equated to suicide attempts**; `0`-day stays and extremes preserved cleanly. |
+| **Security, Licensing & Provenance** | **Apache-2.0** ([LICENSE](./LICENSE)) · SHA-256 integrity manifest ([PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)) · Defensive scanner ([SECURITY.md](./SECURITY.md)) · PR checklist ([.github/pull_request_template.md](./.github/pull_request_template.md)). |
 
 ---
 
@@ -348,5 +359,6 @@ git push -u origin main
 
 ## 17. Intellectual Property, Attribution & Security Notice
 
+- **License:** Released under the **Apache License, Version 2.0** — see [LICENSE](./LICENSE).
 - **Creator & Copyright Holder:** **Gabriel Gomes da Silva** (`GOMESAI`) — see [AUTHORS.md](./AUTHORS.md), [COPYRIGHT.md](./COPYRIGHT.md), [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md), [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md), and [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md).
 - **Security Policy & Vulnerability Reporting:** See [SECURITY.md](./SECURITY.md) and [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md). All published repository files are verifiable against SHA-256 digests in [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json).

@@ -2,16 +2,26 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "2.4.0",
-  "release_date": "2026-12-13T02:13:13+00:00",
+  "release_date": "2026-12-13T02:31:47+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "8f23411bd15b4e20bc2b28b9266359e97be6e916",
+  "git_commit": "fa7e4156659ef6182830b6b67c16c4af1a4c072f",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
-  "artifact_count": 63,
+  "artifact_count": 66,
   "artifacts": [
     {
+      "path": ".gitattributes",
+      "size_bytes": 734,
+      "sha256": "8e2b063fdcc96b69c544d4d4b2025fdbba76d7dfb4e57cf1a52155c88d59f8e6"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "size_bytes": 1468,
+      "sha256": "2caf8ac58a49e5eb00cfe395d0e62e997cde05246839a1ed2f4b3ab6b0172721"
+    },
+    {
       "path": ".gitignore",
-      "size_bytes": 745,
-      "sha256": "f1ed869b919f696a182a780d652ed170829bf3520a867468f75b55d511a7f29d"
+      "size_bytes": 791,
+      "sha256": "ff6bccb96db0cda81339e8f7743ab38862cd51c128a10ba6dc8dbb267193b5b8"
     },
     {
       "path": "acquisition/__init__.py",
@@ -60,8 +70,8 @@
     },
     {
       "path": "acquisition/services/security_guard.py",
-      "size_bytes": 10252,
-      "sha256": "8b2751ade541d5b5b686ea5850514211e3ffcac12da48586fa943133fa21ca68"
+      "size_bytes": 10317,
+      "sha256": "53e79e44234ad7ecacf3d07f49f54003ff142cc31a33edc0f19e45354699d57b"
     },
     {
       "path": "acquisition/ui/__init__.py",
@@ -85,8 +95,8 @@
     },
     {
       "path": "COPYRIGHT.md",
-      "size_bytes": 1352,
-      "sha256": "42ca625c4b3710ee4fe5e085d43d9a4eaad4af94257cc3f30a15e44fada375e5"
+      "size_bytes": 1502,
+      "sha256": "7f7505ce70d5b7c7636d2c06c599b89979d6f79afc03b550ccebe8f1c0ec5f1e"
     },
     {
       "path": "CREATOR_GLOSSARY.md",
@@ -130,18 +140,18 @@
     },
     {
       "path": "docs/study_plan/anotacoes/semana-01.md",
-      "size_bytes": 4417,
-      "sha256": "b82d9674417bfb6e164ce24fce5d67146bdb39217cf73b9fe3127c19701fd467"
+      "size_bytes": 4541,
+      "sha256": "2402ea796c48286f50a65985eb4ab56324ac2a60115cf591813b195180928ef8"
     },
     {
       "path": "docs/study_plan/anotacoes/semana-02.md",
-      "size_bytes": 4244,
-      "sha256": "edf19f496ec35e546f6a70dcc32a179add0aacb2fa667b7d934c2a4c7176dc1c"
+      "size_bytes": 4360,
+      "sha256": "9049174c2b6db6330e0f7999bef5f1bf083a75d0a96a843966169c2eae952540"
     },
     {
       "path": "docs/study_plan/anotacoes/semana-03.md",
-      "size_bytes": 3742,
-      "sha256": "0902ee7d58c34b364d3ec4fec9f4525e646e628ded0970dbaf96992546f635e2"
+      "size_bytes": 3842,
+      "sha256": "c65fee203bd240bb2ec1e0dea9ba0867308b094b74b13a21cd3e83671d2a5f75"
     },
     {
       "path": "docs/study_plan/anotacoes/semana-04.md",
@@ -150,23 +160,23 @@
     },
     {
       "path": "docs/study_plan/cronograma.md",
-      "size_bytes": 5694,
-      "sha256": "ba3eda13a402e541bf15d7730f82ae2c7a4900d32d76785d78812a44f56cacd6"
+      "size_bytes": 5759,
+      "sha256": "25f02d5fd54cdd0aa141a5e99151bc8d9a2a49a79c5a69047512cf48c97729f3"
     },
     {
       "path": "docs/study_plan/README.md",
-      "size_bytes": 1847,
-      "sha256": "305f9c0597490772660813db89b6b80b69927c7d4baba8ad5ad3b776b82e63d9"
+      "size_bytes": 1872,
+      "sha256": "2939fa726e92fd976dadff03db51d21eb95009bb2850473942b766f7c753be2c"
     },
     {
       "path": "docs/study_plan/recursos.md",
-      "size_bytes": 3599,
-      "sha256": "82ea81d9f55c21fe92cc12326c6f22f7f2af45d7be3e1a43d77fed3583f2b0b5"
+      "size_bytes": 3655,
+      "sha256": "063477fffe9633fa9484d13068e1a0f948ea63eed835ce4e9d51e47b094bf83b"
     },
     {
       "path": "docs/system_architecture.md",
-      "size_bytes": 3808,
-      "sha256": "5344ac7cb662ff8b3ba40987406905d9184ffdb2280238045e4cd11426cac13e"
+      "size_bytes": 3866,
+      "sha256": "b954b273986284c7cf1f68f0333b889b0cad21098c2de3f73c7b215db157ba14"
     },
     {
       "path": "docs/temporal_coverage_report.md",
@@ -180,8 +190,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 393125,
-      "sha256": "1941ad7a32be514de867469d6e7ba191c4ce0a5597a6126fae216c0921642a2d"
+      "size_bytes": 393239,
+      "sha256": "0991a2499dbbd52677e00680675ea9c6bcb6500dadb48e70aa928bccf77c6aea"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -189,14 +199,19 @@
       "sha256": "6d7555feb73415572a34a89a7d01c329b58a26e667242a8a1eed30eb521fedb6"
     },
     {
+      "path": "LICENSE",
+      "size_bytes": 11337,
+      "sha256": "8dc484db04fc0f89144ce681cd93fd44f00385ca702d617a0d357005498ebe9b"
+    },
+    {
       "path": "PAINEL_ESTUDOS.html",
-      "size_bytes": 393125,
-      "sha256": "1941ad7a32be514de867469d6e7ba191c4ce0a5597a6126fae216c0921642a2d"
+      "size_bytes": 393239,
+      "sha256": "0991a2499dbbd52677e00680675ea9c6bcb6500dadb48e70aa928bccf77c6aea"
     },
     {
       "path": "PROJECT_METADATA.json",
-      "size_bytes": 896,
-      "sha256": "ca623dd388c54e69c5bcf88b1b07603139e7e5f252bfb27ac37b2cfda35bb630"
+      "size_bytes": 1000,
+      "sha256": "185a2293b28575667b65fa81e803ffc55c149acc7fa6a4c558269bceb5b1943f"
     },
     {
       "path": "PROJECT_ORIGIN.md",
@@ -210,8 +225,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 34794,
-      "sha256": "42a6add118727fce8b2e9db93eff8fbb3a7631c26513e35146967c376a9c2ec1"
+      "size_bytes": 36744,
+      "sha256": "7c49ed5cd117c5322b7189d1bc56340dc17331757a1c0443f2292f19d101f89a"
     },
     {
       "path": "requirements.txt",
