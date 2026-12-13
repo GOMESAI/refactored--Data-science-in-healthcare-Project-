@@ -1,0 +1,23 @@
+# Normalize line endings across Windows/Linux clones
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.dbc binary
+*.dbf binary
+*.parquet binary
+*.png binary
+*.zip binary
+
+# Keep Python and SQL as primary detected repository languages in GitHub Linguist
+*.py linguist-detectable=true
+*.sql linguist-detectable=true
+
+# Reclassify static bilingual dashboard bundles & docs so large HTML files do not skew language stats
+index.html linguist-documentation
+PAINEL_ESTUDOS.html linguist-documentation
+docs/** linguist-documentation
+
+# Generated governance/integrity manifests & local-only data directories
+PROJECT_INTEGRITY_MANIFEST.json linguist-generated
+PROJECT_METADATA.json linguist-generated
+data/** linguist-vendored
+logs/** linguist-vendored
