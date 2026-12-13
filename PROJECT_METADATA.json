@@ -2,8 +2,8 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "license": "Apache-2.0",
-  "version": "2.4.0",
-  "release_date": "2026-12-12",
+  "version": "2.5.0",
+  "release_date": "2026-12-13",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
   "live_panel": "https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/",
   "scope": {
@@ -25,6 +25,7 @@
     "CREATOR_GLOSSARY.md",
     "SECURITY.md",
     "SECURITY_CHANGELOG.md",
-    "PROJECT_INTEGRITY_MANIFEST.json"
+    "PROJECT_INTEGRITY_MANIFEST.json",
+    "docs/RELEASE_NOTES_v2.5.0.md"
   ]
 }

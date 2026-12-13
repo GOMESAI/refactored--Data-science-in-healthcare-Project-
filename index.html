@@ -6,6 +6,7 @@
   <meta name="author" content="Gabriel Gomes da Silva" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Health Data Science &amp; Engineering Panel — SIH/SUS</title>
+  <link rel="stylesheet" href="assets/css/experience.css" />
   <style>
     :root {
       --bg: #0b1020;
@@ -825,7 +826,12 @@
   </style>
 </head>
 <body>
+  <div id="scrollReadingBar" class="scroll-reading-bar hidden" aria-hidden="true"><div id="scrollReadingFill"></div></div>
+  <main id="view-cover" class="cover-shell"></main>
+  <main id="view-executive" class="exec-shell hidden"></main>
+  <div id="view-technical" class="hidden">
   <div class="container">
+    <div id="techContextBar" class="tech-context-bar"></div>
 
     <!-- Header -->
     <header class="card">
@@ -1013,6 +1019,9 @@
     <footer class="card site-footer" id="ownershipFooter"></footer>
 
   </div>
+  </div>
+
+  <nav id="journeyBottomBar" class="journey-bottom-bar hidden" aria-label="Journey navigation"></nav>
 
   <div id="pinModalOverlay" class="pin-modal-backdrop hidden">
     <div class="pin-modal-card">
@@ -1061,7 +1070,7 @@
         footerMeta: {
           attribution: 'Created and developed by Gabriel Gomes da Silva — Health Data Science & Engineering — SIH/SUS.',
           repoLabel: 'Public Repository',
-          version: 'v2.4.0 · Apache-2.0 · Integrity Manifest SHA-256'
+          version: 'v2.5.0 · Apache-2.0 · Integrity Manifest SHA-256'
         },
         introHero: {
           badge: 'PROJECT OVERVIEW · INSTITUTIONAL PRESENTATION',
@@ -1099,7 +1108,7 @@
           lead: 'Before drawing any quantitative conclusion, every step must verify:',
           items: [
             '<strong>Clear delimitation:</strong> problem, population (0–17), territory (Montes Claros/MG), period (2015–2025), source (SIH/SUS), and hospital-only care scope.',
-            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidating 12-month cohorts (<code>src/annual_analytics.py</code>), Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, tested with <code>pytest</code> (37 tests).',
+            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidating 12-month cohorts (<code>src/annual_analytics.py</code>), Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, tested with <code>pytest</code> (44 tests).',
             '<strong>Epidemiological Rigor (Stage 2):</strong> Distinguish hospitalizations, AIHs (<code>IDENT</code>), and unique patients; compute month-by-month evolution, peak month, dominant age stratum, and leading Chapter V pathology accurately; never infer suicide attempts from <code>X60–X84</code>.',
             '<strong>BI, Security &amp; Integrity (Stages 3 &amp; 4):</strong> Interactive Power BI / Web charts, defensive static scanner (<code>security_guard.py</code>), SHA-256 artifact manifest (<code>PROJECT_INTEGRITY_MANIFEST.json</code>), and technical reports (<code>docs/annual_2024_report.md</code>) with explicit limitations.'
           ]
@@ -1210,12 +1219,12 @@
         sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
-          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 35 automated <span class="mono">pytest</span> checks.' },
+          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 44 automated <span class="mono">pytest</span> checks.' },
           { title: 'SQL Modeling & Power BI (Stage 2 & Stage 3)', desc: 'Relational schema (<span class="mono">sql/schema.sql</span>), analytical queries (<span class="mono">sql/epidemiological_queries.sql</span>), and Power BI dashboard with DAX metrics and explicit limitations.' }
         ],
         cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Integrity',
         cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
-        cheatBody: `# Setup, Security Audit & Reproducibility Tests (35 tests)
+        cheatBody: `# Setup, Security Audit & Reproducibility Tests (44 tests)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -1243,7 +1252,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           lockedBtn: '🔒 Copy Locked',
           unlockedBtn: '🔓 Copy Unlocked',
           modalTitle: 'Security Code Required',
-          modalDesc: 'Enter the security PIN to unlock copying and exporting during this session (changes in PowerShell via SECURITY_PIN_SHA256).',
+          modalDesc: 'Client-side UI deterrence PIN to prevent accidental copying/exporting during this browser session (not strong server cryptographic protection; configurable via SECURITY_PIN_SHA256).',
           modalPh: 'Enter PIN...',
           unlockBtn: 'Unlock',
           cancelBtn: 'Cancel',
@@ -1404,7 +1413,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         footerMeta: {
           attribution: 'Criado e desenvolvido por Gabriel Gomes da Silva — Engenharia & Ciência de Dados em Saúde — SIH/SUS.',
           repoLabel: 'Repositório Público',
-          version: 'v2.4.0 · Apache-2.0 · Manifesto de Integridade SHA-256'
+          version: 'v2.5.0 · Apache-2.0 · Manifesto de Integridade SHA-256'
         },
         introHero: {
           badge: 'APRESENTAÇÃO DO PROJETO · VISÃO INSTITUCIONAL',
@@ -1442,7 +1451,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           lead: 'Antes de qualquer conclusão quantitativa, todas as etapas devem verificar:',
           items: [
             '<strong>Delimitação clara:</strong> problema, população (0–17), território (Montes Claros/MG), período (2015–2025), fonte (SIH/SUS) e escopo apenas hospitalar.',
-            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidando coortes de 12 meses (<code>src/annual_analytics.py</code>), Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (37 testes).',
+            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidando coortes de 12 meses (<code>src/annual_analytics.py</code>), Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (44 testes).',
             '<strong>Rigor epidemiológico (Etapa 2):</strong> distinguir internações, AIHs (<code>IDENT</code>) e pacientes únicos; apurar evolução mês a mês, mês de pico, faixa etária dominante e CID-10 líder na faixa e no fechamento anual; nunca inferir tentativa de suicídio de <code>X60–X84</code>.',
             '<strong>BI, Segurança &amp; Integridade (Etapas 3 e 4):</strong> gráficos no Power BI e Painel Web, scanner estático defensivo (<code>security_guard.py</code>), manifesto SHA-256 (<code>PROJECT_INTEGRITY_MANIFEST.json</code>) e relatórios (<code>docs/annual_2024_report.md</code>) com limitações explícitas.'
           ]
@@ -1553,12 +1562,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
-          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 35 testes automatizados (<span class="mono">pytest</span>).' },
+          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 44 testes automatizados (<span class="mono">pytest</span>).' },
           { title: 'Modelagem SQL & Power BI (Etapa 2 e Etapa 3)', desc: 'Schema relacional (<span class="mono">sql/schema.sql</span>), consultas analíticas (<span class="mono">sql/epidemiological_queries.sql</span>) e dashboard Power BI com medidas DAX e notas metodológicas.' }
         ],
         cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Integridade',
         cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
-        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (35 testes)
+        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (44 testes)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -1586,7 +1595,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           lockedBtn: '🔒 Cópia Bloqueada',
           unlockedBtn: '🔓 Cópia Liberada',
           modalTitle: 'Código de Segurança Necessário',
-          modalDesc: 'Informe o PIN de segurança para liberar cópias e exportações nesta sessão (alterável no PowerShell via SECURITY_PIN_SHA256).',
+          modalDesc: 'PIN local de dissuasão de cópia/exportação nesta sessão do navegador (proteção visual client-side; alterável via SECURITY_PIN_SHA256).',
           modalPh: 'Digite o PIN...',
           unlockBtn: 'Desbloquear',
           cancelBtn: 'Cancelar',
@@ -1998,6 +2007,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       return {
         lang: 'en',
         theme: 'dark',
+        viewMode: 'cover',
+        execSection: 'exec-01',
         activeTab: 'overview',
         filter: 'all',
         activeNoteWeek: 'w1',
@@ -2229,8 +2240,17 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       document.querySelectorAll('#tabsNav .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tabId));
       if (tabId === 'analytics') renderAnalytics();
+      if (window.__renderExperienceShell) window.__renderExperienceShell();
     }
     window.__goTab = switchTab;
+
+    const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+    function safeJsonParse(rawText) {
+      return JSON.parse(String(rawText), (key, value) => {
+        if (key === '__proto__' || key === 'constructor' || key === 'prototype') return undefined;
+        return value;
+      });
+    }
 
     function renderOverview() {
       const tr = t();
@@ -3228,6 +3248,17 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           "count": 421
         }
       ],
+      "pilot_baseline_2024_01": {
+        "competency": "2024-01",
+        "uf": "MG",
+        "raw_rows": 122143,
+        "after_munic_res": 2803,
+        "accepted_aihs": 407,
+        "chapter_v_aihs": 10,
+        "depressive_episodes": 7,
+        "mean_los_cap_v": 4.2,
+        "mean_los_all": 5.88
+      },
       "epidemiological_analytics": {
         "analytics_version": "1.0.0",
         "total_accepted_aihs": 434,
@@ -3280,7 +3311,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 },
                 {
                   "ageEn": "15 to 17 years",
-                  "agePt": "15 to 17 anos",
+                  "agePt": "15 a 17 anos",
                   "count": 2,
                   "pctWithinSubgroup": 50.0,
                   "pctWithinChapterV": 15.4
@@ -3324,7 +3355,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 },
                 {
                   "ageEn": "15 to 17 years",
-                  "agePt": "15 to 17 anos",
+                  "agePt": "15 a 17 anos",
                   "count": 0,
                   "pctWithinSubgroup": 0.0,
                   "pctWithinChapterV": 0.0
@@ -3368,7 +3399,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 },
                 {
                   "ageEn": "15 to 17 years",
-                  "agePt": "15 to 17 anos",
+                  "agePt": "15 a 17 anos",
                   "count": 4,
                   "pctWithinSubgroup": 44.4,
                   "pctWithinChapterV": 30.8
@@ -3391,7 +3422,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupEn": "Depressive episodes (F32–F33)",
               "subgroupPt": "Episódios depressivos (F32–F33)",
               "ageEn": "15 to 17 years",
-              "agePt": "15 to 17 anos",
+              "agePt": "15 a 17 anos",
               "aihCount": 2,
               "pctWithinSubgroup": 50.0
             },
@@ -3409,7 +3440,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
               "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
               "ageEn": "15 to 17 years",
-              "agePt": "15 to 17 anos",
+              "agePt": "15 a 17 anos",
               "aihCount": 4,
               "pctWithinSubgroup": 44.4
             }
@@ -3488,7 +3519,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             },
             {
               "labelEn": "15 to 17 years",
-              "labelPt": "15 to 17 anos",
+              "labelPt": "15 a 17 anos",
               "count": 0,
               "pct": 0.0
             }
@@ -3555,7 +3586,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             },
             {
               "labelEn": "15 to 17 years",
-              "labelPt": "15 to 17 anos",
+              "labelPt": "15 a 17 anos",
               "count": 0,
               "pct": 0.0
             }
@@ -4236,7 +4267,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                   },
                   {
                     "ageEn": "15 to 17 years",
-                    "agePt": "15 to 17 anos",
+                    "agePt": "15 a 17 anos",
                     "count": 37,
                     "pctWithinSubgroup": 67.3,
                     "pctWithinChapterV": 32.2
@@ -4280,7 +4311,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                   },
                   {
                     "ageEn": "15 to 17 years",
-                    "agePt": "15 to 17 anos",
+                    "agePt": "15 a 17 anos",
                     "count": 1,
                     "pctWithinSubgroup": 33.3,
                     "pctWithinChapterV": 0.9
@@ -4324,7 +4355,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                   },
                   {
                     "ageEn": "15 to 17 years",
-                    "agePt": "15 to 17 anos",
+                    "agePt": "15 a 17 anos",
                     "count": 36,
                     "pctWithinSubgroup": 63.2,
                     "pctWithinChapterV": 31.3
@@ -4356,7 +4387,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 "subgroupEn": "Depressive episodes (F32–F33)",
                 "subgroupPt": "Episódios depressivos (F32–F33)",
                 "ageEn": "15 to 17 years",
-                "agePt": "15 to 17 anos",
+                "agePt": "15 a 17 anos",
                 "aihCount": 37,
                 "pctWithinSubgroup": 67.3
               },
@@ -4374,7 +4405,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 "subgroupEn": "Other mood disorders (F30–F31, F34–F39)",
                 "subgroupPt": "Outros transtornos do humor (F30–F31, F34–F39)",
                 "ageEn": "15 to 17 years",
-                "agePt": "15 to 17 anos",
+                "agePt": "15 a 17 anos",
                 "aihCount": 1,
                 "pctWithinSubgroup": 33.3
               },
@@ -4410,7 +4441,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
                 "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
                 "ageEn": "15 to 17 years",
-                "agePt": "15 to 17 anos",
+                "agePt": "15 a 17 anos",
                 "aihCount": 36,
                 "pctWithinSubgroup": 63.2
               }
@@ -4489,7 +4520,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               },
               {
                 "labelEn": "15 to 17 years",
-                "labelPt": "15 to 17 anos",
+                "labelPt": "15 a 17 anos",
                 "count": 0,
                 "pct": 0.0
               }
@@ -4556,14 +4587,13 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               },
               {
                 "labelEn": "15 to 17 years",
-                "labelPt": "15 to 17 anos",
+                "labelPt": "15 a 17 anos",
                 "count": 0,
                 "pct": 0.0
               }
             ],
             "detail_rows": [
               {
-                "nAih": "3124127104549",
                 "group": "B",
                 "ageStratum": "5 to 9 years",
                 "diagPrinc": "T192",
@@ -4577,10 +4607,10 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                   "secondary"
                 ],
                 "diasPerm": 1,
-                "hasChapterVAssociation": false
+                "hasChapterVAssociation": false,
+                "recordRef": "SH-01"
               },
               {
-                "nAih": "3124127439807",
                 "group": "B",
                 "ageStratum": "1 to 4 years",
                 "diagPrinc": "T16",
@@ -4594,10 +4624,10 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                   "secondary"
                 ],
                 "diasPerm": 0,
-                "hasChapterVAssociation": false
+                "hasChapterVAssociation": false,
+                "recordRef": "SH-02"
               },
               {
-                "nAih": "3124127513750",
                 "group": "B",
                 "ageStratum": "10 to 14 years",
                 "diagPrinc": "T432",
@@ -4611,7 +4641,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                   "secondary"
                 ],
                 "diasPerm": 5,
-                "hasChapterVAssociation": false
+                "hasChapterVAssociation": false,
+                "recordRef": "SH-03"
               }
             ]
           },
@@ -4809,7 +4840,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           },
           "dominant_age_group_chapter_v": {
             "ageEn": "15 to 17 years",
-            "agePt": "15 to 17 anos",
+            "agePt": "15 a 17 anos",
             "count": 74,
             "pct": 64.3,
             "tied_strata": [
@@ -4862,7 +4893,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               },
               {
                 "ageEn": "15 to 17 years",
-                "agePt": "15 to 17 anos",
+                "agePt": "15 a 17 anos",
                 "count": 36,
                 "pctWithinSubgroup": 63.2,
                 "pctWithinChapterV": 31.3
@@ -6560,12 +6591,18 @@ python -m acquisition.cli sync-dashboard</pre>
         snapInput.addEventListener('change', e => {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
+          if (f.size > MAX_IMPORT_BYTES) {
+            harnessImportError = isEn ? 'File exceeds the 5 MB safety limit.' : 'Arquivo excede o limite de segurança de 5 MB.';
+            renderHarness();
+            e.target.value = '';
+            return;
+          }
           const reader = new FileReader();
           reader.onload = () => {
             try {
               const rawText = String(reader.result || '').trim();
               const lines = rawText.split(/\r?\n/).filter(Boolean);
-              const parsed = lines.length > 1 ? JSON.parse(lines[lines.length - 1]) : JSON.parse(rawText);
+              const parsed = lines.length > 1 ? safeJsonParse(lines[lines.length - 1]) : safeJsonParse(rawText);
               const check = validateImportedHarnessPayload(parsed);
               if (!check.ok) {
                 harnessImportError = isEn ? check.reasonEn : check.reasonPt;
@@ -6889,6 +6926,19 @@ python -m acquisition.cli sync-dashboard</pre>
               <p class="callout-title">${isEn ? 'Methodological Safeguard (X60–X84)' : 'Salvaguarda Metodológica (X60–X84)'}</p>
               <p class="muted" style="color:var(--text);">${isEn ? 'X60–X84 codes never automatically imply suicide attempt or establish psychiatric diagnosis. Kept separate from Chapter V primary counts.' : 'Códigos X60–X84 não equivalem automaticamente a tentativa de suicídio nem estabelecem diagnóstico psiquiátrico. Dimensão mantida separada do Cap. V principal.'}</p>
             </div>
+            ${Number(xh.total_self_harm_aihs || 0) > 0 && Array.isArray(xh.detail_rows) && xh.detail_rows.length ? `
+              <details style="margin-top:8px;">
+                <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? `View ${xh.detail_rows.length} anonymized X60–X84 records (positions, age & LOS)` : `Ver ${xh.detail_rows.length} registros X60–X84 anonimizados (posições, idade e permanência)`}</summary>
+                <div class="table-wrap" style="margin-top:6px;">
+                  <table class="responsive-cards">
+                    <thead><tr><th>Ref</th><th>${isEn ? 'Group' : 'Grupo'}</th><th>${isEn ? 'Age' : 'Faixa'}</th><th>DIAG_PRINC</th><th>X60–X84</th><th>DIAS_PERM</th></tr></thead>
+                    <tbody>
+                      ${xh.detail_rows.map(r => `<tr><td data-label="Ref" class="mono">${escapeHtml(r.recordRef || '—')}</td><td data-label="${isEn ? 'Group' : 'Grupo'}" class="mono">${escapeHtml(r.group)}</td><td data-label="${isEn ? 'Age' : 'Faixa'}">${escapeHtml(isEn ? r.ageStratum : (agePtMap[r.ageStratum] || r.ageStratum))}</td><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc || '—')}</td><td data-label="X60–X84" class="mono">${escapeHtml((r.x60X84Codes || []).join(', '))}</td><td data-label="DIAS_PERM" class="mono">${r.diasPerm != null ? `${r.diasPerm}d` : '—'}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            ` : ''}
           </div>
         </div>
 
@@ -6936,7 +6986,7 @@ python -m acquisition.cli sync-dashboard</pre>
               </div>
             </div>
           </div>
-          <p class="muted" style="margin-top:10px;">${isEn ? 'Administrative LOS caution: DIAS_PERM reflects SIH/SUS hospital billing cycles (0-day admissions represent same-day discharge/transfer; secondary Chapter V cohorts have n=0 in this competency).' : 'Nota metodológica sobre DIAS_PERM: reflete ciclos administrativos de faturamento SIH/SUS (internações de 0 dia indicam alta/transferência no mesmo dia; coortes de Cap. V secundário e X60–X84 têm n=0 nesta competência).'}</p>
+          <p class="muted" style="margin-top:10px;">${isEn ? `Administrative LOS caution: DIAS_PERM reflects SIH/SUS hospital billing cycles (0-day admissions represent same-day discharge/transfer; secondary Chapter V n=${Number(sec.secondary_chapter_v_aih_count || 0)} and X60–X84 n=${Number(xh.total_self_harm_aihs || 0)} in this scope).` : `Nota metodológica sobre DIAS_PERM: reflete ciclos administrativos de faturamento SIH/SUS (internações de 0 dia indicam alta/transferência no mesmo dia; nesta visão Cap. V secundário n=${Number(sec.secondary_chapter_v_aih_count || 0)} e X60–X84 n=${Number(xh.total_self_harm_aihs || 0)}).`}</p>
         </div>
 
         <div class="card">
@@ -6980,7 +7030,20 @@ python -m acquisition.cli sync-dashboard</pre>
       renderDeliverables();
       renderHarness();
       if (state.activeTab === 'analytics') renderAnalytics();
+      if (window.__renderExperienceShell) window.__renderExperienceShell();
     }
+
+    window.__getExperienceCtx = () => {
+      const snap = state.harnessImportedSnapshot || cloneDefaultHarnessSnapshot();
+      return {
+        isEn: state.lang === 'en',
+        escapeHtml,
+        state,
+        snap,
+        saveState,
+        renderAll
+      };
+    };
 
     function downloadFile(filename, content, mime) {
       const blob = new Blob([content], { type: mime });
@@ -7043,10 +7106,15 @@ python -m acquisition.cli sync-dashboard</pre>
     document.getElementById('importJsonInput').addEventListener('change', e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      if (file.size > MAX_IMPORT_BYTES) {
+        alert(t().importErr);
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const parsed = JSON.parse(String(reader.result));
+          const parsed = safeJsonParse(String(reader.result));
           if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
           localStorage.setItem(STORAGE_KEY_V3, JSON.stringify(parsed));
           state = loadState();
@@ -7262,6 +7330,11 @@ python -m acquisition.cli sync-dashboard</pre>
       }
     });
 
+  </script>
+  <script src="assets/js/project-profile.js"></script>
+  <script src="assets/js/executive-journey.js"></script>
+  <script src="assets/js/journey-nav.js"></script>
+  <script>
     renderAll();
     switchTab(state.activeTab || 'overview');
   </script>

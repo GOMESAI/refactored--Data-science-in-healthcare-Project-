@@ -14,6 +14,7 @@
 # Reclassify static bilingual dashboard bundles & docs so large HTML files do not skew language stats
 index.html linguist-documentation
 PAINEL_ESTUDOS.html linguist-documentation
+assets/** linguist-documentation
 docs/** linguist-documentation
 
 # Generated governance/integrity manifests & local-only data directories

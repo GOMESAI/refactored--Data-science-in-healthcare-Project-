@@ -6,6 +6,7 @@ reconciliation counts, and `config/project_config.yaml`, then updates
 `DEFAULT_HARNESS_SNAPSHOT` inside `PAINEL_ESTUDOS.html` and `index.html`.
 """
 
+import copy
 import json
 import re
 from pathlib import Path
@@ -150,6 +151,24 @@ def _read_source_metadata(source_path_str: str, default_uf: str) -> Dict[str, An
     return info
 
 
+def _sanitize_epidemio_for_public_snapshot(ep: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Strip raw 13-digit N_AIH administrative numbers from public static snapshot payloads."""
+    if not isinstance(ep, dict):
+        return ep
+    cleaned = copy.deepcopy(ep)
+    xh = cleaned.get("self_harm_x60_x84")
+    if isinstance(xh, dict) and isinstance(xh.get("detail_rows"), list):
+        sanitized_rows = []
+        for idx, row in enumerate(xh["detail_rows"], start=1):
+            if not isinstance(row, dict):
+                continue
+            item = {k: v for k, v in row.items() if k != "nAih"}
+            item["recordRef"] = f"SH-{idx:02d}"
+            sanitized_rows.append(item)
+        xh["detail_rows"] = sanitized_rows
+    return cleaned
+
+
 def build_dashboard_snapshot(
     config_path: Path = Path("config/project_config.yaml"),
     logs_dir: Path = Path("logs"),
@@ -172,7 +191,7 @@ def build_dashboard_snapshot(
 
     df = validated_df if validated_df is not None else _load_validated_df(event)
     distributions = summarize_validated_dataframe(df)
-    epidemio_analytics = compute_epidemiological_expansion(df)
+    epidemio_analytics = _sanitize_epidemio_for_public_snapshot(compute_epidemiological_expansion(df))
     validated_dir = Path(acq_cfg.get("validated_dir", Path(logs_dir).parent / "data" / "validated"))
     annual_year = int(acq_cfg.get("annual_pilot_year", 2024))
     annual_uf = str(acq_cfg.get("annual_pilot_uf") or default_uf).upper()
@@ -182,6 +201,27 @@ def build_dashboard_snapshot(
         logs_dir=Path(logs_dir),
         validated_dir=validated_dir,
     )
+    if isinstance(annual_analytics, dict) and isinstance(annual_analytics.get("epidemiological_annual"), dict):
+        annual_analytics["epidemiological_annual"] = _sanitize_epidemio_for_public_snapshot(
+            annual_analytics["epidemiological_annual"]
+        )
+
+    pilot_baseline = None
+    if isinstance(annual_analytics, dict):
+        for m_row in annual_analytics.get("monthly_series") or []:
+            if str(m_row.get("competency")) == f"{annual_year:04d}-01" and m_row.get("status") == "VALIDATED":
+                pilot_baseline = {
+                    "competency": m_row.get("competency"),
+                    "uf": annual_uf,
+                    "raw_rows": int(m_row.get("raw_rows", 0)),
+                    "after_munic_res": int(m_row.get("after_munic_res", 0)),
+                    "accepted_aihs": int(m_row.get("accepted_aihs", 0)),
+                    "chapter_v_aihs": int(m_row.get("chapter_v_aihs", 0)),
+                    "depressive_episodes": int(m_row.get("depressive_episodes", 0)),
+                    "mean_los_cap_v": m_row.get("mean_los_cap_v"),
+                    "mean_los_all": m_row.get("mean_los_all"),
+                }
+                break
 
     source_file = str(event.get("source_file", "")).replace("\\", "/")
     src_meta = _read_source_metadata(str(event.get("source_file", "")), default_uf)
@@ -332,6 +372,7 @@ def build_dashboard_snapshot(
         },
         "age_strata": distributions["age_strata"],
         "icd10_groups": distributions["icd10_groups"],
+        "pilot_baseline_2024_01": pilot_baseline,
         "epidemiological_analytics": epidemio_analytics,
         "annual_analytics": annual_analytics,
         "noteEn": (

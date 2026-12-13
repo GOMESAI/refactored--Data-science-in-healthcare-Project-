@@ -16,11 +16,13 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 CREATOR_NAME = "Gabriel Gomes da Silva"
 PROJECT_NAME = "Health Data Science & Engineering — SIH/SUS"
 REPO_URL = "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-"
-PIPELINE_RELEASE_VERSION = "2.4.0"
+PIPELINE_RELEASE_VERSION = "2.5.0"
 
 SCANNABLE_EXTENSIONS = {
     ".py",
     ".html",
+    ".css",
+    ".js",
     ".md",
     ".yaml",
     ".yml",
@@ -242,6 +244,7 @@ def generate_project_integrity_manifest(
     root = Path(root_dir)
     include_prefixes = (
         ".github/",
+        "assets/",
         "acquisition/",
         "src/",
         "config/",
