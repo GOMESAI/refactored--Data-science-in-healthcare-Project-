@@ -33,8 +33,8 @@
 
 1. **Peak Month (Chapter V `F00–F99`):** `2024-08` (Agosto) — `13` AIHs (`11.3%` of annual Cap. V; ties: `['2024-08', '2024-12']`)
 2. **Peak Month (All Pediatric `0–17`):** `2024-05` — `536` AIHs (`10.1%`)
-3. **Dominant Age Group (Chapter V):** `15 to 17 anos` (`15 to 17 years`) — `74` AIHs (`64.3%` of Cap. V; All `0–17` dominant: `Menores de 1 ano` with `1806`)
-4. **Top Pathology in Dominant Cap. V Age Group (`15 to 17 anos`):** Category `F32` (*Episódio depressivo*, `34` AIHs / `45.9%`); Specific ICD-10 `F329` (*Episódio depressivo não especificado*, `13` AIHs / `17.6%`)
+3. **Dominant Age Group (Chapter V):** `15 a 17 anos` (`15 to 17 years`) — `74` AIHs (`64.3%` of Cap. V; All `0–17` dominant: `Menores de 1 ano` with `1806`)
+4. **Top Pathology in Dominant Cap. V Age Group (`15 a 17 anos`):** Category `F32` (*Episódio depressivo*, `34` AIHs / `45.9%`); Specific ICD-10 `F329` (*Episódio depressivo não especificado*, `13` AIHs / `17.6%`)
 5. **Top Pathology Overall (Annual Chapter V Closing):** Category `F32` (*Episódio depressivo*, `49` AIHs / `42.6%`); Specific ICD-10 `F329` (*Episódio depressivo não especificado*, `20` AIHs / `17.4%`)
 
 ## 4. Chapter V 3-Character Category Ranking (`DIAG_PRINC`, `2024`)

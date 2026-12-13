@@ -16,7 +16,7 @@ AGE_STRATA_ORDER: List[Tuple[str, str]] = [
     ("1 to 4 years", "1 a 4 anos"),
     ("5 to 9 years", "5 a 9 anos"),
     ("10 to 14 years", "10 a 14 anos"),
-    ("15 to 17 years", "15 to 17 anos"),
+    ("15 to 17 years", "15 a 17 anos"),
 ]
 UNCLASSIFIED_AGE_KEY = "Missing / Invalid / Unclassifiable Age"
 UNCLASSIFIED_AGE_PT = "Idade ausente / inválida / não classificável"
