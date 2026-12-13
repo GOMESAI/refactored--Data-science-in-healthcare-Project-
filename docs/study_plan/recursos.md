@@ -48,7 +48,7 @@
 
 ## 6. Checklist de Pré-Extração e Reprodutibilidade
 
-- [ ] Confirmar qual formato do SIH/SUS no DATASUS disponibiliza todos os 10 campos listados em [docs/data_dictionary.md](./docs/data_dictionary.md).
+- [ ] Confirmar qual formato do SIH/SUS no DATASUS disponibiliza todos os 10 campos listados em [docs/data_dictionary.md](../data_dictionary.md).
 - [ ] Validar códigos CID-10 oficiais e registrar em `config/project_config.yaml`.
 - [ ] Confirmar código IBGE de **Montes Claros (MG)** no SIH/SUS.
 - [ ] Conferir valores de `IDENT` e codificação de `IDADE` para `< 1 ano`.

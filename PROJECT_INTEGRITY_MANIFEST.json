@@ -2,11 +2,11 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "2.4.0",
-  "release_date": "2026-12-13T01:04:51+00:00",
+  "release_date": "2026-12-13T02:13:13+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "00b309debe932d2d4c545ae1f64accf30a36326e",
+  "git_commit": "8f23411bd15b4e20bc2b28b9266359e97be6e916",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
-  "artifact_count": 56,
+  "artifact_count": 63,
   "artifacts": [
     {
       "path": ".gitignore",
@@ -129,9 +129,44 @@
       "sha256": "ed064638b5b0bd75f747ae8c66fbac46d44313b88923c927bca36627033f0162"
     },
     {
+      "path": "docs/study_plan/anotacoes/semana-01.md",
+      "size_bytes": 4417,
+      "sha256": "b82d9674417bfb6e164ce24fce5d67146bdb39217cf73b9fe3127c19701fd467"
+    },
+    {
+      "path": "docs/study_plan/anotacoes/semana-02.md",
+      "size_bytes": 4244,
+      "sha256": "edf19f496ec35e546f6a70dcc32a179add0aacb2fa667b7d934c2a4c7176dc1c"
+    },
+    {
+      "path": "docs/study_plan/anotacoes/semana-03.md",
+      "size_bytes": 3742,
+      "sha256": "0902ee7d58c34b364d3ec4fec9f4525e646e628ded0970dbaf96992546f635e2"
+    },
+    {
+      "path": "docs/study_plan/anotacoes/semana-04.md",
+      "size_bytes": 4299,
+      "sha256": "bbb03b955270410cc25da4a03720e6f0398f6aa76c81f4b1bef3a340f9176751"
+    },
+    {
+      "path": "docs/study_plan/cronograma.md",
+      "size_bytes": 5694,
+      "sha256": "ba3eda13a402e541bf15d7730f82ae2c7a4900d32d76785d78812a44f56cacd6"
+    },
+    {
+      "path": "docs/study_plan/README.md",
+      "size_bytes": 1847,
+      "sha256": "305f9c0597490772660813db89b6b80b69927c7d4baba8ad5ad3b776b82e63d9"
+    },
+    {
+      "path": "docs/study_plan/recursos.md",
+      "size_bytes": 3599,
+      "sha256": "82ea81d9f55c21fe92cc12326c6f22f7f2af45d7be3e1a43d77fed3583f2b0b5"
+    },
+    {
       "path": "docs/system_architecture.md",
-      "size_bytes": 3022,
-      "sha256": "bbc9b93522e978dbfff1549b47273afe595671e0d38627bd99ebacb017ac1c9f"
+      "size_bytes": 3808,
+      "sha256": "5344ac7cb662ff8b3ba40987406905d9184ffdb2280238045e4cd11426cac13e"
     },
     {
       "path": "docs/temporal_coverage_report.md",
@@ -145,8 +180,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 393107,
-      "sha256": "8dc375cd561ab90bd413866771f8cb0fe8b41c3e2c6010352cdbf9f88a2145f2"
+      "size_bytes": 393125,
+      "sha256": "1941ad7a32be514de867469d6e7ba191c4ce0a5597a6126fae216c0921642a2d"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -155,8 +190,8 @@
     },
     {
       "path": "PAINEL_ESTUDOS.html",
-      "size_bytes": 393107,
-      "sha256": "8dc375cd561ab90bd413866771f8cb0fe8b41c3e2c6010352cdbf9f88a2145f2"
+      "size_bytes": 393125,
+      "sha256": "1941ad7a32be514de867469d6e7ba191c4ce0a5597a6126fae216c0921642a2d"
     },
     {
       "path": "PROJECT_METADATA.json",
@@ -175,8 +210,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 32792,
-      "sha256": "3b62edf9df3c1766d09385379e3319b07af79c76621a4d0ce41c4457c3122261"
+      "size_bytes": 34794,
+      "sha256": "42a6add118727fce8b2e9db93eff8fbb3a7631c26513e35146967c376a9c2ec1"
     },
     {
       "path": "requirements.txt",
