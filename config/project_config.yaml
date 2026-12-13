@@ -15,8 +15,10 @@ acquisition:
   official_ftp_host: "ftp.datasus.gov.br"
   official_ftp_dir: "/dissemin/publicos/SIHSUS/200801_/Dados"
   default_uf: "MG"
+  annual_pilot_year: 2024  # Authorized 12-month controlled annual pilot reference year (Jan–Dec)
+  annual_pilot_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   pilot_approved: true  # Homologated after human literary review on 2026-12-09 (RDMG2401.dbc)
-  full_extraction_enabled: false  # Paused by user decision: not advancing to Mode 3 full extraction yet
+  full_extraction_enabled: false  # Paused by user decision: Mode 3 (2015–2025) remains locked
 
 scope:
   municipality_column_primary: "MUNIC_RES"

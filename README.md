@@ -1,6 +1,6 @@
 # Health Data Science & Engineering — SIH/SUS
 
-**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v2.3.0`  
+**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v2.4.0`  
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![Stack](https://img.shields.io/badge/Stack-Python_%7C_Pandas_%7C_SQL_%7C_Power_BI-16a34a?style=for-the-badge)](#)
@@ -203,21 +203,21 @@ Verified across `122,143` MG rows (`113` source columns) and cross-checked again
 ### Temporal Coverage Matrix (`2015–2025`)
 Generated directly from local raw files, integrity checks, and `logs/execution_history.jsonl` via `python -m acquisition.cli coverage-matrix` ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)):
 - **Total monthly competencies in scope (`MG`, `2015–2025`):** `132` (`12 months × 11 years`)
-- **Available & Validated (`AVAILABLE_VALIDATED`):** `1` (`2024-01`, `RDMG2401.dbc`)
-- **Pending Verification (`PENDING_VERIFICATION`):** `131` (not yet acquired locally; 2015–2025 full coverage is **not** complete and Mode 3 remains **locked**)
+- **Available & Validated (`AVAILABLE_VALIDATED`):** `12` (`2024-01` .. `2024-12`, complete 2024 annual cohort `RDMG2401.dbc` .. `RDMG2412.dbc`)
+- **Pending Verification (`PENDING_VERIFICATION`):** `120` (2015–2023 & 2025 not yet acquired locally; 2015–2025 full series is **not** complete and Mode 3 remains **locked**)
 
 ---
 
 ## 12. Reproducibility and Quality Assurance
 
 1. **Data dictionary:** [docs/data_dictionary.md](./docs/data_dictionary.md)  
-2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md)  
+2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md) · [docs/annual_2024_report.md](./docs/annual_2024_report.md)  
 3. **Configuration:** [config/project_config.yaml](./config/project_config.yaml)  
 4. **Modular Python & SQL code:** [src/](./src/), [acquisition/](./acquisition/), [sql/](./sql/)  
 5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  
 6. **Authorship & IP provenance:** [AUTHORS.md](./AUTHORS.md) · [COPYRIGHT.md](./COPYRIGHT.md) · [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md) · [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md) · [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md)  
 7. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
-8. **Automated test suite (`35` tests):** [tests/](./tests/)
+8. **Automated test suite (`37` tests):** [tests/](./tests/)
 
 ---
 
@@ -293,6 +293,14 @@ Computed deterministically via [src/epidemiological_analytics.py](./src/epidemio
 - **Intentional Self-Harm (`X60–X84`) Cohort Groups A / B / C:** **`0`** AIHs across all diagnostic positions in `RDMG2401.dbc`. *Rule preserved: `X60–X84` is never equated with suicide attempt without clinical confirmation.*
 - **Length of Stay (`DIAS_PERM`, `407/407` non-null):** Chapter V (`n = 10`): `42` total days, mean **`4.20`**, median **`2.0`**, range `0–12`, SD `4.02`; Other pediatric AIHs (`n = 397`): mean **`5.92`**, median **`3.0`**, range `0–97`; All accepted (`n = 407`): mean **`5.88`**, median **`3.0`**, `63` zero-day stays.
 
+### 15.2. 12-Month 2024 Annual Cohort Summary (`RDMG2401`..`RDMG2412`, Verified)
+Consolidated automatically across all `12/12` validated monthly competencies of `MG / 2024` via [src/annual_analytics.py](./src/annual_analytics.py) and reported in [docs/annual_2024_report.md](./docs/annual_2024_report.md):
+- **Annual Reconciliation (`reconciliation_balanced = True`):** `1,558,079` raw MG AIHs → `34,454` Montes Claros (`314330`) → **`5,281`** accepted `0–17` AIHs (`5,281` unique `N_AIH` across months, `0` cross-month repeats; `29,173` rejected in MOC; `1,552,798` all-stage rejected) → **`115`** principal Chapter V (`F00–F99`) AIHs.
+- **Peak Prevalence Months (Chapter V `F00–F99`):** **`2024-08` (August)** & **`2024-12` (December)** tied with **`13` AIHs (`11.3%` each)**; all accepted `0–17` peak was **`2024-05` (`536` AIHs, `10.1%`)**.
+- **Dominant Age Stratum (Chapter V):** **`15 to 17 years`** (`74` AIHs, **`64.3%`** of annual Cap. V; overall `0–17` dominant stratum: `< 1 year` with `1,806`).
+- **Top Chapter V Pathology in Dominant Age Stratum (`15–17 years`):** Category **`F32`** (*Depressive episode*, `34` AIHs, `45.9%`); Specific code **`F329`** (`13` AIHs, `17.6%`).
+- **Top Chapter V Pathology Overall (`2024` Closure):** Category **`F32`** (*Depressive episode*, `49` AIHs, `42.6%`); Specific code **`F329`** (`20` AIHs, `17.4%`), followed by `F01` (`9`, `7.8%`), `F20` (`8`, `7.0%`), and `F33` (`6`, `5.2%`).
+
 ---
 
 ## 16. Execution Instructions (Windows PowerShell)
@@ -302,16 +310,16 @@ Computed deterministically via [src/epidemiological_analytics.py](./src/epidemio
 cd "<path-to-repository>\Ciência de dados em saúde desenvolvida com suporte de IA"
 pip install -r requirements.txt
 
-# 2. Run automated test suite (35 tests)
+# 2. Run automated test suite (37 tests)
 pytest -v
 
 # 3. Launch local Streamlit Acquisition Harness (GUI)
 python -m streamlit run acquisition/app.py
 
-# 4. Run real pilot, security audit & integrity manifest commands from CLI
-python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
-python -m acquisition.cli download-pilot --uf MG --year 2024 --month 1
-python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+# 4. Run real 12-month cohort, single pilot, security audit & integrity manifest from CLI
+python -m acquisition.cli check-remote --uf MG --year 2024 --month 12
+python -m acquisition.cli run-annual --uf MG --year 2024 --download-missing
+python -m acquisition.cli annual-summary --uf MG --year 2024
 python -m acquisition.cli coverage-matrix --uf MG
 python -m acquisition.cli security-audit
 python -m acquisition.cli build-manifest

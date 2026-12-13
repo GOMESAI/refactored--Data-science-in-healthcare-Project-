@@ -1,13 +1,13 @@
 # Pilot Extraction Technical Report
 
-- **Execution ID:** `exec-20261212T202314Z-e6bf81`
-- **Timestamp (UTC):** 2026-12-12T20:24:18+00:00
+- **Execution ID:** `exec-20261213T004848Z-df04e0`
+- **Timestamp (UTC):** 2026-12-13T00:51:51+00:00
 - **Pipeline / Rules Version:** `1.1.0` / `2024.1-pilot-verified`
-- **State / Competency:** `MG` / `2024-01`
-- **Source File:** `data\raw\sihsus\RDMG2401.dbc` (9548183 bytes)
-- **Source SHA-256:** `aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c`
+- **State / Competency:** `MG` / `2024-12`
+- **Source File:** `data\raw\sihsus\RDMG2412.dbc` (9666160 bytes)
+- **Source SHA-256:** `fb8f9fd912c1ae6f2e6c4bfe36b89c837b9370632df47f21e8a60a2937b9e30a`
 - **Decompression Verified:** `True`
-- **Source URL:** `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2401.dbc`
+- **Source URL:** `ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2412.dbc`
 - **Extraction Mode:** `PILOT_DOWNLOAD`
 - **Validation Status:** `PASSED`
 - **Reconciliation Balanced:** `True`
@@ -16,23 +16,23 @@
 
 | Processing Stage | Records Remaining | Rejected in Stage | Mathematical Verification |
 | --- | ---: | ---: | --- |
-| Stage 0 · Raw AIH records read (`MG`) | 122143 | 0 | Input total |
-| Stage 1 · Primary geography (`MUNIC_RES` filter) | 2803 | 119340 | `122143 - 119340 = 2803` |
-| Stage 2 · Age range `0–17` (`COD_IDADE` + `IDADE`) | 407 | 2396 | `2803 - 2396 = 407` |
-| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | 407 | 0 | `407 - 0 = 407` |
-| Stage 4 · Core quality (`DIAG_PRINC` & `IDENT` non-blank) | 407 | 0 | `407 - 0 = 407` |
-| **Target Municipality Rejected (`Stages 2 + 3 + 4`)** | — | **2396** | `2803 - 407 = 2396` |
-| **All-Stage Unique Rejected Records (`Stages 1..4`)** | — | **121736** | `122143 - 407 = 121736` |
+| Stage 0 · Raw AIH records read (`MG`) | 123002 | 0 | Input total |
+| Stage 1 · Primary geography (`MUNIC_RES` filter) | 2873 | 120129 | `123002 - 120129 = 2873` |
+| Stage 2 · Age range `0–17` (`COD_IDADE` + `IDADE`) | 434 | 2439 | `2873 - 2439 = 434` |
+| Stage 3 · Date consistency (`DT_SAIDA >= DT_INTER`) | 434 | 0 | `434 - 0 = 434` |
+| Stage 4 · Core quality (`DIAG_PRINC` & `IDENT` non-blank) | 434 | 0 | `434 - 0 = 434` |
+| **Target Municipality Rejected (`Stages 2 + 3 + 4`)** | — | **2439** | `2873 - 434 = 2439` |
+| **All-Stage Unique Rejected Records (`Stages 1..4`)** | — | **122568** | `123002 - 434 = 122568` |
 
-- **Records failing multiple rules simultaneously:** `105063` overall (`0` within target municipality).
+- **Records failing multiple rules simultaneously:** `105200` overall (`0` within target municipality).
 - **Date Audit Diagnostics:** missing/unparseable overall=`0` (target=`0`), `DT_SAIDA < DT_INTER` overall=`0` (target=`0`).
 
 ### Exclusion Categories (A–E Traceability)
 
 | Category | Count | Scope Note |
 | --- | ---: | --- |
-| A. Geographic exclusions (`STAGE_1_GEOGRAPHY`) | 119340 | Outside target `MUNIC_RES` |
-| B. Age exclusions (`STAGE_2_AGE`) | 2396 | Within target `MUNIC_RES`, outside 0–17 |
+| A. Geographic exclusions (`STAGE_1_GEOGRAPHY`) | 120129 | Outside target `MUNIC_RES` |
+| B. Age exclusions (`STAGE_2_AGE`) | 2439 | Within target `MUNIC_RES`, outside 0–17 |
 | C. Temporal date rejections (`STAGE_3_DATES`) | 0 | Missing dates or `DT_SAIDA < DT_INTER` |
 | D. Data integrity / quality rejections (`STAGE_4_QUALITY`) | 0 | Missing/blank core `DIAG_PRINC` or `IDENT` |
 | E. Other methodological rejections | 0 | None applied in pilot |
@@ -41,8 +41,8 @@
 
 | Quality Rule | All-Record Rule Events | Target-Municipality Rule Events |
 | --- | ---: | ---: |
-| `MUNIC_RES_MISMATCH` | 119340 | 0 |
-| `AGE_OUT_OF_RANGE_OR_INVALID` | 107459 | 2396 |
+| `MUNIC_RES_MISMATCH` | 120129 | 0 |
+| `AGE_OUT_OF_RANGE_OR_INVALID` | 107639 | 2439 |
 | `INVALID_OR_INCONSISTENT_DATES` | 0 | 0 |
 | `DATA_INTEGRITY_OR_MISSING_CORE` | 0 | 0 |
 
@@ -54,14 +54,14 @@
 
 | Check | Status | Detail |
 | --- | --- | --- |
-| `non_empty_dataset` | PASS | 407 rows |
+| `non_empty_dataset` | PASS | 434 rows |
 | `mandatory_fields` | PASS | All 7 core fields present |
 | `supplementary_fields` | PASS | All supplementary fields present |
 | `age_range_0_17` | PASS | All ages within 0–17 |
 | `date_consistency` | PASS | All admission/discharge dates valid |
 | `munic_res_filter` | PASS | All rows match MUNIC_RES=314330 |
 | `missing_values` | PASS | No null values in dataset |
-| `ident_continuity` | PASS | Single IDENT code: {'1': 407} |
+| `ident_continuity` | PASS | Single IDENT code: {'1': 434} |
 | `dias_perm_consistency` | PASS | All DIAS_PERM values >= 0 |
 | `val_tot_consistency` | PASS | All VAL_TOT values >= 0 |
 
@@ -69,36 +69,36 @@
 - None
 
 ### Non-Blocking Warnings
-- Duplicate execution reprocessed identical input previously completed by exec-20261210T091000Z-f16151.
+- None
 
 ## 4. Output Locations
 ```json
 {
   "raw_converted": {
-    "csv": "data\\processed\\RDMG2401_raw.csv",
-    "parquet": "data\\processed\\RDMG2401_raw.parquet"
+    "csv": "data\\processed\\RDMG2412_raw.csv",
+    "parquet": "data\\processed\\RDMG2412_raw.parquet"
   },
   "validated": {
-    "csv": "data\\validated\\RDMG2401_validated.csv",
-    "parquet": "data\\validated\\RDMG2401_validated.parquet"
+    "csv": "data\\validated\\RDMG2412_validated.csv",
+    "parquet": "data\\validated\\RDMG2412_validated.parquet"
   },
   "rejected": {
-    "csv": "data\\validated\\RDMG2401_rejected.csv"
+    "csv": "data\\validated\\RDMG2412_rejected.csv"
   }
 }
 ```
 
 ## 5. Epidemiological Expansion & Length of Stay (`DIAS_PERM`)
 
-- **Total Accepted AIHs (`unique N_AIH`):** `407`
-- **Chapter V (`F00–F99`) Principal Diagnosis:** `10`
+- **Total Accepted AIHs (`unique N_AIH`):** `434`
+- **Chapter V (`F00–F99`) Principal Diagnosis:** `13`
 - **AIHs with Secondary Chapter V Diagnoses (non-primary):** `0`
-- **Any Chapter V (deduplicated union):** `10`
+- **Any Chapter V (deduplicated union):** `13`
 - **Self-Inflicted Injury (`X60–X84`) Independent Dimension:** `0` *(overlap with primary Cap. V = `0`)*
-- **Valid `DIAS_PERM` Records:** `407` / `407` (`reconciliation_consistent = True`)
+- **Valid `DIAS_PERM` Records:** `434` / `434` (`reconciliation_consistent = True`)
 
 | Chapter V Subgroup | AIHs | Valid LOS (`n`) | Total Days | Mean Days | Median Days | Min–Max |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Depressive episodes (F32–F33) | 7 | 7 | 16 | 2.29 | 2.0 | 0–8 |
+| Depressive episodes (F32–F33) | 4 | 4 | 12 | 3.0 | 2.5 | 2–5 |
 | Other mood disorders (F30–F31, F34–F39) | 0 | 0 | 0 | N/A | N/A | N/A–N/A |
-| Other Chapter V disorders (F00–F29, F40–F99) | 3 | 3 | 26 | 8.67 | 8.0 | 6–12 |
+| Other Chapter V disorders (F00–F29, F40–F99) | 9 | 9 | 61 | 6.78 | 3.0 | 1–27 |
