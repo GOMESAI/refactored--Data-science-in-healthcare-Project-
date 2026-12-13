@@ -1,0 +1,224 @@
+/* ==========================================================================
+   Global Project Search Engine (Zero External Dependencies)
+   Indexes destinations, live README sections, checklists, weekly notebooks,
+   quick logs, SIH/SUS field dictionary, deliverables & epidemiological stats.
+   ========================================================================== */
+(function (global) {
+  'use strict';
+
+  function stripHtml(htmlStr) {
+    return String(htmlStr || '')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function buildSearchIndex(ctx) {
+    const { isEn, state, snap } = ctx;
+    const docs = [];
+    const routes = global.WS_ROUTE_INDEX || {};
+
+    // 1. All directory routes & descriptions
+    Object.values(routes).forEach(r => {
+      docs.push({
+        routeId: r.id,
+        catId: r.catId,
+        catLabel: isEn ? r.catEn : r.catPt,
+        title: isEn ? r.en : r.pt,
+        text: `${r.en} ${r.pt} ${r.descEn || ''} ${r.descPt || ''} ${r.keywords || ''}`
+      });
+    });
+
+    // 2. README live content (split by <h2> headings when present)
+    try {
+      const tr = typeof global.t === 'function' ? global.t() : null;
+      if (tr && typeof tr.readmeHtml === 'function') {
+        const rawReadme = tr.readmeHtml();
+        const parts = rawReadme.split(/<h2[^>]*>/i);
+        parts.forEach((part, idx) => {
+          const text = stripHtml(part);
+          if (!text) return;
+          const hMatch = part.match(/^([\s\S]*?)<\/h2>/i);
+          const secTitle = hMatch ? stripHtml(hMatch[1]) : (isEn ? 'Complete README' : 'README Completo');
+          docs.push({
+            routeId: 'docs/readme',
+            catId: 'cat-docs',
+            catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+            title: idx === 0 ? (isEn ? 'Complete README · Header' : 'README Completo · Introdução') : `README · ${secTitle}`,
+            text
+          });
+        });
+      }
+    } catch (e) {}
+
+    // 3. Checklists & custom tasks & automation checklist
+    if (Array.isArray(global.SECTIONS_META)) {
+      global.SECTIONS_META.forEach(sec => {
+        const itemsText = sec.items.map(it => `${it.en} ${it.pt}`).join(' · ');
+        const customText = (state.customTasks || []).filter(c => c.secId === sec.id).map(c => c.text).join(' · ');
+        docs.push({
+          routeId: 'docs/checklists',
+          catId: 'cat-docs',
+          catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+          title: `${isEn ? 'Checklist' : 'Checklist'} · ${sec.title[state.lang] || sec.title.en}`,
+          text: `${itemsText} ${customText}`
+        });
+      });
+    }
+    if (Array.isArray(global.AUTOMATION_META)) {
+      docs.push({
+        routeId: 'docs/checklists',
+        catId: 'cat-docs',
+        catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+        title: isEn ? 'Extraction Harness Checklist' : 'Checklist do Extraction Harness',
+        text: global.AUTOMATION_META.map(a => `${a.en} ${a.pt}`).join(' · ')
+      });
+    }
+
+    // 4. Weekly notebooks (W1..W4 schemas + entries) & Quick Logs
+    ['w1', 'w2', 'w3', 'w4'].forEach((wk, i) => {
+      const nb = (state.notebooks && state.notebooks[wk]) || {};
+      const schema = (global.NOTEBOOK_SCHEMAS && global.NOTEBOOK_SCHEMAS[wk]) || {};
+      const schemaTitle = (schema.title && (schema.title[state.lang] || schema.title.en)) || '';
+      const schemaFields = (schema.techFields || []).map(f => `${f.en || ''} ${f.pt || ''}`).join(' ');
+      const techVals = Object.values(nb.tech || {}).join(' ');
+      const dayVals = Object.values(nb.days || {}).map(d => `${d.date || ''} ${d.source || ''} ${d.done || ''} ${d.questions || ''}`).join(' ');
+      const retroVals = Object.values(nb.retro || {}).join(' ');
+      docs.push({
+        routeId: `docs/weeks/${wk}`,
+        catId: 'cat-docs',
+        catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+        title: schemaTitle || (isEn ? `Week ${i + 1} Engineering Notebook` : `Semana ${i + 1} · Diário Técnico`),
+        text: `${schemaTitle} ${schemaFields} ${techVals} ${dayVals} ${retroVals}`
+      });
+    });
+
+    if (Array.isArray(state.logs) && state.logs.length) {
+      docs.push({
+        routeId: 'docs/diary',
+        catId: 'cat-docs',
+        catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+        title: isEn ? 'Development Diary & Quick Logs' : 'Diário de Desenvolvimento & Logs',
+        text: state.logs.map(l => `${l.date} ${l.source} ${l.text}`).join(' · ')
+      });
+    }
+
+    // 5. SIH/SUS Fields (10 + 3) & Methodology Rigor / Reproducibility
+    if (Array.isArray(global.FIELDS_META)) {
+      docs.push({
+        routeId: 'engineering/cleaning',
+        catId: 'cat-engineering',
+        catLabel: isEn ? '03. Data Engineering' : '03. Engenharia de Dados',
+        title: isEn ? 'SIH/SUS Data Dictionary (10+3 Fields)' : 'Dicionário SIH/SUS (10+3 Campos)',
+        text: global.FIELDS_META.map(f => {
+          const st = (state.fields && state.fields[f.id]) || {};
+          return `${f.name} ${f.en} ${f.pt} ${st.note || ''}`;
+        }).join(' · ') + ' COD_IDADE DIAGSEC1 DIAGSEC9 SEQ_AIH5 DIAG_SECUN IT_SIHSUS_1603.pdf'
+      });
+    }
+
+    // 6. Deliverables & Epidemiological Snapshot Metrics
+    if (Array.isArray(global.DELIVERABLES_META)) {
+      docs.push({
+        routeId: 'docs/deliverables',
+        catId: 'cat-docs',
+        catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+        title: isEn ? 'Project Deliverables & Artifacts' : 'Entregáveis & Artefatos do Projeto',
+        text: global.DELIVERABLES_META.map(d => {
+          const st = (state.deliverables && state.deliverables[d.id]) || {};
+          return `${d.step} ${d.title} ${st.path || ''}`;
+        }).join(' · ')
+      });
+    }
+
+    if (typeof global.getSharedVerifiedMetrics === 'function') {
+      const m = global.getSharedVerifiedMetrics(snap);
+      docs.push({
+        routeId: 'research/annual-cohort',
+        catId: 'cat-research',
+        catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
+        title: isEn ? '2024 Annual Cohort & ICD-10 Indicators' : 'Coorte Anual 2024 & Indicadores CID-10',
+        text: `${m.annualYear} ${m.annualAccepted} ${m.annualCapV} ${m.pilotJanAccepted} F32 F329 F33 F01 F20 X60-X84 DIAS_PERM 5.10 314330 ${m.latestExecutionId} ${m.latestSha256}`
+      });
+    }
+
+    return docs;
+  }
+
+  function buildExcerpt(text, qLower) {
+    const clean = String(text || '');
+    const idx = clean.toLowerCase().indexOf(qLower);
+    if (idx === -1) return clean.slice(0, 140);
+    const start = Math.max(0, idx - 48);
+    const end = Math.min(clean.length, idx + qLower.length + 88);
+    return (start > 0 ? '...' : '') + clean.slice(start, end) + (end < clean.length ? '...' : '');
+  }
+
+  function highlightEscaped(str, query, esc) {
+    const raw = String(str || '');
+    if (!query) return esc(raw);
+    const qLower = query.toLowerCase();
+    const rawLower = raw.toLowerCase();
+    const out = [];
+    let pos = 0;
+    while (pos < raw.length) {
+      const hit = rawLower.indexOf(qLower, pos);
+      if (hit === -1) {
+        out.push(esc(raw.slice(pos)));
+        break;
+      }
+      if (hit > pos) out.push(esc(raw.slice(pos, hit)));
+      out.push(`<mark>${esc(raw.slice(hit, hit + query.length))}</mark>`);
+      pos = hit + query.length;
+    }
+    return out.join('');
+  }
+
+  function searchProject(ctx, rawQuery) {
+    const q = String(rawQuery || '').trim();
+    const docs = buildSearchIndex(ctx);
+    if (!q) {
+      // Quick suggested destinations when input is empty
+      const suggested = ['overview/executive-summary', 'research/annual-cohort', 'research/charts', 'engineering/architecture', 'docs/readme', 'docs/weeks/w1', 'audit/harness-demo']
+        .map(id => docs.find(d => d.routeId === id))
+        .filter(Boolean);
+      return { query: '', groups: [{ catLabel: ctx.isEn ? 'Suggested Destinations' : 'Destinos Sugeridos', items: suggested.map(d => ({ ...d, excerpt: d.text.slice(0, 110) })) }], total: suggested.length };
+    }
+
+    const qLower = q.toLowerCase();
+    const seenRoutes = new Set();
+    const grouped = {};
+
+    docs.forEach(doc => {
+      const hay = `${doc.title} ${doc.text}`.toLowerCase();
+      if (!hay.includes(qLower)) return;
+      const key = `${doc.routeId}::${doc.title}`;
+      if (seenRoutes.has(key)) return;
+      seenRoutes.add(key);
+
+      if (!grouped[doc.catId]) {
+        grouped[doc.catId] = { catLabel: doc.catLabel, items: [] };
+      }
+      grouped[doc.catId].items.push({
+        routeId: doc.routeId,
+        title: doc.title,
+        excerpt: buildExcerpt(doc.text, qLower)
+      });
+    });
+
+    const groups = Object.values(grouped);
+    const total = groups.reduce((acc, g) => acc + g.items.length, 0);
+    return { query: q, groups, total };
+  }
+
+  global.WS_SEARCH = {
+    searchProject,
+    highlightEscaped
+  };
+})(window);

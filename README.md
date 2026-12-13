@@ -1,6 +1,6 @@
 # Health Data Science & Engineering — SIH/SUS
 
-**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v2.5.0`  
+**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v3.0.0`  
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-0ea5e9?style=for-the-badge)](./LICENSE)
@@ -9,14 +9,14 @@
 [![Status](https://img.shields.io/badge/Status-2024_12m_Validated_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
 
 > **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)  
-> Follow the new **Project Cover → `01 — Executive Analysis` & `02 — Technical Analysis`** dual-journey experience, inspect verified pilot (`407` AIHs) & `2024` 12-month (`5,281` AIHs) reconciliation results, explore the interactive 6-stage pipeline & **Harness (Demo)** walkthrough, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
+> Follow the unified **Quantum Research Workspace** (`Project Cover → 5-Category Hierarchical Directory`, collapsible chapters, `Ctrl+K` Global Search, Executive/Technical lenses), inspect verified pilot (`407` AIHs) & `2024` 12-month (`5,281` AIHs) reconciliation results, explore the **Extraction Harness**, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
 
 ### Quick Recruiter & Tech Lead Snapshot
 
 | Evaluation Area | Concrete Repository Evidence |
 | :--- | :--- |
 | **Domain & Public Health Scope** | Pediatric & adolescent mental-health inpatient admissions (`0–17` yrs, Montes Claros/MG, `MUNIC_RES = 314330`) from Brazilian SUS public microdata (`DATASUS / SIH-SUS`). |
-| **Engineering & Quality Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, relational **SQL** (`sql/`), **`44` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Cover + Dual Journeys). |
+| **Engineering & Quality Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, relational **SQL** (`sql/`), **`51` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Quantum Workspace). |
 | **Validated Status vs. Governance Gate** | Single-month pilot `RDMG2401.dbc` (`407` AIHs) homologated & controlled 12-month `2024` cohort (`12/132` validated: `5,281` `0–17` AIHs, `115` Cap. V); **Mode 3 (`2015–2025`, `120/132` pending) stays locked**. |
 | **Methodological Guardrails** | Strict separation of **AIH billing records ≠ hospital episodes ≠ unique patients**; **`X60–X84` never equated to suicide attempts**; `0`-day stays and extremes preserved cleanly. |
 | **Security, Licensing & Provenance** | **Apache-2.0** ([LICENSE](./LICENSE)) · SHA-256 integrity manifest ([PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)) · Defensive scanner ([SECURITY.md](./SECURITY.md)) · PR checklist ([.github/pull_request_template.md](./.github/pull_request_template.md)). |
@@ -83,7 +83,7 @@ The project’s differentiation does not lie merely in writing scripts or render
 - **Planned / Locked:** Multi-year batch orchestration (**Mode 3**, 2015–2025) remains disabled in configuration and code until explicit post-pilot authorization.
 
 ### B. Data Engineering Applied to Healthcare
-- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL & epidemiological analytics (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`, `src/epidemiological_analytics.py`, `src/annual_analytics.py`) → **SQL** schema and analytical queries (`sql/`) → **Pytest** automated checks (`tests/`, **`44` tests**) → **Power BI** planned visualization layer → modular bilingual **Cover + Executive/Technical UI** & study plan (`assets/`, `docs/`, `docs/study_plan/`, `config/`, `index.html`).
+- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL & epidemiological analytics (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`, `src/epidemiological_analytics.py`, `src/annual_analytics.py`) → **SQL** schema and analytical queries (`sql/`) → **Pytest** automated checks (`tests/`, **`51` tests**) → **Power BI** planned visualization layer → modular **Quantum Workspace (`assets/`)** & study plan (`docs/`, `docs/study_plan/`, `config/`, `index.html`).
 
 ### C. Reproducibility and Reliability
 - Every execution produces versioned pipeline metadata (`pipeline_version`, `rules_version`), SHA-256 checksums, preserved untouched raw `.dbc` inputs, stage-by-stage mathematical reconciliation with traceable rejected CSVs (`*_rejected.csv`), blocking errors separated from epidemiological warnings, and automated unit tests (`pytest`).
@@ -158,18 +158,18 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
       • Relational star schema (sql/schema.sql) & analytical queries (sql/epidemiological_queries.sql)
                │
                ▼
-  [5] Reproducibility, Security & Bilingual Dashboard (tests/, docs/, assets/, index.html)
-      • 44 Pytest automated checks, security_guard static audit, SHA-256 integrity manifest
-      • GitHub Pages Project Cover -> 01 Executive Analysis (01–08) & 02 Technical Analysis (01–08)
+  [5] Reproducibility, Security & Quantum Workspace (tests/, docs/, assets/, index.html)
+      • 51 Pytest automated checks, security_guard static audit, SHA-256 integrity manifest
+      • GitHub Pages Unified Workspace: Cover + 5-Folder Directory + Global Search + Mobile Drawer
 ```
 
 ### Repository Organization (For Reviewers & Recruiters)
 - **`acquisition/`** — Extraction Harness (`cli.py`, Streamlit `app.py`, shared `services/` including `coverage_checker.py`, `dashboard_sync.py`, `security_guard.py`).
 - **`src/`** — ETL, quality validation, Chapter V/X60–X84/LOS analytics, and 12-month cohort aggregation.
-- **`assets/`** — Modular frontend CSS (`assets/css/experience.css`) and JS (`assets/js/project-profile.js`, `executive-journey.js`, `journey-nav.js`) for offline `file://` & GitHub Pages compatibility.
-- **`sql/` & `tests/`** — Relational DDL/analytical queries (`sql/`) and `44` automated unit/integration tests (`tests/`).
-- **`docs/` & `docs/study_plan/`** — Technical reports, release notes ([docs/RELEASE_NOTES_v2.5.0.md](./docs/RELEASE_NOTES_v2.5.0.md)), data dictionary, security audit, and organized PT-BR weekly study notebooks ([docs/study_plan/](./docs/study_plan/README.md)).
-- **`index.html` & `PAINEL_ESTUDOS.html`** — Bilingual (`EN` / `PT-BR`) Cover + Dual-Journey platform at repository root (GitHub Pages entry point & local CLI/Streamlit sync target).
+- **`assets/`** — Modular Quantum Design System CSS (`assets/css/design-system.css`, `workspace.css`) and JS (`assets/js/project-profile.js`, `navigation-schema.js`, `scroll-manager.js`, `search-index.js`, `workspace-shell.js`) for offline `file://` & GitHub Pages compatibility.
+- **`sql/` & `tests/`** — Relational DDL/analytical queries (`sql/`) and `51` automated unit/integration tests (`tests/`).
+- **`docs/` & `docs/study_plan/`** — Technical reports, release notes ([docs/RELEASE_NOTES_v3.0.0.md](./docs/RELEASE_NOTES_v3.0.0.md)), data dictionary, security audit, and organized PT-BR weekly study notebooks ([docs/study_plan/](./docs/study_plan/README.md)).
+- **`index.html` & `PAINEL_ESTUDOS.html`** — Bilingual (`EN` / `PT-BR`) Quantum Research Workspace at repository root (GitHub Pages entry point & local CLI/Streamlit sync target).
 
 ---
 
@@ -187,12 +187,12 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 
 | Component | Current Status | Evidence |
 | :--- | :--- | :--- |
-| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `44` `pytest` checks & `12/12` real 2024 runs (`exec-*` manifests, SHA-256 duplicate guard) |
+| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `51` `pytest` checks & `12/12` real 2024 runs (`exec-*` manifests, SHA-256 duplicate guard) |
 | Temporal Coverage Matrix (`coverage_checker.py`) | **IMPLEMENTED AND TESTED** | Audits all 132 competencies (`2015–2025`): **`12/132` validated (`MG 2024-01..2024-12`)**, **`120/132` pending (`2015–2023` & `2025`)** ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)) |
 | Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, IMPORT-TESTED** | Python module & syntax verified; interactive browser session intended for local execution |
 | Python ETL, Chapter V Expansion & Annual Engine (`src/`) | **IMPLEMENTED AND TESTED** | Stage 1–4 reconciliation + `annual_analytics.py` verified on real `RDMG2401..RDMG2412` (`5,281` `0–17` AIHs, `115` Cap. V, `0` invalid dates) |
 | Technical Reports, Security Audit & Study Plan (`docs/`, `docs/study_plan/`) | **IMPLEMENTED AND UPDATED** | Cross-checked against `IT_SIHSUS_1603.pdf`, [docs/annual_2024_report.md](./docs/annual_2024_report.md), and [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) |
-| Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html` + `assets/`) | **IMPLEMENTED AND TESTED** | Headless Edge (`320px`..`1366px`, `0px` overflow) + `EN`/`PT-BR` Cover + Executive/Technical Journeys + SHA-256 sync verified; clearly marks DEMO vs REAL imported logs |
+| Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html` + `assets/`) | **IMPLEMENTED AND TESTED** | Headless Edge (`375×812`..`1440×900`, `0px` overflow) + 5-Folder Directory + Global Search + Slide-In Drawer + SHA-256 sync verified |
 | SQL Schema & Analytical Queries (`sql/`) | **IMPLEMENTED, NOT EXECUTED AGAINST LIVE DB** | DDL & SELECT scripts written; database load awaits Phase 3 analytics stage |
 | Full Historical Extraction 2015–2025 (`Mode 3`) | **LOCKED / PENDING** | Batch scheduler intentionally paused (`120/132` pending) until explicit post-pilot authorization |
 | Power BI Dashboard (`bi/*.pbix`) | **PENDING** | Scheduled for Stage 3 after multi-year validation |
@@ -238,7 +238,7 @@ Generated directly from local raw files, integrity checks, and `logs/execution_h
 5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  
 6. **Authorship & IP provenance:** [AUTHORS.md](./AUTHORS.md) · [COPYRIGHT.md](./COPYRIGHT.md) · [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md) · [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md) · [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md)  
 7. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
-8. **Automated test suite (`44` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v2.5.0.md](./docs/RELEASE_NOTES_v2.5.0.md)
+8. **Automated test suite (`51` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v3.0.0.md](./docs/RELEASE_NOTES_v3.0.0.md)
 
 ---
 
@@ -331,7 +331,7 @@ Consolidated automatically across all `12/12` validated monthly competencies of 
 cd "<path-to-repository>\Ciência de dados em saúde desenvolvida com suporte de IA"
 pip install -r requirements.txt
 
-# 2. Run automated test suite (44 tests)
+# 2. Run automated test suite (51 tests)
 pytest -v
 
 # 3. Launch local Streamlit Acquisition Harness (GUI)
@@ -350,12 +350,11 @@ python -m acquisition.cli interrupted
 # 5. Synchronize static dashboard snapshot with latest execution logs
 python -m acquisition.cli sync-dashboard
 
-# 6. Publish updates to GitHub / GitHub Pages via feature branch & Pull Request (main protects direct pushes)
-git checkout -b feature/my-update
-git add README.md PAINEL_ESTUDOS.html index.html assets/ docs/ acquisition/ src/ config/ sql/ tests/ .gitignore .gitattributes
+# 6. Publish updates to GitHub / GitHub Pages (repository admin can push to main directly or via PR)
+git add README.md PAINEL_ESTUDOS.html index.html assets/ docs/ acquisition/ src/ config/ sql/ tests/ .gitignore .gitattributes PROJECT_METADATA.json PROJECT_ORIGIN.md PROJECT_INTEGRITY_MANIFEST.json
 git status --short
-git commit -m "v2.5.0: release notes, dual-journey platform, and quality polish"
-git push -u origin feature/my-update
+git commit -m "v3.0.0: Quantum workspace, hierarchical directory, search & responsive QA"
+git push origin main
 ```
 
 ---

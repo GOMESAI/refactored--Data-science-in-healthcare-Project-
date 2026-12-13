@@ -1,8 +1,7 @@
-"""Regression tests for v2.5.0 experience redesign, single-source snapshot, and safety guardrails."""
+"""Regression tests for v3.0.0 workspace, single-source snapshot, and safety guardrails."""
 
 import json
 import re
-import shutil
 from pathlib import Path
 
 from acquisition.services.security_guard import audit_repository_security
@@ -26,14 +25,17 @@ def test_html_parity_classic_scripts_and_csp() -> None:
 
     for expected in (
         'http-equiv="Content-Security-Policy"',
-        'href="assets/css/experience.css"',
+        'href="assets/css/design-system.css"',
+        'href="assets/css/workspace.css"',
         'src="assets/js/project-profile.js"',
-        'src="assets/js/executive-journey.js"',
-        'src="assets/js/journey-nav.js"',
-        'id="view-cover"',
-        'id="view-executive"',
-        'id="view-technical"',
-        'id="journeyBottomBar"',
+        'src="assets/js/navigation-schema.js"',
+        'src="assets/js/scroll-manager.js"',
+        'src="assets/js/search-index.js"',
+        'src="assets/js/workspace-shell.js"',
+        'id="wsAppShell"',
+        'id="wsTopbar"',
+        'id="wsSidebar"',
+        'id="wsMain"',
         "Gabriel Gomes da Silva",
     ):
         assert expected in index_text
@@ -85,15 +87,13 @@ def test_project_profile_preserves_unverified_optional_fields() -> None:
     assert "Public Healthcare Professional | Nursing Technician" in profile_js
     assert "Systems Analysis and Development Student" in profile_js
     assert "Undergraduate Technologist Program" in profile_js
-    assert "HEALTH DATA SCIENCE & ENGINEERING" in profile_js
+    assert "Health Data Science & Engineering" in profile_js
 
 
-def test_executive_journey_defines_eight_sections_and_safety_boundaries() -> None:
-    exec_js = Path("assets/js/executive-journey.js").read_text(encoding="utf-8")
-    for idx in range(1, 9):
-        assert f"'exec-0{idx}'" in exec_js
-    assert "NEVER runs Python on a server" in exec_js
-    assert "never equal" in exec_js.lower() or "≠" in exec_js
+def test_workspace_shell_preserves_static_safety_boundaries() -> None:
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+    assert "Static GitHub Pages never executes Python" in shell_js
+    assert "AIH" in shell_js
     assert "safeJsonParse" in Path("index.html").read_text(encoding="utf-8")
 
 

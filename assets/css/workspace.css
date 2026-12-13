@@ -1,0 +1,699 @@
+/* ==========================================================================
+   Health Data Science & Engineering — SIH/SUS (v3.0.0)
+   Unified Workspace Layout: Compact Topbar + Tools Menu, GitHub-Settings-Style
+   Hierarchical Sidebar, Mobile Slide-In Drawer, Search Modal, Cover & Responsive
+   ========================================================================== */
+
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.ws-legacy-chrome {
+  display: none !important;
+}
+
+.ws-app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   1. COMPACT STICKY TOPBAR
+   ========================================================================== */
+.ws-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 800;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));
+}
+
+.ws-topbar-inner {
+  max-width: 1460px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  min-width: 0;
+}
+
+.ws-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ws-brand-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-weight: 800;
+  font-size: 13.5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ws-brand-btn:hover {
+  border-color: var(--border);
+  background: var(--surface-alt);
+}
+
+.ws-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.ws-search-trigger {
+  min-width: 185px;
+  justify-content: space-between;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+
+.ws-search-trigger:hover {
+  border-color: var(--viz-cyan);
+  color: var(--text);
+}
+
+.ws-kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.ws-lens-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.ws-lens-switch button {
+  border: none;
+  border-radius: 0;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  background: transparent;
+}
+
+.ws-lens-switch button.active {
+  background: linear-gradient(135deg, var(--viz-blue), var(--viz-indigo));
+  color: #ffffff;
+}
+
+.ws-tools-anchor {
+  position: relative;
+}
+
+.ws-tools-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 245px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.55);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  z-index: 900;
+}
+
+.ws-tools-item {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+
+.ws-tools-item:hover {
+  background: var(--surface-alt);
+  border-color: var(--border);
+}
+
+.ws-tools-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 2px;
+}
+
+.ws-mobile-menu-btn {
+  display: none;
+}
+
+/* ==========================================================================
+   2. DESKTOP WORKSPACE GRID & GITHUB SETTINGS HIERARCHICAL SIDEBAR
+   ========================================================================== */
+.ws-body {
+  width: 100%;
+  max-width: 1460px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 288px minmax(0, 1fr);
+  gap: 20px;
+  padding: 16px calc(16px + env(safe-area-inset-right)) calc(44px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+  align-items: start;
+  min-width: 0;
+  flex: 1 0 auto;
+}
+
+.ws-app.sidebar-collapsed .ws-body {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ws-app.sidebar-collapsed .ws-sidebar {
+  display: none;
+}
+
+.ws-sidebar {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 88px);
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tree-home-btn {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.tree-home-btn.active {
+  border-color: var(--viz-cyan);
+  background: var(--viz-cyan-soft);
+  color: var(--viz-cyan);
+}
+
+.tree-folder {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-top: 1px solid rgba(148, 166, 201, 0.12);
+  padding-top: 6px;
+  margin-top: 2px;
+}
+
+.tree-folder-btn {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.tree-folder-btn:hover {
+  background: var(--surface-alt);
+}
+
+.tree-folder.has-active > .tree-folder-btn {
+  color: var(--viz-cyan);
+}
+
+.tree-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 8px;
+  margin-left: 7px;
+  border-left: 1px solid var(--border);
+}
+
+.tree-children.hidden {
+  display: none !important;
+}
+
+.tree-item {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 6.5px 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.tree-item:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.tree-item.active {
+  background: var(--viz-cyan-soft);
+  border-color: rgba(34, 211, 238, 0.42);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 var(--viz-cyan);
+}
+
+.tree-subfolder-btn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 6.5px 9px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tree-subfolder-btn:hover {
+  background: var(--surface-alt);
+}
+
+.tree-subchildren {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 10px;
+  margin-left: 8px;
+  border-left: 1px dashed var(--border);
+}
+
+/* ==========================================================================
+   3. MAIN WORKSPACE, BREADCRUMBS, COVER & COLLAPSIBLE SECTIONS
+   ========================================================================== */
+.ws-main {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ws-breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+
+.ws-crumb-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 2px 5px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ws-crumb-btn:hover {
+  color: var(--viz-cyan);
+  background: var(--surface-alt);
+}
+
+.ws-crumb-current {
+  color: var(--viz-cyan);
+  font-weight: 700;
+}
+
+.ws-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.11), rgba(34, 211, 238, 0.06)), var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px 20px;
+}
+
+/* Project Cover Hero & Portals */
+.ws-cover-hero {
+  background: radial-gradient(circle at top right, rgba(34, 211, 238, 0.16), transparent 52%),
+              radial-gradient(circle at bottom left, rgba(99, 102, 241, 0.14), transparent 50%),
+              var(--surface);
+  border: 1px solid rgba(34, 211, 238, 0.34);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--card-glow);
+}
+
+.ws-cover-title {
+  margin: 0;
+  font-size: clamp(22px, 2.8vw, 31px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+}
+
+.ws-cover-sub {
+  margin: 8px 0 0;
+  font-size: clamp(14.5px, 1.7vw, 17px);
+  font-weight: 600;
+  color: var(--viz-cyan);
+}
+
+.ws-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ws-status-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ws-portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ws-portal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ws-portal-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--viz-cyan);
+  box-shadow: var(--card-glow);
+}
+
+.ws-portal-card.exec { border-top: 3px solid var(--viz-cyan); }
+.ws-portal-card.tech { border-top: 3px solid var(--viz-indigo); }
+
+/* Collapsible README subsections */
+.readme-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin: 12px 0;
+}
+
+details.readme-section-details {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 15px;
+  margin-bottom: 10px;
+}
+
+details.readme-section-details[open] {
+  border-color: rgba(34, 211, 238, 0.34);
+}
+
+details.readme-section-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+details.readme-section-details > summary::after {
+  content: "▾";
+  color: var(--viz-cyan);
+  font-size: 13px;
+}
+
+details.readme-section-details:not([open]) > summary::after {
+  content: "▸";
+}
+
+/* Override container margins inside ws-main so legacy #tab-* align naturally */
+.ws-legacy-panels .container {
+  max-width: 100%;
+  padding: 0 !important;
+  margin: 0;
+}
+
+/* ==========================================================================
+   4. MOBILE SLIDE-IN DRAWER & GLOBAL SEARCH MODAL
+   ========================================================================== */
+.ws-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  z-index: 940;
+}
+
+.ws-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(320px, 86vw);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 950;
+  padding: calc(14px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.48);
+}
+
+.ws-search-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.76);
+  backdrop-filter: blur(4px);
+  z-index: 970;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 64px 14px 20px;
+}
+
+.ws-search-modal {
+  width: 100%;
+  max-width: 680px;
+  max-height: calc(100vh - 96px);
+  background: var(--surface);
+  border: 1px solid rgba(34, 211, 238, 0.36);
+  border-radius: 15px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ws-search-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.ws-search-results {
+  overflow-y: auto;
+  padding: 10px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ws-search-hit {
+  width: 100%;
+  text-align: left;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text);
+  white-space: normal;
+}
+
+.ws-search-hit:hover,
+.ws-search-hit.focused {
+  border-color: var(--viz-cyan);
+  background: var(--viz-cyan-soft);
+}
+
+.ws-search-hit mark {
+  background: rgba(34, 211, 238, 0.28);
+  color: inherit;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+/* ==========================================================================
+   5. RESPONSIVE MATRIX: 1440, 1024, 768, 430, 390, 375
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .ws-body {
+    grid-template-columns: 1fr;
+    padding: 12px 14px 36px;
+  }
+  .ws-sidebar,
+  #wsSidebarToggleBtn {
+    display: none;
+  }
+  .ws-mobile-menu-btn {
+    display: inline-flex;
+  }
+  .ws-kpi-grid,
+  .ws-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pipeline-flow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ws-portal-grid {
+    grid-template-columns: 1fr;
+  }
+  .ws-search-trigger {
+    min-width: auto;
+    padding: 6px 9px;
+  }
+  .ws-search-label,
+  .ws-kbd,
+  .ws-lens-switch {
+    display: none;
+  }
+  .pipeline-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .ws-body {
+    padding: 10px 10px 32px;
+  }
+  .ws-kpi-grid,
+  .ws-status-grid {
+    grid-template-columns: 1fr;
+  }
+  .ws-cover-hero,
+  .ws-portal-card,
+  .q-card {
+    padding: 15px 14px;
+  }
+  .month-chart-mini {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px 6px;
+  }
+  .month-mini-track {
+    height: 78px;
+  }
+  .pipeline-flow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   6. A4 PDF PRINT RULES
+   ========================================================================== */
+@media print {
+  .ws-topbar,
+  .ws-sidebar,
+  .ws-breadcrumbs,
+  .ws-drawer-backdrop,
+  .ws-drawer,
+  .ws-search-backdrop,
+  .ws-tools-menu,
+  .readme-toolbar {
+    display: none !important;
+  }
+
+  .ws-body {
+    display: block !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .q-card,
+  .kpi-tile,
+  .ws-portal-card,
+  details.readme-section-details {
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

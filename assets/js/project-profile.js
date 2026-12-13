@@ -6,11 +6,11 @@
   'use strict';
 
   const PROJECT_PROFILE_CONFIG = {
-    officialTitle: 'HEALTH DATA SCIENCE & ENGINEERING — SIH/SUS',
-    subtitleEn: 'From Healthcare Data to Knowledge.',
-    subtitlePt: 'Dos Dados Públicos de Saúde ao Conhecimento.',
-    releaseVersion: 'v2.5.0',
-    automatedTestCount: 44,
+    officialTitle: 'Health Data Science & Engineering — SIH/SUS',
+    subtitleEn: 'Healthcare Data Engineering and Epidemiological Analysis Using Brazilian Public Hospital Data.',
+    subtitlePt: 'Engenharia de Dados em Saúde e Análise Epidemiológica com Dados Hospitalares Públicos do Brasil.',
+    releaseVersion: 'v3.0.0',
+    automatedTestCount: 51,
     creatorName: 'Gabriel Gomes da Silva',
     creatorHandle: 'GOMESAI',
     ownershipEn: 'Independent Research & Development',
@@ -44,6 +44,15 @@
     const hl = annual.highlights || {};
     const losAnnual = (epAnnual.length_of_stay || {}).cohorts || {};
     const losSubgroups = (epAnnual.length_of_stay || {}).by_chapter_v_subgroup || [];
+    const series = Array.isArray(annual.monthly_series) ? annual.monthly_series : [];
+
+    const ageOrder = ['< 1 year', '1 to 4 years', '5 to 9 years', '10 to 14 years', '15 to 17 years'];
+    const allAgeTotals2024 = {};
+    ageOrder.forEach(a => { allAgeTotals2024[a] = 0; });
+    series.forEach(row => {
+      const ac = row.age_counts_all || {};
+      ageOrder.forEach(a => { allAgeTotals2024[a] += Number(ac[a] || 0); });
+    });
 
     return {
       pilotJanAccepted: Number(pilotJan.accepted_aihs || 407),
@@ -61,17 +70,19 @@
       annualCapV: Number((epAnnual.chapter_v_by_age || {}).total_chapter_v_primary_aihs || 0),
       annualSubgroups: (epAnnual.chapter_v_by_age || {}).subgroups || [],
       annualAgeTotalsCapV: (epAnnual.chapter_v_by_age || {}).age_totals || {},
+      annualAgeTotalsAll: allAgeTotals2024,
       annualSecondary: epAnnual.secondary_chapter_v || {},
       annualSelfHarm: epAnnual.self_harm_x60_x84 || {},
       annualLosCohorts: losAnnual,
       annualLosSubgroups: losSubgroups,
-      annualMonthlySeries: Array.isArray(annual.monthly_series) ? annual.monthly_series : [],
+      annualMonthlySeries: series,
       highlights: hl,
       covValidated: Number(covCounts.AVAILABLE_VALIDATED || 0),
       covTotal: Number(cov.total_competencies || 132),
       covPending: Number(covCounts.PENDING_VERIFICATION || 0),
       mode3Locked: s.mode3_locked !== false,
       reconciliationAnnual: recAnnual,
+      reconciliationSingle: s.reconciliation || {},
       pipelineVersion: String(s.pipeline_version || '1.1.0'),
       rulesVersion: String(s.rules_version || '2024.1-pilot-verified'),
       latestExecutionId: String(s.execution_id || ''),

@@ -6,7 +6,8 @@
   <meta name="author" content="Gabriel Gomes da Silva" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Health Data Science &amp; Engineering Panel — SIH/SUS</title>
-  <link rel="stylesheet" href="assets/css/experience.css" />
+  <link rel="stylesheet" href="assets/css/design-system.css" />
+  <link rel="stylesheet" href="assets/css/workspace.css" />
   <style>
     :root {
       --bg: #0b1020;
@@ -826,15 +827,19 @@
   </style>
 </head>
 <body>
-  <div id="scrollReadingBar" class="scroll-reading-bar hidden" aria-hidden="true"><div id="scrollReadingFill"></div></div>
-  <main id="view-cover" class="cover-shell"></main>
-  <main id="view-executive" class="exec-shell hidden"></main>
-  <div id="view-technical" class="hidden">
+  <div id="wsAppShell" class="ws-app">
+    <header id="wsTopbar" class="ws-topbar"></header>
+    <div class="ws-body">
+      <aside id="wsSidebar" class="ws-sidebar" aria-label="Project directory"></aside>
+      <main id="wsMain" class="ws-main">
+        <nav id="wsBreadcrumbs" class="ws-breadcrumbs hidden" aria-label="Breadcrumb"></nav>
+        <div id="wsPageHeader" class="ws-page-header hidden"></div>
+        <div id="wsCustomStage"></div>
+        <div id="wsLegacyPanels" class="ws-legacy-panels">
   <div class="container">
-    <div id="techContextBar" class="tech-context-bar"></div>
 
-    <!-- Header -->
-    <header class="card">
+    <!-- Header (Preserved DOM anchors, hidden in favor of compact wsTopbar) -->
+    <header class="card ws-legacy-chrome">
       <div class="header-top">
         <div>
           <div class="badges" id="headerBadges"></div>
@@ -868,8 +873,8 @@
       </div>
     </header>
 
-    <!-- Tabs -->
-    <nav class="tabs" id="tabsNav" aria-label="Dashboard sections">
+    <!-- Tabs (Preserved DOM anchors, hidden in favor of GitHub-Settings directory) -->
+    <nav class="tabs ws-legacy-chrome" id="tabsNav" aria-label="Dashboard sections">
       <button data-tab="overview" class="tab-btn active"></button>
       <button data-tab="guide" class="tab-btn"></button>
       <button data-tab="checklist" class="tab-btn"></button>
@@ -1019,9 +1024,12 @@
     <footer class="card site-footer" id="ownershipFooter"></footer>
 
   </div>
+        </div>
+      </main>
+    </div>
   </div>
-
-  <nav id="journeyBottomBar" class="journey-bottom-bar hidden" aria-label="Journey navigation"></nav>
+  <div id="wsMobileDrawerWrap"></div>
+  <div id="wsSearchModalWrap"></div>
 
   <div id="pinModalOverlay" class="pin-modal-backdrop hidden">
     <div class="pin-modal-card">
@@ -1070,7 +1078,7 @@
         footerMeta: {
           attribution: 'Created and developed by Gabriel Gomes da Silva — Health Data Science & Engineering — SIH/SUS.',
           repoLabel: 'Public Repository',
-          version: 'v2.5.0 · Apache-2.0 · Integrity Manifest SHA-256'
+          version: 'v3.0.0 · Apache-2.0 · Integrity Manifest SHA-256'
         },
         introHero: {
           badge: 'PROJECT OVERVIEW · INSTITUTIONAL PRESENTATION',
@@ -1108,7 +1116,7 @@
           lead: 'Before drawing any quantitative conclusion, every step must verify:',
           items: [
             '<strong>Clear delimitation:</strong> problem, population (0–17), territory (Montes Claros/MG), period (2015–2025), source (SIH/SUS), and hospital-only care scope.',
-            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidating 12-month cohorts (<code>src/annual_analytics.py</code>), Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, tested with <code>pytest</code> (44 tests).',
+            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidating 12-month cohorts (<code>src/annual_analytics.py</code>), Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, tested with <code>pytest</code> (51 tests).',
             '<strong>Epidemiological Rigor (Stage 2):</strong> Distinguish hospitalizations, AIHs (<code>IDENT</code>), and unique patients; compute month-by-month evolution, peak month, dominant age stratum, and leading Chapter V pathology accurately; never infer suicide attempts from <code>X60–X84</code>.',
             '<strong>BI, Security &amp; Integrity (Stages 3 &amp; 4):</strong> Interactive Power BI / Web charts, defensive static scanner (<code>security_guard.py</code>), SHA-256 artifact manifest (<code>PROJECT_INTEGRITY_MANIFEST.json</code>), and technical reports (<code>docs/annual_2024_report.md</code>) with explicit limitations.'
           ]
@@ -1219,12 +1227,12 @@
         sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
-          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 44 automated <span class="mono">pytest</span> checks.' },
+          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 51 automated <span class="mono">pytest</span> checks.' },
           { title: 'SQL Modeling & Power BI (Stage 2 & Stage 3)', desc: 'Relational schema (<span class="mono">sql/schema.sql</span>), analytical queries (<span class="mono">sql/epidemiological_queries.sql</span>), and Power BI dashboard with DAX metrics and explicit limitations.' }
         ],
         cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Integrity',
         cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
-        cheatBody: `# Setup, Security Audit & Reproducibility Tests (44 tests)
+        cheatBody: `# Setup, Security Audit & Reproducibility Tests (51 tests)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -1413,7 +1421,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         footerMeta: {
           attribution: 'Criado e desenvolvido por Gabriel Gomes da Silva — Engenharia & Ciência de Dados em Saúde — SIH/SUS.',
           repoLabel: 'Repositório Público',
-          version: 'v2.5.0 · Apache-2.0 · Manifesto de Integridade SHA-256'
+          version: 'v3.0.0 · Apache-2.0 · Manifesto de Integridade SHA-256'
         },
         introHero: {
           badge: 'APRESENTAÇÃO DO PROJETO · VISÃO INSTITUCIONAL',
@@ -1451,7 +1459,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           lead: 'Antes de qualquer conclusão quantitativa, todas as etapas devem verificar:',
           items: [
             '<strong>Delimitação clara:</strong> problema, população (0–17), território (Montes Claros/MG), período (2015–2025), fonte (SIH/SUS) e escopo apenas hospitalar.',
-            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidando coortes de 12 meses (<code>src/annual_analytics.py</code>), Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (44 testes).',
+            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidando coortes de 12 meses (<code>src/annual_analytics.py</code>), Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (51 testes).',
             '<strong>Rigor epidemiológico (Etapa 2):</strong> distinguir internações, AIHs (<code>IDENT</code>) e pacientes únicos; apurar evolução mês a mês, mês de pico, faixa etária dominante e CID-10 líder na faixa e no fechamento anual; nunca inferir tentativa de suicídio de <code>X60–X84</code>.',
             '<strong>BI, Segurança &amp; Integridade (Etapas 3 e 4):</strong> gráficos no Power BI e Painel Web, scanner estático defensivo (<code>security_guard.py</code>), manifesto SHA-256 (<code>PROJECT_INTEGRITY_MANIFEST.json</code>) e relatórios (<code>docs/annual_2024_report.md</code>) com limitações explícitas.'
           ]
@@ -1562,12 +1570,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
-          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 44 testes automatizados (<span class="mono">pytest</span>).' },
+          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 51 testes automatizados (<span class="mono">pytest</span>).' },
           { title: 'Modelagem SQL & Power BI (Etapa 2 e Etapa 3)', desc: 'Schema relacional (<span class="mono">sql/schema.sql</span>), consultas analíticas (<span class="mono">sql/epidemiological_queries.sql</span>) e dashboard Power BI com medidas DAX e notas metodológicas.' }
         ],
         cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Integridade',
         cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
-        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (44 testes)
+        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (51 testes)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -2007,8 +2015,12 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       return {
         lang: 'en',
         theme: 'dark',
-        viewMode: 'cover',
-        execSection: 'exec-01',
+        nav: {
+          activeRoute: 'cover',
+          expandedFolders: ['cat-overview', 'cat-research'],
+          sidebarCollapsed: false,
+          lens: 'executive'
+        },
         activeTab: 'overview',
         filter: 'all',
         activeNoteWeek: 'w1',
@@ -2240,7 +2252,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       document.querySelectorAll('#tabsNav .tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabId));
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + tabId));
       if (tabId === 'analytics') renderAnalytics();
-      if (window.__renderExperienceShell) window.__renderExperienceShell();
+      if (window.__renderWorkspaceShell) window.__renderWorkspaceShell();
     }
     window.__goTab = switchTab;
 
@@ -6755,10 +6767,10 @@ python -m acquisition.cli sync-dashboard</pre>
             </div>
           </div>
           <div class="grid-4" style="margin-top:12px;">
-            <div class="subcard"><p class="muted">${isEn ? 'Accepted AIHs (Total)' : 'AIHs Aceitas (Total)'}</p><p class="kpi-value mono">${Number(ep.total_accepted_aihs || 0).toLocaleString()}</p><p class="muted mono">${isEn ? 'Unique N_AIH' : 'N_AIH únicos'}: ${Number(ep.unique_n_aih_count || 0).toLocaleString()}</p></div>
-            <div class="subcard"><p class="muted">${isEn ? 'Chapter V Principal (F00–F99)' : 'Cap. V Principal (F00–F99)'}</p><p class="kpi-value mono">${totalCapV.toLocaleString()}</p><p class="muted">${isEn ? 'Missing/invalid age' : 'Idade inválida'}: ${Number(capV.missing_or_invalid_age_count || 0)}</p></div>
-            <div class="subcard"><p class="muted">${isEn ? 'Secondary Cap. V (non-primary)' : 'Cap. V Secundário (não princ.)'}</p><p class="kpi-value mono">${Number(sec.secondary_chapter_v_aih_count || 0).toLocaleString()}</p><p class="muted">${Number(sec.secondary_non_chapter_v_count || 0)} ${isEn ? 'other secondary recorded' : 'outros diagn. sec.'}</p></div>
-            <div class="subcard"><p class="muted">${isEn ? 'Self-Harm X60–X84 (Separate)' : 'Lesões X60–X84 (Dimensão Separada)'}</p><p class="kpi-value mono">${Number(xh.total_self_harm_aihs || 0).toLocaleString()}</p><p class="muted">${isEn ? 'Never equated to suicide attempts' : 'Não equivale a tentativa de suicídio'}</p></div>
+            <div class="kpi-tile accent-cyan"><p class="kpi-lbl">${isEn ? 'Accepted AIHs (Total)' : 'AIHs Aceitas (Total)'}</p><p class="kpi-num mono">${Number(ep.total_accepted_aihs || 0).toLocaleString()}</p><p class="muted mono">${isEn ? 'Unique N_AIH' : 'N_AIH únicos'}: ${Number(ep.unique_n_aih_count || 0).toLocaleString()}</p></div>
+            <div class="kpi-tile accent-indigo"><p class="kpi-lbl">${isEn ? 'Chapter V Principal (F00–F99)' : 'Cap. V Principal (F00–F99)'}</p><p class="kpi-num mono">${totalCapV.toLocaleString()}</p><p class="muted">${isEn ? 'Missing/invalid age' : 'Idade inválida'}: ${Number(capV.missing_or_invalid_age_count || 0)}</p></div>
+            <div class="kpi-tile accent-violet"><p class="kpi-lbl">${isEn ? 'Secondary Cap. V (non-primary)' : 'Cap. V Secundário (não princ.)'}</p><p class="kpi-num mono">${Number(sec.secondary_chapter_v_aih_count || 0).toLocaleString()}</p><p class="muted">${Number(sec.secondary_non_chapter_v_count || 0)} ${isEn ? 'other secondary recorded' : 'outros diagn. sec.'}</p></div>
+            <div class="kpi-tile accent-rose"><p class="kpi-lbl">${isEn ? 'Self-Harm X60–X84 (Separate)' : 'Lesões X60–X84 (Dimensão Separada)'}</p><p class="kpi-num mono">${Number(xh.total_self_harm_aihs || 0).toLocaleString()}</p><p class="muted">${isEn ? 'Never equated to suicide attempts' : 'Não equivale a tentativa de suicídio'}</p></div>
           </div>
         </div>
 
@@ -7030,8 +7042,14 @@ python -m acquisition.cli sync-dashboard</pre>
       renderDeliverables();
       renderHarness();
       if (state.activeTab === 'analytics') renderAnalytics();
-      if (window.__renderExperienceShell) window.__renderExperienceShell();
+      if (window.__renderWorkspaceShell) window.__renderWorkspaceShell();
     }
+
+    window.SECTIONS_META = SECTIONS_META;
+    window.AUTOMATION_META = AUTOMATION_META;
+    window.FIELDS_META = FIELDS_META;
+    window.DELIVERABLES_META = DELIVERABLES_META;
+    window.NOTEBOOK_SCHEMAS = NOTEBOOK_SCHEMAS;
 
     window.__getExperienceCtx = () => {
       const snap = state.harnessImportedSnapshot || cloneDefaultHarnessSnapshot();
@@ -7332,11 +7350,13 @@ python -m acquisition.cli sync-dashboard</pre>
 
   </script>
   <script src="assets/js/project-profile.js"></script>
-  <script src="assets/js/executive-journey.js"></script>
-  <script src="assets/js/journey-nav.js"></script>
+  <script src="assets/js/navigation-schema.js"></script>
+  <script src="assets/js/scroll-manager.js"></script>
+  <script src="assets/js/search-index.js"></script>
+  <script src="assets/js/workspace-shell.js"></script>
   <script>
     renderAll();
-    switchTab(state.activeTab || 'overview');
+    if (window.__initWorkspace) window.__initWorkspace();
   </script>
 </body>
 </html>
