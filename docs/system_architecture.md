@@ -13,13 +13,18 @@ The **Health Data Acquisition Manager** operates directly inside the existing re
     acquisition/services/
     ├── integrity_checker.py   (extension, size, SHA-256, DBC decompression probe)
     ├── file_manager.py        (manual import, original preservation, JSONL/log history)
-    └── acquisition_service.py (Mode 1 Manual, Mode 2 Pilot FTP, Mode 3 Locked)
+    ├── acquisition_service.py (Mode 1 Manual, Mode 2 Pilot / 12-Month Cohort, Mode 3 Locked)
+    ├── coverage_checker.py    (2015–2025 132-month coverage matrix audit)
+    ├── dashboard_sync.py      (reconciled snapshot & annual sync into HTML UI)
+    └── security_guard.py      (prompt-injection, secret & SHA-256 manifest audit)
             │
             ▼
-[2] Extraction & Transformation (src/)
-    ├── extract_pilot.py       (pyreaddbc.dbc2dbf -> dbfread.DBF -> CSV / Parquet)
-    ├── transform_clean.py     (MUNIC_RES, 0–17 filter, 5 age strata, ICD-10, rejected trace)
-    └── validate_data.py       (blocking errors vs. non-blocking warnings)
+[2] Extraction, Transformation & Analytics (src/)
+    ├── extract_pilot.py             (pyreaddbc.dbc2dbf -> dbfread.DBF -> CSV / Parquet)
+    ├── transform_clean.py           (MUNIC_RES, 0–17 filter, 5 age strata, ICD-10, rejected trace)
+    ├── validate_data.py             (blocking errors vs. non-blocking warnings)
+    ├── epidemiological_analytics.py (Cap. V × Age, DIAGSEC1..9, X60–X84, DIAS_PERM)
+    └── annual_analytics.py          (12-month Jan–Dec aggregation, peak month, top ICD-10)
             │
             ▼
 [3] Storage Layers (data/)
@@ -47,5 +52,7 @@ Every pilot execution writes:
 - `logs/execution_history.jsonl` (structured JSON lines with `execution_id`, `timestamp`, `pipeline_version`, `rules_version`, `uf`, `source_file`, `source_url`, `source_sha256`, `competency`, `extraction_mode`, `records_read`, `records_processed`, `reconciliation`, `validation_status`, `manifest_path`, `output_locations`, `errors`, `warnings`)
 - `logs/manifests/<execution_id>.manifest.json` (`RUNNING` -> `COMPLETED`/`FAILED` execution manifest for interrupted-run detection)
 - `logs/acquisition.log` (standard log stream)
-- `docs/pilot_extraction_report.md` (technical report with stage-by-stage mathematical reconciliation, observed columns, and validation checks)
-- `acquisition/services/dashboard_sync.py` (synchronized static snapshot for `PAINEL_ESTUDOS.html` and `index.html`)
+- `docs/pilot_extraction_report.md` & `docs/annual_2024_report.md` (technical single-month pilot & 12-month cohort reports with mathematical reconciliation)
+- `docs/study_plan/` (Portuguese weekly roadmap, reference stack, and Week 1–4 study logs cleanly separated from repo root)
+- `PROJECT_INTEGRITY_MANIFEST.json` & `logs/security_events.jsonl` (cryptographic SHA-256 checksums and masked security event ledger)
+- `acquisition/services/dashboard_sync.py` (synchronized static snapshot for root `PAINEL_ESTUDOS.html` and GitHub Pages `index.html`)

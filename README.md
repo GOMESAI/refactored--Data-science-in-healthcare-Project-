@@ -30,7 +30,7 @@ This project applies **Data Engineering, Data Science, and controlled automation
 
 Rather than building isolated scripts or ad-hoc spreadsheets, the repository integrates a controlled **Extraction Harness (`acquisition/`)**, modular **Python + Pandas ETL & data validation (`src/`)**, automated **Pytest quality suites (`tests/`)**, relational **SQL models & queries (`sql/`)**, documented methodological safeguards (`docs/`), and a bilingual static interactive dashboard (`index.html` / `PAINEL_ESTUDOS.html`).
 
-- **Current Real State:** Competency **`MG / 2024-01` (`RDMG2401.dbc`)** was acquired via controlled single-competency download, decompressed safely without altering the raw file, transformed with `COD_IDADE` normalization and `MUNIC_RES = 314330`, validated (**`407` pediatric AIHs**, zero blocking errors, balanced stage reconciliation), and approved after human review. **Mode 3 (full 2015–2025 series extraction)** remains intentionally **locked**.
+- **Current Real State:** Initial single-month pilot **`MG / 2024-01` (`RDMG2401.dbc`)** was homologated (**`407`** `0–17` AIHs, `0` blocking errors, balanced stage reconciliation) and expanded into the controlled **`2024` 12-month annual cohort (`RDMG2401`..`RDMG2412`, `12/12` validated)**: **`1,558,079`** raw MG AIHs → **`34,454`** Montes Claros (`MUNIC_RES = 314330`) → **`5,281`** accepted `0–17` AIHs (`5,281` unique `N_AIH`) → **`115`** Chapter V (`F00–F99`) principal AIHs. Across the full `2015–2025` scope, **`12/132`** monthly competencies are validated, **`120/132`** (`2015–2023` & `2025`) remain explicitly pending, and **Mode 3 (full 2015–2025 extraction)** stays intentionally **locked**.
 
 ---
 
@@ -68,11 +68,11 @@ Specifically, raw data workflows often suffer from:
 The project’s differentiation does not lie merely in writing scripts or rendering a dashboard—it lies in uniting these technologies into a **controlled, auditable, end-to-end research workflow** structured around four pillars:
 
 ### A. Automation of Healthcare Research and Data Collection
-- **Implemented (`acquisition/`):** Automates single-competency verification and download from official DATASUS FTP, manual `.dbc` import, cryptographic **SHA-256** duplicate detection, raw file preservation, execution manifest tracking (`RUNNING` → `COMPLETED`/`FAILED`), isolated extraction logs (`logs/execution_history.jsonl`), technical report generation (`docs/pilot_extraction_report.md`), and dashboard snapshot synchronization (`acquisition/services/dashboard_sync.py`).
+- **Implemented (`acquisition/`):** Automates single-competency and controlled 12-month reference-year (`run-annual`) verification and download from official DATASUS FTP, manual `.dbc` import, cryptographic **SHA-256** duplicate detection, raw file preservation, execution manifest tracking (`RUNNING` → `COMPLETED`/`FAILED`), isolated extraction logs (`logs/execution_history.jsonl`), technical & annual reports (`docs/pilot_extraction_report.md`, `docs/annual_2024_report.md`), defensive static security auditing (`acquisition/services/security_guard.py`), and dashboard snapshot synchronization (`acquisition/services/dashboard_sync.py`).
 - **Planned / Locked:** Multi-year batch orchestration (**Mode 3**, 2015–2025) remains disabled in configuration and code until explicit post-pilot authorization.
 
 ### B. Data Engineering Applied to Healthcare
-- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`) → **SQL** schema and analytical queries (`sql/`) → **Pytest** automated checks (`tests/`) → **Power BI** planned visualization layer → structured documentation (`docs/`, `config/`).
+- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL & epidemiological analytics (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`, `src/epidemiological_analytics.py`, `src/annual_analytics.py`) → **SQL** schema and analytical queries (`sql/`) → **Pytest** automated checks (`tests/`, **`37` tests**) → **Power BI** planned visualization layer → bilingual static documentation & study plan (`docs/`, `docs/study_plan/`, `config/`, `index.html`).
 
 ### C. Reproducibility and Reliability
 - Every execution produces versioned pipeline metadata (`pipeline_version`, `rules_version`), SHA-256 checksums, preserved untouched raw `.dbc` inputs, stage-by-stage mathematical reconciliation with traceable rejected CSVs (`*_rejected.csv`), blocking errors separated from epidemiological warnings, and automated unit tests (`pytest`).
@@ -136,10 +136,11 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
       • SHA-256 verification, duplicate guard, manifests (logs/manifests/), JSONL history
                │
                ▼
-  [3] Python + Pandas ETL & Quality Validation (src/)
+  [3] Python + Pandas ETL, Quality & Analytics (src/)
       • extract_pilot.py (ASCII-safe pyreaddbc decompression, CSV/Parquet export)
       • transform_clean.py (Stage 1–3 funnel, multi-reason rejection tracking)
       • validate_data.py (blocking errors vs. epidemiological & LOS/value warnings)
+      • epidemiological_analytics.py & annual_analytics.py (Cap. V × Age, DIAGSEC1..9, X60–X84, DIAS_PERM, 12-month closure)
                │
                ▼
   [4] SQL Modeling & Power BI (sql/ -> planned .pbix)
@@ -147,8 +148,15 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
                │
                ▼
   [5] Reproducibility, Security & Bilingual Dashboard (tests/, docs/, index.html)
-      • 35 Pytest automated checks, security_guard static audit, SHA-256 integrity manifest, GitHub Pages UI (incl. Epidemiological Analytics tab)
+      • 37 Pytest automated checks, security_guard static audit, SHA-256 integrity manifest, GitHub Pages UI (incl. Epidemiological Analytics & Annual Chart tabs)
 ```
+
+### Repository Organization (For Reviewers & Recruiters)
+- **`acquisition/`** — Extraction Harness (`cli.py`, Streamlit `app.py`, shared `services/` including `coverage_checker.py`, `dashboard_sync.py`, `security_guard.py`).
+- **`src/`** — ETL, quality validation, Chapter V/X60–X84/LOS analytics, and 12-month cohort aggregation.
+- **`sql/` & `tests/`** — Relational DDL/analytical queries (`sql/`) and `37` automated unit/integration tests (`tests/`).
+- **`docs/` & `docs/study_plan/`** — Technical reports, data dictionary, security audit, and organized PT-BR weekly study notebooks ([docs/study_plan/](./docs/study_plan/README.md)).
+- **`index.html` & `PAINEL_ESTUDOS.html`** — Bilingual (`EN` / `PT-BR`) static showcase at repository root (GitHub Pages entry point & local CLI/Streamlit sync target).
 
 ---
 
@@ -157,7 +165,7 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
 Think of `src/` as the data-processing engine and **`acquisition/`** as its **operational control layer and safety belt**:
 
 1. **Mode 1 — Manual Import (`import-dbc`):** Accepts a local `.dbc` file, verifies extension, non-zero byte size, and real decompression (`pyreaddbc`), computes SHA-256 to prevent duplicates, copies into `data/raw/sihsus/` without altering or overwriting originals, and writes `.meta.json` provenance.
-2. **Mode 2 — Controlled Pilot (`download-pilot` / `run-pilot`):** Permits only **one UF and one competency month** per execution; checks remote availability and byte size on `ftp.datasus.gov.br` before promoting `.part` → `.dbc`, logs `source_url` and `source_sha256`, executes ETL + validation + reconciliation report, and detects duplicate runs.
+2. **Mode 2 — Controlled Pilot & Single-Year Cohort (`download-pilot` / `run-pilot` / `run-annual`):** Permits **one selected UF + competency month** (or up to **12 months of one authorized reference year**, e.g. `2024`); checks remote availability and byte size on `ftp.datasus.gov.br` before promoting `.part` → `.dbc`, logs `source_url` and `source_sha256`, executes ETL + validation + reconciliation reports, and detects duplicate runs.
 3. **Mode 3 — Complete Series 2015–2025 (`full-extract`):** Remains **disabled by default**. Executing it requires **all three**: `pilot_approved: true` in YAML, `full_extraction_enabled: true` in YAML, and explicit CLI/Python confirmation (`--confirm AUTHORIZE_FULL_2015_2025`). Static frontend changes cannot authorize or execute real extractions.
 
 ---
@@ -166,14 +174,14 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 
 | Component | Current Status | Evidence |
 | :--- | :--- | :--- |
-| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `pytest` & live `RDMG2401.dbc` pilot run (`exec-*` manifests, duplicate guard) |
-| Temporal Coverage Matrix (`coverage_checker.py`) | **IMPLEMENTED AND TESTED** | Audits all 132 competencies (`2015–2025`): `1/132` validated (`MG 2024-01`), `131/132` pending (`docs/temporal_coverage_report.md`) |
-| Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, PARTIALLY TESTED** | Python module imports verified; interactive browser session verified only manually/by user |
-| Python ETL, A–E Exclusions & Date Validation (`src/`) | **IMPLEMENTED AND TESTED** | Stages 1–4 reconciliation balanced; verified on real `RDMG2401.dbc` (`0` invalid dates/core nulls) |
-| Pilot Technical Report & Data Dictionary (`docs/`) | **IMPLEMENTED AND UPDATED** | Cross-checked against official DATASUS `IT_SIHSUS_1603.pdf` & `RDMG2401.dbc` |
-| Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html`) | **IMPLEMENTED AND TESTED** | Headless Edge DOM + PT/EN + SHA-256 sync verified; clearly marks DEMO vs REAL imported logs |
+| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `37` `pytest` checks & `12/12` real 2024 runs (`exec-*` manifests, SHA-256 duplicate guard) |
+| Temporal Coverage Matrix (`coverage_checker.py`) | **IMPLEMENTED AND TESTED** | Audits all 132 competencies (`2015–2025`): **`12/132` validated (`MG 2024-01..2024-12`)**, **`120/132` pending (`2015–2023` & `2025`)** ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)) |
+| Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, IMPORT-TESTED** | Python module & syntax verified; interactive browser session intended for local execution |
+| Python ETL, Chapter V Expansion & Annual Engine (`src/`) | **IMPLEMENTED AND TESTED** | Stage 1–4 reconciliation + `annual_analytics.py` verified on real `RDMG2401..RDMG2412` (`5,281` `0–17` AIHs, `115` Cap. V, `0` invalid dates) |
+| Technical Reports, Security Audit & Study Plan (`docs/`, `docs/study_plan/`) | **IMPLEMENTED AND UPDATED** | Cross-checked against `IT_SIHSUS_1603.pdf`, [docs/annual_2024_report.md](./docs/annual_2024_report.md), and [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) |
+| Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html`) | **IMPLEMENTED AND TESTED** | Headless Edge (`320px` & `1366px`) + `EN`/`PT-BR` + 12-month chart + SHA-256 sync verified; clearly marks DEMO vs REAL imported logs |
 | SQL Schema & Analytical Queries (`sql/`) | **IMPLEMENTED, NOT EXECUTED AGAINST LIVE DB** | DDL & SELECT scripts written; database load awaits Phase 3 analytics stage |
-| Full Historical Extraction 2015–2025 (`Mode 3`) | **LOCKED / PENDING** | Batch scheduler intentionally paused until explicit post-pilot authorization |
+| Full Historical Extraction 2015–2025 (`Mode 3`) | **LOCKED / PENDING** | Batch scheduler intentionally paused (`120/132` pending) until explicit post-pilot authorization |
 | Power BI Dashboard (`bi/*.pbix`) | **PENDING** | Scheduled for Stage 3 after multi-year validation |
 
 > **Static Web vs. Local Execution:** GitHub Pages (`index.html`) is strictly a **static client-side viewer and interactive demonstration sandbox**. It does **not** execute Python or connect to DATASUS FTP; however, evaluators can inspect the audited demo snapshot or import local `.json`/`.jsonl` logs generated by the real Python Harness without overwriting the demonstration snapshot.
@@ -211,7 +219,7 @@ Generated directly from local raw files, integrity checks, and `logs/execution_h
 ## 12. Reproducibility and Quality Assurance
 
 1. **Data dictionary:** [docs/data_dictionary.md](./docs/data_dictionary.md)  
-2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md) · [docs/annual_2024_report.md](./docs/annual_2024_report.md)  
+2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md) · [docs/annual_2024_report.md](./docs/annual_2024_report.md) · [docs/study_plan/](./docs/study_plan/README.md)  
 3. **Configuration:** [config/project_config.yaml](./config/project_config.yaml)  
 4. **Modular Python & SQL code:** [src/](./src/), [acquisition/](./acquisition/), [sql/](./sql/)  
 5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  

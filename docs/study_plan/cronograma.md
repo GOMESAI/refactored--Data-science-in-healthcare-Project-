@@ -2,7 +2,7 @@
 
 Roteiro atualizado do projeto aplicado em saúde pública com arquitetura reproduzível (**DATASUS → Python + Pandas → SQL → Power BI → Relatório Técnico**): **Análise epidemiológica das internações hospitalares por transtornos mentais e comportamentais em crianças e adolescentes de Montes Claros (MG) (SIH/SUS, 2015–2025)**.
 
-> **Observação sobre status:** Este documento descreve o planejamento metodológico e de engenharia de dados. A efetiva inclusão de variáveis, anos (especialmente 2025) e indicadores depende da conferência da documentação técnica e dos resultados da extração-piloto.
+> **Observação sobre status & localização:** Este roteiro semanal de estudos (em PT-BR) complementa a documentação principal em [README.md](../../README.md) e o painel interativo bilíngue em [index.html](../../index.html). A efetiva inclusão de variáveis, anos (especialmente 2025) e indicadores depende da conferência da documentação técnica e dos resultados validados da extração.
 
 ---
 
