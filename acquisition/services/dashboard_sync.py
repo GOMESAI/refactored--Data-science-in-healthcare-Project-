@@ -20,6 +20,7 @@ from acquisition.services.integrity_checker import compute_sha256
 from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import compute_epidemiological_expansion
 from src.extract_pilot import load_config
+from src.historical_analytics import load_historical_analytics_from_disk
 
 SNAPSHOT_START_MARKER = "// <HARNESS_SNAPSHOT_START>"
 SNAPSHOT_END_MARKER = "// <HARNESS_SNAPSHOT_END>"
@@ -222,6 +223,33 @@ def build_dashboard_snapshot(
             annual_analytics["epidemiological_annual"]
         )
 
+    historical_analytics: Optional[Dict[str, Any]] = None
+    start_yr = int(cfg.get("scope", {}).get("period_start_year", 2015))
+    end_yr = int(cfg.get("scope", {}).get("period_end_year", 2025))
+    if (validated_dir / f"RD{annual_uf}_{start_yr}_{end_yr}_validated.parquet").exists():
+        historical_analytics = load_historical_analytics_from_disk(
+            start_year=start_yr,
+            end_year=end_yr,
+            uf=annual_uf,
+            logs_dir=Path(logs_dir),
+            validated_dir=validated_dir,
+            raw_dir=Path(acq_cfg.get("raw_dir", Path(logs_dir).parent / "data" / "raw" / "sihsus")),
+        )
+        if isinstance(historical_analytics.get("epidemiological_historical"), dict):
+            historical_analytics["epidemiological_historical"] = _sanitize_epidemio_for_public_snapshot(
+                historical_analytics["epidemiological_historical"]
+            )
+
+    warehouse_summary: Optional[Dict[str, Any]] = None
+    wh_summary_path = Path(logs_dir) / "warehouse_summary.json"
+    if wh_summary_path.exists():
+        try:
+            warehouse_summary = _strip_sensitive_keys(
+                json.loads(wh_summary_path.read_text(encoding="utf-8"))
+            )
+        except (OSError, json.JSONDecodeError):
+            warehouse_summary = None
+
     pilot_baseline = None
     if isinstance(annual_analytics, dict):
         for m_row in annual_analytics.get("monthly_series") or []:
@@ -391,6 +419,8 @@ def build_dashboard_snapshot(
         "pilot_baseline_2024_01": pilot_baseline,
         "epidemiological_analytics": epidemio_analytics,
         "annual_analytics": annual_analytics,
+        "historical_analytics": historical_analytics,
+        "warehouse_summary": warehouse_summary,
         "noteEn": (
             f"12-month cohort {annual_uf} {annual_year} ({annual_analytics['months_validated']}/12 months validated) · "
             f"Latest run {src_name} ({comp}) {approval_en}. {lock_note_en}"
@@ -411,7 +441,7 @@ def _format_js_snapshot_block(snapshot: Dict[str, Any]) -> str:
 
 def update_dashboard_html_snapshot(
     snapshot: Dict[str, Any],
-    html_paths: Iterable[Path] = (Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+    html_paths: Iterable[Path] = (Path("index.html"),),
 ) -> List[str]:
     """Update `DEFAULT_HARNESS_SNAPSHOT` in each existing HTML file cleanly."""
     replacement = _format_js_snapshot_block(snapshot)
@@ -444,7 +474,7 @@ def update_dashboard_html_snapshot(
 def sync_dashboard_from_latest(
     config_path: Path = Path("config/project_config.yaml"),
     logs_dir: Path = Path("logs"),
-    html_paths: Iterable[Path] = (Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+    html_paths: Iterable[Path] = (Path("index.html"),),
     event: Optional[Dict[str, Any]] = None,
     audit: Optional[Dict[str, Any]] = None,
     validated_df: Optional[pd.DataFrame] = None,

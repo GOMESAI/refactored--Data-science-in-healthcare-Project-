@@ -5,20 +5,22 @@ project:
   name: "Pediatric & Adolescent Mental Health Hospitalizations (SIH/SUS)"
   territory: "Montes Claros (MG), Brazil"
   care_scope: "hospital_admissions_only"
-  status: "pilot_approved_paused_before_full_extraction"
+  status: "full_series_2015_2025_authorized"
 
 acquisition:
   raw_dir: "data/raw/sihsus"
   processed_dir: "data/processed"
   validated_dir: "data/validated"
   logs_dir: "logs"
+  warehouse_db: "data/warehouse/sihsus_analytics.db"
+  powerbi_export_dir: "data/warehouse/powerbi_export"
   official_ftp_host: "ftp.datasus.gov.br"
   official_ftp_dir: "/dissemin/publicos/SIHSUS/200801_/Dados"
   default_uf: "MG"
   annual_pilot_year: 2024  # Authorized 12-month controlled annual pilot reference year (Jan–Dec)
   annual_pilot_months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
   pilot_approved: true  # Homologated after human literary review on 2026-12-09 (RDMG2401.dbc)
-  full_extraction_enabled: false  # Paused by user decision: Mode 3 (2015–2025) remains locked
+  full_extraction_enabled: true  # Explicitly authorized by Project Owner on 2026-12-13 (Mode 3 still requires --confirm AUTHORIZE_FULL_2015_2025)
 
 scope:
   municipality_column_primary: "MUNIC_RES"

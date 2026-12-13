@@ -53,6 +53,6 @@ Every pilot execution writes:
 - `logs/manifests/<execution_id>.manifest.json` (`RUNNING` -> `COMPLETED`/`FAILED` execution manifest for interrupted-run detection)
 - `logs/acquisition.log` (standard log stream)
 - `docs/pilot_extraction_report.md` & `docs/annual_2024_report.md` (technical single-month pilot & 12-month cohort reports with mathematical reconciliation)
-- `docs/study_plan/` (Portuguese weekly roadmap, reference stack, and Week 1–4 study logs cleanly separated from repo root)
+- `docs/study_plan/` (weekly engineering roadmap `schedule.md`, stack `resources.md`, and Week 1–4 `notes/week-01..04.md` cleanly separated from repo root)
 - `PROJECT_INTEGRITY_MANIFEST.json` & `logs/security_events.jsonl` (cryptographic SHA-256 checksums and masked security event ledger)
-- `acquisition/services/dashboard_sync.py` (synchronized static snapshot for root `PAINEL_ESTUDOS.html` and GitHub Pages `index.html`)
+- `acquisition/services/dashboard_sync.py` (synchronized static snapshot for bilingual GitHub Pages & local `index.html`)

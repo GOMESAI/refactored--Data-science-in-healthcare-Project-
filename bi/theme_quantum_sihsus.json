@@ -1,0 +1,60 @@
+{
+  "name": "Quantum SIH/SUS Research Theme",
+  "dataColors": [
+    "#22D3EE",
+    "#6366F1",
+    "#10B981",
+    "#A855F7",
+    "#F59E0B",
+    "#F43F5E",
+    "#14B8A6",
+    "#3B82F6"
+  ],
+  "background": "#081020",
+  "foreground": "#E2E8F0",
+  "tableAccent": "#22D3EE",
+  "good": "#10B981",
+  "neutral": "#F59E0B",
+  "bad": "#F43F5E",
+  "maximum": "#22D3EE",
+  "center": "#6366F1",
+  "minimum": "#1E293B",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "color": {
+              "solid": {
+                "color": "#0F1B33"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#233554"
+              }
+            },
+            "radius": 10
+          }
+        ],
+        "title": [
+          {
+            "fontColor": {
+              "solid": {
+                "color": "#F1F5F9"
+              }
+            },
+            "fontFamily": "Segoe UI",
+            "fontSize": 12
+          }
+        ]
+      }
+    }
+  }
+}

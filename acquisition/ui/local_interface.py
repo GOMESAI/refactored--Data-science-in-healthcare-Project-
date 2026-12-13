@@ -30,6 +30,7 @@ from acquisition.services.file_manager import (
 from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import build_epidemiological_analytics, export_plausibility_audit_artifacts
 from src.extract_pilot import load_config
+from src.sql_warehouse import build_sql_warehouse
 
 CONFIG_PATH = Path("config/project_config.yaml")
 
@@ -176,7 +177,7 @@ def render_app() -> None:
             "📥 Mode 1 · Manual DBC Import",
             "🌐 Mode 2 · Controlled Pilot Download",
             "📅 Temporal Coverage (2015–2025)",
-            "🔒 Mode 3 · Full Extraction (Locked)",
+            "🚀 Mode 3 · Full 2015–2025 & SQL/BI",
             "📜 Execution History & Report",
         ]
     )
@@ -196,7 +197,7 @@ def render_app() -> None:
                         download_missing=ann_dl_missing,
                         force_reprocess=False,
                         config_path=CONFIG_PATH,
-                        dashboard_paths=(Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+                        dashboard_paths=(Path("index.html"),),
                     )
                     st.success(f"12-month consolidation updated for {ann_uf}/{ann_year} and synced to dashboards!")
                 except Exception as exc:
@@ -356,7 +357,7 @@ def render_app() -> None:
                             mode=mode_run,
                             config_path=CONFIG_PATH,
                             output_formats=formats or ("csv",),
-                            dashboard_paths=(Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+                            dashboard_paths=(Path("index.html"),),
                         )
                         val = result["validation"]
                         status = val["status"]
@@ -431,25 +432,61 @@ def render_app() -> None:
         st.dataframe(pd.DataFrame(cov_rep["entries"]), use_container_width=True)
 
     with tab_full:
-        st.subheader("Mode 3 — Full Historical Extraction (2015–2025)")
-        st.warning(
-            "LOCKED BY SAFETY POLICY: Full-period extraction remains DISABLED until a real pilot "
-            "extraction is completed, validated, and explicitly approved."
-        )
-        if st.button("Attempt Full Extraction (Safety Check)"):
+        st.subheader("Mode 3 — Full Historical Extraction (2015–2025) & Stage 2 SQL / Power BI")
+        if acq_cfg.get("full_extraction_enabled"):
+            st.info(
+                "Mode 3 enabled in `config/project_config.yaml`. Running full extraction requires typing the "
+                "explicit authorization phrase (`AUTHORIZE_FULL_2015_2025`)."
+            )
+        else:
+            st.warning(
+                "LOCKED BY SAFETY POLICY: Full-period extraction remains DISABLED until a real pilot "
+                "extraction is completed, validated, and explicitly approved."
+            )
+        m3_confirm = st.text_input("Confirmation Phrase", value="", key="m3_phrase")
+        m3_dl = st.checkbox("Download missing monthly .dbc files from DATASUS FTP", value=False, key="m3_dl")
+        if st.button("Execute Mode 3 Historical Series (2015–2025)", type="primary"):
             try:
-                run_full_extraction(CONFIG_PATH)
-            except (PermissionError, NotImplementedError) as exc:
+                res_m3 = run_full_extraction(
+                    CONFIG_PATH,
+                    confirm_authorized=bool(m3_confirm),
+                    confirmation_phrase=m3_confirm,
+                    download_missing=m3_dl,
+                )
+                st.success(
+                    f"Mode 3 completed: {res_m3['months_processed_or_reused']} months consolidated! "
+                    f"SQL reconciled: {(res_m3.get('warehouse_summary') or {}).get('sql_vs_python_reconciled')}"
+                )
+            except (PermissionError, NotImplementedError, Exception) as exc:
                 st.error(str(exc))
+
+        st.markdown("---")
+        st.subheader("Stage 2 SQL Warehouse (SQLite) & Stage 3 Power BI Export")
+        if st.button("🗄️ Rebuild SQLite Star Schema & Power BI Export", key="btn_rebuild_wh"):
+            val_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
+            hist_pq = val_dir / f"RD{acq_cfg.get('default_uf', 'MG')}_2015_2025_validated.parquet"
+            ann_pq = val_dir / f"RD{acq_cfg.get('default_uf', 'MG')}{int(acq_cfg.get('annual_pilot_year', 2024))}_annual_validated.parquet"
+            src_pq = hist_pq if hist_pq.exists() else ann_pq
+            if src_pq.exists():
+                wh_res = build_sql_warehouse(
+                    pd.read_parquet(src_pq),
+                    db_path=Path(acq_cfg.get("warehouse_db", "data/warehouse/sihsus_analytics.db")),
+                    export_dir=Path(acq_cfg.get("powerbi_export_dir", "data/warehouse/powerbi_export")),
+                    raw_dir=raw_dir,
+                )
+                st.success(f"SQL Warehouse rebuilt (`SQL == Python: {wh_res['sql_vs_python_reconciled']}`).")
+                st.json(wh_res)
+            else:
+                st.warning(f"No consolidated Parquet found at `{src_pq}`.")
 
     with tab_history:
         st.subheader("Execution History (`logs/execution_history.jsonl`)")
-        if st.button("🔄 Sync Harness Demo HTML (`PAINEL_ESTUDOS.html` & `index.html`)"):
+        if st.button("🔄 Sync Harness Demo HTML (`index.html`)"):
             try:
                 sync_res = sync_dashboard_from_latest(
                     config_path=CONFIG_PATH,
                     logs_dir=logs_dir,
-                    html_paths=(Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+                    html_paths=(Path("index.html"),),
                 )
                 st.success(f"Synced: {', '.join(sync_res['updated_files'])}")
             except Exception as exc:

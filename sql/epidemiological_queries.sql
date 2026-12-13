@@ -1,121 +1,108 @@
--- Stage 2: Analytical SQL Queries (Epidemiological Analysis)
--- Guardrail: All counts reflect AIH / hospitalization records, never unique patients.
+-- Stage 2: Analytical SQL Queries (Epidemiological Analysis — English Star Schema)
+-- Guardrail: All counts reflect AIH / hospital admission billing events, never unique individuals.
 
--- 1. Annual frequency of AIH records (verify 2025 monthly coverage before comparing trends)
+-- 1. Annual frequency of accepted AIH records & Chapter V share (2015–2025)
 SELECT
-    ano_inter,
-    COUNT(*) AS total_registros_aih
-FROM fato_aih_internacoes
-GROUP BY ano_inter
-ORDER BY ano_inter;
+    year,
+    COUNT(*) AS total_aih_records,
+    COUNT(DISTINCT aih_hash_id) AS unique_aih_hashes,
+    SUM(is_chapter_v_primary) AS chapter_v_primary_aihs,
+    SUM(is_depressive_f32_f33) AS depressive_f32_f33_aihs
+FROM fact_aih_admissions
+GROUP BY year
+ORDER BY year;
 
 -- 2. Distribution by AIH type (IDENT) to separate initial/normal AIHs from continuations
 SELECT
-    ano_inter,
-    ident_codigo,
-    COUNT(*) AS total_registros
-FROM fato_aih_internacoes
-GROUP BY ano_inter, ident_codigo
-ORDER BY ano_inter, ident_codigo;
+    year,
+    ident_code,
+    COUNT(*) AS total_records
+FROM fact_aih_admissions
+GROUP BY year, ident_code
+ORDER BY year, ident_code;
 
--- 3. Demographic profile by sex and the 5 age strata (0 to 17 years)
+-- 3. Demographic profile by sex and the 5 pediatric age strata (0 to 17 years)
 SELECT
-    fe.faixa_label,
-    f.sexo,
-    COUNT(*) AS total_registros_aih
-FROM fato_aih_internacoes f
-JOIN dim_faixa_etaria fe ON f.faixa_id = fe.faixa_id
-GROUP BY fe.ordem_exibicao, fe.faixa_label, f.sexo
-ORDER BY fe.ordem_exibicao, f.sexo;
+    age.stratum_en,
+    f.sex_code,
+    f.sex_label,
+    COUNT(*) AS total_aih_records,
+    SUM(f.is_chapter_v_primary) AS chapter_v_primary_aihs
+FROM fact_aih_admissions f
+JOIN dim_age_stratum age ON f.age_stratum_id = age.stratum_id
+GROUP BY age.display_order, age.stratum_en, f.sex_code, f.sex_label
+ORDER BY age.display_order, f.sex_code;
 
--- 4. Most frequent principal diagnoses (DIAG_PRINC) and target ICD-10 groups
+-- 4. Most frequent principal diagnoses (DIAG_PRINC) within Chapter V (F00–F99)
 SELECT
-    g.grupo_nome,
+    grp.group_name_en,
     f.diag_princ,
-    COUNT(*) AS total_registros_aih
-FROM fato_aih_internacoes f
-LEFT JOIN dim_grupo_cid10 g ON f.grupo_id = g.grupo_id
-GROUP BY g.grupo_nome, f.diag_princ
-ORDER BY total_registros_aih DESC;
+    COUNT(*) AS total_aih_records
+FROM fact_aih_admissions f
+LEFT JOIN dim_icd10_group grp ON f.icd10_group_id = grp.group_id
+WHERE f.is_chapter_v_primary = 1
+GROUP BY grp.group_name_en, f.diag_princ
+ORDER BY total_aih_records DESC
+LIMIT 25;
 
--- 5. Length of stay (DIAS_PERM) and total value (VAL_TOT) — interpret only if validated as consistent
+-- 5. Length of stay (DIAS_PERM) and total billed value (VAL_TOT) by year
 SELECT
-    ano_inter,
-    COUNT(*) AS registros_validos,
-    AVG(dias_perm) AS media_dias_perm,
-    SUM(val_tot) AS soma_val_tot
-FROM fato_aih_internacoes
+    year,
+    COUNT(*) AS valid_records,
+    ROUND(AVG(dias_perm), 2) AS mean_dias_perm,
+    ROUND(SUM(val_tot), 2) AS sum_val_tot
+FROM fact_aih_admissions
 WHERE dias_perm IS NOT NULL AND val_tot IS NOT NULL
-GROUP BY ano_inter
-ORDER BY ano_inter;
+GROUP BY year
+ORDER BY year;
 
 -- 6. Clinical-age plausibility audit flags & sensitivity comparison (preserves raw records)
 SELECT
-    CASE
-        WHEN f.idade_anos < 5 AND (f.diag_princ LIKE 'F1%' OR f.diag_princ LIKE 'F2%' OR f.diag_princ LIKE 'F3%')
-            THEN 'AGE_CLINICAL_ANOMALY'
-        WHEN f.idade_anos < 5 AND (
-            COALESCE(f.diagsec1, '') BETWEEN 'X60' AND 'X84Z'
-            OR f.diag_princ BETWEEN 'X60' AND 'X84Z'
-        )
-            THEN 'AGE_CLINICAL_ANOMALY'
-        WHEN f.idade_anos >= 5 AND f.idade_anos < 10 AND (
-            f.diag_princ LIKE 'F32%' OR f.diag_princ LIKE 'F33%'
-            OR COALESCE(f.diagsec1, '') BETWEEN 'X60' AND 'X84Z'
-        )
-            THEN 'AGE_REVIEW_REQUIRED'
-        ELSE 'PLAUSIBLE'
-    END AS clinical_plausibility_flag,
-    COUNT(DISTINCT f.n_aih) AS total_aihs_unicas
-FROM fato_aih_internacoes f
-GROUP BY 1
-ORDER BY total_aihs_unicas DESC;
+    plausibility_flag,
+    COUNT(*) AS total_aihs,
+    SUM(is_chapter_v_primary) AS chapter_v_primary_aihs,
+    SUM(is_depressive_f32_f33) AS depressive_f32_f33_aihs,
+    SUM(has_x60_x84) AS self_harm_x60_x84_aihs
+FROM fact_aih_admissions
+GROUP BY plausibility_flag
+ORDER BY total_aihs DESC;
 
 -- 7. Secondary diagnosis completeness scorecard (DIAGSEC1..9 vs. principal chapter)
 SELECT
     CASE
-        WHEN f.diag_princ LIKE 'S%' OR f.diag_princ LIKE 'T%' THEN 'CHAPTER_XIX_S_T'
-        WHEN f.diag_princ LIKE 'F%' THEN 'CHAPTER_V_F00_F99'
+        WHEN diag_princ LIKE 'S%' OR diag_princ LIKE 'T%' THEN 'CHAPTER_XIX_S_T'
+        WHEN is_chapter_v_primary = 1 THEN 'CHAPTER_V_F00_F99'
         ELSE 'OTHER_CHAPTERS'
-    END AS capitulo_principal,
-    COUNT(DISTINCT f.n_aih) AS total_aihs,
-    COUNT(DISTINCT CASE WHEN COALESCE(NULLIF(TRIM(f.diagsec1), '0000'), '') <> '' THEN f.n_aih END) AS com_diagsec1,
-    COUNT(DISTINCT CASE WHEN COALESCE(NULLIF(TRIM(f.diagsec2), '0000'), '') <> '' THEN f.n_aih END) AS com_diagsec2
-FROM fato_aih_internacoes f
-GROUP BY 1
+    END AS principal_chapter,
+    COUNT(*) AS total_aihs,
+    SUM(has_any_secondary) AS with_any_secondary_aihs
+FROM fact_aih_admissions
+GROUP BY principal_chapter
 ORDER BY total_aihs DESC;
 
--- 8. Bidirectional X60–X84 x Chapter V (F00–F99) cross-check (deduplicated by n_aih)
+-- 8. Bidirectional X60–X84 x Chapter V (F00–F99) cross-check (deduplicated by AIH record)
 SELECT
-    COUNT(DISTINCT CASE
-        WHEN f.diag_princ LIKE 'F%' AND (
-            COALESCE(f.diagsec1, '') BETWEEN 'X60' AND 'X84Z'
-            OR COALESCE(f.diagsec2, '') BETWEEN 'X60' AND 'X84Z'
-        ) THEN f.n_aih
-    END) AS via1_capv_primario_com_x_secundario,
-    COUNT(DISTINCT CASE
-        WHEN f.diag_princ NOT LIKE 'F%'
-         AND (COALESCE(f.diagsec1, '') BETWEEN 'X60' AND 'X84Z' OR COALESCE(f.diagsec2, '') BETWEEN 'X60' AND 'X84Z')
-         AND (COALESCE(f.diagsec1, '') LIKE 'F%' OR COALESCE(f.diagsec2, '') LIKE 'F%')
-        THEN f.n_aih
-    END) AS via2_nao_capv_com_x_e_f_secundarios,
-    COUNT(DISTINCT CASE
-        WHEN COALESCE(f.diagsec1, '') BETWEEN 'X60' AND 'X84Z'
-          OR f.diag_princ BETWEEN 'X60' AND 'X84Z'
-        THEN f.n_aih
-    END) AS total_x60_x84_unico
-FROM fato_aih_internacoes f;
+    SUM(CASE WHEN has_x60_x84 = 1 AND is_chapter_v_primary = 1 THEN 1 ELSE 0 END) AS via1_capv_primary_with_x60_x84,
+    SUM(CASE WHEN has_x60_x84 = 1 AND is_chapter_v_primary = 0 AND has_secondary_cap_v = 1 THEN 1 ELSE 0 END) AS via2_non_capv_with_x_and_f_secondary,
+    SUM(CASE WHEN has_x60_x84 = 1 AND is_chapter_v_primary = 0 AND has_secondary_cap_v = 0 THEN 1 ELSE 0 END) AS group_b_x60_x84_isolated,
+    SUM(has_x60_x84) AS total_unique_x60_x84_aihs
+FROM fact_aih_admissions;
 
--- 9. Independent surveillance: undetermined intent (Y10–Y34) & drug poisoning (T36–T50, excluding T63 venom)
+-- 9. Independent surveillance: undetermined intent (Y10–Y34) & drug poisoning (T36–T50)
 SELECT
-    CASE
-        WHEN COALESCE(f.diagsec1, '') BETWEEN 'Y10' AND 'Y34Z' OR f.diag_princ BETWEEN 'Y10' AND 'Y34Z'
-            THEN 'UNDETERMINED_INTENT_Y10_Y34'
-        WHEN f.diag_princ >= 'T36' AND f.diag_princ < 'T51'
-            THEN 'DRUG_POISONING_T36_T50'
-        ELSE 'OUTRO'
-    END AS camada_vigilancia,
-    COUNT(DISTINCT f.n_aih) AS total_aihs_unicas
-FROM fato_aih_internacoes f
-GROUP BY 1
-HAVING camada_vigilancia <> 'OUTRO';
+    SUM(has_y10_y34) AS undetermined_intent_y10_y34_aihs,
+    SUM(is_drug_poisoning_t36_t50) AS drug_poisoning_t36_t50_aihs
+FROM fact_aih_admissions;
+
+-- 10. Factorial care profile: sex inversion, urgency, local care retention & LOS buckets in Chapter V
+SELECT
+    sex_label,
+    care_urgency_code,
+    in_municipality_care,
+    los_bucket,
+    quarter_label,
+    COUNT(*) AS chapter_v_aihs
+FROM fact_aih_admissions
+WHERE is_chapter_v_primary = 1
+GROUP BY sex_label, care_urgency_code, in_municipality_care, los_bucket, quarter_label
+ORDER BY chapter_v_aihs DESC;

@@ -19,6 +19,7 @@ data/processed/*.csv
 data/processed/*.parquet
 data/validated/*.csv
 data/validated/*.parquet
+data/warehouse/
 *.sqlite
 *.db
 

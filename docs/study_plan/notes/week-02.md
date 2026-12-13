@@ -1,6 +1,6 @@
 # Anotações — Semana 02 / Etapa 1 (Data Engineering & Data Quality com Python + Pandas)
 
-> **Como usar este caderno:** Este caderno acompanha a **Semana 2 — Etapa 1 (Prioridade máxima)** conforme [cronograma.md](../cronograma.md). Preserve sempre os arquivos brutos intactos em `data/raw/` e registre as regras em [docs/transformation_rules.md](../../transformation_rules.md).
+> **Como usar este caderno:** Este caderno acompanha a **Semana 2 — Etapa 1 (Prioridade máxima)** conforme [schedule.md](../schedule.md). Preserve sempre os arquivos brutos intactos em `data/raw/` e registre as regras em [docs/transformation_rules.md](../../transformation_rules.md).
 
 ---
 

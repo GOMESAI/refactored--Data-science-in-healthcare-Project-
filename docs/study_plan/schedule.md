@@ -24,7 +24,7 @@ Roteiro atualizado do projeto aplicado em saúde pública com arquitetura reprod
   - Conhecer o SIH/SUS e o DATASUS (fluxo das AIHs e organização entre TabNet vs. microdados `RD`).
   - Validar código IBGE de Montes Claros (`MUNIC_RES`), códigos CID-10 oficiais, codificação de `IDADE` (`< 1 ano`), significado de `IDENT` e cobertura de `2025`.
   - Preencher `config/project_config.yaml` e `docs/data_dictionary.md`.
-  - Executar `python -m src.extract_pilot --input data/raw/piloto_sih.csv` e registrar achados em [anotacoes/semana-01.md](./anotacoes/semana-01.md).
+  - Executar `python -m src.extract_pilot --input data/raw/piloto_sih.csv` e registrar achados em [notes/week-01.md](./notes/week-01.md).
 
 ---
 

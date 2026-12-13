@@ -1,6 +1,6 @@
 # Anotações — Semana 03 / Etapa 2 (Modelagem de Dados & Análise Epidemiológica em SQL)
 
-> **Como usar este caderno:** Este caderno acompanha a **Semana 3 — Etapa 2 (Modelagem de Dados & SQL)** conforme [cronograma.md](../cronograma.md), usando [sql/schema.sql](../../../sql/schema.sql) e [sql/epidemiological_queries.sql](../../../sql/epidemiological_queries.sql). Toda leitura quantitativa deve respeitar os limites do SIH/SUS (contagem de AIHs/internações, nunca pacientes únicos).
+> **Como usar este caderno:** Este caderno acompanha a **Semana 3 — Etapa 2 (Modelagem de Dados & SQL)** conforme [schedule.md](../schedule.md), usando [sql/schema.sql](../../../sql/schema.sql) e [sql/epidemiological_queries.sql](../../../sql/epidemiological_queries.sql). Toda leitura quantitativa deve respeitar os limites do SIH/SUS (contagem de AIHs/internações, nunca pacientes únicos).
 
 ---
 

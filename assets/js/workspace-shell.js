@@ -401,6 +401,100 @@
             </div>
           `;
         })()}
+
+        ${m.hasHistorical && (m.histYears || []).length ? (() => {
+          const histYears = m.histYears || [];
+          const maxYearCapV = Math.max(1, ...histYears.map(y => Number(y.chapter_v_aihs || 0)));
+          const histHl = m.histHighlights || {};
+          const peakYr = histHl.peak_year_chapter_v || {};
+          const pandList = m.histPandemic || [];
+          const fact = m.histFactorial || {};
+          const sexD = fact.sex_distribution || {};
+          const urgD = (fact.care_urgency || {}).chapter_v || {};
+          const flowD = (fact.territorial_flow || {}).chapter_v || {};
+          const mortD = fact.mortality || {};
+          const losBkts = (fact.los_buckets || {}).chapter_v || [];
+          const maxLosBkt = Math.max(1, ...losBkts.map(b => Number(b.count || 0)));
+          const totHistAcc = Number((m.histRec || {}).final_validated || 46134);
+          const totHistCapV = Number((m.histEpidemio && m.histEpidemio.chapter_v_by_age ? m.histEpidemio.chapter_v_by_age.total_chapter_v_primary_aihs : 715));
+
+          return `
+            <div class="grid-2">
+              <div class="q-card">
+                <h3>${isEn ? `7. Historical Evolution (2015–2025 · ${m.histMonthsValidated}/132 Months)` : `7. Evolução Histórica (2015–2025 · ${m.histMonthsValidated}/132 Meses)`}</h3>
+                <p class="muted">${isEn ? `11-year consolidated Chapter V hospital series (n=${totHistCapV.toLocaleString()} out of ${totHistAcc.toLocaleString()} 0–17 AIHs). Peak year: ${peakYr.year || 2025} (${peakYr.chapter_v_aihs || 125} AIHs).` : `Série histórica consolidada de 11 anos do Cap. V (n=${totHistCapV.toLocaleString()} de ${totHistAcc.toLocaleString()} AIHs 0–17). Ano de pico: ${peakYr.year || 2025} (${peakYr.chapter_v_aihs || 125} AIHs).`}</p>
+                ${chartMetaBarHtml(esc, isEn, {
+                  population: '0–17 MOC Residents',
+                  period: '2015–2025 (132m)',
+                  unit: 'Chapter V AIHs / yr',
+                  denominator: `n=${totHistCapV.toLocaleString()} Cap.V`
+                })}
+                <div class="month-chart-wrap" style="grid-template-columns:repeat(11,minmax(24px,1fr)); gap:4px;">
+                  ${histYears.map(yr => {
+                    const v = Number(yr.chapter_v_aihs || 0);
+                    const hPct = Math.max(8, Math.round((v / maxYearCapV) * 100));
+                    const isPeak = v === maxYearCapV;
+                    return `
+                      <div class="month-col" title="${yr.year}: ${v} Cap. V (${yr.accepted_aihs} 0–17)">
+                        <span class="month-val mono" style="font-size:10px; color:${isPeak ? 'var(--viz-emerald)' : 'var(--text)'};">${v}</span>
+                        <div class="month-bar-area"><div class="month-bar ${isPeak ? 'peak' : ''}" style="height:${hPct}%"></div></div>
+                        <span class="month-lbl mono" style="font-size:10px;">${String(yr.year).slice(-2)}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                ${pandList.length ? `
+                  <div class="grid-3" style="margin-top:10px;">
+                    ${pandList.map(p => `
+                      <div class="subcard" style="padding:8px 10px;">
+                        <p class="kpi-lbl" style="font-size:10.5px;">${esc(isEn ? p.labelEn : p.labelPt)}</p>
+                        <p class="mono" style="margin:2px 0; font-weight:700; font-size:14px;">${Number(p.chapter_v_aihs || 0)} AIHs</p>
+                        <p class="muted mono" style="font-size:11px;">${Number(p.mean_annual_cap_v || 0)}/yr · ${Number(p.chapter_v_share_pct || 0)}%</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              <div class="q-card">
+                <h3>${isEn ? '8. Factorial Care Profile: Sex Inversion, Urgency & LOS' : '8. Perfil Fatorial: Inversão Sexual, Urgência & Permanência'}</h3>
+                <p class="muted">${isEn ? 'Female share shifts from 46.5% overall to 63.1% in Chapter V and 80.9% in Depressive Episodes (F32–F33). Zero Cap. V deaths recorded.' : 'Participação feminina salta de 46,5% no geral para 63,1% no Cap. V e 80,9% em F32–F33. Zero óbitos hospitalares no Cap. V.'}</p>
+                ${chartMetaBarHtml(esc, isEn, {
+                  population: '2015–2025 Series',
+                  period: '132m Validated',
+                  unit: '% Share & AIH counts',
+                  denominator: `n=${totHistCapV.toLocaleString()} Cap.V`
+                })}
+                <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:10px;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Female share · All Pediatric (0–17)' : 'Sexo Feminino · Geral Pediátrico'}</span><strong class="mono">${((sexD.all_pediatric || {}).female_pct || 0)}%</strong></div>
+                    <div class="bar-bg sm"><div class="hbar-fill bar-cyan" style="width:${((sexD.all_pediatric || {}).female_pct || 0)}%;"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Female share · Chapter V (F00–F99)' : 'Sexo Feminino · Capítulo V'}</span><strong class="mono">${((sexD.chapter_v || {}).female_pct || 0)}%</strong></div>
+                    <div class="bar-bg sm"><div class="hbar-fill bar-indigo" style="width:${((sexD.chapter_v || {}).female_pct || 0)}%;"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Female share · Depressive (F32–F33)' : 'Sexo Feminino · Depressivos (F32–F33)'}</span><strong class="mono">${((sexD.depressive_f32_f33 || {}).female_pct || 0)}%</strong></div>
+                    <div class="bar-bg sm"><div class="hbar-fill bar-rose" style="width:${((sexD.depressive_f32_f33 || {}).female_pct || 0)}%;"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Urgency Care (CAR_INT=02) · Cap. V' : 'Atendimento de Urgência (CAR_INT=02)'}</span><strong class="mono">${urgD.urgency_pct || 0}%</strong></div>
+                    <div class="bar-bg sm"><div class="hbar-fill bar-amber" style="width:${urgD.urgency_pct || 0}%;"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Local Hospital Retention (MUNIC_MOV=314330)' : 'Retenção Local em Montes Claros'}</span><strong class="mono">${flowD.in_munic_pct || 0}%</strong></div>
+                    <div class="bar-bg sm"><div class="hbar-fill bar-emerald" style="width:${flowD.in_munic_pct || 0}%;"></div></div>
+                  </div>
+                </div>
+                <div style="border-top:1px dashed var(--border); padding-top:8px; display:flex; flex-wrap:wrap; gap:6px;">
+                  ${losBkts.map(b => `<span class="badge badge-muted mono">${esc(b.bucket)}: ${b.count} (${b.pct}%)</span>`).join('')}
+                  <span class="badge badge-success mono">${isEn ? 'Cap. V Deaths' : 'Óbitos Cap.V'}: ${Number(mortD.chapter_v_deaths || 0)} (${Number(mortD.chapter_v_rate_pct || 0)}%)</span>
+                </div>
+              </div>
+            </div>
+          `;
+        })() : ''}
       </div>
     `;
   }
@@ -411,11 +505,17 @@
     const originText = cfg.projectOriginConception
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
+    const histRec = m.histRec || {};
+    const histCapV = Number(((m.histEpidemio || {}).chapter_v_by_age || {}).total_chapter_v_primary_aihs || 0);
+    const totalAccDisplay = m.hasHistorical ? Number(histRec.final_validated || 0) : m.annualAccepted;
+    const totalCapVDisplay = m.hasHistorical ? histCapV : m.annualCapV;
+    const wh = m.warehouseSummary || {};
+    const whReconciled = Boolean(wh.sql_vs_python_reconciled);
 
     return `
       <section class="ws-cover-hero">
         <div class="badges" style="margin-bottom:10px;">
-          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v3.1.0')}</span>
+          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v4.0.0')}</span>
           <span class="badge badge-indigo">DATASUS · SIH/SUS</span>
           <span class="badge badge-teal">Montes Claros/MG · 0–17</span>
           <span class="badge badge-muted">${esc(isEn ? cfg.ownershipEn : cfg.ownershipPt)}</span>
@@ -424,45 +524,45 @@
         <p class="ws-cover-sub">${esc(isEn ? cfg.subtitleEn : cfg.subtitlePt)}</p>
         <p style="margin:10px 0 0; color:var(--muted); max-width:78ch; line-height:1.6;">
           ${isEn
-            ? 'An open, reproducible healthcare data engineering and epidemiological research platform transforming Brazilian public hospitalization microdata (RD*.dbc) into audited, stage-reconciled evidence while upholding strict scientific safeguards.'
-            : 'Plataforma aberta e reproduzível de engenharia de dados e análise epidemiológica que transforma microdados públicos hospitalares do SUS (RD*.dbc) em evidências auditadas, reconciliadas etapa por etapa e com rigor científico.'}
+            ? 'An open, reproducible healthcare data engineering and epidemiological research platform transforming Brazilian public hospitalization microdata (RD*.dbc) across 2015–2025 into an audited SQLite Star Schema, Power BI semantic package, and stage-reconciled bilingual evidence.'
+            : 'Plataforma aberta e reproduzível de engenharia de dados e análise epidemiológica que transforma microdados hospitalares públicos do SUS (RD*.dbc) de 2015–2025 em um Star Schema SQLite auditado, pacote semântico Power BI e evidências bilíngues reconciliadas.'}
         </p>
 
         <div class="ws-kpi-grid" style="margin-top:18px;">
           <div class="kpi-tile accent-cyan">
-            <p class="kpi-lbl">${isEn ? 'Jan 2024 Initial Pilot' : 'Piloto Inicial (Jan/24)'}</p>
-            <p class="kpi-num mono">${m.pilotJanAccepted.toLocaleString()}</p>
-            <p class="muted">${isEn ? `Accepted 0–17 AIHs (${m.pilotJanCapV} Cap. V)` : `AIHs 0–17 aceitas (${m.pilotJanCapV} Cap. V)`}</p>
+            <p class="kpi-lbl">${isEn ? '2015–2025 Full Series' : 'Série Completa 2015–2025'}</p>
+            <p class="kpi-num mono">${m.covValidated}/${m.covTotal}</p>
+            <p class="muted">${m.covComplete ? (isEn ? '132/132 months validated (Mode 3)' : '132/132 meses validados (Modo 3)') : (isEn ? `${m.covPending} pending verification` : `${m.covPending} pendentes`)}</p>
           </div>
           <div class="kpi-tile accent-indigo">
-            <p class="kpi-lbl">${isEn ? '2024 Annual Cohort' : 'Coorte Anual 2024'}</p>
-            <p class="kpi-num mono">${m.annualAccepted.toLocaleString()}</p>
-            <p class="muted">${isEn ? `Validated AIHs · ${m.annualCapV} Cap. V primary` : `AIHs validadas · ${m.annualCapV} Cap. V`}</p>
+            <p class="kpi-lbl">${isEn ? 'Validated 0–17 AIHs' : 'AIHs 0–17 Validadas'}</p>
+            <p class="kpi-num mono">${totalAccDisplay.toLocaleString()}</p>
+            <p class="muted">${isEn ? `${totalCapVDisplay.toLocaleString()} Cap. V · zero dup N_AIH` : `${totalCapVDisplay.toLocaleString()} Cap. V · N_AIH únicos`}</p>
+          </div>
+          <div class="kpi-tile accent-teal">
+            <p class="kpi-lbl">${isEn ? 'SQL Warehouse & BI' : 'SQL Star Schema & BI'}</p>
+            <p class="kpi-num mono" style="font-size:18px;">${whReconciled ? 'SQL == Python' : 'Star Schema'}</p>
+            <p class="muted">${whReconciled ? `5 dims · 2 facts · 7 BI views · bi/` : (isEn ? 'SQLite + Power BI DAX/M ready' : 'SQLite + DAX/Power Query M')}</p>
           </div>
           <div class="kpi-tile accent-emerald">
             <p class="kpi-lbl">${isEn ? 'Automated QA Suite' : 'Suíte Automatizada'}</p>
-            <p class="kpi-num mono">${cfg.automatedTestCount || 51}</p>
+            <p class="kpi-num mono">${cfg.automatedTestCount || 62}</p>
             <p class="muted">${isEn ? 'Pytest checks + SHA-256 manifest' : 'Testes Pytest + manifesto SHA-256'}</p>
-          </div>
-          <div class="kpi-tile accent-amber">
-            <p class="kpi-lbl">${isEn ? '2015–2025 Series' : 'Série 2015–2025'}</p>
-            <p class="kpi-num mono">${m.covValidated}/${m.covTotal}</p>
-            <p class="muted">${isEn ? `${m.covPending} pending · Mode 3 locked` : `${m.covPending} pendentes · Modo 3 travado`}</p>
           </div>
         </div>
 
         <div class="ws-status-grid" style="margin-top:14px;">
           <div class="kpi-tile accent-teal" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? 'Engineering' : 'Engenharia'}</p>
-            <span class="badge badge-cyan" style="align-self:flex-start;">${isEn ? 'In Development' : 'Em Desenvolvimento'}</span>
+            <p class="kpi-lbl">${isEn ? 'Engineering & Power BI' : 'Engenharia & Power BI'}</p>
+            <span class="badge badge-cyan" style="align-self:flex-start;">${isEn ? 'In Development (.pbix)' : 'Em Desenvolvimento (.pbix)'}</span>
           </div>
           <div class="kpi-tile accent-emerald" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? 'Annual Cohort 2024' : 'Coorte Anual 2024'}</p>
-            <span class="badge badge-success" style="align-self:flex-start;">${isEn ? 'Validated (12/12)' : 'Validada (12/12)'}</span>
+            <p class="kpi-lbl">${isEn ? '2015–2025 Historical' : 'Série Histórica 2015–2025'}</p>
+            <span class="badge ${m.covComplete ? 'badge-success' : 'badge-warning'}" style="align-self:flex-start;">${m.covComplete ? (isEn ? `Validated (${m.covValidated}/${m.covTotal})` : `Validada (${m.covValidated}/${m.covTotal})`) : (isEn ? `Pending (${m.covPending}/${m.covTotal})` : `Pendente (${m.covPending}/${m.covTotal})`)}</span>
           </div>
-          <div class="kpi-tile accent-amber" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? 'Historical Expansion' : 'Expansão Histórica'}</p>
-            <span class="badge badge-warning" style="align-self:flex-start;">${isEn ? 'Pending (120/132)' : 'Pendente (120/132)'}</span>
+          <div class="kpi-tile accent-indigo" style="padding:10px 12px;">
+            <p class="kpi-lbl">${isEn ? 'SQL Star Schema' : 'Star Schema SQLite'}</p>
+            <span class="badge ${whReconciled ? 'badge-success' : 'badge-warning'}" style="align-self:flex-start;">${whReconciled ? (isEn ? 'Reconciled (10/10)' : 'Reconciliado (10/10)') : (isEn ? 'Pending Build' : 'Aguardando Carga')}</span>
           </div>
           <div class="kpi-tile accent-violet" style="padding:10px 12px;">
             <p class="kpi-lbl">${isEn ? 'Scientific Publication' : 'Publicação Científica'}</p>
@@ -479,7 +579,7 @@
               <span class="badge badge-muted">${isEn ? 'Managers & Public' : 'Gestores & Público'}</span>
             </div>
             <h2 style="font-size:18px; margin-bottom:6px;">${isEn ? 'Executive Analysis & Research Results' : 'Análise Executiva & Resultados'}</h2>
-            <p class="muted">${isEn ? 'Explore problem relevance, DATASUS origin, interactive 6-stage pipeline, vibrant 2024 visualizations, limitations, and honest roadmap without code jargon.' : 'Explore a relevância, origem no DATASUS, pipeline visual, gráficos coloridos de 2024, limitações metodológicas e próximos passos.'}</p>
+            <p class="muted">${isEn ? 'Explore problem relevance, DATASUS origin, interactive 6-stage pipeline, 2015–2025 & 2024 visualizations, factorial profile, limitations, and roadmap.' : 'Explore a relevância, origem no DATASUS, pipeline visual, gráficos de 2015–2025 e 2024, perfil fatorial e limitações metodológicas.'}</p>
           </div>
           <button type="button" class="btn-primary" style="min-height:42px; justify-content:center;" data-ws-route="overview/executive-summary">
             ${isEn ? 'Enter Executive Analysis →' : 'Abrir Análise Executiva →'}
@@ -493,7 +593,7 @@
               <span class="badge badge-muted">${isEn ? 'Engineers & Researchers' : 'Engenheiros & Pesquisadores'}</span>
             </div>
             <h2 style="font-size:18px; margin-bottom:6px;">${isEn ? 'Technical Engineering & Audit Workbench' : 'Workbench Técnico & Auditoria'}</h2>
-            <p class="muted">${isEn ? 'Inspect the Extraction Harness sandbox, stage reconciliation funnel, 10+3 dictionary, SQL models, README, weekly notebooks, checklists, and JSONL logs.' : 'Inspecione o Extraction Harness, funil de reconciliação, dicionário 10+3, SQL, README, registros semanais e logs reais JSONL.'}</p>
+            <p class="muted">${isEn ? 'Inspect the Extraction Harness, SQLite Star Schema, Power BI DAX/M package (bi/), 10+3 dictionary, README, checklists, and JSONL logs.' : 'Inspecione o Extraction Harness, Star Schema SQLite, pacote Power BI (bi/), dicionário 10+3, README e logs reais JSONL.'}</p>
           </div>
           <button type="button" style="min-height:42px; justify-content:center; border-color:var(--viz-indigo); color:var(--text);" data-ws-route="engineering/architecture">
             ${isEn ? 'Enter Technical Analysis →' : 'Abrir Análise Técnica →'}
@@ -512,7 +612,7 @@
           <div class="subcard">
             <p class="kpi-lbl">${isEn ? 'Target Territory & Stack' : 'Território & Stack'}</p>
             <p style="margin:0; font-weight:700;">Montes Claros/MG · <span class="mono">MUNIC_RES 314330</span></p>
-            <p class="muted">Python 3.12 · Pandas · PyArrow · SQL · Pytest (${cfg.automatedTestCount || 51}) · Streamlit · Power BI (Planned)</p>
+            <p class="muted">Python 3.12 · Pandas · PyArrow · SQLite Star Schema · Pytest (${cfg.automatedTestCount || 62}) · Streamlit · Power BI (bi/)</p>
           </div>
           <div class="subcard">
             <p class="kpi-lbl">${isEn ? 'Project Origin & Governance' : 'Origem & Governança'}</p>
@@ -560,24 +660,25 @@
 
     if (key === 'project-status' || key === 'validation-reports' || key === 'acquisition-modes') {
       const cov = snap.coverage_summary || {};
-      const valComps = cov.validated_competencies || [];
+      const wh = m.warehouseSummary || {};
       mountEl.innerHTML = `
         <div class="q-card glow">
           <div class="sec-head">
             <div>
               <h2>${isEn ? 'Verified Project Status, Modes (1–3) & 2015–2025 Coverage' : 'Status Real, Modos (1–3) & Cobertura 2015–2025'}</h2>
-              <p class="muted">${isEn ? 'Clear separation between validated, pending, and intentionally locked modules.' : 'Separação transparente entre módulos validados, pendentes e bloqueados.'}</p>
+              <p class="muted">${isEn ? 'Clear separation between validated 2015–2025 outputs, SQL Warehouse reconciliation, and planned Power BI .pbix visual authoring.' : 'Separação transparente entre série 2015–2025 validada, reconciliação SQL e diagramação do painel .pbix.'}</p>
             </div>
-            <span class="badge ${m.mode3Locked ? 'badge-danger' : 'badge-success'} mono">MODE 3: ${m.mode3Locked ? 'LOCKED' : 'UNLOCKED'}</span>
+            <span class="badge ${m.mode3Locked ? 'badge-warning' : 'badge-success'} mono">MODE 3: ${m.mode3Locked ? 'YAML LOCKED' : 'CLI GATED (ENABLED)'}</span>
           </div>
           <div class="ws-kpi-grid" style="margin-bottom:14px;">
-            <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Validated Months' : 'Meses Validados'}</p><p class="kpi-num mono">${m.covValidated}/${m.covTotal}</p><p class="muted">${esc(valComps.join(', '))}</p></div>
-            <div class="kpi-tile accent-amber"><p class="kpi-lbl">${isEn ? 'Pending Series' : 'Série Pendente'}</p><p class="kpi-num mono">${m.covPending}</p><p class="muted">2015–2023 &amp; 2025</p></div>
-            <div class="kpi-tile accent-cyan"><p class="kpi-lbl">Mode 1 · Manual</p><p class="kpi-num">${isEn ? 'Active' : 'Ativo'}</p><p class="muted">${isEn ? 'Local .dbc + SHA-256 guard' : '.dbc local + trava SHA-256'}</p></div>
-            <div class="kpi-tile accent-indigo"><p class="kpi-lbl">Mode 2 · Pilot/Year</p><p class="kpi-num">${isEn ? 'Controlled' : 'Controlado'}</p><p class="muted">${m.annualYear} (12/12 validated)</p></div>
+            <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Validated Months' : 'Meses Validados'}</p><p class="kpi-num mono">${m.covValidated}/${m.covTotal}</p><p class="muted">${m.covComplete ? (isEn ? 'Full 2015–2025 series (zero gaps)' : 'Série completa 2015–2025') : esc((cov.validated_competencies || []).slice(0, 4).join(', '))}</p></div>
+            <div class="kpi-tile accent-teal"><p class="kpi-lbl">SQLite Warehouse</p><p class="kpi-num mono" style="font-size:17px;">${wh.sql_vs_python_reconciled ? 'SQL == Python' : 'Star Schema'}</p><p class="muted">${wh.fact_rows ? `${Number(wh.fact_rows).toLocaleString()} facts · ${wh.queries_verified || 10} queries` : '5 dims · 2 facts · 7 views'}</p></div>
+            <div class="kpi-tile accent-cyan"><p class="kpi-lbl">Mode 1 &amp; Mode 2</p><p class="kpi-num">${isEn ? 'Active' : 'Ativo'}</p><p class="muted">${isEn ? 'Local .dbc / single-month & annual' : '.dbc local / mensal e anual'}</p></div>
+            <div class="kpi-tile accent-indigo"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num">${m.covComplete ? (isEn ? 'Validated' : 'Validado') : (isEn ? 'Controlled' : 'Controlado')}</p><p class="muted">${isEn ? 'CLI confirmation phrase required' : 'Exige confirmação explícita na CLI'}</p></div>
           </div>
           <div class="btn-row">
             <button type="button" class="btn-primary" data-ws-route="audit/harness-demo">${isEn ? 'Open Extraction Harness Sandbox →' : 'Abrir Sandbox do Harness →'}</button>
+            <button type="button" data-ws-route="engineering/sql">${isEn ? 'Open SQL Star Schema & Power BI →' : 'Abrir SQL Star Schema & Power BI →'}</button>
             <button type="button" data-ws-route="research/limitations">${isEn ? 'Review Methodological Limitations' : 'Ver Limitações Metodológicas'}</button>
           </div>
         </div>
@@ -661,22 +762,103 @@
       return;
     }
 
+    if (key === 'sql-modeling') {
+      const wh = m.warehouseSummary || {};
+      const checks = Array.isArray(wh.reconciliation_checks) ? wh.reconciliation_checks : [];
+      const tblCounts = wh.table_counts || {};
+      const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
+      const starTables = [
+        ['dim_calendar', isEn ? 'Monthly/quarterly calendar (2015–2025) & pandemic phase' : 'Calendário mensal/trimestral e fase pandêmica', tblCounts.dim_calendar],
+        ['dim_age_stratum', isEn ? '5 normalized pediatric age strata (COD_IDADE)' : '5 faixas etárias pediátricas normalizadas', tblCounts.dim_age_stratum],
+        ['dim_icd10_group', isEn ? 'Mutually exclusive Chapter V subgroups & X60–X84' : 'Subgrupos Cap. V mutuamente exclusivos e X60–X84', tblCounts.dim_icd10_group],
+        ['dim_aih_type', isEn ? 'Administrative IDENT domain (1 = Normal, 5 = Long-Stay)' : 'Domínio IDENT oficial (1 = Normal, 5 = Longa Perm.)', tblCounts.dim_aih_type],
+        ['dim_clinical_plausibility', isEn ? 'Plausibility flags (PLAUSIBLE, ANOMALY, REVIEW)' : 'Sinalizadores clínico-etários sem deleção bruta', tblCounts.dim_clinical_plausibility],
+        ['fact_aih_admissions', isEn ? 'LGPD-pseudonymized AIH grain (SHA-256 hash ID, zero PII)' : 'Tabela fato AIH pseudonimizada via SHA-256 (zero PII)', tblCounts.fact_aih_admissions],
+        ['fact_secondary_diagnoses', isEn ? 'Normalized DIAGSEC1..9 & TPDISEC positions' : 'Diagnósticos secundários DIAGSEC1..9 e TPDISEC', tblCounts.fact_secondary_diagnoses]
+      ];
+      mountEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="q-card glow">
+            <div class="sec-head">
+              <div>
+                <p class="q-eyebrow">${isEn ? 'Stage 2 & Stage 3 Integration' : 'Integração Etapas 2 e 3'}</p>
+                <h2>${isEn ? 'SQLite Star Schema & Power BI Semantic Package' : 'Star Schema SQLite & Pacote Semântico Power BI'}</h2>
+                <p class="muted">${isEn ? 'Built directly by Python ETL via src/sql_warehouse.py with LGPD-pseudonymized keys (no raw 13-digit N_AIH, full NASC, CEP, or CPF_AUT) and 14 Parquet/CSV exports for Power BI.' : 'Construído pelo Python via src/sql_warehouse.py com chaves pseudonimizadas LGPD (zero N_AIH, NASC, CEP ou CPF_AUT) e 14 arquivos Parquet/CSV para Power BI.'}</p>
+              </div>
+              <span class="badge ${wh.sql_vs_python_reconciled ? 'badge-success' : 'badge-warning'} mono">${wh.sql_vs_python_reconciled ? 'SQL == PYTHON: RECONCILED' : 'SCHEMA IMPLEMENTED'}</span>
+            </div>
+            <div class="ws-kpi-grid" style="margin-bottom:14px;">
+              <div class="kpi-tile accent-cyan"><p class="kpi-lbl">Star Schema</p><p class="kpi-num mono">5 + 2</p><p class="muted">${isEn ? '5 Dimensions + 2 Fact tables' : '5 Dimensões + 2 Fatos'}</p></div>
+              <div class="kpi-tile accent-indigo"><p class="kpi-lbl">fact_aih_admissions</p><p class="kpi-num mono">${Number(tblCounts.fact_aih_admissions || 0).toLocaleString()}</p><p class="muted">${Number(tblCounts.fact_secondary_diagnoses || 0).toLocaleString()} secondary diag rows</p></div>
+              <div class="kpi-tile accent-teal"><p class="kpi-lbl">Power BI Views</p><p class="kpi-num mono">${(wh.bi_views || []).length || 7}</p><p class="muted">${wh.exported_file_count || 14} Parquet/CSV artifacts</p></div>
+              <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'SQL Queries Verified' : 'Queries Validadas'}</p><p class="kpi-num mono">${wh.queries_verified || 10}/10</p><p class="muted">LGPD: ${String(wh.lgpd_pseudonymized !== false)}</p></div>
+            </div>
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead><tr><th>Table</th><th>Role</th><th>Rows</th></tr></thead>
+                <tbody>
+                  ${starTables.map(([tName, tDesc, tCnt]) => `<tr><td data-label="Table" class="mono"><strong>${esc(tName)}</strong></td><td data-label="Role">${esc(tDesc)}</td><td data-label="Rows" class="mono">${tCnt != null ? Number(tCnt).toLocaleString() : '—'}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          ${checks.length ? `
+            <div class="q-card">
+              <h3>${isEn ? 'SQL == Python Mathematical Reconciliation Matrix (Live Warehouse Output)' : 'Matriz de Reconciliação SQL == Python (Execução Real)'}</h3>
+              <div class="table-wrap" style="margin-top:8px;">
+                <table class="responsive-cards">
+                  <thead><tr><th>Metric</th><th>SQL (SQLite)</th><th>Python (Pandas)</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${checks.map(c => `<tr><td data-label="Metric" class="mono">${esc(c.metric)}</td><td data-label="SQL" class="mono">${esc(String(c.sql))}</td><td data-label="Python" class="mono">${esc(String(c.python))}</td><td data-label="Status"><span class="badge ${c.match ? 'badge-success' : 'badge-danger'} mono">${c.match ? 'MATCH ✓' : 'MISMATCH'}</span></td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="q-card">
+            <h3>${isEn ? 'Versioned SQL & Power BI Repository Artifacts' : 'Artefatos Versionados (SQL & Power BI)'}</h3>
+            <p class="muted">${isEn ? 'Inspect all DDL, analytical SQL queries, DAX measures, Power Query M ingestion, and Quantum JSON theme files directly on GitHub.' : 'Inspecione DDL, queries analíticas SQL, medidas DAX, scripts Power Query M e o tema Quantum JSON diretamente no GitHub.'}</p>
+            <div class="btn-row" style="margin-top:10px;">
+              <a class="btn-primary" style="text-decoration:none; padding:7px 12px; border-radius:8px;" href="${repoBlob}/sql/schema.sql" target="_blank" rel="noopener noreferrer">sql/schema.sql ↗</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/sql/views_powerbi.sql" target="_blank" rel="noopener noreferrer">sql/views_powerbi.sql ↗</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/sql/epidemiological_queries.sql" target="_blank" rel="noopener noreferrer">sql/epidemiological_queries.sql ↗</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/bi/dax_measures.dax" target="_blank" rel="noopener noreferrer">bi/dax_measures.dax ↗</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/bi/power_query_m/load_star_schema.pq" target="_blank" rel="noopener noreferrer">bi/load_star_schema.pq ↗</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/bi/theme_quantum_sihsus.json" target="_blank" rel="noopener noreferrer">bi/theme_quantum_sihsus.json ↗</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/bi/POWERBI_INTEGRATION_GUIDE.md" target="_blank" rel="noopener noreferrer">bi/POWERBI_INTEGRATION_GUIDE.md ↗</a>
+            </div>
+            <pre class="mono" style="margin-top:12px;">python -m acquisition.cli build-warehouse --uf MG --historical</pre>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     if (key === 'harness-overview' || key === 'etl-pipeline' || key === 'error-reports' || key === 'processing-snapshots' || key === 'execution-logs') {
-      const rec = m.reconciliationAnnual || {};
+      const rec = m.hasHistorical ? m.histRec : (m.reconciliationAnnual || {});
+      const rawN = Number(rec.raw_rows || m.annualRaw || 0);
+      const mocN = Number(rec.after_munic_res || m.annualMoc || 0);
+      const accN = Number(rec.final_validated || m.annualAccepted || 0);
+      const capVN = m.hasHistorical
+        ? Number(((m.histEpidemio || {}).chapter_v_by_age || {}).total_chapter_v_primary_aihs || 0)
+        : m.annualCapV;
+      const scopeTag = m.hasHistorical ? `2015–2025 (${m.histMonthsValidated}/${m.histMonthsExpected}m)` : `${m.annualUf} ${m.annualYear} (${m.monthsValidated}/12)`;
       const lines = [
-        { cls: 'term-info', txt: `[1/6] DATASUS FTP verified: ${m.annualUf} ${m.annualYear}-01..${m.annualYear}-12 (${m.monthsValidated}/12 validated)` },
-        { cls: 'term-ok', txt: `[2/6] SHA-256 & decompression verified across 12 DBCs · latest: ${m.latestSha256.slice(0, 16)}...` },
-        { cls: 'term-info', txt: `[3/6] Stage 1 Geography (MUNIC_RES=314330): ${m.annualRaw.toLocaleString()} -> ${m.annualMoc.toLocaleString()} MOC` },
-        { cls: 'term-ok', txt: `[4/6] Stage 2 Pediatric Age (0–17 COD_IDADE): ${m.annualMoc.toLocaleString()} -> ${m.annualAccepted.toLocaleString()} accepted` },
-        { cls: 'term-ok', txt: `[5/6] Stage 3–4 Dates & Quality: 0 invalid dates · ${m.annualCapV} Cap. V · reconciliation_balanced=${Boolean(rec.reconciliation_balanced)}` },
-        { cls: 'term-lock', txt: `[6/6] Static GitHub Pages never executes Python · Mode 3 (2015–2025) stays LOCKED` }
+        { cls: 'term-info', txt: `[1/6] DATASUS FTP verified: ${m.annualUf} ${scopeTag}` },
+        { cls: 'term-ok', txt: `[2/6] SHA-256 & pyreaddbc verified across ${m.hasHistorical ? m.histMonthsValidated : 12} DBCs · latest: ${m.latestSha256.slice(0, 16)}...` },
+        { cls: 'term-info', txt: `[3/6] Stage 1 Geography (MUNIC_RES=314330): ${rawN.toLocaleString()} -> ${mocN.toLocaleString()} MOC` },
+        { cls: 'term-ok', txt: `[4/6] Stage 2 Pediatric Age (0–17 COD_IDADE): ${mocN.toLocaleString()} -> ${accN.toLocaleString()} accepted` },
+        { cls: 'term-ok', txt: `[5/6] Stage 3–4 Dates, SQL & Cap. V: 0 invalid dates · ${capVN.toLocaleString()} Cap. V · balanced=${Boolean(rec.reconciliation_balanced)}` },
+        { cls: 'term-lock', txt: `[6/6] Static GitHub Pages never executes Python · Mode 3 CLI enforces explicit confirmation` }
       ].slice(0, guidedHarnessStep);
 
       const funnel = [
-        { lbl: isEn ? 'Stage 0 · Raw MG Input' : 'Etapa 0 · Bruto MG', val: m.annualRaw, pct: 100, cls: 'bar-indigo' },
-        { lbl: isEn ? 'Stage 1 · MOC Residence (314330)' : 'Etapa 1 · Residentes MOC', val: m.annualMoc, pct: Math.max(4, Math.round((m.annualMoc / Math.max(1, m.annualRaw)) * 100)), cls: 'bar-cyan' },
-        { lbl: isEn ? 'Stage 2 · Ages 0–17 Accepted' : 'Etapa 2 · Faixa 0–17 Aceita', val: m.annualAccepted, pct: Math.max(3, Math.round((m.annualAccepted / Math.max(1, m.annualRaw)) * 100)), cls: 'bar-emerald' },
-        { lbl: isEn ? 'Stage 3–4 · Principal Cap. V' : 'Etapa 3–4 · Cap. V Principal', val: m.annualCapV, pct: 2, cls: 'bar-violet' }
+        { lbl: isEn ? `Stage 0 · Raw MG Input (${scopeTag})` : `Etapa 0 · Bruto MG (${scopeTag})`, val: rawN, pct: 100, cls: 'bar-indigo' },
+        { lbl: isEn ? 'Stage 1 · MOC Residence (314330)' : 'Etapa 1 · Residentes MOC', val: mocN, pct: Math.max(4, Math.round((mocN / Math.max(1, rawN)) * 100)), cls: 'bar-cyan' },
+        { lbl: isEn ? 'Stage 2 · Ages 0–17 Accepted' : 'Etapa 2 · Faixa 0–17 Aceita', val: accN, pct: Math.max(3, Math.round((accN / Math.max(1, rawN)) * 100)), cls: 'bar-emerald' },
+        { lbl: isEn ? 'Stage 3–4 · Principal Cap. V' : 'Etapa 3–4 · Cap. V Principal', val: capVN, pct: 2, cls: 'bar-violet' }
       ];
 
       mountEl.innerHTML = `
@@ -713,19 +895,21 @@
     }
 
     // Remaining engineering / audit / docs focused cards
+    const whFallback = m.warehouseSummary || {};
     mountEl.innerHTML = `
       <div class="q-card glow">
         <p class="q-eyebrow">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].catEn : global.WS_ROUTE_INDEX[routeId].catPt)}</p>
         <h2 style="margin-bottom:8px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].en : global.WS_ROUTE_INDEX[routeId].pt)}</h2>
         <p class="muted" style="color:var(--text); margin-bottom:14px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].descEn : global.WS_ROUTE_INDEX[routeId].descPt)}</p>
         <div class="ws-kpi-grid" style="margin-bottom:14px;">
-          <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">72+</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
-          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 51}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
-          <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Layer</p><p class="kpi-num" style="font-size:16px;">${isEn ? 'Implemented' : 'Implementado'}</p><p class="muted">sql/schema.sql (not live DB)</p></div>
-          <div class="kpi-tile accent-rose"><p class="kpi-lbl">Mode 3 Gate</p><p class="kpi-num" style="font-size:16px;">LOCKED</p><p class="muted">YAML + CLI protected</p></div>
+          <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">75+</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
+          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 62}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
+          <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Star Schema</p><p class="kpi-num" style="font-size:16px;">${whFallback.sql_vs_python_reconciled ? 'SQL == Python' : 'Implemented'}</p><p class="muted">SQLite + bi/ DAX &amp; Power Query M</p></div>
+          <div class="kpi-tile accent-teal"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num" style="font-size:16px;">${m.covComplete ? '132/132 VALID' : (m.mode3Locked ? 'LOCKED' : 'CLI GATED')}</p><p class="muted">YAML + CLI confirmation gate</p></div>
         </div>
         <div class="btn-row">
           <button type="button" class="btn-primary" data-ws-route="docs/readme">${isEn ? 'Complete README' : 'README Completo'}</button>
+          <button type="button" data-ws-route="engineering/sql">${isEn ? 'SQL Star Schema & Power BI' : 'SQL Star Schema & Power BI'}</button>
           <button type="button" data-ws-route="engineering/cleaning">${isEn ? '10+3 Field Dictionary' : 'Dicionário 10+3 Campos'}</button>
           <button type="button" data-ws-route="audit/harness-demo">${isEn ? 'Harness Sandbox & Logs' : 'Harness & Logs'}</button>
           <button type="button" data-ws-route="docs/weeks/w1">${isEn ? 'Weekly Records (W1–W4)' : 'Registros Semanais'}</button>

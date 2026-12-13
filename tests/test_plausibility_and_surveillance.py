@@ -361,10 +361,8 @@ def test_cli_audit_plausibility_subcommand(tmp_path: Path) -> None:
 
 def test_dashboard_shortcuts_filter_modal_and_chart6_present() -> None:
     html = Path("index.html").read_text(encoding="utf-8")
-    panel = Path("PAINEL_ESTUDOS.html").read_text(encoding="utf-8")
     ws_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
 
-    assert html == panel
     assert "WS_NAV.navigateTo('research/epidemiology')" in html
     assert 'id="epiResearchFilterBar"' in html
     assert 'id="epiPlausibilityCard"' in html

@@ -1,6 +1,6 @@
 # Anotações — Semana 01 (Delimitação, Ambiente Reprodutível e Extração-Piloto)
 
-> **Como usar este caderno:** Este caderno acompanha a **Semana 1** conforme [cronograma.md](../cronograma.md) e o visualizador [index.html](../../../index.html). Atualize também [docs/data_dictionary.md](../../data_dictionary.md) e [config/project_config.yaml](../../../config/project_config.yaml).
+> **Como usar este caderno:** Este caderno acompanha a **Semana 1** conforme [schedule.md](../schedule.md) e o visualizador [index.html](../../../index.html). Atualize também [docs/data_dictionary.md](../../data_dictionary.md) e [config/project_config.yaml](../../../config/project_config.yaml).
 
 ---
 

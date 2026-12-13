@@ -11,11 +11,11 @@
 *.py linguist-detectable=true
 *.sql linguist-detectable=true
 
-# Reclassify static bilingual dashboard bundles & docs so large HTML files do not skew language stats
+# Reclassify static bilingual dashboard bundle, docs & Power BI theme so large files do not skew language stats
 index.html linguist-documentation
-PAINEL_ESTUDOS.html linguist-documentation
 assets/** linguist-documentation
 docs/** linguist-documentation
+bi/theme_quantum_sihsus.json linguist-generated
 
 # Generated governance/integrity manifests & local-only data directories
 PROJECT_INTEGRITY_MANIFEST.json linguist-generated

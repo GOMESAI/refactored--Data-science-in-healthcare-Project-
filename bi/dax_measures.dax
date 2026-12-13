@@ -1,0 +1,128 @@
+/* ============================================================================
+   Health Data Science & Engineering — SIH/SUS (Montes Claros/MG, 0–17 yrs)
+   Power BI DAX Semantic Measures Library (Stage 3)
+   Guardrail: Every count uses AIH records (aih_hash_id) — NEVER unique patients.
+   ============================================================================ */
+
+-- 1. Core AIH & Chapter V Measures
+Accepted AIHs =
+    DISTINCTCOUNT(fact_aih_admissions[aih_hash_id])
+
+Accepted AIH Records (Rows) =
+    COUNTROWS(fact_aih_admissions)
+
+Chapter V Primary AIHs =
+    CALCULATE(
+        [Accepted AIHs],
+        fact_aih_admissions[is_chapter_v_primary] = 1
+    )
+
+Chapter V Plausible AIHs =
+    CALCULATE(
+        [Chapter V Primary AIHs],
+        fact_aih_admissions[plausibility_flag] <> "AGE_CLINICAL_ANOMALY"
+    )
+
+Chapter V Share % =
+    DIVIDE([Chapter V Primary AIHs], [Accepted AIHs], 0)
+
+Depressive F32-F33 AIHs =
+    CALCULATE(
+        [Accepted AIHs],
+        fact_aih_admissions[is_depressive_f32_f33] = 1
+    )
+
+Depressive Share within Cap V % =
+    DIVIDE([Depressive F32-F33 AIHs], [Chapter V Primary AIHs], 0)
+
+-- 2. Factorial & Care-Profile Measures
+Chapter V Female Share % =
+    DIVIDE(
+        CALCULATE([Chapter V Primary AIHs], fact_aih_admissions[sex_code] = "3"),
+        [Chapter V Primary AIHs],
+        0
+    )
+
+Chapter V Urgency Share % =
+    DIVIDE(
+        CALCULATE([Chapter V Primary AIHs], fact_aih_admissions[care_urgency_code] = "02"),
+        [Chapter V Primary AIHs],
+        0
+    )
+
+Local Care Retention % =
+    DIVIDE(
+        CALCULATE([Chapter V Primary AIHs], fact_aih_admissions[in_municipality_care] = 1),
+        [Chapter V Primary AIHs],
+        0
+    )
+
+Short Stay 1-3d Share % =
+    DIVIDE(
+        CALCULATE([Chapter V Primary AIHs], fact_aih_admissions[los_bucket] = "1-3d"),
+        [Chapter V Primary AIHs],
+        0
+    )
+
+-- 3. Independent Secondary & External-Cause Surveillance (Never merged into Chapter V)
+Secondary Cap V AIHs =
+    CALCULATE(
+        [Accepted AIHs],
+        fact_aih_admissions[is_chapter_v_primary] = 0,
+        fact_aih_admissions[has_secondary_cap_v] = 1
+    )
+
+Self-Harm X60-X84 AIHs (Separate) =
+    CALCULATE(
+        [Accepted AIHs],
+        fact_aih_admissions[has_x60_x84] = 1
+    )
+
+Undetermined Intent Y10-Y34 AIHs =
+    CALCULATE(
+        [Accepted AIHs],
+        fact_aih_admissions[has_y10_y34] = 1
+    )
+
+Drug Poisoning T36-T50 AIHs =
+    CALCULATE(
+        [Accepted AIHs],
+        fact_aih_admissions[is_drug_poisoning_t36_t50] = 1
+    )
+
+-- 4. Length of Stay (DIAS_PERM) & Coverage Governance
+Mean LOS Chapter V (Days) =
+    CALCULATE(
+        AVERAGE(fact_aih_admissions[dias_perm]),
+        fact_aih_admissions[is_chapter_v_primary] = 1
+    )
+
+Median LOS Chapter V (Days) =
+    CALCULATE(
+        MEDIAN(fact_aih_admissions[dias_perm]),
+        fact_aih_admissions[is_chapter_v_primary] = 1
+    )
+
+DIAGSEC1 Completeness % =
+    VAR WithSec1 =
+        CALCULATE(
+            DISTINCTCOUNT(fact_secondary_diagnoses[record_pk]),
+            fact_secondary_diagnoses[diag_position] = "DIAGSEC1"
+        )
+    RETURN DIVIDE(WithSec1, [Accepted AIH Records (Rows)], 0)
+
+Series Coverage 2015-2025 % =
+    DIVIDE(
+        CALCULATE(COUNTROWS(dim_calendar), dim_calendar[coverage_status] = "VALIDATED"),
+        COUNTROWS(dim_calendar),
+        0
+    )
+
+Dynamic Methodological Guardrail Banner =
+    VAR SelYear = IF(HASONEVALUE(dim_calendar[year]), SELECTEDVALUE(dim_calendar[year]), "2015–2025")
+    VAR PlausCnt = [Chapter V Plausible AIHs]
+    VAR RawCnt = [Chapter V Primary AIHs]
+    RETURN
+        "Scope: Montes Claros/MG (MUNIC_RES 314330, ages 0–17) | Period: " & SelYear &
+        " | Units: AIH billing events (NOT unique patients). Cap. V=" & RawCnt &
+        " (Clinically plausible=" & PlausCnt & "). X60–X84 never equated automatically to suicide attempts."

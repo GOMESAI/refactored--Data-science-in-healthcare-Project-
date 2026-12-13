@@ -16,7 +16,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 CREATOR_NAME = "Gabriel Gomes da Silva"
 PROJECT_NAME = "Health Data Science & Engineering — SIH/SUS"
 REPO_URL = "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-"
-PIPELINE_RELEASE_VERSION = "3.1.0"
+PIPELINE_RELEASE_VERSION = "4.0.0"
 
 SCANNABLE_EXTENSIONS = {
     ".py",
@@ -249,13 +249,13 @@ def generate_project_integrity_manifest(
         "src/",
         "config/",
         "sql/",
+        "bi/",
         "tests/",
         "docs/",
     )
     include_root_files = {
         "LICENSE",
         "README.md",
-        "PAINEL_ESTUDOS.html",
         "index.html",
         "requirements.txt",
         "pyproject.toml",

@@ -73,7 +73,7 @@ def test_build_snapshot_and_update_html(tmp_path: Path) -> None:
     }
     (logs_dir / "execution_history.jsonl").write_text(json.dumps(event) + "\n", encoding="utf-8")
 
-    html_file = tmp_path / "PAINEL_ESTUDOS.html"
+    html_file = tmp_path / "index.html"
     html_file.write_text(
         "<html><body><script>\n"
         f"    {SNAPSHOT_START_MARKER}\n"

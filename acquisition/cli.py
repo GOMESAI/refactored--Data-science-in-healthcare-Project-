@@ -39,6 +39,7 @@ from acquisition.services.security_guard import (
 from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import analyze_clinical_plausibility, export_plausibility_audit_artifacts
 from src.extract_pilot import load_config
+from src.sql_warehouse import build_sql_warehouse
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -71,7 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument(
         "--no-sync-dashboard",
         action="store_true",
-        help="Skip auto-updating DEFAULT_HARNESS_SNAPSHOT in PAINEL_ESTUDOS.html and index.html",
+        help="Skip auto-updating DEFAULT_HARNESS_SNAPSHOT in index.html",
     )
     p_run.add_argument(
         "--prevent-duplicate",
@@ -86,7 +87,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_sync.add_argument(
         "--html",
         nargs="+",
-        default=["PAINEL_ESTUDOS.html", "index.html"],
+        default=["index.html"],
         help="Dashboard HTML files to update",
     )
 
@@ -132,9 +133,31 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Write LGPD-sanitized Markdown audit report in docs/",
     )
+    p_plaus.add_argument(
+        "--historical",
+        action="store_true",
+        help="Audit consolidated 2015–2025 historical dataset instead of single year",
+    )
 
-    p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
-    p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase")
+    p_wh = sub.add_parser(
+        "build-warehouse",
+        help="Load validated SIH/SUS dataset into SQLite Star Schema, export Power BI tables & reconcile SQL==Python",
+    )
+    p_wh.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_wh.add_argument("--year", type=int, default=2024, help="Single reference year if not --historical")
+    p_wh.add_argument("--historical", action="store_true", help="Build warehouse from 2015–2025 consolidated Parquet")
+    p_wh.add_argument("--start-year", type=int, default=2015)
+    p_wh.add_argument("--end-year", type=int, default=2025)
+
+    p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction & warehouse integration")
+    p_full.add_argument("--uf", default="MG")
+    p_full.add_argument("--start-year", type=int, default=2015)
+    p_full.add_argument("--end-year", type=int, default=2025)
+    p_full.add_argument("--download-missing", action="store_true", help="Download missing months from DATASUS FTP")
+    p_full.add_argument("--force", action="store_true", help="Reprocess already-validated months")
+    p_full.add_argument("--no-warehouse", action="store_true", help="Skip building SQLite/Power BI warehouse")
+    p_full.add_argument("--no-sync-dashboard", action="store_true", help="Skip HTML dashboard sync")
+    p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase (AUTHORIZE_FULL_2015_2025)")
     return parser
 
 
@@ -175,7 +198,7 @@ def main() -> int:
         return 0
 
     if args.command == "run-pilot":
-        target_htmls = None if args.no_sync_dashboard else (Path("PAINEL_ESTUDOS.html"), Path("index.html"))
+        target_htmls = None if args.no_sync_dashboard else (Path("index.html"),)
         res = run_pilot_extraction(
             Path(args.file),
             competency=args.competency,
@@ -233,7 +256,7 @@ def main() -> int:
         return 0
 
     if args.command == "run-annual":
-        target_htmls = None if args.no_sync_dashboard else (Path("PAINEL_ESTUDOS.html"), Path("index.html"))
+        target_htmls = None if args.no_sync_dashboard else (Path("index.html"),)
         res = run_annual_cohort_extraction(
             uf=args.uf,
             year=args.year,
@@ -260,29 +283,27 @@ def main() -> int:
 
         uf_code = str(args.uf).upper()
         val_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
-        pq_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.parquet"
-        csv_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.csv"
+        if getattr(args, "historical", False):
+            pq_file = val_dir / f"RD{uf_code}_2015_2025_validated.parquet"
+            csv_file = val_dir / f"RD{uf_code}_2015_2025_validated.csv"
+            stem_out = f"RD{uf_code}_2015_2025"
+            md_out = Path("docs/clinical_plausibility_audit_2015_2025.md")
+        else:
+            pq_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.parquet"
+            csv_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.csv"
+            stem_out = f"RD{uf_code}{args.year:04d}"
+            md_out = Path(f"docs/clinical_plausibility_audit_{args.year:04d}.md")
         if pq_file.exists():
             df_val = pd.read_parquet(pq_file)
         elif csv_file.exists():
             df_val = pd.read_csv(csv_file, dtype=str, low_memory=False)
         else:
-            raise FileNotFoundError(
-                f"Annual validated dataset not found for {uf_code}/{args.year} in {val_dir}"
-            )
+            raise FileNotFoundError(f"Validated dataset not found at {pq_file}")
 
         export_info: dict = {}
         if args.export_local_csv or args.write_public_md:
-            local_csv = (
-                val_dir / f"RD{uf_code}{args.year:04d}_plausibility_audit.csv"
-                if args.export_local_csv
-                else None
-            )
-            public_md = (
-                Path(f"docs/clinical_plausibility_audit_{args.year:04d}.md")
-                if args.write_public_md
-                else None
-            )
+            local_csv = val_dir / f"{stem_out}_plausibility_audit.csv" if args.export_local_csv else None
+            public_md = md_out if args.write_public_md else None
             export_info = export_plausibility_audit_artifacts(
                 df_val,
                 local_csv_path=local_csv,
@@ -315,13 +336,62 @@ def main() -> int:
         print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
+    if args.command == "build-warehouse":
+        import pandas as pd
+
+        uf_code = str(args.uf).upper()
+        val_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
+        if args.historical:
+            pq_file = val_dir / f"RD{uf_code}_{args.start_year:04d}_{args.end_year:04d}_validated.parquet"
+        else:
+            pq_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.parquet"
+        if not pq_file.exists():
+            raise FileNotFoundError(f"Validated dataset not found at {pq_file}")
+        df_src = pd.read_parquet(pq_file)
+        summary = build_sql_warehouse(
+            df_src,
+            db_path=Path(acq_cfg.get("warehouse_db", "data/warehouse/sihsus_analytics.db")),
+            export_dir=Path(acq_cfg.get("powerbi_export_dir", "data/warehouse/powerbi_export")),
+            raw_dir=raw_dir,
+        )
+        logs_dir.mkdir(parents=True, exist_ok=True)
+        (logs_dir / "warehouse_summary.json").write_text(
+            json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+        print(json.dumps(summary, indent=2, ensure_ascii=False))
+        return 0 if summary["sql_vs_python_reconciled"] else 1
+
     if args.command == "full-extract":
         try:
-            run_full_extraction(
+            res = run_full_extraction(
                 Path(args.config),
                 confirm_authorized=bool(args.confirm),
                 confirmation_phrase=args.confirm,
+                uf=args.uf,
+                start_year=args.start_year,
+                end_year=args.end_year,
+                download_missing=args.download_missing,
+                force_reprocess=args.force,
+                build_warehouse=not args.no_warehouse,
+                sync_dashboard=not args.no_sync_dashboard,
             )
+            print(
+                json.dumps(
+                    {
+                        "uf": res["uf"],
+                        "period": f"{res['start_year']}-{res['end_year']}",
+                        "months_processed_or_reused": res["months_processed_or_reused"],
+                        "error_count": len(res["errors"]),
+                        "errors": res["errors"],
+                        "reconciliation_historical": res["reconciliation_historical"],
+                        "historical_report_path": res["historical_report_path"],
+                        "warehouse_sql_reconciled": (res.get("warehouse_summary") or {}).get("sql_vs_python_reconciled"),
+                    },
+                    indent=2,
+                    ensure_ascii=False,
+                )
+            )
+            return 0 if not res["errors"] else 1
         except (PermissionError, NotImplementedError) as exc:
             print(f"[LOCKED] {exc}")
             return 2

@@ -1,25 +1,25 @@
 # Health Data Science & Engineering — SIH/SUS
 
-**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v3.1.0`  
+**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v4.0.0`  
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-0ea5e9?style=for-the-badge)](./LICENSE)
-[![Stack](https://img.shields.io/badge/Stack-Python_%7C_Pandas_%7C_SQL_%7C_Power_BI-16a34a?style=for-the-badge)](#)
+[![Stack](https://img.shields.io/badge/Stack-Python_%7C_SQLite_Star_Schema_%7C_Power_BI-16a34a?style=for-the-badge)](#)
 [![Data Source](https://img.shields.io/badge/Source-DATASUS_SIH%2FSUS-0f172a?style=for-the-badge)](#)
-[![Status](https://img.shields.io/badge/Status-2024_12m_Validated_%C2%B7_Mode_3_Locked-16a34a?style=for-the-badge)](#)
+[![Status](https://img.shields.io/badge/Status-2015--2025_(132%2F132)_%C2%B7_SQL==Python_Verified-16a34a?style=for-the-badge)](#)
 
 > **Interactive Study & Project Dashboard:** [**Open the Live Bilingual Panel (EN / PT-BR)**](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)  
-> Follow the unified **Quantum Research Workspace** (`Project Cover → 5-Category Hierarchical Directory`, collapsible chapters, `Ctrl+K` Global Search, Executive/Technical lenses), inspect verified pilot (`407` AIHs) & `2024` 12-month (`5,281` AIHs) reconciliation results, explore the **Extraction Harness**, import real local execution logs (`.jsonl`/`.json`), and manage checklists and backups.
+> Follow the unified **Quantum Research Workspace** (`Project Cover → 5-Category Hierarchical Directory`, collapsible chapters, `Ctrl+K` Global Search, Executive/Technical lenses), inspect verified `2015–2025` (`132/132` months, **`46,134`** AIHs), `2024` (`5,281` AIHs), and `RDMG2401` pilot (`407` AIHs) reconciliation results, explore the **SQLite Star Schema & Power BI package**, import local `.jsonl`/`.json` logs, and manage checklists and backups.
 
 ### Quick Recruiter & Tech Lead Snapshot
 
 | Evaluation Area | Concrete Repository Evidence |
 | :--- | :--- |
-| **Domain & Public Health Scope** | Pediatric & adolescent mental-health inpatient admissions (`0–17` yrs, Montes Claros/MG, `MUNIC_RES = 314330`) from Brazilian SUS public microdata (`DATASUS / SIH-SUS`). |
-| **Engineering & Quality Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, relational **SQL** (`sql/`), **`57` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Quantum Workspace). |
-| **Validated Status vs. Governance Gate** | Single-month pilot `RDMG2401.dbc` (`407` AIHs) homologated & controlled 12-month `2024` cohort (`12/132` validated: `5,281` `0–17` AIHs, `115` Cap. V); **Mode 3 (`2015–2025`, `120/132` pending) stays locked**. |
-| **Methodological Guardrails** | Strict separation of **AIH billing records ≠ hospital episodes ≠ unique patients**; **`X60–X84` never equated to suicide attempts**; `0`-day stays and extremes preserved cleanly. |
-| **Security, Licensing & Provenance** | **Apache-2.0** ([LICENSE](./LICENSE)) · SHA-256 integrity manifest ([PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)) · Defensive scanner ([SECURITY.md](./SECURITY.md)) · PR checklist ([.github/pull_request_template.md](./.github/pull_request_template.md)). |
+| **Domain & Public Health Scope** | Pediatric & adolescent mental-health inpatient admissions (`0–17` yrs, Montes Claros/MG, `MUNIC_RES = 314330`) across **`2015–2025` (`132/132` months)** from Brazilian SUS public microdata (`DATASUS / SIH-SUS`). |
+| **Engineering, SQL & BI Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, verified **SQLite Star Schema** (`sql/`, **`SQL == Python`** across `10` queries & `7` BI views), **Power BI semantic package** (`bi/`), **`62` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Quantum Workspace). |
+| **Full Series & Factorial Findings** | **`14,308,588`** raw MG rows → **`295,933`** MOC (`314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month repeats) → **`715`** Chapter V principal (`709` plausible); female share reaches **`63.1%`** in Cap. V (`80.9%` in `F32–F33` vs. `46.5%` all `0–17`), **`93.8%`** urgency (`CAR_INT=02`), **`99.6%`** local hospital retention (`MUNIC_MOV=314330`). |
+| **Methodological Guardrails** | Strict separation of **AIH billing records ≠ hospital episodes ≠ unique patients**; **`X60–X84` never equated to suicide attempts**; non-destructive plausibility audit (`29` flagged records: `23 HIGH`, `6 REVIEW`); CLI Mode 3 confirmation gate preserved (`AUTHORIZE_FULL_2015_2025`). |
+| **Security, Licensing & Provenance** | **Apache-2.0** ([LICENSE](./LICENSE)) · SHA-256 integrity manifest ([PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)) · LGPD zero-PII SQLite/Power BI exports · Defensive scanner ([SECURITY.md](./SECURITY.md)) · PR checklist ([.github/pull_request_template.md](./.github/pull_request_template.md)). |
 
 ---
 
@@ -39,9 +39,9 @@ The **Health Data Engineering & Science — SIH/SUS** project emerged from the n
 
 This project applies **Data Engineering, Data Science, and controlled automation** to transform complex public hospital admission records from Brazil’s **SIH/SUS (DATASUS)** into structured, verifiable, and reproducible datasets focused on pediatric and adolescent mental health (**ages 0–17**) among residents of **Montes Claros (Minas Gerais, Brazil)** across **2015–2025** (subject to coverage verification).
 
-Rather than building isolated scripts or ad-hoc spreadsheets, the repository integrates a controlled **Extraction Harness (`acquisition/`)**, modular **Python + Pandas ETL & data validation (`src/`)**, automated **Pytest quality suites (`tests/`)**, relational **SQL models & queries (`sql/`)**, documented methodological safeguards (`docs/`), and a bilingual static interactive dashboard (`index.html` / `PAINEL_ESTUDOS.html`).
+Rather than building isolated scripts or ad-hoc spreadsheets, the repository integrates a controlled **Extraction Harness (`acquisition/`)**, modular **Python + Pandas ETL & data validation (`src/`)**, automated **Pytest quality suites (`tests/`)**, verified **SQLite Star Schema & analytical views (`sql/`, `src/sql_warehouse.py`)**, a **Power BI semantic package (`bi/`)**, documented methodological safeguards (`docs/`), and a bilingual static interactive dashboard (`index.html`).
 
-- **Current Real State:** Initial single-month pilot **`MG / 2024-01` (`RDMG2401.dbc`)** was homologated (**`407`** `0–17` AIHs, `0` blocking errors, balanced stage reconciliation) and expanded into the controlled **`2024` 12-month annual cohort (`RDMG2401`..`RDMG2412`, `12/12` validated)**: **`1,558,079`** raw MG AIHs → **`34,454`** Montes Claros (`MUNIC_RES = 314330`) → **`5,281`** accepted `0–17` AIHs (`5,281` unique `N_AIH`) → **`115`** Chapter V (`F00–F99`) principal AIHs. Across the full `2015–2025` scope, **`12/132`** monthly competencies are validated, **`120/132`** (`2015–2023` & `2025`) remain explicitly pending, and **Mode 3 (full 2015–2025 extraction)** stays intentionally **locked**.
+- **Current Real State (`v4.0.0`):** Starting from the homologated pilot (`RDMG2401.dbc`, `407` AIHs) and controlled `2024` 12-month cohort (`5,281` `0–17` AIHs), **Mode 3 (`run_full_extraction`)** was executed under explicit operator authorization across all **`132/132` monthly competencies (`MG / 2015-01..2025-12`)**: **`14,308,588`** raw MG AIHs → **`295,933`** Montes Claros (`MUNIC_RES = 314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month duplicates) → **`715`** Chapter V (`F00–F99`) principal AIHs (`709` clinically plausible). Downstream, the **SQLite Star Schema** reconciles **`10/10` queries (`SQL == Python`)** and exports 14 LGPD-sanitized `.parquet`/`.csv` tables for Power BI (`bi/`).
 
 ---
 
@@ -79,11 +79,11 @@ Specifically, raw data workflows often suffer from:
 The project’s differentiation does not lie merely in writing scripts or rendering a dashboard—it lies in uniting these technologies into a **controlled, auditable, end-to-end research workflow** structured around four pillars:
 
 ### A. Automation of Healthcare Research and Data Collection
-- **Implemented (`acquisition/`):** Automates single-competency and controlled 12-month reference-year (`run-annual`) verification and download from official DATASUS FTP, manual `.dbc` import, cryptographic **SHA-256** duplicate detection, raw file preservation, execution manifest tracking (`RUNNING` → `COMPLETED`/`FAILED`), isolated extraction logs (`logs/execution_history.jsonl`), technical & annual reports (`docs/pilot_extraction_report.md`, `docs/annual_2024_report.md`), defensive static security auditing (`acquisition/services/security_guard.py`), and dashboard snapshot synchronization (`acquisition/services/dashboard_sync.py`).
-- **Planned / Locked:** Multi-year batch orchestration (**Mode 3**, 2015–2025) remains disabled in configuration and code until explicit post-pilot authorization.
+- **Implemented (`acquisition/`):** Automates single-competency, 12-month reference-year (`run-annual`), and resumable Mode 3 (`full-extract` across `2015–2025`) verification and download from official DATASUS FTP, manual `.dbc` import, cryptographic **SHA-256** duplicate detection, raw file preservation, execution manifest tracking (`RUNNING` → `COMPLETED`/`FAILED`), isolated extraction logs (`logs/execution_history.jsonl`), historical & clinical plausibility audit reports ([docs/historical_2015_2025_report.md](./docs/historical_2015_2025_report.md), [docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)), SQL warehouse builds (`build-warehouse`), defensive static security auditing (`acquisition/services/security_guard.py`), and dashboard snapshot synchronization (`acquisition/services/dashboard_sync.py`).
+- **Governance Guardrail:** Mode 3 enforces an explicit CLI confirmation phrase gate (`--confirm AUTHORIZE_FULL_2015_2025`); static browser views never trigger live downloads.
 
 ### B. Data Engineering Applied to Healthcare
-- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL & epidemiological analytics (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`, `src/epidemiological_analytics.py`, `src/annual_analytics.py`) → **SQL** schema and analytical queries (`sql/`) → **Pytest** automated checks (`tests/`, **`57` tests**) → **Power BI** planned visualization layer → modular **Quantum Workspace (`assets/`)** & study plan (`docs/`, `docs/study_plan/`, `config/`, `index.html`).
+- Integrates **DATASUS / SIH-SUS** (`.dbc` microdata) → **Extraction Harness** (`acquisition/`) → **Python + Pandas** ETL, factorial & historical analytics (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`, `src/epidemiological_analytics.py`, `src/annual_analytics.py`, `src/historical_analytics.py`, `src/sql_warehouse.py`) → **SQLite Star Schema & Views** (`sql/`) → **Power BI Semantic Package** (`bi/`) → **Pytest** automated checks (`tests/`) → modular **Quantum Workspace (`assets/`, `index.html`)**.
 
 ### C. Reproducibility and Reliability
 - Every execution produces versioned pipeline metadata (`pipeline_version`, `rules_version`), SHA-256 checksums, preserved untouched raw `.dbc` inputs, stage-by-stage mathematical reconciliation with traceable rejected CSVs (`*_rejected.csv`), blocking errors separated from epidemiological warnings, and automated unit tests (`pytest`).
@@ -143,33 +143,37 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
                ▼
   [2] Extraction Harness — HEALTH DATA ACQUISITION MANAGER (acquisition/)
       • Local GUI (Streamlit: acquisition/app.py) & CLI (acquisition/cli.py)
-      • Mode 1: Manual DBC Import | Mode 2: Single-Competency Pilot | Mode 3: Locked
+      • Mode 1: Manual DBC Import | Mode 2: Controlled Pilot/Annual | Mode 3: 2015–2025 (CLI Gated)
       • SHA-256 verification, duplicate guard, manifests (logs/manifests/), JSONL history
                │
                ▼
-  [3] Python + Pandas ETL, Quality & Analytics (src/)
+  [3] Python + Pandas ETL, Quality, Factorial & Historical Engine (src/)
       • extract_pilot.py (ASCII-safe pyreaddbc decompression, CSV/Parquet export)
       • transform_clean.py (Stage 1–3 funnel, multi-reason rejection tracking)
       • validate_data.py (blocking errors vs. epidemiological & LOS/value warnings)
-      • epidemiological_analytics.py & annual_analytics.py (Cap. V × Age, DIAGSEC1..9, X60–X84, DIAS_PERM, 12-month closure)
+      • epidemiological_analytics.py, annual_analytics.py & historical_analytics.py
+        (Cap. V × Age, DIAGSEC1..9, X60–X84, plausibility flags, 6-dim factorial, 2015–2025)
                │
                ▼
-  [4] SQL Modeling & Power BI (sql/ -> planned .pbix)
-      • Relational star schema (sql/schema.sql) & analytical queries (sql/epidemiological_queries.sql)
+  [4] SQLite Star Schema & Power BI Semantic Layer (src/sql_warehouse.py, sql/, bi/)
+      • Verified SQLite Star Schema (5 dims + 2 facts + 7 views, SQL == Python across 10 checks)
+      • LGPD-pseudonymized Parquet/CSV export + Power BI DAX, Power Query M & Quantum theme
                │
                ▼
   [5] Reproducibility, Security & Quantum Workspace (tests/, docs/, assets/, index.html)
-      • 57 Pytest automated checks, security_guard static audit, SHA-256 integrity manifest
+      • Automated Pytest suite, security_guard static audit, SHA-256 integrity manifest
       • GitHub Pages Unified Workspace: Cover + 5-Folder Directory + Global Search + Mobile Drawer
 ```
 
-### Repository Organization (For Reviewers & Recruiters)
+### Repository Organization (100% English File Structure · Bilingual Web UI)
 - **`acquisition/`** — Extraction Harness (`cli.py`, Streamlit `app.py`, shared `services/` including `coverage_checker.py`, `dashboard_sync.py`, `security_guard.py`).
-- **`src/`** — ETL, quality validation, Chapter V/X60–X84/LOS/plausibility analytics (`epidemiological_analytics.py`), and 12-month cohort aggregation.
-- **`assets/`** — Modular Quantum Design System CSS (`assets/css/design-system.css`, `workspace.css`) and JS (`assets/js/project-profile.js`, `navigation-schema.js`, `scroll-manager.js`, `search-index.js`, `workspace-shell.js`) for offline `file://` & GitHub Pages compatibility.
-- **`sql/` & `tests/`** — Relational DDL/analytical queries (`sql/`) and `57` automated unit/integration tests (`tests/`).
-- **`docs/` & `docs/study_plan/`** — Technical reports, release notes ([docs/RELEASE_NOTES_v3.1.0.md](./docs/RELEASE_NOTES_v3.1.0.md)), clinical plausibility audit ([docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md)), data dictionary, security audit, and organized PT-BR weekly study notebooks ([docs/study_plan/](./docs/study_plan/README.md)).
-- **`index.html` & `PAINEL_ESTUDOS.html`** — Bilingual (`EN` / `PT-BR`) Quantum Research Workspace at repository root (GitHub Pages entry point & local CLI/Streamlit sync target).
+- **`src/`** — ETL, validation, epidemiological & factorial analytics (`epidemiological_analytics.py`), annual/historical consolidators (`annual_analytics.py`, `historical_analytics.py`), and Stage 2 warehouse builder (`sql_warehouse.py`).
+- **`sql/`** — Relational English Star Schema (`schema.sql`), 7 BI analytical views (`views_powerbi.sql`), and 10 AIH-unit SQL verification queries (`epidemiological_queries.sql`).
+- **`bi/`** — Stage 3 Power BI semantic package (`dax_measures.dax`, `power_query_m/load_star_schema.pq`, `theme_quantum_sihsus.json`, `POWERBI_INTEGRATION_GUIDE.md`).
+- **`assets/`** — Modular Quantum Design System CSS (`assets/css/`) and JS (`assets/js/project-profile.js`, `navigation-schema.js`, `scroll-manager.js`, `search-index.js`, `workspace-shell.js`) for offline `file://` & GitHub Pages compatibility.
+- **`tests/`** — Automated unit, warehouse, BI, epidemiological, security, and UI architecture checks (`tests/`).
+- **`docs/` & `docs/study_plan/`** — Technical reports ([docs/historical_2015_2025_report.md](./docs/historical_2015_2025_report.md)), release notes ([docs/RELEASE_NOTES_v4.0.0.md](./docs/RELEASE_NOTES_v4.0.0.md)), clinical plausibility audit ([docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)), data dictionary, security audit, and English-standardized study docs ([docs/study_plan/](./docs/study_plan/README.md) with `notes/week-01..04.md`, `schedule.md`, `resources.md`).
+- **`index.html`** — Single root bilingual (`EN` / `PT-BR`) Quantum Research Workspace (GitHub Pages entry point & local CLI/Streamlit sync target).
 
 ---
 
@@ -179,7 +183,7 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 
 1. **Mode 1 — Manual Import (`import-dbc`):** Accepts a local `.dbc` file, verifies extension, non-zero byte size, and real decompression (`pyreaddbc`), computes SHA-256 to prevent duplicates, copies into `data/raw/sihsus/` without altering or overwriting originals, and writes `.meta.json` provenance.
 2. **Mode 2 — Controlled Pilot & Single-Year Cohort (`download-pilot` / `run-pilot` / `run-annual`):** Permits **one selected UF + competency month** (or up to **12 months of one authorized reference year**, e.g. `2024`); checks remote availability and byte size on `ftp.datasus.gov.br` before promoting `.part` → `.dbc`, logs `source_url` and `source_sha256`, executes ETL + validation + reconciliation reports, and detects duplicate runs.
-3. **Mode 3 — Complete Series 2015–2025 (`full-extract`):** Remains **disabled by default**. Executing it requires **all three**: `pilot_approved: true` in YAML, `full_extraction_enabled: true` in YAML, and explicit CLI/Python confirmation (`--confirm AUTHORIZE_FULL_2015_2025`). Static frontend changes cannot authorize or execute real extractions.
+3. **Mode 3 — Complete Series 2015–2025 (`full-extract`):** Protected by explicit confirmation phrase gating (`pilot_approved: true`, `full_extraction_enabled: true`, and `--confirm AUTHORIZE_FULL_2015_2025`). Executed safely on local hardware across all `132/132` monthly competencies (`MG 2015-01..2025-12`). Static frontend changes can never authorize or execute real extractions.
 
 ---
 
@@ -187,15 +191,14 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 
 | Component | Current Status | Evidence |
 | :--- | :--- | :--- |
-| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `57` `pytest` checks & `12/12` real 2024 runs (`exec-*` manifests, SHA-256 duplicate guard) |
-| Temporal Coverage Matrix (`coverage_checker.py`) | **IMPLEMENTED AND TESTED** | Audits all 132 competencies (`2015–2025`): **`12/132` validated (`MG 2024-01..2024-12`)**, **`120/132` pending (`2015–2023` & `2025`)** ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)) |
-| Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, IMPORT-TESTED** | Python module & syntax verified; interactive browser session intended for local execution |
-| Python ETL, Chapter V Expansion & Annual Engine (`src/`) | **IMPLEMENTED AND TESTED** | Stage 1–4 reconciliation + `annual_analytics.py` verified on real `RDMG2401..RDMG2412` (`5,281` `0–17` AIHs, `115` Cap. V, `0` invalid dates) |
-| Technical Reports, Security Audit & Study Plan (`docs/`, `docs/study_plan/`) | **IMPLEMENTED AND UPDATED** | Cross-checked against `IT_SIHSUS_1603.pdf`, [docs/annual_2024_report.md](./docs/annual_2024_report.md), and [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) |
-| Bilingual Static Dashboard (`index.html` / `PAINEL_ESTUDOS.html` + `assets/`) | **IMPLEMENTED AND TESTED** | Headless Edge (`375×812`..`1440×900`, `0px` overflow) + 5-Folder Directory + Global Search + Slide-In Drawer + SHA-256 sync verified |
-| SQL Schema & Analytical Queries (`sql/`) | **IMPLEMENTED, NOT EXECUTED AGAINST LIVE DB** | DDL & SELECT scripts written; database load awaits Phase 3 analytics stage |
-| Full Historical Extraction 2015–2025 (`Mode 3`) | **LOCKED / PENDING** | Batch scheduler intentionally paused (`120/132` pending) until explicit post-pilot authorization |
-| Power BI Dashboard (`bi/*.pbix`) | **PENDING** | Scheduled for Stage 3 after multi-year validation |
+| Extraction Harness CLI & Shared Services (`acquisition/`) | **IMPLEMENTED AND TESTED** | Verified via `pytest` & `132/132` real 2015–2025 runs (`exec-*` manifests, SHA-256 duplicate guard) |
+| Temporal Coverage Matrix (`coverage_checker.py`) | **IMPLEMENTED AND TESTED** | Audits all 132 competencies (`2015–2025`): **`132/132` validated (`MG 2015-01..2025-12`)**, `0` pending ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)) |
+| Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, IMPORT-TESTED** | Python module & syntax verified; includes SQL Warehouse & Mode 3 tabs for local use |
+| Python ETL, Factorial & Historical Engine (`src/`) | **IMPLEMENTED AND TESTED** | Stage 1–4 reconciliation, factorial profiling & `historical_analytics.py` verified on `132/132` months (`46,134` `0–17` AIHs, `715` Cap. V, `0` invalid dates) |
+| SQLite Star Schema & Views (`sql/`, `src/sql_warehouse.py`) | **IMPLEMENTED & SQLITE-VERIFIED (`SQL == Python`)** | `5` dims + `2` facts (`46,134` AIHs, `4,794` secondary rows), `7` BI views, `10/10` reconciled queries, `14` Parquet/CSV exports |
+| Power BI Semantic Package (`bi/`) | **PACKAGE READY (`.pbix` AUTHORING IN PROGRESS)** | `bi/dax_measures.dax`, `bi/power_query_m/load_star_schema.pq`, `bi/theme_quantum_sihsus.json`, `bi/POWERBI_INTEGRATION_GUIDE.md` |
+| Bilingual Static Dashboard (`index.html` + `assets/`) | **IMPLEMENTED AND TESTED** | Headless Edge (`375×812`..`1440×900`, `0px` overflow) + Charts 1–8 + `2015–2025`/`2024`/`2024-01` scope switcher + SQL/BI showcase |
+| Full Historical Extraction 2015–2025 (`Mode 3`) | **VALIDATED (`132/132` · CLI GATED)** | Completed with `0` errors & balanced reconciliation; CLI confirmation phrase guardrail retained |
 
 > **Static Web vs. Local Execution:** GitHub Pages (`index.html`) is strictly a **static client-side viewer and interactive demonstration sandbox**. It does **not** execute Python or connect to DATASUS FTP; however, evaluators can inspect the audited demo snapshot or import local `.json`/`.jsonl` logs generated by the real Python Harness without overwriting the demonstration snapshot.
 
@@ -224,27 +227,27 @@ Verified across `122,143` MG rows (`113` source columns) and cross-checked again
 ### Temporal Coverage Matrix (`2015–2025`)
 Generated directly from local raw files, integrity checks, and `logs/execution_history.jsonl` via `python -m acquisition.cli coverage-matrix` ([docs/temporal_coverage_report.md](./docs/temporal_coverage_report.md)):
 - **Total monthly competencies in scope (`MG`, `2015–2025`):** `132` (`12 months × 11 years`)
-- **Available & Validated (`AVAILABLE_VALIDATED`):** `12` (`2024-01` .. `2024-12`, complete 2024 annual cohort `RDMG2401.dbc` .. `RDMG2412.dbc`)
-- **Pending Verification (`PENDING_VERIFICATION`):** `120` (2015–2023 & 2025 not yet acquired locally; 2015–2025 full series is **not** complete and Mode 3 remains **locked**)
+- **Available & Validated (`AVAILABLE_VALIDATED`):** `132` (`2015-01` .. `2025-12`, complete 11-year MG cohort `RDMG1501.dbc` .. `RDMG2512.dbc`)
+- **Pending / Integrity Failures / Missing Files:** `0` (`full_series_complete = True`)
 
 ---
 
 ## 12. Reproducibility and Quality Assurance
 
 1. **Data dictionary:** [docs/data_dictionary.md](./docs/data_dictionary.md)  
-2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md) · [docs/annual_2024_report.md](./docs/annual_2024_report.md) · [docs/study_plan/](./docs/study_plan/README.md)  
+2. **Transformation & expansion rules:** [docs/transformation_rules.md](./docs/transformation_rules.md) · [docs/METHODOLOGY.md](./docs/METHODOLOGY.md) · [docs/EPIDEMIOLOGICAL_EXPANSION.md](./docs/EPIDEMIOLOGICAL_EXPANSION.md) · [docs/annual_2024_report.md](./docs/annual_2024_report.md) · [docs/historical_2015_2025_report.md](./docs/historical_2015_2025_report.md) · [docs/study_plan/](./docs/study_plan/README.md)  
 3. **Configuration:** [config/project_config.yaml](./config/project_config.yaml)  
-4. **Modular Python & SQL code:** [src/](./src/), [acquisition/](./acquisition/), [sql/](./sql/)  
+4. **Modular Python, SQL & BI code:** [src/](./src/), [acquisition/](./acquisition/), [sql/](./sql/), [bi/](./bi/)  
 5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  
 6. **Authorship & IP provenance:** [AUTHORS.md](./AUTHORS.md) · [COPYRIGHT.md](./COPYRIGHT.md) · [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md) · [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md) · [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md)  
 7. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
-8. **Automated test suite (`57` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v3.1.0.md](./docs/RELEASE_NOTES_v3.1.0.md) · **Plausibility Audit:** [docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md)
+8. **Automated test suite (`62` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v4.0.0.md](./docs/RELEASE_NOTES_v4.0.0.md) · **Plausibility Audits:** [docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md) · [docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)
 
 ---
 
 ## 13. Readmissions and Methodological Limitations
 
-> **Versão equivalente em Português:** Disponível integralmente na aba **Escopo Completo (README) → PT-BR** do painel interativo (`PAINEL_ESTUDOS.html` / `index.html`) como *6. Reinternações e Limitações Metodológicas*.
+> **Versão equivalente em Português:** Disponível integralmente na aba **Escopo Completo (README) → PT-BR** do painel interativo ([index.html](./index.html)) como *6. Reinternações e Limitações Metodológicas*.
 
 ### 13.1. Background
 Investigating hospital readmissions is central to understanding hospital service utilization, severe clinical recurrence, and continuity of outpatient vs. inpatient mental healthcare for children and adolescents.
@@ -322,6 +325,13 @@ Consolidated automatically across all `12/12` validated monthly competencies of 
 - **Top Chapter V Pathology in Dominant Age Stratum (`15–17 years`):** Category **`F32`** (*Depressive episode*, `34` AIHs, `45.9%`); Specific code **`F329`** (`13` AIHs, `17.6%`).
 - **Top Chapter V Pathology Overall (`2024` Closure):** Category **`F32`** (*Depressive episode*, `49` AIHs, `42.6%`); Specific code **`F329`** (`20` AIHs, `17.4%`), followed by `F01` (`9`, `7.8%`), `F20` (`8`, `7.0%`), and `F33` (`6`, `5.2%`).
 
+### 15.3. Full 2015–2025 Historical Series, Factorial Profile & SQL Warehouse (`132/132` Validated)
+Executed across all `132/132` monthly `RDMG*.dbc` competencies via [src/historical_analytics.py](./src/historical_analytics.py) and loaded into SQLite via [src/sql_warehouse.py](./src/sql_warehouse.py) ([docs/historical_2015_2025_report.md](./docs/historical_2015_2025_report.md)):
+- **11-Year Reconciliation (`reconciliation_balanced = True`):** **`14,308,588`** raw MG AIHs → **`295,933`** Montes Claros (`MUNIC_RES = 314330`, `-14,012,655` out-of-municipality) → **`46,134`** accepted pediatric `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month duplicates, `0` invalid dates) → **`715`** Chapter V (`F00–F99`) principal AIHs (`709` plausible after flagging `6` under-5 anomalies).
+- **Yearly Evolution & Peak:** `2015: 42` · `2016: 25` · `2017: 14` · `2018: 44` · `2019: 42` · `2020: 44` · `2021: 75` · `2022: 95` · `2023: 94` · `2024: 115` · **`2025: 125`** (peak year, out of `5,389` total `0–17` AIHs); depressive episodes (`F32–F33`): **`282`** AIHs (`281` plausible); self-harm (`X60–X84`): **`28`** AIHs (`11` plausible, `0` linked to Chapter V); secondary Chapter V: **`0`**; `Y10–Y34`: **`21`**; `T36–T50`: **`155`**; plausibility flags: **`29`** (`23` HIGH, `6` REVIEW); `DIAGSEC1` filled: **`4,792`** (`4,794` rows in `fact_secondary_diagnoses`).
+- **Factorial Highlights (`715` Cap. V AIHs):** Female share shifts from **`46.5%`** overall (`0–17`) to **`63.1%`** in Chapter V (`451` vs. `264`) and **`80.9%`** in Depressive Episodes (`F32–F33`, `228/282`); **`93.8%`** urgency admissions (`CAR_INT = 02`, `671/715`); **`99.6%`** local retention (`MUNIC_MOV = 314330`, `712/715`); `ESPEC 87`: **`66.3%`** (`474`); **`0`** in-hospital deaths (`MORTE = 1`, `0.0%` vs. `621` / `1.35%` across all `46,134` pediatric AIHs); Q1–Q4 distribution: `135 / 177 / 181 / 222` (`56.4%` H2); mean Chapter V LOS: **`4.61`** days.
+- **SQLite Star Schema Verification:** `5` dimensions + `2` fact tables + `7` BI views (`sql/views_powerbi.sql`), **`10/10` queries verified**, **`sql_vs_python_reconciled = True`**, and **`14`** LGPD-sanitized `.parquet`/`.csv` tables exported for Power BI (`bi/`).
+
 ---
 
 ## 16. Execution Instructions (Windows PowerShell)
@@ -331,30 +341,30 @@ Consolidated automatically across all `12/12` validated monthly competencies of 
 cd "<path-to-repository>\Ciência de dados em saúde desenvolvida com suporte de IA"
 pip install -r requirements.txt
 
-# 2. Run automated test suite (57 tests)
+# 2. Run automated test suite
 pytest -v
 
 # 3. Launch local Streamlit Acquisition Harness (GUI)
 python -m streamlit run acquisition/app.py
 
-# 4. Run real 12-month cohort, single pilot, plausibility audit, security & integrity manifest from CLI
+# 4. Run single pilot, 12-month cohort, controlled Mode 3 (2015-2025), SQL warehouse & audits
 python -m acquisition.cli check-remote --uf MG --year 2024 --month 12
 python -m acquisition.cli run-annual --uf MG --year 2024 --download-missing
-python -m acquisition.cli annual-summary --uf MG --year 2024
+python -m acquisition.cli full-extract --uf MG --confirm AUTHORIZE_FULL_2015_2025
+python -m acquisition.cli build-warehouse --uf MG --historical
 python -m acquisition.cli audit-plausibility --uf MG --year 2024 --export-local-csv --write-public-md
 python -m acquisition.cli coverage-matrix --uf MG
 python -m acquisition.cli security-audit
 python -m acquisition.cli build-manifest
 python -m acquisition.cli history
-python -m acquisition.cli interrupted
 
-# 5. Synchronize static dashboard snapshot with latest execution logs
+# 5. Synchronize static dashboard snapshot with latest execution logs & warehouse summary
 python -m acquisition.cli sync-dashboard
 
 # 6. Publish updates to GitHub / GitHub Pages (repository admin can push to main directly or via PR)
-git add README.md PAINEL_ESTUDOS.html index.html assets/ docs/ acquisition/ src/ config/ sql/ tests/ .gitignore .gitattributes PROJECT_METADATA.json PROJECT_ORIGIN.md PROJECT_INTEGRITY_MANIFEST.json
+git add README.md index.html assets/ bi/ docs/ acquisition/ src/ config/ sql/ tests/ .gitignore .gitattributes .github/ PROJECT_METADATA.json PROJECT_ORIGIN.md PROJECT_INTEGRITY_MANIFEST.json AUTHORS.md COPYRIGHT.md INTELLECTUAL_PROPERTY.md
 git status --short
-git commit -m "v3.1.0: fix analytics shortcut, clinical plausibility audit & secondary surveillance"
+git commit -m "v4.0.0: English repo standardization, SQLite Star Schema, Power BI package, factorial analytics, and 2015-2025 full series"
 git push origin main
 ```
 

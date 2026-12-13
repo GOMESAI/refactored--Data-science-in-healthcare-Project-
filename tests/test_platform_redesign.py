@@ -20,8 +20,7 @@ def _extract_embedded_snapshot(html_text: str) -> dict:
 
 def test_html_parity_classic_scripts_and_csp() -> None:
     index_text = Path("index.html").read_text(encoding="utf-8")
-    panel_text = Path("PAINEL_ESTUDOS.html").read_text(encoding="utf-8")
-    assert index_text == panel_text
+    assert not Path("PAINEL_ESTUDOS.html").exists()
 
     for expected in (
         'http-equiv="Content-Security-Policy"',
@@ -56,9 +55,14 @@ def test_embedded_snapshot_is_sanitized_and_reconciled() -> None:
     html_text = Path("index.html").read_text(encoding="utf-8")
     snap = _extract_embedded_snapshot(html_text)
 
-    assert snap["mode3_locked"] is True
-    assert snap["coverage_summary"]["counts"]["AVAILABLE_VALIDATED"] == 12
-    assert snap["coverage_summary"]["counts"]["PENDING_VERIFICATION"] == 120
+    assert snap["mode3_locked"] is False
+    assert snap["coverage_summary"]["counts"]["AVAILABLE_VALIDATED"] == 132
+    assert snap["coverage_summary"]["counts"]["PENDING_VERIFICATION"] == 0
+    assert snap["coverage_summary"]["full_series_complete"] is True
+    assert snap["warehouse_summary"]["sql_vs_python_reconciled"] is True
+    hist = snap["historical_analytics"]
+    assert hist["months_validated"] == 132
+    assert hist["reconciliation_historical"]["final_validated"] == 46134
 
     pilot = snap["pilot_baseline_2024_01"]
     assert pilot["accepted_aihs"] == 407
@@ -98,7 +102,7 @@ def test_workspace_shell_preserves_static_safety_boundaries() -> None:
 
 
 def test_no_stale_35_test_count_claims_in_html_or_readme() -> None:
-    for path in (Path("index.html"), Path("PAINEL_ESTUDOS.html"), Path("README.md")):
+    for path in (Path("index.html"), Path("README.md")):
         txt = path.read_text(encoding="utf-8")
         assert re.search(r"\b35\s+(?:automated|tests?|testes?)", txt, re.IGNORECASE) is None
 

@@ -19,7 +19,7 @@
 ## 2. Project Assets Documented for Authorship & INPI Evidence
 1. Modular Extraction Harness orchestrator (`acquisition/services/acquisition_service.py`, `coverage_checker.py`, `dashboard_sync.py`, `security_guard.py`).
 2. Epidemiological ETL & Analytics Engine (`src/extract_pilot.py`, `src/transform_clean.py`, `src/validate_data.py`, `src/epidemiological_analytics.py`).
-3. Bilingual Interactive Study & Analytics Dashboard (`PAINEL_ESTUDOS.html` / `index.html`).
+3. Bilingual Interactive Study & Analytics Dashboard (`index.html`, `assets/`).
 4. Structured bilingual specification & terminology corpus ([CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md), `docs/`).
 
 ## 3. Evidence Checklist for Establishing Authorship & Priority

@@ -202,11 +202,11 @@
           id: 'engineering/etl',
           en: 'ETL Pipeline & Funnel',
           pt: 'Pipeline ETL & Funil',
-          descEn: 'Stage 0→4 transformation funnel reconciling 1,558,079 raw MG rows down to 5,281 pediatric AIHs.',
-          descPt: 'Funil Etapas 0→4 reconciliando 1.558.079 linhas brutas até 5.281 AIHs pediátricas.',
+          descEn: 'Stage 0→4 transformation funnel across 2015–2025 (14.3M MG rows down to 46,134 pediatric AIHs).',
+          descPt: 'Funil Etapas 0→4 na série 2015–2025 (14,3M linhas MG até 46.134 AIHs pediátricas).',
           lens: 'technical',
           renderer: { type: 'custom', key: 'etl-pipeline' },
-          keywords: 'etl pyreaddbc parquet csv extract transform clean'
+          keywords: 'etl pyreaddbc parquet csv extract transform clean historical 2015 2025'
         },
         {
           id: 'engineering/cleaning',
@@ -240,13 +240,13 @@
         },
         {
           id: 'engineering/sql',
-          en: 'SQL and Data Modeling',
-          pt: 'SQL & Modelagem Relacional',
-          descEn: 'Relational DDL schema and AIH-unit analytical SQL queries (ready, awaiting live DB load).',
-          descPt: 'Schema relacional e queries analíticas SQL (implementado, aguardando carga em banco ativo).',
+          en: 'SQL Star Schema & Power BI',
+          pt: 'SQL Star Schema & Power BI',
+          descEn: 'Verified SQLite Star Schema (5 dims, 2 facts, 7 BI views, SQL==Python reconciled) + bi/ DAX & Power Query package.',
+          descPt: 'Star Schema SQLite verificado (5 dims, 2 fatos, 7 views BI, SQL==Python) + pacote Power BI em bi/.',
           lens: 'technical',
           renderer: { type: 'custom', key: 'sql-modeling' },
-          keywords: 'sql schema.sql epidemiological_queries database relational'
+          keywords: 'sql sqlite star schema views_powerbi.sql epidemiological_queries.sql dax power bi m build-warehouse'
         },
         {
           id: 'engineering/integrity',

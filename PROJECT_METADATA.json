@@ -2,7 +2,7 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "license": "Apache-2.0",
-  "version": "3.1.0",
+  "version": "4.0.0",
   "release_date": "2026-12-13",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
   "live_panel": "https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/",
@@ -29,6 +29,11 @@
     "docs/RELEASE_NOTES_v2.5.0.md",
     "docs/RELEASE_NOTES_v3.0.0.md",
     "docs/RELEASE_NOTES_v3.1.0.md",
-    "docs/clinical_plausibility_audit_2024.md"
+    "docs/RELEASE_NOTES_v4.0.0.md",
+    "docs/clinical_plausibility_audit_2024.md",
+    "docs/clinical_plausibility_audit_2015_2025.md",
+    "docs/historical_2015_2025_report.md",
+    "sql/views_powerbi.sql",
+    "bi/POWERBI_INTEGRATION_GUIDE.md"
   ]
 }

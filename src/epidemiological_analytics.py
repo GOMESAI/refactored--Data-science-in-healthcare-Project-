@@ -12,7 +12,7 @@ import re
 
 import pandas as pd
 
-ANALYTICS_VERSION = "1.1.0"
+ANALYTICS_VERSION = "1.2.0"
 REPO_BLOB_BASE_URL = (
     "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main"
 )
@@ -1259,6 +1259,262 @@ def analyze_length_of_stay(
     }
 
 
+def _sex_breakdown(df_sub: pd.DataFrame) -> Dict[str, Any]:
+    """Summarize SIH/SUS sex counts (1=Male, 3=Female) cleanly."""
+    total = int(len(df_sub))
+    if total == 0 or "SEXO" not in df_sub.columns:
+        return {"total": total, "male": 0, "female": 0, "other": total, "male_pct": 0.0, "female_pct": 0.0}
+    sx = df_sub["SEXO"].fillna("").astype(str).str.strip()
+    male = int((sx == "1").sum())
+    female = int((sx == "3").sum())
+    other = total - male - female
+    return {
+        "total": total,
+        "male": male,
+        "female": female,
+        "other": other,
+        "male_pct": round((male / total) * 100.0, 1),
+        "female_pct": round((female / total) * 100.0, 1),
+    }
+
+
+def _los_bucket_breakdown(df_sub: pd.DataFrame) -> List[Dict[str, Any]]:
+    """Classify DIAS_PERM into clinical stay-duration buckets."""
+    specs = [
+        ("0d", "0 days (same-day)", "0 dias (mesmo dia)"),
+        ("1-3d", "1–3 days", "1–3 dias"),
+        ("4-7d", "4–7 days", "4–7 dias"),
+        ("8-14d", "8–14 days", "8–14 dias"),
+        ("15+d", "15+ days", "15+ dias"),
+    ]
+    total = int(len(df_sub))
+    if total == 0 or "DIAS_PERM" not in df_sub.columns:
+        return [{"bucket": b, "labelEn": en, "labelPt": pt, "count": 0, "pct": 0.0} for b, en, pt in specs]
+    dp = pd.to_numeric(df_sub["DIAS_PERM"], errors="coerce")
+    valid = dp[dp.notna() & (dp >= 0)]
+    bins = pd.cut(valid, bins=[-1, 0, 3, 7, 14, 1_000_000], labels=[b for b, _, _ in specs])
+    vc = bins.value_counts().to_dict()
+    denom = int(len(valid)) or 1
+    return [
+        {
+            "bucket": b,
+            "labelEn": en,
+            "labelPt": pt,
+            "count": int(vc.get(b, 0)),
+            "pct": round((int(vc.get(b, 0)) / denom) * 100.0, 1) if len(valid) else 0.0,
+        }
+        for b, en, pt in specs
+    ]
+
+
+def analyze_factorial_profile(
+    df: pd.DataFrame,
+    target_munic: str = "314330",
+) -> Dict[str, Any]:
+    """Compute factorial & care-profile dimensions (sex, urgency, care flow, network, LOS buckets, mortality, quarters)."""
+    total_all = int(len(df))
+    if total_all == 0:
+        return {
+            "sex_distribution": {
+                "all_pediatric": _sex_breakdown(df),
+                "chapter_v": _sex_breakdown(df),
+                "depressive_f32_f33": _sex_breakdown(df),
+                "chapter_v_sex_by_age": [],
+            },
+            "care_urgency": {
+                "all_pediatric": {"elective_01": 0, "urgency_02": 0, "other": 0, "urgency_pct": 0.0},
+                "chapter_v": {"elective_01": 0, "urgency_02": 0, "other": 0, "urgency_pct": 0.0},
+            },
+            "territorial_flow": {
+                "target_munic": target_munic,
+                "all_pediatric": {"in_munic_count": 0, "outside_munic_count": 0, "in_munic_pct": 0.0},
+                "chapter_v": {"in_munic_count": 0, "outside_munic_count": 0, "in_munic_pct": 0.0, "outside_top_munics": []},
+            },
+            "ward_specialty_and_network": {
+                "chapter_v_specialties": [],
+                "chapter_v_distinct_cnes": 0,
+                "chapter_v_top_cnes": [],
+                "chapter_v_top2_cnes_share_pct": 0.0,
+            },
+            "los_buckets": {
+                "all_pediatric": _los_bucket_breakdown(df),
+                "chapter_v": _los_bucket_breakdown(df),
+            },
+            "mortality": {
+                "all_pediatric_deaths": 0,
+                "all_pediatric_rate_pct": 0.0,
+                "chapter_v_deaths": 0,
+                "chapter_v_rate_pct": 0.0,
+            },
+            "quarterly_seasonality": {
+                "quarters": [],
+                "chapter_v_h2_share_pct": 0.0,
+            },
+        }
+
+    work = df.copy()
+    work["_DIAG_NORM"] = work["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in work.columns else ""
+    work["_AGE_STRATUM"] = work.apply(_normalized_age_label, axis=1)
+    cap5 = work[work["_DIAG_NORM"].apply(is_chapter_v_code)]
+    dep = work[work["_DIAG_NORM"].str.startswith(("F32", "F33"))]
+    cap5_n = int(len(cap5))
+
+    # 1. Sex by age in Chapter V
+    sex_by_age: List[Dict[str, Any]] = []
+    if cap5_n > 0 and "SEXO" in cap5.columns:
+        sx_c = cap5["SEXO"].fillna("").astype(str).str.strip()
+        for a_en, a_pt in AGE_STRATA_ORDER:
+            mask = cap5["_AGE_STRATUM"] == a_en
+            m_cnt = int((mask & (sx_c == "1")).sum())
+            f_cnt = int((mask & (sx_c == "3")).sum())
+            o_cnt = int(mask.sum()) - m_cnt - f_cnt
+            sex_by_age.append({"ageEn": a_en, "agePt": a_pt, "male": m_cnt, "female": f_cnt, "other": o_cnt, "total": int(mask.sum())})
+    else:
+        for a_en, a_pt in AGE_STRATA_ORDER:
+            sex_by_age.append({"ageEn": a_en, "agePt": a_pt, "male": 0, "female": 0, "other": 0, "total": 0})
+
+    # 2. Care urgency (CAR_INT: 01 Elective, 02 Urgency)
+    def _urgency_stats(sub_df: pd.DataFrame) -> Dict[str, Any]:
+        n = int(len(sub_df))
+        if n == 0 or "CAR_INT" not in sub_df.columns:
+            return {"elective_01": 0, "urgency_02": 0, "other": n, "urgency_pct": 0.0}
+        ci = sub_df["CAR_INT"].fillna("").astype(str).str.strip().str.zfill(2)
+        e1 = int((ci == "01").sum())
+        u2 = int((ci == "02").sum())
+        oth = n - e1 - u2
+        return {"elective_01": e1, "urgency_02": u2, "other": oth, "urgency_pct": round((u2 / n) * 100.0, 1)}
+
+    # 3. Territorial flow (MUNIC_MOV vs target_munic)
+    def _flow_stats(sub_df: pd.DataFrame, with_top: bool = False) -> Dict[str, Any]:
+        n = int(len(sub_df))
+        if n == 0 or "MUNIC_MOV" not in sub_df.columns:
+            res: Dict[str, Any] = {"in_munic_count": 0, "outside_munic_count": 0, "in_munic_pct": 0.0}
+            if with_top:
+                res["outside_top_munics"] = []
+            return res
+        mm = sub_df["MUNIC_MOV"].fillna("").astype(str).str.strip().str.slice(0, 6)
+        in_c = int((mm == target_munic).sum())
+        out_c = n - in_c
+        res = {"in_munic_count": in_c, "outside_munic_count": out_c, "in_munic_pct": round((in_c / n) * 100.0, 1)}
+        if with_top:
+            out_vc = mm[mm != target_munic].value_counts().head(5).to_dict()
+            res["outside_top_munics"] = [{"municMov": str(k), "count": int(v)} for k, v in out_vc.items()]
+        return res
+
+    # 4. Ward specialty (ESPEC) & Hospital network (CNES)
+    espec_labels = {
+        "87": ("Mental Health in General Hospital (ESPEC 87)", "Saúde Mental em Hospital Geral (ESPEC 87)"),
+        "05": ("Psychiatry (ESPEC 05)", "Psiquiatria (ESPEC 05)"),
+        "03": ("Internal Medicine (ESPEC 03)", "Clínica Médica (ESPEC 03)"),
+        "07": ("Pediatrics (ESPEC 07)", "Pediatria (ESPEC 07)"),
+        "01": ("Surgery (ESPEC 01)", "Cirurgia (ESPEC 01)"),
+    }
+    spec_rows: List[Dict[str, Any]] = []
+    if cap5_n > 0 and "ESPEC" in cap5.columns:
+        esp = cap5["ESPEC"].fillna("").astype(str).str.strip().str.zfill(2)
+        for code, cnt in esp.value_counts().items():
+            en_l, pt_l = espec_labels.get(str(code), (f"Specialty ESPEC {code}", f"Especialidade ESPEC {code}"))
+            spec_rows.append(
+                {"code": str(code), "labelEn": en_l, "labelPt": pt_l, "count": int(cnt), "pct": round((int(cnt) / cap5_n) * 100.0, 1)}
+            )
+
+    top_cnes: List[Dict[str, Any]] = []
+    distinct_cnes = 0
+    top2_share = 0.0
+    if cap5_n > 0 and "CNES" in cap5.columns:
+        cnes_s = cap5["CNES"].fillna("").astype(str).str.strip()
+        cnes_s = cnes_s[cnes_s != ""]
+        distinct_cnes = int(cnes_s.nunique())
+        cnes_vc = cnes_s.value_counts().head(5)
+        for c_code, cnt in cnes_vc.items():
+            top_cnes.append({"cnes": str(c_code), "count": int(cnt), "pct": round((int(cnt) / cap5_n) * 100.0, 1)})
+        top2_sum = int(cnes_vc.head(2).sum())
+        top2_share = round((top2_sum / cap5_n) * 100.0, 1)
+
+    # 5. Mortality (MORTE == '1')
+    def _death_cnt(sub_df: pd.DataFrame) -> int:
+        if len(sub_df) == 0 or "MORTE" not in sub_df.columns:
+            return 0
+        return int((sub_df["MORTE"].fillna("").astype(str).str.strip() == "1").sum())
+
+    all_deaths = _death_cnt(work)
+    cap5_deaths = _death_cnt(cap5)
+
+    # 6. Quarterly seasonality
+    def _quarter_series(sub_df: pd.DataFrame) -> pd.Series:
+        if len(sub_df) == 0:
+            return pd.Series(dtype="string")
+        if "MES_CMPT" in sub_df.columns:
+            m_num = pd.to_numeric(sub_df["MES_CMPT"], errors="coerce")
+        else:
+            m_num = pd.Series(pd.NA, index=sub_df.index)
+        if m_num.isna().all():
+            comp_s = sub_df.apply(_resolve_competency, axis=1)
+            m_num = pd.to_numeric(comp_s.str.slice(5, 7), errors="coerce")
+        return ((m_num - 1) // 3 + 1).map({1: "Q1", 2: "Q2", 3: "Q3", 4: "Q4"}).fillna("Q?")
+
+    q_all = _quarter_series(work).value_counts().to_dict()
+    q_cap5 = _quarter_series(cap5).value_counts().to_dict()
+    quarters = []
+    for q_lbl, en_sub, pt_sub in [
+        ("Q1", "Q1 (Jan–Mar)", "T1 (Jan–Mar)"),
+        ("Q2", "Q2 (Apr–Jun)", "T2 (Abr–Jun)"),
+        ("Q3", "Q3 (Jul–Sep)", "T3 (Jul–Set)"),
+        ("Q4", "Q4 (Oct–Dec)", "T4 (Out–Dez)"),
+    ]:
+        c_cv = int(q_cap5.get(q_lbl, 0))
+        c_all = int(q_all.get(q_lbl, 0))
+        quarters.append(
+            {
+                "quarter": q_lbl,
+                "labelEn": en_sub,
+                "labelPt": pt_sub,
+                "chapter_v_aihs": c_cv,
+                "chapter_v_pct": round((c_cv / cap5_n) * 100.0, 1) if cap5_n else 0.0,
+                "all_pediatric_aihs": c_all,
+            }
+        )
+    h2_cv = int(q_cap5.get("Q3", 0)) + int(q_cap5.get("Q4", 0))
+
+    return {
+        "sex_distribution": {
+            "all_pediatric": _sex_breakdown(work),
+            "chapter_v": _sex_breakdown(cap5),
+            "depressive_f32_f33": _sex_breakdown(dep),
+            "chapter_v_sex_by_age": sex_by_age,
+        },
+        "care_urgency": {
+            "all_pediatric": _urgency_stats(work),
+            "chapter_v": _urgency_stats(cap5),
+        },
+        "territorial_flow": {
+            "target_munic": target_munic,
+            "all_pediatric": _flow_stats(work, with_top=False),
+            "chapter_v": _flow_stats(cap5, with_top=True),
+        },
+        "ward_specialty_and_network": {
+            "chapter_v_specialties": spec_rows,
+            "chapter_v_distinct_cnes": distinct_cnes,
+            "chapter_v_top_cnes": top_cnes,
+            "chapter_v_top2_cnes_share_pct": top2_share,
+        },
+        "los_buckets": {
+            "all_pediatric": _los_bucket_breakdown(work),
+            "chapter_v": _los_bucket_breakdown(cap5),
+        },
+        "mortality": {
+            "all_pediatric_deaths": all_deaths,
+            "all_pediatric_rate_pct": round((all_deaths / total_all) * 100.0, 2) if total_all else 0.0,
+            "chapter_v_deaths": cap5_deaths,
+            "chapter_v_rate_pct": round((cap5_deaths / cap5_n) * 100.0, 2) if cap5_n else 0.0,
+        },
+        "quarterly_seasonality": {
+            "quarters": quarters,
+            "chapter_v_h2_share_pct": round((h2_cv / cap5_n) * 100.0, 1) if cap5_n else 0.0,
+        },
+    }
+
+
 def compute_epidemiological_expansion(
     df: pd.DataFrame,
     raw_dir: Optional[Path] = Path("data/raw/sihsus"),
@@ -1273,6 +1529,7 @@ def compute_epidemiological_expansion(
         x_empty = analyze_self_harm_x60_x84(empty_df, plausibility_info=plaus_empty)
         surv_empty = analyze_secondary_surveillance(empty_df, plausibility_info=plaus_empty)
         los_empty = analyze_length_of_stay(empty_df, sec_empty, x_empty)
+        fact_empty = analyze_factorial_profile(empty_df)
         return {
             "analytics_version": ANALYTICS_VERSION,
             "total_accepted_aihs": 0,
@@ -1282,6 +1539,7 @@ def compute_epidemiological_expansion(
             "secondary_chapter_v": {k: v for k, v in sec_empty.items() if not k.startswith("_")},
             "self_harm_x60_x84": {k: v for k, v in x_empty.items() if not k.startswith("_")},
             "secondary_surveillance": {k: v for k, v in surv_empty.items() if not k.startswith("_")},
+            "factorial_profile": fact_empty,
             "research_explorer_records": [],
             "length_of_stay": los_empty,
             "reconciliation": {
@@ -1313,6 +1571,7 @@ def compute_epidemiological_expansion(
     surv_full = analyze_secondary_surveillance(df, plausibility_info=plaus_full)
     explorer_rows = build_research_explorer_records(df, plaus_full, sec_full, x_full, surv_full)
     los_res = analyze_length_of_stay(df, sec_full, x_full)
+    fact_res = analyze_factorial_profile(df)
 
     diag_norm = df["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in df.columns else pd.Series("", index=df.index)
     prin_chapv_set = set(df.index[diag_norm.apply(is_chapter_v_code)])
@@ -1352,6 +1611,7 @@ def compute_epidemiological_expansion(
         "secondary_chapter_v": sec_public,
         "self_harm_x60_x84": x_public,
         "secondary_surveillance": surv_public,
+        "factorial_profile": fact_res,
         "research_explorer_records": explorer_rows,
         "length_of_stay": los_res,
         "reconciliation": {

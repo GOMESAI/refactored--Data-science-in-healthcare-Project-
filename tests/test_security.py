@@ -49,8 +49,8 @@ def test_security_audit_logs_and_manifest_generation(tmp_path: Path) -> None:
 
 
 def test_html_dashboards_have_csp_attribution_and_no_plaintext_pin_hint() -> None:
-    html = Path("PAINEL_ESTUDOS.html").read_text(encoding="utf-8")
+    html = Path("index.html").read_text(encoding="utf-8")
     assert 'http-equiv="Content-Security-Policy"' in html
     assert "Gabriel Gomes da Silva" in html
-    pin_events = [e for e in scan_content_for_threats(html, "PAINEL_ESTUDOS.html") if e.event_category == "CREDENTIAL_EXPOSURE"]
+    pin_events = [e for e in scan_content_for_threats(html, "index.html") if e.event_category == "CREDENTIAL_EXPOSURE"]
     assert pin_events == []

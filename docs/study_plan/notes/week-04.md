@@ -1,6 +1,6 @@
 # Anotações — Semana 04 / Etapas 3 e 4 (Business Intelligence, Reprodutibilidade & Relatório Técnico)
 
-> **Como usar este caderno:** Este caderno acompanha a **Semana 4 — Etapas 3 (Power BI) e 4 (Reprodutibilidade, Testes & Relatório Técnico)** conforme [cronograma.md](../cronograma.md).
+> **Como usar este caderno:** Este caderno acompanha a **Semana 4 — Etapas 3 (Power BI) e 4 (Reprodutibilidade, Testes & Relatório Técnico)** conforme [schedule.md](../schedule.md).
 
 ---
 

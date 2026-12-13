@@ -9,8 +9,8 @@
     officialTitle: 'Health Data Science & Engineering — SIH/SUS',
     subtitleEn: 'Healthcare Data Engineering and Epidemiological Analysis Using Brazilian Public Hospital Data.',
     subtitlePt: 'Engenharia de Dados em Saúde e Análise Epidemiológica com Dados Hospitalares Públicos do Brasil.',
-    releaseVersion: 'v3.1.0',
-    automatedTestCount: 57,
+    releaseVersion: 'v4.0.0',
+    automatedTestCount: 62,
     creatorName: 'Gabriel Gomes da Silva',
     creatorHandle: 'GOMESAI',
     ownershipEn: 'Independent Research & Development',
@@ -38,6 +38,9 @@
     const annual = s.annual_analytics || {};
     const recAnnual = annual.reconciliation_annual || {};
     const epAnnual = annual.epidemiological_annual || {};
+    const historical = s.historical_analytics || {};
+    const recHist = historical.reconciliation_historical || {};
+    const epHist = historical.epidemiological_historical || {};
     const cov = s.coverage_summary || {};
     const covCounts = cov.counts || {};
     const pilotJan = s.pilot_baseline_2024_01 || (Array.isArray(annual.monthly_series) ? annual.monthly_series[0] : null) || {};
@@ -45,6 +48,8 @@
     const losAnnual = (epAnnual.length_of_stay || {}).cohorts || {};
     const losSubgroups = (epAnnual.length_of_stay || {}).by_chapter_v_subgroup || [];
     const series = Array.isArray(annual.monthly_series) ? annual.monthly_series : [];
+    const histYears = Array.isArray(historical.yearly_series) ? historical.yearly_series : [];
+    const histMonthly132 = Array.isArray(historical.monthly_series_132) ? historical.monthly_series_132 : [];
 
     const ageOrder = ['< 1 year', '1 to 4 years', '5 to 9 years', '10 to 14 years', '15 to 17 years'];
     const allAgeTotals2024 = {};
@@ -79,10 +84,24 @@
       annualLosCohorts: losAnnual,
       annualLosSubgroups: losSubgroups,
       annualMonthlySeries: series,
+      annualFactorial: epAnnual.factorial_profile || {},
       highlights: hl,
+      hasHistorical: Boolean(historical.months_validated && historical.months_validated >= 1),
+      historical: historical,
+      histMonthsValidated: Number(historical.months_validated || 0),
+      histMonthsExpected: Number(historical.months_expected || 132),
+      histRec: recHist,
+      histEpidemio: epHist,
+      histFactorial: epHist.factorial_profile || {},
+      histHighlights: historical.highlights_historical || {},
+      histPandemic: (historical.highlights_historical || {}).pandemic_period_comparison || [],
+      histYears: histYears,
+      histMonthly132: histMonthly132,
+      warehouseSummary: s.warehouse_summary || {},
       covValidated: Number(covCounts.AVAILABLE_VALIDATED || 0),
       covTotal: Number(cov.total_competencies || 132),
       covPending: Number(covCounts.PENDING_VERIFICATION || 0),
+      covComplete: Boolean(cov.full_series_complete),
       mode3Locked: s.mode3_locked !== false,
       reconciliationAnnual: recAnnual,
       reconciliationSingle: s.reconciliation || {},

@@ -5,7 +5,8 @@ import json
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Dict, Iterable, Optional
+from typing import Callable, Dict, Iterable, List, Optional
+import time
 
 from acquisition.services.dashboard_sync import sync_dashboard_from_latest
 from acquisition.services.file_manager import (
@@ -19,9 +20,15 @@ from acquisition.services.integrity_checker import (
     find_duplicate_by_hash,
     validate_dbc_file,
 )
+from acquisition.services.coverage_checker import build_coverage_matrix
 from src.annual_analytics import ANNUAL_ANALYTICS_VERSION, load_annual_analytics_from_disk
-from src.epidemiological_analytics import compute_epidemiological_expansion
+from src.epidemiological_analytics import (
+    compute_epidemiological_expansion,
+    export_plausibility_audit_artifacts,
+)
 from src.extract_pilot import export_dataframe, load_config, read_dbc_to_dataframe
+from src.historical_analytics import HISTORICAL_ANALYTICS_VERSION, load_historical_analytics_from_disk
+from src.sql_warehouse import build_sql_warehouse
 from src.transform_clean import ETL_VERSION, RULES_VERSION, transform_with_rejected
 from src.validate_data import validate_admissions_dataset
 
@@ -359,6 +366,8 @@ def run_pilot_extraction(
     report_path: Optional[Path] = None,
     dashboard_paths: Optional[Iterable[Path]] = None,
     prevent_duplicate: bool = False,
+    skip_raw_export: bool = False,
+    rejected_format: str = "csv",
 ) -> Dict[str, object]:
     """Execute end-to-end pilot extraction, reconciliation, validation, manifest, report, and logs."""
     cfg = load_config(Path(config_path))
@@ -423,7 +432,11 @@ def run_pilot_extraction(
             )
 
         raw_df = read_dbc_to_dataframe(src_dbc)
-        raw_exports = export_dataframe(raw_df, processed_dir, f"{src_dbc.stem}_raw", formats=output_formats)
+        raw_exports = (
+            {}
+            if skip_raw_export
+            else export_dataframe(raw_df, processed_dir, f"{src_dbc.stem}_raw", formats=output_formats)
+        )
 
         munic_code = cfg.get("scope", {}).get("municipality_ibge_code")
         prefixes = {k: v["prefixes"] for k, v in cfg.get("icd10_target_groups", {}).items()}
@@ -448,7 +461,9 @@ def run_pilot_extraction(
             "validated": val_exports,
         }
         if not rejected_df.empty:
-            rej_exports = export_dataframe(rejected_df, validated_dir, f"{src_dbc.stem}_rejected", formats=("csv",))
+            rej_exports = export_dataframe(
+                rejected_df, validated_dir, f"{src_dbc.stem}_rejected", formats=(rejected_format,)
+            )
             output_locations["rejected"] = rej_exports
 
         event: Dict[str, object] = {
@@ -552,14 +567,118 @@ def import_and_run_manual(
     return {"import": import_info, **pipeline_info}
 
 
+def _write_historical_report(
+    report_path: Path,
+    historical: Dict[str, object],
+    warehouse_summary: Optional[Dict[str, object]] = None,
+) -> Path:
+    """Generate docs/historical_2015_2025_report.md with 11-year reconciliation & highlights."""
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    uf = str(historical["uf"])
+    start_year = int(historical["start_year"])
+    end_year = int(historical["end_year"])
+    rec = historical["reconciliation_historical"]  # type: ignore[index]
+    hl = historical["highlights_historical"]  # type: ignore[index]
+    ep_h = historical["epidemiological_historical"]  # type: ignore[index]
+    yearly = historical["yearly_series"]  # type: ignore[index]
+    fact = ep_h.get("factorial_profile") or {}  # type: ignore[union-attr]
+    plaus = ep_h.get("clinical_plausibility") or {}  # type: ignore[union-attr]
+    sens = plaus.get("sensitivity_summary") or {}
+    surv = ep_h.get("secondary_surveillance") or {}  # type: ignore[union-attr]
+    xh = ep_h.get("self_harm_x60_x84") or {}  # type: ignore[union-attr]
+
+    y_rows = []
+    for y in yearly:
+        mcv = f"{y['mean_los_cap_v']:.2f}" if y.get("mean_los_cap_v") is not None else "N/A"
+        mall = f"{y['mean_los_all']:.2f}" if y.get("mean_los_all") is not None else "N/A"
+        y_rows.append(
+            f"| `{y['year']}` | {y['months_validated']}/12 (`{y['status']}`) | {y['raw_rows']:,} | "
+            f"{y['after_munic_res']:,} | {y['accepted_aihs']:,} | {y['chapter_v_aihs']:,} ({y['chapter_v_share_pct']:.2f}%) | "
+            f"{y['depressive_episodes']:,} | {y['self_harm_x60_x84']:,} | {mcv} | {mall} |"
+        )
+
+    phase_rows = "\n".join(
+        f"| {p['labelEn']} | {p['yearsCount']} | {p['accepted_aihs']:,} | {p['chapter_v_aihs']:,} | {p['mean_annual_cap_v']} | {p['chapter_v_share_pct']:.2f}% |"
+        for p in (hl.get("pandemic_period_comparison") or [])
+    )
+
+    pm_cv = hl.get("peak_month_chapter_v") or {}
+    py_cv = hl.get("peak_year_chapter_v") or {}
+    dom_cv = hl.get("dominant_age_group_chapter_v") or {}
+    ov_top = (hl.get("overall_chapter_v_ranking") or {}).get("top_category") or {}
+    sx_cv = (fact.get("sex_distribution") or {}).get("chapter_v") or {}
+    cu_cv = (fact.get("care_urgency") or {}).get("chapter_v") or {}
+    tf_cv = (fact.get("territorial_flow") or {}).get("chapter_v") or {}
+
+    wh_note = (
+        f"- **SQLite Warehouse Reconciled (`SQL == Python`):** `{warehouse_summary.get('sql_vs_python_reconciled')}` (`{warehouse_summary.get('db_path')}`)"
+        if warehouse_summary
+        else "- **SQLite Warehouse:** Pending rebuild"
+    )
+
+    content = f"""# Historical Multi-Year SIH/SUS Extraction Report ({uf} · {start_year}–{end_year})
+
+- **Scope:** `{uf}` residents in Montes Claros (`MUNIC_RES = 314330`), ages `0–17`, hospital inpatient AIHs only.
+- **Monthly Competencies Validated:** `{historical['months_validated']}/{historical['months_expected']}` (`full_series_complete = {historical['full_series_complete']}`)
+- **Engine:** `historical_analytics v{HISTORICAL_ANALYTICS_VERSION}`
+{wh_note}
+
+## 1. Year-by-Year Consolidated Table ({start_year}–{end_year})
+
+| Year | Months | Raw {uf} AIHs | MOC `314330` | Accepted `0–17` | Cap. V (`F00–F99`) | `F32–F33` | `X60–X84` | Cap. V Mean LOS | All `0–17` Mean LOS |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+{chr(10).join(y_rows)}
+
+## 2. Cumulative Mathematical Reconciliation ({start_year}–{end_year})
+
+- **Raw {uf} AIHs Read:** `{rec['raw_rows']:,}`
+- **Montes Claros (`MUNIC_RES = 314330`):** `{rec['after_munic_res']:,}` (Geographic exclusions: `{rec['rejected_stage_1_geography']:,}`)
+- **Accepted Pediatric AIHs (`0–17`):** `{rec['final_validated']:,}` (Unique `N_AIH` across series: `{rec['unique_n_aih_across_series']:,}`, cross-month repeats: `{rec['cross_month_repeated_n_aih_count']:,}`)
+- **Stage 2/3/4 Target Rejections:** `{rec['rejected_target_municipality']:,}` · **All-Stage Unique Rejected:** `{rec['unique_rejected_records']:,}` · **Reconciled:** `{rec['reconciliation_balanced']}`
+
+## 3. Historical Highlights, Factorial Profile & Methodological Guardrails
+
+- **Peak Year (Chapter V):** `{py_cv.get('year', 'N/A')}` (`{py_cv.get('chapter_v_aihs', 0):,}` Cap. V AIHs)
+- **Peak Month (Chapter V across {start_year}–{end_year}):** `{pm_cv.get('competency', 'N/A')}` (`{pm_cv.get('chapter_v_aihs', 0)}` Cap. V AIHs)
+- **Dominant Age Group (Cap. V):** `{dom_cv.get('ageEn', 'N/A')}` (`{dom_cv.get('count', 0):,}` AIHs, `{dom_cv.get('pct', 0)}%`)
+- **Top 3-Char Chapter V Category Overall:** `{ov_top.get('code', 'N/A')}` — *{ov_top.get('descEn', 'N/A')}* (`{ov_top.get('count', 0):,}` AIHs, `{ov_top.get('pct', 0)}%`)
+- **Clinical-Age Plausibility Sensitivity:** Raw Cap. V `{sens.get('chapter_v_raw', 0):,}` vs. Plausible `{sens.get('chapter_v_plausible_only', 0):,}` (`{plaus.get('anomaly_count', 0)}` HIGH anomalies, `{plaus.get('review_required_count', 0)}` REVIEW flags preserved without deletion)
+- **Secondary Surveillance (Separate Dimensions):** `X60–X84` = `{xh.get('total_self_harm_aihs', 0):,}` · `Y10–Y34` = `{(surv.get('undetermined_intent_y10_y34') or {}).get('total_aihs', 0):,}` · `T36–T50` = `{(surv.get('drug_poisoning_t36_t50') or {}).get('total_aihs', 0):,}`
+- **Factorial Care Profile (Chapter V):** Female share `{sx_cv.get('female_pct', 0)}%` · Urgency admissions (`CAR_INT=02`) `{cu_cv.get('urgency_pct', 0)}%` · In-municipality retention (`MUNIC_MOV=314330`) `{tf_cv.get('in_munic_pct', 0)}%`
+
+## 4. Descriptive Period Comparison (Pre-Pandemic vs. Pandemic vs. Post-Pandemic)
+
+> **Non-Causal Note:** Descriptive averages summarize inpatient AIH volume across SIH/SUS billing competencies and do not establish causal effects or community-level prevalence.
+
+| Period | Years | Accepted `0–17` | Cap. V AIHs | Mean Annual Cap. V | Cap. V Share |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+{phase_rows}
+"""
+    report_path.write_text(content, encoding="utf-8", newline="\n")
+    return report_path
+
+
 def run_full_extraction(
     config_path: Path = Path("config/project_config.yaml"),
     confirm_authorized: bool = False,
     confirmation_phrase: str = "",
-) -> None:
-    """Mode 3: Explicitly locked until pilot approval, config unlock, and explicit confirmation."""
+    uf: Optional[str] = None,
+    start_year: Optional[int] = None,
+    end_year: Optional[int] = None,
+    download_missing: bool = True,
+    force_reprocess: bool = False,
+    build_warehouse: bool = True,
+    sync_dashboard: bool = True,
+    max_retries: int = 3,
+    ftp_factory: Callable[..., ftplib.FTP] = ftplib.FTP,
+) -> Dict[str, object]:
+    """Mode 3: Controlled resumable multi-year (2015–2025) SIH/SUS extraction & consolidation."""
+    import pandas as pd
+
     cfg = load_config(Path(config_path))
     acq_cfg = cfg.get("acquisition", {})
+    scope_cfg = cfg.get("scope", {})
+
     if not acq_cfg.get("pilot_approved", False) or not acq_cfg.get("full_extraction_enabled", False):
         raise PermissionError(
             "MODE 3 (FULL_EXTRACTION) is DISABLED until the pilot extraction is validated and approved."
@@ -569,7 +688,209 @@ def run_full_extraction(
             "MODE 3 requires explicit CLI/Python confirmation "
             f"(confirm_authorized=True and confirmation_phrase='{FULL_EXTRACTION_CONFIRM_PHRASE}')."
         )
-    raise NotImplementedError("Full extraction orchestration awaits Phase 5 batch scheduling authorization.")
+
+    target_uf = str(uf or acq_cfg.get("default_uf", "MG")).strip().upper()
+    s_year = int(start_year or scope_cfg.get("period_start_year", 2015))
+    e_year = int(end_year or scope_cfg.get("period_end_year", 2025))
+    if s_year > e_year:
+        raise ValueError(f"Invalid year range: {s_year} > {e_year}")
+
+    raw_dir = Path(acq_cfg.get("raw_dir", "data/raw/sihsus"))
+    validated_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
+    logs_dir = Path(acq_cfg.get("logs_dir", "logs"))
+    ftp_host = str(acq_cfg.get("official_ftp_host", DEFAULT_FTP_HOST))
+    ftp_dir = str(acq_cfg.get("official_ftp_dir", DEFAULT_FTP_DIR))
+
+    from acquisition.services.file_manager import read_execution_history
+
+    existing_history = read_execution_history(logs_dir)
+    passing_comps = {
+        str(e.get("competency")): e
+        for e in reversed(existing_history)
+        if str(e.get("validation_status", "")) in {"PASSED", "PASSED_WITH_WARNINGS"}
+        and str(e.get("uf", target_uf)).upper() == target_uf
+    }
+
+    per_month: List[Dict[str, object]] = []
+    errors: List[Dict[str, str]] = []
+
+    for yr in range(s_year, e_year + 1):
+        for mo in range(1, 13):
+            comp = f"{yr:04d}-{mo:02d}"
+            filename = build_rd_filename(target_uf, yr, mo)
+            dbc_path = raw_dir / filename
+
+            if not dbc_path.exists() and download_missing:
+                last_exc: Optional[Exception] = None
+                for attempt in range(1, max(1, max_retries) + 1):
+                    try:
+                        dl_info = download_pilot_competency(
+                            target_uf,
+                            yr,
+                            mo,
+                            raw_dir=raw_dir,
+                            host=ftp_host,
+                            directory=ftp_dir,
+                            ftp_factory=ftp_factory,
+                        )
+                        dbc_path = Path(str(dl_info["file_path"]))
+                        last_exc = None
+                        break
+                    except Exception as exc:
+                        last_exc = exc
+                        if attempt < max_retries:
+                            time.sleep(min(2 * attempt, 5))
+                if last_exc is not None:
+                    errors.append({"competency": comp, "stage": "download", "error": str(last_exc)})
+                    per_month.append({"competency": comp, "file": filename, "action": "download_failed", "error": str(last_exc)})
+                    continue
+
+            if not dbc_path.exists():
+                per_month.append({"competency": comp, "file": filename, "action": "missing_pending"})
+                continue
+
+            val_pq = validated_dir / f"{dbc_path.stem}_validated.parquet"
+            val_csv = validated_dir / f"{dbc_path.stem}_validated.csv"
+            already_ok = (comp in passing_comps) and (val_pq.exists() or val_csv.exists())
+
+            if force_reprocess or not already_ok:
+                try:
+                    res = run_pilot_extraction(
+                        dbc_path,
+                        competency=comp,
+                        mode=MODE_FULL_EXTRACTION,
+                        config_path=config_path,
+                        output_formats=("parquet",),
+                        dashboard_paths=None,
+                        prevent_duplicate=False,
+                        skip_raw_export=True,
+                        rejected_format="parquet",
+                    )
+                    per_month.append(
+                        {
+                            "competency": comp,
+                            "file": dbc_path.name,
+                            "action": "processed",
+                            "execution_id": res["execution"]["execution_id"],
+                            "records_processed": res["execution"]["records_processed"],
+                            "status": res["validation"]["status"],
+                        }
+                    )
+                except Exception as exc:
+                    errors.append({"competency": comp, "stage": "etl", "error": str(exc)})
+                    per_month.append({"competency": comp, "file": dbc_path.name, "action": "etl_failed", "error": str(exc)})
+            else:
+                per_month.append(
+                    {
+                        "competency": comp,
+                        "file": dbc_path.name,
+                        "action": "reused_validated",
+                        "execution_id": passing_comps[comp].get("execution_id"),
+                        "records_processed": passing_comps[comp].get("records_processed"),
+                        "status": passing_comps[comp].get("validation_status"),
+                    }
+                )
+
+    # Consolidate historical validated Parquet across all validated months in [s_year..e_year]
+    frames: List[pd.DataFrame] = []
+    validated_comps: List[str] = []
+    for yr in range(s_year, e_year + 1):
+        for mo in range(1, 13):
+            comp = f"{yr:04d}-{mo:02d}"
+            stem = build_rd_filename(target_uf, yr, mo).replace(".dbc", "")
+            pq_p = validated_dir / f"{stem}_validated.parquet"
+            csv_p = validated_dir / f"{stem}_validated.csv"
+            if pq_p.exists():
+                df_m = pd.read_parquet(pq_p)
+                df_m["COMPETENCIA"] = comp
+                frames.append(df_m)
+                validated_comps.append(comp)
+            elif csv_p.exists():
+                df_m = pd.read_csv(csv_p, dtype=str, low_memory=False)
+                df_m["COMPETENCIA"] = comp
+                frames.append(df_m)
+                validated_comps.append(comp)
+
+    consolidated_df = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
+    historical_outputs: Dict[str, str] = {}
+    if len(consolidated_df) > 0:
+        historical_outputs = export_dataframe(
+            consolidated_df,
+            validated_dir,
+            f"RD{target_uf}_{s_year}_{e_year}_validated",
+            formats=("parquet",),
+        )
+
+    historical = load_historical_analytics_from_disk(
+        start_year=s_year,
+        end_year=e_year,
+        uf=target_uf,
+        logs_dir=logs_dir,
+        validated_dir=validated_dir,
+        raw_dir=raw_dir,
+    )
+
+    warehouse_summary: Optional[Dict[str, object]] = None
+    if build_warehouse and len(consolidated_df) > 0:
+        db_target = Path(acq_cfg.get("warehouse_db", "data/warehouse/sihsus_analytics.db"))
+        exp_target = Path(acq_cfg.get("powerbi_export_dir", "data/warehouse/powerbi_export"))
+        warehouse_summary = build_sql_warehouse(
+            consolidated_df,
+            db_path=db_target,
+            export_dir=exp_target,
+            validated_competencies=validated_comps,
+            raw_dir=raw_dir,
+        )
+        (logs_dir / "warehouse_summary.json").write_text(
+            json.dumps(warehouse_summary, indent=2, ensure_ascii=False), encoding="utf-8"
+        )
+
+    plaus_audit_info: Optional[Dict[str, object]] = None
+    if len(consolidated_df) > 0:
+        plaus_audit_info = export_plausibility_audit_artifacts(
+            consolidated_df,
+            local_csv_path=validated_dir / f"RD{target_uf}_{s_year}_{e_year}_plausibility_audit.csv",
+            public_md_path=Path(f"docs/clinical_plausibility_audit_{s_year}_{e_year}.md"),
+            raw_dir=raw_dir,
+        )
+
+    hist_report_path = _write_historical_report(
+        Path(f"docs/historical_{s_year}_{e_year}_report.md"),
+        historical,
+        warehouse_summary=warehouse_summary,
+    )
+
+    build_coverage_matrix(
+        config_path=config_path,
+        uf=target_uf,
+        check_remote=False,
+        write_artifacts=True,
+        ftp_factory=ftp_factory,
+    )
+
+    synced_files: List[str] = []
+    if sync_dashboard:
+        sync_res = sync_dashboard_from_latest(
+            config_path=config_path,
+            logs_dir=logs_dir,
+            html_paths=(Path("index.html"),),
+        )
+        synced_files = list(sync_res.get("updated_files", []))
+
+    return {
+        "uf": target_uf,
+        "start_year": s_year,
+        "end_year": e_year,
+        "months_processed_or_reused": len(validated_comps),
+        "errors": errors,
+        "per_month": per_month,
+        "historical_outputs": historical_outputs,
+        "historical_report_path": str(hist_report_path),
+        "plausibility_audit": plaus_audit_info,
+        "warehouse_summary": warehouse_summary,
+        "dashboard_sync": synced_files,
+        "reconciliation_historical": historical["reconciliation_historical"],
+    }
 
 
 def _write_annual_report(
@@ -659,7 +980,7 @@ def run_annual_cohort_extraction(
     force_reprocess: bool = False,
     config_path: Path = Path("config/project_config.yaml"),
     output_formats: Iterable[str] = ("csv", "parquet"),
-    dashboard_paths: Optional[Iterable[Path]] = (Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+    dashboard_paths: Optional[Iterable[Path]] = (Path("index.html"),),
     ftp_factory: Callable[..., ftplib.FTP] = ftplib.FTP,
 ) -> Dict[str, object]:
     """Controlled 12-month single-year acquisition, ETL, reconciliation, and reporting.

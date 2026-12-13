@@ -143,8 +143,16 @@
         routeId: 'research/annual-cohort',
         catId: 'cat-research',
         catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
-        title: isEn ? '2024 Annual Cohort & ICD-10 Indicators' : 'Coorte Anual 2024 & Indicadores CID-10',
-        text: `${m.annualYear} ${m.annualAccepted} ${m.annualCapV} ${m.pilotJanAccepted} F32 F329 F33 F01 F20 X60-X84 DIAS_PERM 5.10 314330 ${m.latestExecutionId} ${m.latestSha256}`
+        title: isEn ? '2015–2025 Historical Series & 2024 Cohort' : 'Série Histórica 2015–2025 & Coorte 2024',
+        text: `${m.annualYear} ${m.annualAccepted} ${m.annualCapV} ${m.pilotJanAccepted} ${m.histMonthsValidated || 0}/132 ${(m.histRec || {}).final_validated || 0} F32 F329 F33 F01 F20 X60-X84 DIAS_PERM SEXO CAR_INT MUNIC_MOV ESPEC CNES MORTE factorial Q1-Q4 314330 ${m.latestExecutionId} ${m.latestSha256}`
+      });
+      const wh = m.warehouseSummary || {};
+      docs.push({
+        routeId: 'engineering/sql',
+        catId: 'cat-engineering',
+        catLabel: isEn ? '03. Data Engineering' : '03. Engenharia de Dados',
+        title: isEn ? 'SQLite Star Schema & Power BI Semantic Package (bi/)' : 'Star Schema SQLite & Pacote Semântico Power BI (bi/)',
+        text: `SQLite Star Schema dim_calendar dim_age_stratum dim_icd10_group dim_aih_type dim_clinical_plausibility fact_aih_admissions fact_secondary_diagnoses vw_bi_fact_aih vw_bi_factorial_profile Power BI DAX Power Query M load_star_schema.pq build-warehouse ${wh.fact_rows || 0} sql_vs_python_reconciled=${Boolean(wh.sql_vs_python_reconciled)}`
       });
       const plaus = m.annualPlausibility || {};
       const flaggedCodes = (plaus.flagged_records || []).map(r => `${r.alertId} ${r.flag} ${r.diagPrinc} ${(r.secondaryDiagnoses || []).map(s => s.code).join(' ')} ${r.sourceFile || ''}`).join(' ');
