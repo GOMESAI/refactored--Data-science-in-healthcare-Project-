@@ -1,0 +1,57 @@
+name: CI - Tests & Security
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  pytest-and-security:
+    name: Pytest & Security Checks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "pyproject.toml" ]; then
+            pip install -e ".[dev,test]" 2>/dev/null || pip install -e . 2>/dev/null || true
+          fi
+          if [ -f "requirements.txt" ]; then
+            pip install -r requirements.txt
+          fi
+          pip install pytest
+
+      - name: Run security and governance checks
+        run: |
+          set -e
+          echo "Checking for obvious hardcoded secrets or private keys..."
+          if grep -rnE "(AKIA[0-9A-Z]{16}|-----BEGIN (RSA|DSA|EC|OPENSSH) PRIVATE KEY-----|AIza[0-9A-Za-z\-_]{35})" \
+            --exclude-dir=.git \
+            --exclude-dir=.github \
+            --exclude-dir=tests \
+            .; then
+            echo "Potential secret pattern found."
+            exit 1
+          fi
+
+          if [ -f "PROJECT_INTEGRITY_MANIFEST.json" ] && [ -f "scripts/verify_manifest.py" ]; then
+            echo "Running project integrity manifest check..."
+            python scripts/verify_manifest.py
+          fi
+
+      - name: Run pytest suite
+        run: |
+          pytest -v
