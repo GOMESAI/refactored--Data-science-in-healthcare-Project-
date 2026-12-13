@@ -329,6 +329,78 @@
             </div>
           </div>
         </div>
+
+        ${(() => {
+          const plaus = m.annualPlausibility || {};
+          const surv = m.annualSurveillance || {};
+          const comp = surv.diagsec_completeness || {};
+          const uiY = (surv.undetermined_intent_y10_y34 || {}).total_aihs || 0;
+          const dpT = (surv.drug_poisoning_t36_t50 || {}).total_aihs || 0;
+          const t63Excl = (surv.drug_poisoning_t36_t50 || {}).excluded_animal_venom_t63_count || 0;
+          const flaggedN = Number(plaus.total_flagged_count || 0);
+          const anomN = Number(plaus.anomaly_count || 0);
+          const revN = Number(plaus.review_required_count || 0);
+          const bars = [
+            {
+              lbl: isEn ? 'DIAGSEC1 Completeness (all 0–17)' : 'Completude DIAGSEC1 (geral 0–17)',
+              valTxt: `${comp.diagsec1_filled || 0}/${comp.total_aihs || 5281} (${comp.diagsec1_pct || 0}%)`,
+              pct: Math.min(100, Math.max(4, Number(comp.diagsec1_pct || 0))),
+              cls: 'bar-cyan'
+            },
+            {
+              lbl: isEn ? 'DIAGSEC1 in Trauma/Poisoning (S/T)' : 'DIAGSEC1 em Traumas/Intoxicações (S/T)',
+              valTxt: `${comp.st_primary_with_diagsec1 || 0}/${comp.st_primary_total || 420} (${comp.st_primary_pct || 0}%)`,
+              pct: Math.min(100, Math.max(4, Number(comp.st_primary_pct || 0))),
+              cls: 'bar-teal'
+            },
+            {
+              lbl: isEn ? `Drug Poisonings T36–T50 (excl. ${t63Excl} T63 venom)` : `Intoxicações Medicamentosas T36–T50 (excl. ${t63Excl} T63 peçonha)`,
+              valTxt: `${dpT} AIHs`,
+              pct: Math.min(100, Math.max(8, Math.round((dpT / 20) * 100))),
+              cls: 'bar-indigo'
+            },
+            {
+              lbl: isEn ? 'Undetermined Intent Y10–Y34' : 'Intenção Indeterminada Y10–Y34',
+              valTxt: `${uiY} AIHs`,
+              pct: Math.min(100, Math.max(6, Math.round((uiY / 20) * 100))),
+              cls: 'bar-violet'
+            },
+            {
+              lbl: isEn ? 'Clinical-Age Plausibility Alerts' : 'Alertas de Plausibilidade Clínico-Etária',
+              valTxt: `${flaggedN} (${anomN} HIGH · ${revN} REV)`,
+              pct: Math.min(100, Math.max(6, Math.round((flaggedN / 20) * 100))),
+              cls: 'bar-amber'
+            }
+          ];
+          return `
+            <div class="q-card">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                <div>
+                  <h3>${isEn ? '6. Secondary Surveillance, DIAGSEC Completeness & Plausibility' : '6. Vigilância Secundária, Completude DIAGSEC & Plausibilidade'}</h3>
+                  <p class="muted">${isEn ? 'Hospital coding limits (DIAGSEC2..9 = 0%) plus separate Y10–Y34, T36–T50, and clinical-age anomaly flags without deleting raw records.' : 'Limites de preenchimento (DIAGSEC2..9 = 0%) somados às camadas separadas Y10–Y34, T36–T50 e alertas etários sem remoção silenciosa.'}</p>
+                </div>
+                <button type="button" class="btn-primary" data-ws-route="research/epidemiology">${isEn ? 'Open Research Filter & Evidence →' : 'Abrir Filtro & Auditoria →'}</button>
+              </div>
+              ${chartMetaBarHtml(esc, isEn, {
+                population: 'Accepted 0–17 AIHs',
+                period: `${m.annualYear} (12m)`,
+                unit: 'Unique AIHs / Completeness %',
+                denominator: `n=${m.annualAccepted.toLocaleString()}`
+              })}
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                ${bars.map(b => `
+                  <div>
+                    <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
+                      <span>${esc(b.lbl)}</span>
+                      <strong class="mono">${esc(b.valTxt)}</strong>
+                    </div>
+                    <div class="bar-bg sm"><div class="hbar-fill ${b.cls}" style="width:${b.pct}%;"></div></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        })()}
       </div>
     `;
   }
@@ -343,7 +415,7 @@
     return `
       <section class="ws-cover-hero">
         <div class="badges" style="margin-bottom:10px;">
-          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v3.0.0')}</span>
+          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v3.1.0')}</span>
           <span class="badge badge-indigo">DATASUS · SIH/SUS</span>
           <span class="badge badge-teal">Montes Claros/MG · 0–17</span>
           <span class="badge badge-muted">${esc(isEn ? cfg.ownershipEn : cfg.ownershipPt)}</span>

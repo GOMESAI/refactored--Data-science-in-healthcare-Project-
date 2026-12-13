@@ -56,3 +56,16 @@
 | `F91` | Distúrbios de conduta (Conduct disorders) | 2 | 1.7% |
 | `F22` | Transtornos delirantes persistentes (Persistent delusional disorders) | 2 | 1.7% |
 | `F29` | Psicose não orgânica não especificada (Unspecified nonorganic psychosis) | 1 | 0.9% |
+
+## 5. Clinical-Age Plausibility & Secondary Surveillance (`analytics v1.1.0`)
+
+- **Clinical-Age Plausibility Sensitivity (zero silent deletion):**
+  - Principal Chapter V (`F00–F99`): **`115` raw accepted** → **`114` clinically plausible** (`1` `AGE_CLINICAL_ANOMALY` under 5y: `< 1y` / 3-month `F328` in `RDMG2409.dbc`, audited in [`docs/clinical_plausibility_audit_2024.md`](./clinical_plausibility_audit_2024.md#alert-02)).
+  - Depressive Episodes (`F32–F33`): **`55` raw accepted** → **`54` clinically plausible**.
+  - Self-Harm (`X60–X84`): **`3` raw accepted** → **`2` clinically plausible** (`1` under-5y anomaly `3y T16 + X845` in `RDMG2411.dbc`; `1` 5–9y review `7y T192 + X789` in `RDMG2404.dbc` → `1` excluding review).
+- **Secondary Diagnosis Completeness (`DIAGSEC1..9`) & Bidirectional `X60–X84 × F00–F99` Recheck:**
+  - `DIAGSEC1` populated in **`467/5,281` (`8.8%`)** accepted AIHs (`100.0%` of `S/T` trauma/poisoning `DIAG_PRINC`, vs. **`0.0%` (`0/115`)** of Chapter V primary AIHs). `DIAGSEC2..9`, `DIAG_SECUN`, `CID_ASSO`, `CID_MORTE`, and `CID_NOTIF` are `0%` populated in `2024` Montes Claros `0–17`.
+  - Bidirectional `X60–X84 × F00–F99` check (`Via 1: 0`, `Via 2: 0`, `Group B: 3`) reconciled with `recheck_partition_consistent = True`.
+- **Independent Surveillance Layers:**
+  - **Undetermined Intent (`Y10–Y34`):** **`4` AIHs** (`T420 + Y190`, `T178 + Y289`, `S931 + Y34`, `T482 + Y199`) monitored strictly separately as under-reporting alert.
+  - **Drug & Medication Poisonings (`T36–T50`):** **`14` AIHs** (explicitly excluding `53` animal-venom `T63` encounters, including `T432 + X649` at age `11`).

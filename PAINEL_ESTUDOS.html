@@ -1078,7 +1078,7 @@
         footerMeta: {
           attribution: 'Created and developed by Gabriel Gomes da Silva — Health Data Science & Engineering — SIH/SUS.',
           repoLabel: 'Public Repository',
-          version: 'v3.0.0 · Apache-2.0 · Integrity Manifest SHA-256'
+          version: 'v3.1.0 · Apache-2.0 · Integrity Manifest SHA-256'
         },
         introHero: {
           badge: 'PROJECT OVERVIEW · INSTITUTIONAL PRESENTATION',
@@ -1227,12 +1227,12 @@
         sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
-          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 51 automated <span class="mono">pytest</span> checks.' },
+          { title: 'Python + Pandas, Analytics & Security (Stages 1 & 4)', desc: 'Config-driven ETL & analytical pipeline (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 57 automated <span class="mono">pytest</span> checks.' },
           { title: 'SQL Modeling & Power BI (Stage 2 & Stage 3)', desc: 'Relational schema (<span class="mono">sql/schema.sql</span>), analytical queries (<span class="mono">sql/epidemiological_queries.sql</span>), and Power BI dashboard with DAX metrics and explicit limitations.' }
         ],
         cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Integrity',
         cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
-        cheatBody: `# Setup, Security Audit & Reproducibility Tests (51 tests)
+        cheatBody: `# Setup, Security Audit & Reproducibility Tests (57 tests)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -1421,7 +1421,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         footerMeta: {
           attribution: 'Criado e desenvolvido por Gabriel Gomes da Silva — Engenharia & Ciência de Dados em Saúde — SIH/SUS.',
           repoLabel: 'Repositório Público',
-          version: 'v3.0.0 · Apache-2.0 · Manifesto de Integridade SHA-256'
+          version: 'v3.1.0 · Apache-2.0 · Manifesto de Integridade SHA-256'
         },
         introHero: {
           badge: 'APRESENTAÇÃO DO PROJETO · VISÃO INSTITUCIONAL',
@@ -1570,12 +1570,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
-          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 51 testes automatizados (<span class="mono">pytest</span>).' },
+          { title: 'Python + Pandas, Analítico & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL e expansão analítica (<span class="mono">src/extract_pilot.py</span>, <span class="mono">src/transform_clean.py</span>, <span class="mono">src/epidemiological_analytics.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 57 testes automatizados (<span class="mono">pytest</span>).' },
           { title: 'Modelagem SQL & Power BI (Etapa 2 e Etapa 3)', desc: 'Schema relacional (<span class="mono">sql/schema.sql</span>), consultas analíticas (<span class="mono">sql/epidemiological_queries.sql</span>) e dashboard Power BI com medidas DAX e notas metodológicas.' }
         ],
         cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Integridade',
         cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
-        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (51 testes)
+        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (57 testes)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -2428,7 +2428,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             saveState();
             renderChecklist();
           }
-          switchTab(st.targetTab);
+          if (window.__goTab) window.__goTab(st.targetTab);
+          else switchTab(st.targetTab);
         });
       });
 
@@ -3272,7 +3273,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         "mean_los_all": 5.88
       },
       "epidemiological_analytics": {
-        "analytics_version": "1.0.0",
+        "analytics_version": "1.1.0",
         "total_accepted_aihs": 434,
         "unique_n_aih_count": 434,
         "chapter_v_by_age": {
@@ -3459,6 +3460,30 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ],
           "reconciled": true
         },
+        "clinical_plausibility": {
+          "total_accepted_aihs": 434,
+          "plausible_count": 434,
+          "anomaly_count": 0,
+          "review_required_count": 0,
+          "total_flagged_count": 0,
+          "sensitivity_summary": {
+            "chapter_v_raw": 13,
+            "chapter_v_plausible_only": 13,
+            "chapter_v_excluding_review": 13,
+            "chapter_v_flagged_anomaly": 0,
+            "chapter_v_flagged_review": 0,
+            "depressive_raw": 4,
+            "depressive_plausible_only": 4,
+            "depressive_flagged_anomaly": 0,
+            "depressive_flagged_review": 0,
+            "self_harm_raw": 0,
+            "self_harm_plausible_only": 0,
+            "self_harm_excluding_review": 0,
+            "self_harm_flagged_anomaly": 0,
+            "self_harm_flagged_review": 0
+          },
+          "flagged_records": []
+        },
         "secondary_chapter_v": {
           "schema_columns_inspected": [
             "DIAGSEC1",
@@ -3571,6 +3596,31 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             "secondary": 0,
             "associated": 0
           },
+          "cross_check": {
+            "columns_scanned": [
+              "DIAG_PRINC",
+              "DIAGSEC1",
+              "DIAGSEC2",
+              "DIAGSEC3",
+              "DIAGSEC4",
+              "DIAGSEC5",
+              "DIAGSEC6",
+              "DIAGSEC7",
+              "DIAGSEC8",
+              "DIAGSEC9",
+              "CID_ASSO",
+              "CID_MORTE",
+              "CID_NOTIF"
+            ],
+            "via1_primary_capv_with_secondary_x60_x84": 0,
+            "via1_primary_capv_with_secondary_y10_y34": 0,
+            "via1_primary_capv_with_secondary_t36_t50": 0,
+            "via2_non_capv_primary_with_x60_x84_and_capv_secondary": 0,
+            "via2_principal_x60_x84_with_capv_secondary": 0,
+            "via2_non_capv_x_and_f_union_count": 0,
+            "total_x60_x84_linked_to_capv_unique_aihs": 0,
+            "recheck_partition_consistent": true
+          },
           "age_distribution": [
             {
               "labelEn": "< 1 year",
@@ -3605,6 +3655,366 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ],
           "detail_rows": []
         },
+        "secondary_surveillance": {
+          "diagsec_completeness": {
+            "total_aihs": 434,
+            "diagsec1_filled": 35,
+            "diagsec1_pct": 8.1,
+            "diagsec2_to_9_filled": 0,
+            "diagsec2_to_9_pct": 0.0,
+            "associated_cols_filled": 0,
+            "st_primary_total": 34,
+            "st_primary_with_diagsec1": 34,
+            "st_primary_pct": 100.0,
+            "capv_primary_total": 13,
+            "capv_primary_with_any_secondary": 0,
+            "capv_primary_pct": 0.0,
+            "other_primary_total": 387,
+            "other_primary_with_any_secondary": 1,
+            "other_primary_pct": 0.3,
+            "hospital_coding_limitation_detected": true
+          },
+          "undetermined_intent_y10_y34": {
+            "total_aihs": 0,
+            "age_distribution": [
+              {
+                "labelEn": "< 1 year",
+                "labelPt": "Menores de 1 ano",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "1 to 4 years",
+                "labelPt": "1 a 4 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "5 to 9 years",
+                "labelPt": "5 a 9 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "10 to 14 years",
+                "labelPt": "10 a 14 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "15 to 17 years",
+                "labelPt": "15 a 17 anos",
+                "count": 0,
+                "pct": 0.0
+              }
+            ],
+            "detail_rows": []
+          },
+          "drug_poisoning_t36_t50": {
+            "total_aihs": 1,
+            "excluded_animal_venom_t63_count": 3,
+            "age_distribution": [
+              {
+                "labelEn": "< 1 year",
+                "labelPt": "Menores de 1 ano",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "1 to 4 years",
+                "labelPt": "1 a 4 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "5 to 9 years",
+                "labelPt": "5 a 9 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "10 to 14 years",
+                "labelPt": "10 a 14 anos",
+                "count": 1,
+                "pct": 100.0
+              },
+              {
+                "labelEn": "15 to 17 years",
+                "labelPt": "15 a 17 anos",
+                "count": 0,
+                "pct": 0.0
+              }
+            ],
+            "by_external_cause": {
+              "self_harm_x60_x84": 0,
+              "undetermined_y10_y34": 0,
+              "accidental_poisoning_x40_x49": 0,
+              "other_external_v_y": 1,
+              "none": 0
+            },
+            "detail_rows": [
+              {
+                "recordRef": "DP-01",
+                "competency": "2024-12",
+                "ageStratum": "10 to 14 years",
+                "idadeAnos": 14.0,
+                "diagPrinc": "T369",
+                "t36T50Codes": [
+                  "T369"
+                ],
+                "secondaryDiagnoses": [
+                  "W999"
+                ],
+                "externalCauseGroup": "other_external_v_y",
+                "diasPerm": 5,
+                "plausibilityFlag": "PLAUSIBLE",
+                "alertId": null
+              }
+            ]
+          }
+        },
+        "research_explorer_records": [
+          {
+            "recordRef": "EX-001",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "15 to 17 years",
+            "idadeAnos": 16.0,
+            "sexo": "3",
+            "diagPrinc": "F603",
+            "secondaryDiagnoses": [],
+            "diasPerm": 27,
+            "espec": "05",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-002",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "depressive_episodes",
+            "ageStratum": "15 to 17 years",
+            "idadeAnos": 15.0,
+            "sexo": "3",
+            "diagPrinc": "F321",
+            "secondaryDiagnoses": [],
+            "diasPerm": 5,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-003",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 13.0,
+            "sexo": "3",
+            "diagPrinc": "F841",
+            "secondaryDiagnoses": [],
+            "diasPerm": 2,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-004",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 12.0,
+            "sexo": "3",
+            "diagPrinc": "F064",
+            "secondaryDiagnoses": [],
+            "diasPerm": 1,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-005",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "15 to 17 years",
+            "idadeAnos": 16.0,
+            "sexo": "3",
+            "diagPrinc": "F238",
+            "secondaryDiagnoses": [],
+            "diasPerm": 4,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-006",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 10.0,
+            "sexo": "1",
+            "diagPrinc": "F09",
+            "secondaryDiagnoses": [],
+            "diasPerm": 3,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-007",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 11.0,
+            "sexo": "3",
+            "diagPrinc": "F61",
+            "secondaryDiagnoses": [],
+            "diasPerm": 12,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-008",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "depressive_episodes",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 14.0,
+            "sexo": "3",
+            "diagPrinc": "F329",
+            "secondaryDiagnoses": [],
+            "diasPerm": 3,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-009",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "depressive_episodes",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 12.0,
+            "sexo": "3",
+            "diagPrinc": "F328",
+            "secondaryDiagnoses": [],
+            "diasPerm": 2,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-010",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 12.0,
+            "sexo": "1",
+            "diagPrinc": "F058",
+            "secondaryDiagnoses": [],
+            "diasPerm": 2,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-011",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "15 to 17 years",
+            "idadeAnos": 17.0,
+            "sexo": "1",
+            "diagPrinc": "F228",
+            "secondaryDiagnoses": [],
+            "diasPerm": 3,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-012",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "depressive_episodes",
+            "ageStratum": "15 to 17 years",
+            "idadeAnos": 15.0,
+            "sexo": "3",
+            "diagPrinc": "F322",
+            "secondaryDiagnoses": [],
+            "diasPerm": 2,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-013",
+            "competency": "2024-12",
+            "dimensions": [
+              "capv_primary"
+            ],
+            "subgroupKey": "mental_behavioral_disorders",
+            "ageStratum": "15 to 17 years",
+            "idadeAnos": 17.0,
+            "sexo": "1",
+            "diagPrinc": "F164",
+            "secondaryDiagnoses": [],
+            "diasPerm": 7,
+            "espec": "87",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          },
+          {
+            "recordRef": "EX-014",
+            "competency": "2024-12",
+            "dimensions": [
+              "t36_t50_drug_poisoning"
+            ],
+            "subgroupKey": null,
+            "ageStratum": "10 to 14 years",
+            "idadeAnos": 14.0,
+            "sexo": "3",
+            "diagPrinc": "T369",
+            "secondaryDiagnoses": [
+              "W999"
+            ],
+            "diasPerm": 5,
+            "espec": "03",
+            "plausibilityFlag": "PLAUSIBLE",
+            "alertId": null
+          }
+        ],
         "length_of_stay": {
           "dias_perm_available": true,
           "dt_diff_mismatch_count": 0,
@@ -3764,6 +4174,10 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           "self_harm_x60_x84_aihs": 0,
           "overlap_x60_x84_and_principal_chapv": 0,
           "overlap_x60_x84_and_secondary_chapv": 0,
+          "clinical_plausibility_flagged_aihs": 0,
+          "undetermined_intent_y10_y34_aihs": 0,
+          "drug_poisoning_t36_t50_aihs": 1,
+          "self_harm_recheck_consistent": true,
           "valid_los_aihs": 434,
           "missing_or_invalid_los_aihs": 0,
           "missing_or_unclassifiable_age_aihs": 0,
@@ -4228,7 +4642,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           "cross_month_repeated_n_aih_count": 0
         },
         "epidemiological_annual": {
-          "analytics_version": "1.0.0",
+          "analytics_version": "1.1.0",
           "total_accepted_aihs": 5281,
           "unique_n_aih_count": 5281,
           "chapter_v_by_age": {
@@ -4460,6 +4874,131 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             ],
             "reconciled": true
           },
+          "clinical_plausibility": {
+            "total_accepted_aihs": 5281,
+            "plausible_count": 5278,
+            "anomaly_count": 2,
+            "review_required_count": 1,
+            "total_flagged_count": 3,
+            "sensitivity_summary": {
+              "chapter_v_raw": 115,
+              "chapter_v_plausible_only": 114,
+              "chapter_v_excluding_review": 114,
+              "chapter_v_flagged_anomaly": 1,
+              "chapter_v_flagged_review": 0,
+              "depressive_raw": 55,
+              "depressive_plausible_only": 54,
+              "depressive_flagged_anomaly": 1,
+              "depressive_flagged_review": 0,
+              "self_harm_raw": 3,
+              "self_harm_plausible_only": 2,
+              "self_harm_excluding_review": 1,
+              "self_harm_flagged_anomaly": 1,
+              "self_harm_flagged_review": 1
+            },
+            "flagged_records": [
+              {
+                "alertId": "ALERT-01",
+                "anchorId": "alert-01",
+                "flag": "AGE_REVIEW_REQUIRED",
+                "severity": "MEDIUM",
+                "ruleId": "CPA_SELFHARM_5_TO_9",
+                "reasonEn": "Intentional self-harm code (X60–X84) recorded between 5 and 9 years — requires human clinical-epidemiological and vulnerability/coding review.",
+                "reasonPt": "Código X60–X84 registrado entre 5 e 9 anos — requer revisão humano-epidemiológica quanto a erro de codificação ou situação de vulnerabilidade.",
+                "competency": "2024-04",
+                "sourceFile": "RDMG2404.dbc",
+                "sourceSha256Prefix": "56c2cfa3c4f1c7b5",
+                "municRes": "314330",
+                "municMov": "314330",
+                "codIdade": "4",
+                "idadeRaw": "7",
+                "idadeAnos": 7.0,
+                "ageStratum": "5 to 9 years",
+                "nascYm": "2016-09",
+                "sexo": "3",
+                "diagPrinc": "T192",
+                "secondaryDiagnoses": [
+                  {
+                    "column": "DIAGSEC1",
+                    "code": "X789"
+                  }
+                ],
+                "espec": "07",
+                "procRea": "0308030010",
+                "diasPerm": 1,
+                "ident": "1",
+                "cobranca": "12",
+                "cnes": "2219654",
+                "githubAuditUrl": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main/docs/clinical_plausibility_audit_2024.md#alert-01",
+                "localCliCommand": "python -m acquisition.cli audit-plausibility --competency 2024-04 --flag AGE_REVIEW_REQUIRED"
+              },
+              {
+                "alertId": "ALERT-02",
+                "anchorId": "alert-02",
+                "flag": "AGE_CLINICAL_ANOMALY",
+                "severity": "HIGH",
+                "ruleId": "CPA_CAPV_UNDER5",
+                "reasonEn": "Mood/depressive (F30–F39), substance (F10–F19), or psychotic (F20–F29) principal diagnosis recorded under 5 years of age — likely birth-year/DOB entry error or mother-infant record swap in SIH/SUS.",
+                "reasonPt": "Diagnóstico principal de transtorno do humor/depressão (F30–F39), uso de substâncias (F10–F19) ou psicose (F20–F29) registrado em menor de 5 anos — provável erro de digitação do ano de nascimento ou troca de prontuário mãe/lactente no SIH/SUS.",
+                "competency": "2024-09",
+                "sourceFile": "RDMG2409.dbc",
+                "sourceSha256Prefix": "badb4e6d1092883f",
+                "municRes": "314330",
+                "municMov": "314330",
+                "codIdade": "3",
+                "idadeRaw": "3",
+                "idadeAnos": 0.0,
+                "ageStratum": "< 1 year",
+                "nascYm": "2024-05",
+                "sexo": "3",
+                "diagPrinc": "F328",
+                "secondaryDiagnoses": [],
+                "espec": "87",
+                "procRea": "0303170131",
+                "diasPerm": 2,
+                "ident": "1",
+                "cobranca": "12",
+                "cnes": "2219638",
+                "githubAuditUrl": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main/docs/clinical_plausibility_audit_2024.md#alert-02",
+                "localCliCommand": "python -m acquisition.cli audit-plausibility --competency 2024-09 --flag AGE_CLINICAL_ANOMALY"
+              },
+              {
+                "alertId": "ALERT-03",
+                "anchorId": "alert-03",
+                "flag": "AGE_CLINICAL_ANOMALY",
+                "severity": "HIGH",
+                "ruleId": "CPA_SELFHARM_UNDER5",
+                "reasonEn": "Intentional self-harm external-cause code (X60–X84) recorded under 5 years of age — clinically implausible as intentional self-harm; likely coding error for pediatric accident.",
+                "reasonPt": "Causa externa de lesão autoprovocada (X60–X84) registrada em menor de 5 anos — clinicamente implausível como autolesão intencional; provável erro de codificação de acidente infantil.",
+                "competency": "2024-11",
+                "sourceFile": "RDMG2411.dbc",
+                "sourceSha256Prefix": "2341875237369ab5",
+                "municRes": "314330",
+                "municMov": "314330",
+                "codIdade": "4",
+                "idadeRaw": "3",
+                "idadeAnos": 3.0,
+                "ageStratum": "1 to 4 years",
+                "nascYm": "2021-01",
+                "sexo": "1",
+                "diagPrinc": "T16",
+                "secondaryDiagnoses": [
+                  {
+                    "column": "DIAGSEC1",
+                    "code": "X845"
+                  }
+                ],
+                "espec": "01",
+                "procRea": "0404010318",
+                "diasPerm": 0,
+                "ident": "1",
+                "cobranca": "12",
+                "cnes": "2219654",
+                "githubAuditUrl": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main/docs/clinical_plausibility_audit_2024.md#alert-03",
+                "localCliCommand": "python -m acquisition.cli audit-plausibility --competency 2024-11 --flag AGE_CLINICAL_ANOMALY"
+              }
+            ]
+          },
           "secondary_chapter_v": {
             "schema_columns_inspected": [
               "DIAGSEC1",
@@ -4572,6 +5111,31 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "secondary": 3,
               "associated": 0
             },
+            "cross_check": {
+              "columns_scanned": [
+                "DIAG_PRINC",
+                "DIAGSEC1",
+                "DIAGSEC2",
+                "DIAGSEC3",
+                "DIAGSEC4",
+                "DIAGSEC5",
+                "DIAGSEC6",
+                "DIAGSEC7",
+                "DIAGSEC8",
+                "DIAGSEC9",
+                "CID_ASSO",
+                "CID_MORTE",
+                "CID_NOTIF"
+              ],
+              "via1_primary_capv_with_secondary_x60_x84": 0,
+              "via1_primary_capv_with_secondary_y10_y34": 0,
+              "via1_primary_capv_with_secondary_t36_t50": 0,
+              "via2_non_capv_primary_with_x60_x84_and_capv_secondary": 0,
+              "via2_principal_x60_x84_with_capv_secondary": 0,
+              "via2_non_capv_x_and_f_union_count": 0,
+              "total_x60_x84_linked_to_capv_unique_aihs": 0,
+              "recheck_partition_consistent": true
+            },
             "age_distribution": [
               {
                 "labelEn": "< 1 year",
@@ -4607,10 +5171,24 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             "detail_rows": [
               {
                 "group": "B",
+                "competency": "2024-04",
                 "ageStratum": "5 to 9 years",
+                "idadeAnos": 7.0,
                 "diagPrinc": "T192",
                 "secondaryDiagnoses": [
                   "X789"
+                ],
+                "secondaryPositions": [
+                  {
+                    "column": "DIAGSEC1",
+                    "code": "X789"
+                  }
+                ],
+                "tpdisecValues": [
+                  {
+                    "column": "TPDISEC1",
+                    "value": "1"
+                  }
                 ],
                 "x60X84Codes": [
                   "X789"
@@ -4620,14 +5198,31 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 ],
                 "diasPerm": 1,
                 "hasChapterVAssociation": false,
+                "plausibilityFlag": "AGE_REVIEW_REQUIRED",
+                "plausibilityRuleId": "CPA_SELFHARM_5_TO_9",
+                "alertId": "ALERT-01",
                 "recordRef": "SH-01"
               },
               {
                 "group": "B",
+                "competency": "2024-11",
                 "ageStratum": "1 to 4 years",
+                "idadeAnos": 3.0,
                 "diagPrinc": "T16",
                 "secondaryDiagnoses": [
                   "X845"
+                ],
+                "secondaryPositions": [
+                  {
+                    "column": "DIAGSEC1",
+                    "code": "X845"
+                  }
+                ],
+                "tpdisecValues": [
+                  {
+                    "column": "TPDISEC1",
+                    "value": "1"
+                  }
                 ],
                 "x60X84Codes": [
                   "X845"
@@ -4637,14 +5232,31 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 ],
                 "diasPerm": 0,
                 "hasChapterVAssociation": false,
+                "plausibilityFlag": "AGE_CLINICAL_ANOMALY",
+                "plausibilityRuleId": "CPA_SELFHARM_UNDER5",
+                "alertId": "ALERT-03",
                 "recordRef": "SH-02"
               },
               {
                 "group": "B",
+                "competency": "2024-11",
                 "ageStratum": "10 to 14 years",
+                "idadeAnos": 11.0,
                 "diagPrinc": "T432",
                 "secondaryDiagnoses": [
                   "X649"
+                ],
+                "secondaryPositions": [
+                  {
+                    "column": "DIAGSEC1",
+                    "code": "X649"
+                  }
+                ],
+                "tpdisecValues": [
+                  {
+                    "column": "TPDISEC1",
+                    "value": "1"
+                  }
                 ],
                 "x60X84Codes": [
                   "X649"
@@ -4654,10 +5266,2723 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 ],
                 "diasPerm": 5,
                 "hasChapterVAssociation": false,
+                "plausibilityFlag": "PLAUSIBLE",
+                "plausibilityRuleId": "",
+                "alertId": null,
                 "recordRef": "SH-03"
               }
             ]
           },
+          "secondary_surveillance": {
+            "diagsec_completeness": {
+              "total_aihs": 5281,
+              "diagsec1_filled": 467,
+              "diagsec1_pct": 8.8,
+              "diagsec2_to_9_filled": 0,
+              "diagsec2_to_9_pct": 0.0,
+              "associated_cols_filled": 0,
+              "st_primary_total": 420,
+              "st_primary_with_diagsec1": 420,
+              "st_primary_pct": 100.0,
+              "capv_primary_total": 115,
+              "capv_primary_with_any_secondary": 0,
+              "capv_primary_pct": 0.0,
+              "other_primary_total": 4746,
+              "other_primary_with_any_secondary": 47,
+              "other_primary_pct": 1.0,
+              "hospital_coding_limitation_detected": true
+            },
+            "undetermined_intent_y10_y34": {
+              "total_aihs": 4,
+              "age_distribution": [
+                {
+                  "labelEn": "< 1 year",
+                  "labelPt": "Menores de 1 ano",
+                  "count": 0,
+                  "pct": 0.0
+                },
+                {
+                  "labelEn": "1 to 4 years",
+                  "labelPt": "1 a 4 anos",
+                  "count": 3,
+                  "pct": 75.0
+                },
+                {
+                  "labelEn": "5 to 9 years",
+                  "labelPt": "5 a 9 anos",
+                  "count": 0,
+                  "pct": 0.0
+                },
+                {
+                  "labelEn": "10 to 14 years",
+                  "labelPt": "10 a 14 anos",
+                  "count": 1,
+                  "pct": 25.0
+                },
+                {
+                  "labelEn": "15 to 17 years",
+                  "labelPt": "15 a 17 anos",
+                  "count": 0,
+                  "pct": 0.0
+                }
+              ],
+              "detail_rows": [
+                {
+                  "recordRef": "UI-01",
+                  "competency": "2024-01",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 4.0,
+                  "diagPrinc": "T178",
+                  "y10Y34Codes": [
+                    "Y289"
+                  ],
+                  "secondaryDiagnoses": [
+                    "Y289"
+                  ],
+                  "diasPerm": 1,
+                  "hasChapterVAssociation": false,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "UI-02",
+                  "competency": "2024-01",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 3.0,
+                  "diagPrinc": "T420",
+                  "y10Y34Codes": [
+                    "Y190"
+                  ],
+                  "secondaryDiagnoses": [
+                    "Y190"
+                  ],
+                  "diasPerm": 0,
+                  "hasChapterVAssociation": false,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "UI-03",
+                  "competency": "2024-07",
+                  "ageStratum": "10 to 14 years",
+                  "idadeAnos": 14.0,
+                  "diagPrinc": "S931",
+                  "y10Y34Codes": [
+                    "Y34"
+                  ],
+                  "secondaryDiagnoses": [
+                    "Y34"
+                  ],
+                  "diasPerm": 3,
+                  "hasChapterVAssociation": false,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "UI-04",
+                  "competency": "2024-07",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 2.0,
+                  "diagPrinc": "T482",
+                  "y10Y34Codes": [
+                    "Y199"
+                  ],
+                  "secondaryDiagnoses": [
+                    "Y199"
+                  ],
+                  "diasPerm": 1,
+                  "hasChapterVAssociation": false,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                }
+              ]
+            },
+            "drug_poisoning_t36_t50": {
+              "total_aihs": 14,
+              "excluded_animal_venom_t63_count": 53,
+              "age_distribution": [
+                {
+                  "labelEn": "< 1 year",
+                  "labelPt": "Menores de 1 ano",
+                  "count": 0,
+                  "pct": 0.0
+                },
+                {
+                  "labelEn": "1 to 4 years",
+                  "labelPt": "1 a 4 anos",
+                  "count": 9,
+                  "pct": 64.3
+                },
+                {
+                  "labelEn": "5 to 9 years",
+                  "labelPt": "5 a 9 anos",
+                  "count": 2,
+                  "pct": 14.3
+                },
+                {
+                  "labelEn": "10 to 14 years",
+                  "labelPt": "10 a 14 anos",
+                  "count": 3,
+                  "pct": 21.4
+                },
+                {
+                  "labelEn": "15 to 17 years",
+                  "labelPt": "15 a 17 anos",
+                  "count": 0,
+                  "pct": 0.0
+                }
+              ],
+              "by_external_cause": {
+                "self_harm_x60_x84": 1,
+                "undetermined_y10_y34": 2,
+                "accidental_poisoning_x40_x49": 5,
+                "other_external_v_y": 6,
+                "none": 0
+              },
+              "detail_rows": [
+                {
+                  "recordRef": "DP-01",
+                  "competency": "2024-01",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 3.0,
+                  "diagPrinc": "T509",
+                  "t36T50Codes": [
+                    "T509"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X588"
+                  ],
+                  "externalCauseGroup": "other_external_v_y",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-02",
+                  "competency": "2024-01",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 3.0,
+                  "diagPrinc": "T420",
+                  "t36T50Codes": [
+                    "T420"
+                  ],
+                  "secondaryDiagnoses": [
+                    "Y190"
+                  ],
+                  "externalCauseGroup": "undetermined_y10_y34",
+                  "diasPerm": 0,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-03",
+                  "competency": "2024-02",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 2.0,
+                  "diagPrinc": "T492",
+                  "t36T50Codes": [
+                    "T492"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X490"
+                  ],
+                  "externalCauseGroup": "accidental_poisoning_x40_x49",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-04",
+                  "competency": "2024-02",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 3.0,
+                  "diagPrinc": "T426",
+                  "t36T50Codes": [
+                    "T426"
+                  ],
+                  "secondaryDiagnoses": [
+                    "W999"
+                  ],
+                  "externalCauseGroup": "other_external_v_y",
+                  "diasPerm": 3,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-05",
+                  "competency": "2024-04",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 3.0,
+                  "diagPrinc": "T426",
+                  "t36T50Codes": [
+                    "T426"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X588"
+                  ],
+                  "externalCauseGroup": "other_external_v_y",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-06",
+                  "competency": "2024-05",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 2.0,
+                  "diagPrinc": "T492",
+                  "t36T50Codes": [
+                    "T492"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X490"
+                  ],
+                  "externalCauseGroup": "accidental_poisoning_x40_x49",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-07",
+                  "competency": "2024-05",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 2.0,
+                  "diagPrinc": "T492",
+                  "t36T50Codes": [
+                    "T492"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X490"
+                  ],
+                  "externalCauseGroup": "accidental_poisoning_x40_x49",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-08",
+                  "competency": "2024-07",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 1.0,
+                  "diagPrinc": "T492",
+                  "t36T50Codes": [
+                    "T492"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X490"
+                  ],
+                  "externalCauseGroup": "accidental_poisoning_x40_x49",
+                  "diasPerm": 2,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-09",
+                  "competency": "2024-07",
+                  "ageStratum": "1 to 4 years",
+                  "idadeAnos": 2.0,
+                  "diagPrinc": "T482",
+                  "t36T50Codes": [
+                    "T482"
+                  ],
+                  "secondaryDiagnoses": [
+                    "Y199"
+                  ],
+                  "externalCauseGroup": "undetermined_y10_y34",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-10",
+                  "competency": "2024-07",
+                  "ageStratum": "5 to 9 years",
+                  "idadeAnos": 8.0,
+                  "diagPrinc": "T433",
+                  "t36T50Codes": [
+                    "T433"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X588"
+                  ],
+                  "externalCauseGroup": "other_external_v_y",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-11",
+                  "competency": "2024-08",
+                  "ageStratum": "10 to 14 years",
+                  "idadeAnos": 10.0,
+                  "diagPrinc": "T481",
+                  "t36T50Codes": [
+                    "T481"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X588"
+                  ],
+                  "externalCauseGroup": "other_external_v_y",
+                  "diasPerm": 1,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-12",
+                  "competency": "2024-10",
+                  "ageStratum": "5 to 9 years",
+                  "idadeAnos": 5.0,
+                  "diagPrinc": "T492",
+                  "t36T50Codes": [
+                    "T492"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X490"
+                  ],
+                  "externalCauseGroup": "accidental_poisoning_x40_x49",
+                  "diasPerm": 3,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-13",
+                  "competency": "2024-11",
+                  "ageStratum": "10 to 14 years",
+                  "idadeAnos": 11.0,
+                  "diagPrinc": "T432",
+                  "t36T50Codes": [
+                    "T432"
+                  ],
+                  "secondaryDiagnoses": [
+                    "X649"
+                  ],
+                  "externalCauseGroup": "self_harm_x60_x84",
+                  "diasPerm": 5,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                },
+                {
+                  "recordRef": "DP-14",
+                  "competency": "2024-12",
+                  "ageStratum": "10 to 14 years",
+                  "idadeAnos": 14.0,
+                  "diagPrinc": "T369",
+                  "t36T50Codes": [
+                    "T369"
+                  ],
+                  "secondaryDiagnoses": [
+                    "W999"
+                  ],
+                  "externalCauseGroup": "other_external_v_y",
+                  "diasPerm": 5,
+                  "plausibilityFlag": "PLAUSIBLE",
+                  "alertId": null
+                }
+              ]
+            }
+          },
+          "research_explorer_records": [
+            {
+              "recordRef": "EX-001",
+              "competency": "2024-01",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 3.0,
+              "sexo": "1",
+              "diagPrinc": "T509",
+              "secondaryDiagnoses": [
+                "X588"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-002",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F239",
+              "secondaryDiagnoses": [],
+              "diasPerm": 6,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-003",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-004",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F323",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-005",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F202",
+              "secondaryDiagnoses": [],
+              "diasPerm": 12,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-006",
+              "competency": "2024-01",
+              "dimensions": [
+                "y10_y34_undetermined"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 4.0,
+              "sexo": "3",
+              "diagPrinc": "T178",
+              "secondaryDiagnoses": [
+                "Y289"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-007",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-008",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 8,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-009",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 13.0,
+              "sexo": "3",
+              "diagPrinc": "F328",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-010",
+              "competency": "2024-01",
+              "dimensions": [
+                "y10_y34_undetermined",
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 3.0,
+              "sexo": "3",
+              "diagPrinc": "T420",
+              "secondaryDiagnoses": [
+                "Y190"
+              ],
+              "diasPerm": 0,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-011",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-012",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F338",
+              "secondaryDiagnoses": [],
+              "diasPerm": 0,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-013",
+              "competency": "2024-01",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 9.0,
+              "sexo": "3",
+              "diagPrinc": "F608",
+              "secondaryDiagnoses": [],
+              "diasPerm": 8,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-014",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F603",
+              "secondaryDiagnoses": [],
+              "diasPerm": 6,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-015",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F29",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-016",
+              "competency": "2024-02",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 2.0,
+              "sexo": "1",
+              "diagPrinc": "T492",
+              "secondaryDiagnoses": [
+                "X490"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-017",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F606",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-018",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F323",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-019",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F338",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-020",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F059",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-021",
+              "competency": "2024-02",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 3.0,
+              "sexo": "1",
+              "diagPrinc": "T426",
+              "secondaryDiagnoses": [
+                "W999"
+              ],
+              "diasPerm": 3,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-022",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 12,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-023",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F233",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-024",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-025",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F203",
+              "secondaryDiagnoses": [],
+              "diasPerm": 11,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-026",
+              "competency": "2024-02",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 12,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-027",
+              "competency": "2024-03",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F338",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-028",
+              "competency": "2024-03",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F321",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-029",
+              "competency": "2024-03",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F321",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-030",
+              "competency": "2024-03",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F339",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-031",
+              "competency": "2024-04",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 3.0,
+              "sexo": "3",
+              "diagPrinc": "T426",
+              "secondaryDiagnoses": [
+                "X588"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-032",
+              "competency": "2024-04",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-033",
+              "competency": "2024-04",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 13.0,
+              "sexo": "3",
+              "diagPrinc": "F231",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-034",
+              "competency": "2024-04",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-035",
+              "competency": "2024-04",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F320",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-036",
+              "competency": "2024-04",
+              "dimensions": [
+                "x60_x84_isolated"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 7.0,
+              "sexo": "3",
+              "diagPrinc": "T192",
+              "secondaryDiagnoses": [
+                "X789"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "AGE_REVIEW_REQUIRED",
+              "alertId": "ALERT-01"
+            },
+            {
+              "recordRef": "EX-037",
+              "competency": "2024-04",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 0,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-038",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F323",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-039",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 5.0,
+              "sexo": "3",
+              "diagPrinc": "F959",
+              "secondaryDiagnoses": [],
+              "diasPerm": 6,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-040",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F198",
+              "secondaryDiagnoses": [],
+              "diasPerm": 10,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-041",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 0,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-042",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-043",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 10,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-044",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-045",
+              "competency": "2024-05",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 2.0,
+              "sexo": "1",
+              "diagPrinc": "T492",
+              "secondaryDiagnoses": [
+                "X490"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-046",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 12.0,
+              "sexo": "3",
+              "diagPrinc": "F321",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-047",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F058",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-048",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-049",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 4.0,
+              "sexo": "3",
+              "diagPrinc": "F840",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-050",
+              "competency": "2024-05",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-051",
+              "competency": "2024-05",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 2.0,
+              "sexo": "3",
+              "diagPrinc": "T492",
+              "secondaryDiagnoses": [
+                "X490"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-052",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F321",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-053",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 9.0,
+              "sexo": "3",
+              "diagPrinc": "F09",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-054",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-055",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 12.0,
+              "sexo": "3",
+              "diagPrinc": "F208",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-056",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 13.0,
+              "sexo": "1",
+              "diagPrinc": "F840",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-057",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F064",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-058",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F430",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-059",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F918",
+              "secondaryDiagnoses": [],
+              "diasPerm": 15,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-060",
+              "competency": "2024-06",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-061",
+              "competency": "2024-07",
+              "dimensions": [
+                "y10_y34_undetermined"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "S931",
+              "secondaryDiagnoses": [
+                "Y34"
+              ],
+              "diasPerm": 3,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-062",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F321",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-063",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-064",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-065",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F411",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-066",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F411",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-067",
+              "competency": "2024-07",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 1.0,
+              "sexo": "3",
+              "diagPrinc": "T492",
+              "secondaryDiagnoses": [
+                "X490"
+              ],
+              "diasPerm": 2,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-068",
+              "competency": "2024-07",
+              "dimensions": [
+                "y10_y34_undetermined",
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 2.0,
+              "sexo": "3",
+              "diagPrinc": "T482",
+              "secondaryDiagnoses": [
+                "Y199"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-069",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-070",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 9,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-071",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "1",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 0,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-072",
+              "competency": "2024-07",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F338",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-073",
+              "competency": "2024-07",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 8.0,
+              "sexo": "1",
+              "diagPrinc": "T433",
+              "secondaryDiagnoses": [
+                "X588"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-074",
+              "competency": "2024-08",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 10.0,
+              "sexo": "1",
+              "diagPrinc": "T481",
+              "secondaryDiagnoses": [
+                "X588"
+              ],
+              "diasPerm": 1,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-075",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F320",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-076",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 13.0,
+              "sexo": "3",
+              "diagPrinc": "F332",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-077",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F948",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-078",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-079",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-080",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "1",
+              "diagPrinc": "F201",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-081",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F323",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-082",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-083",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F009",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-084",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "3",
+              "diagPrinc": "F328",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-085",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 30,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-086",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-087",
+              "competency": "2024-08",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F209",
+              "secondaryDiagnoses": [],
+              "diasPerm": 10,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-088",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "< 1 year",
+              "idadeAnos": 0.0,
+              "sexo": "3",
+              "diagPrinc": "F328",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "AGE_CLINICAL_ANOMALY",
+              "alertId": "ALERT-02"
+            },
+            {
+              "recordRef": "EX-089",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "1",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 27,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-090",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-091",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 21,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-092",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F129",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-093",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F711",
+              "secondaryDiagnoses": [],
+              "diasPerm": 12,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-094",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F28",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-095",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F910",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-096",
+              "competency": "2024-09",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mood_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F39",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-097",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-098",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mood_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F39",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-099",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mood_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 13.0,
+              "sexo": "3",
+              "diagPrinc": "F39",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-100",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-101",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F328",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-102",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F064",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-103",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "1",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-104",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "1",
+              "diagPrinc": "F228",
+              "secondaryDiagnoses": [],
+              "diasPerm": 9,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-105",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-106",
+              "competency": "2024-10",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 5.0,
+              "sexo": "3",
+              "diagPrinc": "T492",
+              "secondaryDiagnoses": [
+                "X490"
+              ],
+              "diasPerm": 3,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-107",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F323",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-108",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F55",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-109",
+              "competency": "2024-10",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F209",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-110",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-111",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F012",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-112",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-113",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F209",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-114",
+              "competency": "2024-11",
+              "dimensions": [
+                "x60_x84_isolated"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "1 to 4 years",
+              "idadeAnos": 3.0,
+              "sexo": "1",
+              "diagPrinc": "T16",
+              "secondaryDiagnoses": [
+                "X845"
+              ],
+              "diasPerm": 0,
+              "espec": "01",
+              "plausibilityFlag": "AGE_CLINICAL_ANOMALY",
+              "alertId": "ALERT-03"
+            },
+            {
+              "recordRef": "EX-115",
+              "competency": "2024-11",
+              "dimensions": [
+                "x60_x84_isolated",
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 11.0,
+              "sexo": "3",
+              "diagPrinc": "T432",
+              "secondaryDiagnoses": [
+                "X649"
+              ],
+              "diasPerm": 5,
+              "espec": "07",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-116",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 8.0,
+              "sexo": "1",
+              "diagPrinc": "F88",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-117",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "1",
+              "diagPrinc": "F209",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-118",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "5 to 9 years",
+              "idadeAnos": 5.0,
+              "sexo": "1",
+              "diagPrinc": "F840",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-119",
+              "competency": "2024-11",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F411",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-120",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F603",
+              "secondaryDiagnoses": [],
+              "diasPerm": 27,
+              "espec": "05",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-121",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F321",
+              "secondaryDiagnoses": [],
+              "diasPerm": 5,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-122",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 13.0,
+              "sexo": "3",
+              "diagPrinc": "F841",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-123",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 12.0,
+              "sexo": "3",
+              "diagPrinc": "F064",
+              "secondaryDiagnoses": [],
+              "diasPerm": 1,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-124",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 16.0,
+              "sexo": "3",
+              "diagPrinc": "F238",
+              "secondaryDiagnoses": [],
+              "diasPerm": 4,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-125",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 10.0,
+              "sexo": "1",
+              "diagPrinc": "F09",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-126",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 11.0,
+              "sexo": "3",
+              "diagPrinc": "F61",
+              "secondaryDiagnoses": [],
+              "diasPerm": 12,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-127",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "F329",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-128",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 12.0,
+              "sexo": "3",
+              "diagPrinc": "F328",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-129",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 12.0,
+              "sexo": "1",
+              "diagPrinc": "F058",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-130",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F228",
+              "secondaryDiagnoses": [],
+              "diasPerm": 3,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-131",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "depressive_episodes",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 15.0,
+              "sexo": "3",
+              "diagPrinc": "F322",
+              "secondaryDiagnoses": [],
+              "diasPerm": 2,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-132",
+              "competency": "2024-12",
+              "dimensions": [
+                "capv_primary"
+              ],
+              "subgroupKey": "mental_behavioral_disorders",
+              "ageStratum": "15 to 17 years",
+              "idadeAnos": 17.0,
+              "sexo": "1",
+              "diagPrinc": "F164",
+              "secondaryDiagnoses": [],
+              "diasPerm": 7,
+              "espec": "87",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            },
+            {
+              "recordRef": "EX-133",
+              "competency": "2024-12",
+              "dimensions": [
+                "t36_t50_drug_poisoning"
+              ],
+              "subgroupKey": null,
+              "ageStratum": "10 to 14 years",
+              "idadeAnos": 14.0,
+              "sexo": "3",
+              "diagPrinc": "T369",
+              "secondaryDiagnoses": [
+                "W999"
+              ],
+              "diasPerm": 5,
+              "espec": "03",
+              "plausibilityFlag": "PLAUSIBLE",
+              "alertId": null
+            }
+          ],
           "length_of_stay": {
             "dias_perm_available": true,
             "dt_diff_mismatch_count": 0,
@@ -4817,6 +8142,10 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             "self_harm_x60_x84_aihs": 3,
             "overlap_x60_x84_and_principal_chapv": 0,
             "overlap_x60_x84_and_secondary_chapv": 0,
+            "clinical_plausibility_flagged_aihs": 3,
+            "undetermined_intent_y10_y34_aihs": 4,
+            "drug_poisoning_t36_t50_aihs": 14,
+            "self_harm_recheck_consistent": true,
             "valid_los_aihs": 5281,
             "missing_or_invalid_los_aihs": 0,
             "missing_or_unclassifiable_age_aihs": 0,
@@ -6590,8 +9919,13 @@ python -m acquisition.cli sync-dashboard</pre>
       [document.getElementById('harnessOpenAnalyticsBtn'), document.getElementById('harnessOpenAnalyticsTopBtn')].forEach(openAnBtn => {
         if (openAnBtn) {
           openAnBtn.addEventListener('click', () => {
-            const tabBtn = document.querySelector('.tab-btn[data-tab="analytics"]') || document.querySelector('[data-tab="analytics"]');
-            if (tabBtn) tabBtn.click();
+            if (window.WS_NAV && typeof window.WS_NAV.navigateTo === 'function') {
+              window.WS_NAV.navigateTo('research/epidemiology');
+            } else if (typeof window.__goTab === 'function') {
+              window.__goTab('analytics');
+            } else {
+              switchTab('analytics');
+            }
           });
         }
       });
@@ -6706,10 +10040,76 @@ python -m acquisition.cli sync-dashboard</pre>
     }
 
     let analyticsMode = 'count';
+    let epiFilter = { dim: 'all', plausibility: 'all', age: 'all', query: '', showAll: false };
+    let epiModalAlertId = null;
+
     function getActiveEpidemioSnapshot() {
       const isRealLog = Boolean(state.harnessImportedSnapshot);
       const snap = isRealLog ? state.harnessImportedSnapshot : cloneDefaultHarnessSnapshot();
       return { isRealLog, snap, ep: snap.epidemiological_analytics || null };
+    }
+
+    function renderPlausibilityBadge(flag, isEn) {
+      if (flag === 'AGE_CLINICAL_ANOMALY') {
+        return `<span class="badge badge-anomaly mono">${isEn ? 'ANOMALY (<5y)' : 'ANOMALIA (<5a)'}</span>`;
+      }
+      if (flag === 'AGE_REVIEW_REQUIRED') {
+        return `<span class="badge badge-review mono">${isEn ? 'REVIEW (5–9y)' : 'REVISÃO (5–9a)'}</span>`;
+      }
+      return `<span class="badge badge-success mono">${isEn ? 'PLAUSIBLE' : 'PLAUSÍVEL'}</span>`;
+    }
+
+    function renderAuditEvidenceModal(flaggedList, isEn) {
+      if (!epiModalAlertId) return '';
+      const rec = (flaggedList || []).find(r => r.alertId === epiModalAlertId);
+      if (!rec) return '';
+      const secText = (rec.secondaryDiagnoses || []).map(s => `${s.column}: ${s.code}`).join(', ') || (isEn ? 'None recorded' : 'Nenhum registrado');
+      const kv = [
+        [isEn ? 'Alert ID & Severity' : 'ID do Alerta & Severidade', `${rec.alertId} (${rec.severity})`],
+        [isEn ? 'Plausibility Rule' : 'Regra de Plausibilidade', `${rec.flag} · ${rec.ruleId}`],
+        [isEn ? 'Competency & Source File' : 'Competência & Arquivo Fonte', `${rec.competency} · ${rec.sourceFile || '—'}`],
+        [isEn ? 'Source SHA-256 Prefix' : 'Prefixo SHA-256 Oficial', rec.sourceSha256Prefix || 'N/A'],
+        [isEn ? 'Territory (MUNIC_RES / MOV)' : 'Território (MUNIC_RES / MOV)', `${rec.municRes || '—'} / ${rec.municMov || '—'}`],
+        [isEn ? 'Age Encoding (COD_IDADE / IDADE)' : 'Codificação Etária (COD_IDADE / IDADE)', `COD=${rec.codIdade || '—'} · IDADE=${rec.idadeRaw || '—'} (${rec.idadeAnos != null ? rec.idadeAnos + 'y' : '—'} · ${rec.ageStratum || '—'})`],
+        [isEn ? 'Masked Birth (YYYY-MM) / Sex' : 'Nascimento Mascarado (AAAA-MM) / Sexo', `${rec.nascYm || '—'} / ${rec.sexo || '—'}`],
+        [isEn ? 'Principal / Secondary ICD-10' : 'CID-10 Principal / Secundários', `${rec.diagPrinc || '—'} / ${secText}`],
+        [isEn ? 'Ward Specialty / Procedure (PROC_REA)' : 'Especialidade (ESPEC) / Procedimento', `${rec.espec || '—'} / ${rec.procRea || '—'}`],
+        [isEn ? 'LOS / IDENT / Billing / CNES' : 'DIAS_PERM / IDENT / Cobrança / CNES', `${rec.diasPerm != null ? rec.diasPerm + 'd' : '—'} / ${rec.ident || '—'} / ${rec.cobranca || '—'} / ${rec.cnes || '—'}`]
+      ];
+
+      return `
+        <div class="epi-audit-modal-backdrop" id="epiAuditModal" role="dialog" aria-modal="true" aria-label="${isEn ? 'Sanitized Record Audit Evidence' : 'Ficha de Auditoria Sanitizada'}">
+          <div class="epi-audit-modal">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div>
+                <div class="badges" style="margin-bottom:6px;">
+                  ${renderPlausibilityBadge(rec.flag, isEn)}
+                  <span class="badge badge-muted mono">${escapeHtml(rec.alertId)}</span>
+                  <span class="badge badge-success">${isEn ? 'LGPD-Safe · PII Omitted' : 'Seguro LGPD · PII Omitida'}</span>
+                </div>
+                <h3 style="margin:0;">${isEn ? 'Clinical-Age Plausibility Evidence Card' : 'Ficha de Auditoria de Plausibilidade Clínico-Etária'}</h3>
+              </div>
+              <button type="button" id="epiModalCloseBtn" aria-label="${isEn ? 'Close' : 'Fechar'}">✕</button>
+            </div>
+            <p style="margin:10px 0 6px; line-height:1.55;">${escapeHtml(isEn ? rec.reasonEn : rec.reasonPt)}</p>
+            <p class="muted" style="font-size:12px;">${isEn ? 'Privacy protection: 13-digit N_AIH, full birth day (NASC), CEP, and CPF_AUT are intentionally stripped from public snapshots; original accepted records remain intact for full local verification.' : 'Proteção LGPD: N_AIH (13 dígitos), dia completo do nascimento (NASC), CEP e CPF_AUT foram omitidos intencionalmente; o registro original permanece preservado localmente para conferência completa.'}</p>
+            <div class="epi-audit-kv-grid">
+              ${kv.map(([k, v]) => `<div class="epi-audit-kv"><div class="muted" style="font-size:11px;">${escapeHtml(k)}</div><div class="mono" style="font-size:12.5px; font-weight:600;">${escapeHtml(String(v))}</div></div>`).join('')}
+            </div>
+            <div style="margin:10px 0;">
+              <div class="muted" style="font-size:11.5px; margin-bottom:4px;">${isEn ? 'Local full-record CLI inspection command:' : 'Comando CLI para inspeção local completa:'}</div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <code style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); font-size:12px; flex:1 1 260px;">${escapeHtml(rec.localCliCommand || '')}</code>
+                <button type="button" id="epiModalCopyCliBtn">${isEn ? 'Copy CLI Command' : 'Copiar Comando CLI'}</button>
+              </div>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end; margin-top:12px;">
+              <a href="${escapeHtml(rec.githubAuditUrl || '#')}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="text-decoration:none; padding:8px 14px; border-radius:9px; font-weight:600;">${isEn ? 'Open Sanitized GitHub Audit Report ↗' : 'Abrir Relatório Auditado no GitHub ↗'}</a>
+              <button type="button" id="epiModalDismissBtn">${isEn ? 'Close' : 'Fechar'}</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderAnalytics() {
@@ -6731,12 +10131,35 @@ python -m acquisition.cli sync-dashboard</pre>
       const capV = ep.chapter_v_by_age || {};
       const sec = ep.secondary_chapter_v || {};
       const xh = ep.self_harm_x60_x84 || {};
+      const plaus = ep.clinical_plausibility || {};
+      const sens = plaus.sensitivity_summary || {};
+      const flaggedRecords = plaus.flagged_records || [];
+      const surv = ep.secondary_surveillance || {};
+      const dsComp = surv.diagsec_completeness || {};
+      const uiY = surv.undetermined_intent_y10_y34 || {};
+      const dpT = surv.drug_poisoning_t36_t50 || {};
+      const crossCheck = xh.cross_check || {};
+      const explorerRows = Array.isArray(ep.research_explorer_records) ? ep.research_explorer_records : [];
       const los = ep.length_of_stay || {};
       const rec = ep.reconciliation || {};
       const subgroups = capV.subgroups || [];
       const colors = { depressive_episodes: '#3b82f6', mood_disorders: '#f59e0b', mental_behavioral_disorders: '#14b8a6' };
       const ageCols = ['< 1 year', '1 to 4 years', '5 to 9 years', '10 to 14 years', '15 to 17 years'];
       const agePtMap = { '< 1 year': '< 1 ano', '1 to 4 years': '1–4 anos', '5 to 9 years': '5–9 anos', '10 to 14 years': '10–14 anos', '15 to 17 years': '15–17 anos' };
+
+      const qLower = String(epiFilter.query || '').trim().toLowerCase();
+      const filteredExplorer = explorerRows.filter(item => {
+        if (epiFilter.dim !== 'all' && !(item.dimensions || []).includes(epiFilter.dim)) return false;
+        if (epiFilter.plausibility === 'plausible_only' && item.plausibilityFlag !== 'PLAUSIBLE') return false;
+        if (epiFilter.plausibility === 'flagged_only' && item.plausibilityFlag === 'PLAUSIBLE') return false;
+        if (epiFilter.age !== 'all' && item.ageStratum !== epiFilter.age) return false;
+        if (qLower) {
+          const hay = `${item.diagPrinc || ''} ${(item.secondaryDiagnoses || []).join(' ')} ${item.competency || ''} ${item.plausibilityFlag || ''} ${item.recordRef || ''}`.toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
+      });
+      const visibleExplorer = epiFilter.showAll ? filteredExplorer : filteredExplorer.slice(0, 25);
 
       const maxAgeTotal = Math.max(1, ...ageCols.map(a => Number((capV.age_totals || {})[a] || 0)));
       const totalCapV = Number(capV.total_chapter_v_primary_aihs || 0);
@@ -6748,6 +10171,20 @@ python -m acquisition.cli sync-dashboard</pre>
       const sourceBadgeTxt = isRealLog ? (isEn ? 'REAL · IMPORTED LOG' : 'REAL · LOG IMPORTADO') : (isEn ? 'DEMO · AUDITED COHORT SNAPSHOT' : 'DEMO · SNAPSHOT AUDITADO');
       const ovRanking = (annual && annual.highlights && annual.highlights.overall_chapter_v_ranking) || {};
       const domRanking = (annual && annual.highlights && annual.highlights.top_in_dominant_age_group_chapter_v) || {};
+      const extCauseMapEn = {
+        self_harm_x60_x84: 'Self-Harm (X60–X84)',
+        undetermined_y10_y34: 'Undetermined Intent (Y10–Y34)',
+        accidental_poisoning_x40_x49: 'Accidental Exposure (X40–X49)',
+        other_external_v_y: 'Other External Cause (V–Y)',
+        none: 'No External Code'
+      };
+      const extCauseMapPt = {
+        self_harm_x60_x84: 'Autolesão (X60–X84)',
+        undetermined_y10_y34: 'Intenção Indeterminada (Y10–Y34)',
+        accidental_poisoning_x40_x49: 'Exposição Acidental (X40–X49)',
+        other_external_v_y: 'Outra Causa Externa (V–Y)',
+        none: 'Sem Causa Externa'
+      };
 
       container.innerHTML = `
         <div class="card">
@@ -6768,10 +10205,159 @@ python -m acquisition.cli sync-dashboard</pre>
           </div>
           <div class="grid-4" style="margin-top:12px;">
             <div class="kpi-tile accent-cyan"><p class="kpi-lbl">${isEn ? 'Accepted AIHs (Total)' : 'AIHs Aceitas (Total)'}</p><p class="kpi-num mono">${Number(ep.total_accepted_aihs || 0).toLocaleString()}</p><p class="muted mono">${isEn ? 'Unique N_AIH' : 'N_AIH únicos'}: ${Number(ep.unique_n_aih_count || 0).toLocaleString()}</p></div>
-            <div class="kpi-tile accent-indigo"><p class="kpi-lbl">${isEn ? 'Chapter V Principal (F00–F99)' : 'Cap. V Principal (F00–F99)'}</p><p class="kpi-num mono">${totalCapV.toLocaleString()}</p><p class="muted">${isEn ? 'Missing/invalid age' : 'Idade inválida'}: ${Number(capV.missing_or_invalid_age_count || 0)}</p></div>
-            <div class="kpi-tile accent-violet"><p class="kpi-lbl">${isEn ? 'Secondary Cap. V (non-primary)' : 'Cap. V Secundário (não princ.)'}</p><p class="kpi-num mono">${Number(sec.secondary_chapter_v_aih_count || 0).toLocaleString()}</p><p class="muted">${Number(sec.secondary_non_chapter_v_count || 0)} ${isEn ? 'other secondary recorded' : 'outros diagn. sec.'}</p></div>
-            <div class="kpi-tile accent-rose"><p class="kpi-lbl">${isEn ? 'Self-Harm X60–X84 (Separate)' : 'Lesões X60–X84 (Dimensão Separada)'}</p><p class="kpi-num mono">${Number(xh.total_self_harm_aihs || 0).toLocaleString()}</p><p class="muted">${isEn ? 'Never equated to suicide attempts' : 'Não equivale a tentativa de suicídio'}</p></div>
+            <div class="kpi-tile accent-indigo"><p class="kpi-lbl">${isEn ? 'Chapter V Principal (F00–F99)' : 'Cap. V Principal (F00–F99)'}</p><p class="kpi-num mono">${totalCapV.toLocaleString()}</p><p class="muted">${isEn ? 'Plausible sensitivity' : 'Plausíveis'}: ${Number(sens.chapter_v_plausible_only ?? totalCapV)} · ${isEn ? 'Anomalies' : 'Alertas'}: ${Number(sens.chapter_v_flagged_anomaly || 0)}</p></div>
+            <div class="kpi-tile accent-violet"><p class="kpi-lbl">${isEn ? 'Secondary Cap. V / Y10–Y34 / T36–T50' : 'Cap. V Sec. / Y10–Y34 / T36–T50'}</p><p class="kpi-num mono">${Number(sec.secondary_chapter_v_aih_count || 0)} · ${Number(uiY.total_aihs || 0)} · ${Number(dpT.total_aihs || 0)}</p><p class="muted">${Number(sec.secondary_non_chapter_v_count || 0)} ${isEn ? 'other secondary recorded' : 'outros diagn. sec.'}</p></div>
+            <div class="kpi-tile accent-rose"><p class="kpi-lbl">${isEn ? 'Self-Harm X60–X84 (Separate)' : 'Lesões X60–X84 (Dimensão Separada)'}</p><p class="kpi-num mono">${Number(xh.total_self_harm_aihs || 0).toLocaleString()}</p><p class="muted">${isEn ? 'Plausible' : 'Plausíveis'}: ${Number(sens.self_harm_plausible_only ?? xh.total_self_harm_aihs ?? 0)} (${isEn ? 'excl. review' : 'sem rev.'}: ${Number(sens.self_harm_excluding_review ?? 0)})</p></div>
           </div>
+        </div>
+
+        <div class="card" id="epiResearchFilterBar">
+          <div class="sec-head" style="padding-bottom:8px;">
+            <div>
+              <h2>${isEn ? 'Interactive Epidemiological Research Filter & Explorer' : 'Filtro Interativo de Pesquisa Epidemiológica'}</h2>
+              <p class="muted">${isEn ? 'Cross-filter all target cohorts (Cap. V, X60–X84, Y10–Y34, T36–T50) and age-plausibility flags simultaneously across sanitized accepted AIHs.' : 'Filtre simultaneamente todas as dimensões-alvo (Cap. V, X60–X84, Y10–Y34, T36–T50) e alertas de plausibilidade clínico-etária nas AIHs sanitizadas.'}</p>
+            </div>
+            <span id="epiFilterCountBadge" class="badge badge-primary mono">${filteredExplorer.length} / ${explorerRows.length} ${isEn ? 'matched AIHs' : 'AIHs filtradas'}</span>
+          </div>
+          <div class="epi-filter-bar" style="margin-bottom:0;">
+            <div class="epi-filter-grid">
+              <div class="epi-filter-field">
+                <label for="epiFilterDim">${isEn ? 'Epidemiological Dimension' : 'Dimensão Epidemiológica'}</label>
+                <select id="epiFilterDim">
+                  <option value="all" ${epiFilter.dim === 'all' ? 'selected' : ''}>${isEn ? 'All Target Dimensions' : 'Todas as Dimensões-Alvo'}</option>
+                  <option value="capv_primary" ${epiFilter.dim === 'capv_primary' ? 'selected' : ''}>${isEn ? 'Chapter V Principal (F00–F99)' : 'Cap. V Principal (F00–F99)'}</option>
+                  <option value="capv_secondary" ${epiFilter.dim === 'capv_secondary' ? 'selected' : ''}>${isEn ? 'Chapter V Secondary' : 'Cap. V Secundário'}</option>
+                  <option value="x60_x84_linked_capv" ${epiFilter.dim === 'x60_x84_linked_capv' ? 'selected' : ''}>${isEn ? 'X60–X84 + Cap. V (Co-occurrence)' : 'X60–X84 + Cap. V (Coocorrência)'}</option>
+                  <option value="x60_x84_isolated" ${epiFilter.dim === 'x60_x84_isolated' ? 'selected' : ''}>${isEn ? 'X60–X84 Isolated (Group B/C)' : 'X60–X84 Isolado (Grupo B/C)'}</option>
+                  <option value="y10_y34_undetermined" ${epiFilter.dim === 'y10_y34_undetermined' ? 'selected' : ''}>${isEn ? 'Undetermined Intent (Y10–Y34)' : 'Intenção Indeterminada (Y10–Y34)'}</option>
+                  <option value="t36_t50_drug_poisoning" ${epiFilter.dim === 't36_t50_drug_poisoning' ? 'selected' : ''}>${isEn ? 'Drug Poisoning (T36–T50)' : 'Intoxicação Medicamentosa (T36–T50)'}</option>
+                </select>
+              </div>
+              <div class="epi-filter-field">
+                <label for="epiFilterPlaus">${isEn ? 'Clinical-Age Plausibility' : 'Plausibilidade Clínico-Etária'}</label>
+                <select id="epiFilterPlaus">
+                  <option value="all" ${epiFilter.plausibility === 'all' ? 'selected' : ''}>${isEn ? 'All Accepted Records' : 'Todos os Registros Aceitos'}</option>
+                  <option value="plausible_only" ${epiFilter.plausibility === 'plausible_only' ? 'selected' : ''}>${isEn ? 'Clinically Plausible Only' : 'Somente Clinicamente Plausíveis'}</option>
+                  <option value="flagged_only" ${epiFilter.plausibility === 'flagged_only' ? 'selected' : ''}>${isEn ? 'Audit Alerts Only (<5y / Review)' : 'Somente Alertas de Auditoria (<5a / Revisão)'}</option>
+                </select>
+              </div>
+              <div class="epi-filter-field">
+                <label for="epiFilterAge">${isEn ? 'Normalized Age Stratum' : 'Faixa Etária Normalizada'}</label>
+                <select id="epiFilterAge">
+                  <option value="all" ${epiFilter.age === 'all' ? 'selected' : ''}>${isEn ? 'All Ages (0–17)' : 'Todas as Idades (0–17)'}</option>
+                  ${ageCols.map(a => `<option value="${escapeHtml(a)}" ${epiFilter.age === a ? 'selected' : ''}>${escapeHtml(isEn ? a : agePtMap[a])}</option>`).join('')}
+                </select>
+              </div>
+              <div class="epi-filter-field">
+                <label for="epiFilterQuery">${isEn ? 'ICD-10 / Competency Search' : 'Buscar CID-10 / Competência'}</label>
+                <div style="display:flex; gap:6px;">
+                  <input id="epiFilterQuery" type="text" value="${escapeHtml(epiFilter.query)}" placeholder="${isEn ? 'e.g. F328, T432, X649, Y190' : 'ex.: F328, T432, X649, Y190'}" />
+                  <button type="button" id="epiFilterResetBtn" title="${isEn ? 'Reset filters' : 'Limpar filtros'}">↺</button>
+                </div>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:6px;">
+              <table class="responsive-cards" id="epiExplorerTable">
+                <thead>
+                  <tr>
+                    <th>Ref</th>
+                    <th>${isEn ? 'Comp.' : 'Comp.'}</th>
+                    <th>${isEn ? 'Age' : 'Idade'}</th>
+                    <th>DIAG_PRINC</th>
+                    <th>DIAGSEC</th>
+                    <th>DIAS_PERM</th>
+                    <th>${isEn ? 'Plausibility & Evidence' : 'Plausibilidade & Evidência'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${visibleExplorer.length
+                    ? visibleExplorer.map(r => `
+                      <tr>
+                        <td data-label="Ref" class="mono">${escapeHtml(r.recordRef || '—')}</td>
+                        <td data-label="Comp." class="mono">${escapeHtml(r.competency || '—')}</td>
+                        <td data-label="${isEn ? 'Age' : 'Idade'}">${escapeHtml(isEn ? r.ageStratum : (agePtMap[r.ageStratum] || r.ageStratum))} (${r.idadeAnos != null ? r.idadeAnos + (isEn ? 'y' : 'a') : '—'})</td>
+                        <td data-label="DIAG_PRINC" class="mono"><strong>${escapeHtml(r.diagPrinc || '—')}</strong></td>
+                        <td data-label="DIAGSEC" class="mono">${escapeHtml((r.secondaryDiagnoses || []).join(', ') || '—')}</td>
+                        <td data-label="DIAS_PERM" class="mono">${r.diasPerm != null ? `${r.diasPerm}d` : '—'}</td>
+                        <td data-label="${isEn ? 'Plausibility' : 'Plausibilidade'}">
+                          <span class="btn-row" style="gap:6px;">
+                            ${renderPlausibilityBadge(r.plausibilityFlag, isEn)}
+                            ${r.alertId ? `<button type="button" class="btn-primary" data-inspect-alert="${escapeHtml(r.alertId)}" style="padding:3px 9px; font-size:11.5px;">🔍 ${isEn ? 'Inspect Evidence' : 'Inspecionar Evidência'}</button>` : ''}
+                          </span>
+                        </td>
+                      </tr>
+                    `).join('')
+                    : `<tr><td colspan="7" class="muted" style="text-align:center;">${isEn ? 'No records match the active filter combination.' : 'Nenhum registro corresponde aos filtros selecionados.'}</td></tr>`
+                  }
+                </tbody>
+              </table>
+            </div>
+            ${filteredExplorer.length > 25 ? `
+              <div style="display:flex; justify-content:flex-end;">
+                <button type="button" id="epiFilterShowAllBtn">${epiFilter.showAll ? (isEn ? 'Show first 25 rows' : 'Mostrar primeiras 25 linhas') : (isEn ? `Show all ${filteredExplorer.length} rows` : `Mostrar todas as ${filteredExplorer.length} linhas`)}</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="card" id="epiPlausibilityCard">
+          <div class="sec-head">
+            <div>
+              <h2>${isEn ? '1.1b Clinical-Age Plausibility Audit & Sensitivity Analysis' : '1.1b Auditoria de Plausibilidade Clínico-Etária & Análise de Sensibilidade'}</h2>
+              <p class="muted">${isEn ? 'Preserves all accepted SIH/SUS records without silent deletion while transparently flagging age-diagnosis anomalies for human audit.' : 'Preserva integralmente os registros aceitos do SIH/SUS sem remoção silenciosa, sinalizando anomalias clínico-etárias para conferência humana e análise de sensibilidade.'}</p>
+            </div>
+            <span class="badge ${flaggedRecords.length ? 'badge-warning' : 'badge-success'} mono">${plaus.anomaly_count || 0} HIGH · ${plaus.review_required_count || 0} REVIEW</span>
+          </div>
+          <div class="grid-3" style="margin-bottom:12px;">
+            <div class="subcard">
+              <p class="muted">${isEn ? 'Chapter V Principal (Raw → Plausible)' : 'Cap. V Principal (Bruto → Plausível)'}</p>
+              <p class="kpi-value mono">${sens.chapter_v_raw ?? totalCapV} → ${sens.chapter_v_plausible_only ?? totalCapV}</p>
+              <p class="muted">${isEn ? 'Excludes under-5 affective/psychotic/substance anomalies without modifying source.' : 'Sensibilidade excluindo anomalias <5a sem alterar dados originais.'}</p>
+            </div>
+            <div class="subcard">
+              <p class="muted">${isEn ? 'Depressive F32–F33 (Raw → Plausible)' : 'Depressivos F32–F33 (Bruto → Plausível)'}</p>
+              <p class="kpi-value mono">${sens.depressive_raw ?? 0} → ${sens.depressive_plausible_only ?? 0}</p>
+              <p class="muted">${isEn ? 'Flags 3-month F328 case (ALERT-02) in RDMG2409.dbc.' : 'Sinaliza o registro de 3 meses F328 (ALERT-02) em RDMG2409.dbc.'}</p>
+            </div>
+            <div class="subcard">
+              <p class="muted">${isEn ? 'Self-Harm X60–X84 (Raw → Plausible)' : 'Lesões X60–X84 (Bruto → Plausível)'}</p>
+              <p class="kpi-value mono">${sens.self_harm_raw ?? 0} → ${sens.self_harm_plausible_only ?? 0} (${isEn ? 'strict' : 'estrito'}: ${sens.self_harm_excluding_review ?? 0})</p>
+              <p class="muted">${isEn ? 'Separates 3y X845 anomaly & 7y X789 review case.' : 'Separa anomalia 3a (X845) e revisão 7a (X789).'}</p>
+            </div>
+          </div>
+          ${flaggedRecords.length ? `
+            <div class="table-wrap">
+              <table class="responsive-cards">
+                <thead>
+                  <tr>
+                    <th>Alert</th>
+                    <th>${isEn ? 'Severity / Rule' : 'Severidade / Regra'}</th>
+                    <th>${isEn ? 'Source (.dbc)' : 'Arquivo Fonte'}</th>
+                    <th>${isEn ? 'Age / Enc.' : 'Idade / Cod.'}</th>
+                    <th>CID-10</th>
+                    <th>${isEn ? 'Audit Evidence' : 'Evidência & Link'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${flaggedRecords.map(rec => `
+                    <tr>
+                      <td data-label="Alert" class="mono"><strong>${escapeHtml(rec.alertId)}</strong><br><span class="muted">${escapeHtml(rec.competency)}</span></td>
+                      <td data-label="${isEn ? 'Severity' : 'Severidade'}">${renderPlausibilityBadge(rec.flag, isEn)}<div class="muted mono" style="font-size:11px; margin-top:3px;">${escapeHtml(rec.ruleId)}</div></td>
+                      <td data-label="${isEn ? 'Source' : 'Arquivo'}" class="mono">${escapeHtml(rec.sourceFile || '—')}<div class="muted" style="font-size:11px;">sha:${escapeHtml(rec.sourceSha256Prefix || '—')}</div></td>
+                      <td data-label="${isEn ? 'Age' : 'Idade'}">${escapeHtml(isEn ? rec.ageStratum : (agePtMap[rec.ageStratum] || rec.ageStratum))} (${rec.idadeAnos != null ? rec.idadeAnos + (isEn ? 'y' : 'a') : '—'})<div class="muted mono" style="font-size:11px;">COD=${escapeHtml(rec.codIdade || '—')} ID=${escapeHtml(rec.idadeRaw || '—')}</div></td>
+                      <td data-label="CID-10" class="mono"><strong>${escapeHtml(rec.diagPrinc)}</strong>${(rec.secondaryDiagnoses || []).length ? ' + ' + escapeHtml(rec.secondaryDiagnoses.map(s => s.code).join(', ')) : ''}</td>
+                      <td data-label="${isEn ? 'Evidence' : 'Evidência'}">
+                        <div class="btn-row">
+                          <button type="button" class="btn-primary" data-inspect-alert="${escapeHtml(rec.alertId)}">🔍 ${isEn ? 'Inspect Evidence' : 'Inspecionar Evidência'}</button>
+                          <a href="${escapeHtml(rec.githubAuditUrl || '#')}" target="_blank" rel="noopener noreferrer" style="color:var(--primary); font-size:12px; font-weight:600; text-decoration:none;">GitHub Audit ↗</a>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          ` : ''}
         </div>
 
         ${useAnnual ? `
@@ -6912,9 +10498,17 @@ python -m acquisition.cli sync-dashboard</pre>
                 ? `Principal Chapter V (${(sec.principal_vs_secondary_comparison || {}).principal_chapter_v || 0}) vs. Secondary-only Chapter V (${(sec.principal_vs_secondary_comparison || {}).secondary_chapter_v_only || 0}). DIAG_SECUN zeroed post-201501 (${sec.diag_secun_non_zero_count || 0} active).`
                 : `Cap. V Principal (${(sec.principal_vs_secondary_comparison || {}).principal_chapter_v || 0}) vs. Apenas Secundário (${(sec.principal_vs_secondary_comparison || {}).secondary_chapter_v_only || 0}). DIAG_SECUN zerado pós-201501 (${sec.diag_secun_non_zero_count || 0} ativos).`}
             </p>
+            <div class="subcard" style="margin-top:8px; padding:10px 12px;">
+              <strong>${isEn ? 'DIAGSEC1..9 Completeness Scorecard' : 'Scorecard de Completude DIAGSEC1..9'}</strong>
+              <p class="muted" style="margin-top:4px; font-size:12px;">
+                ${isEn
+                  ? `DIAGSEC1 filled: ${dsComp.diagsec1_filled || 0}/${dsComp.total_aihs || 0} (${dsComp.diagsec1_pct || 0}%) · Trauma/Poisoning (S/T): ${dsComp.st_primary_with_diagsec1 || 0}/${dsComp.st_primary_total || 0} (${dsComp.st_primary_pct || 0}%) · Cap. V Primary with any secondary: ${dsComp.capv_primary_with_any_secondary || 0}/${dsComp.capv_primary_total || 0} (${dsComp.capv_primary_pct || 0}%) · DIAGSEC2..9 filled: ${dsComp.diagsec2_to_9_filled || 0} (${dsComp.diagsec2_to_9_pct || 0}%).`
+                  : `DIAGSEC1 preenchido: ${dsComp.diagsec1_filled || 0}/${dsComp.total_aihs || 0} (${dsComp.diagsec1_pct || 0}%) · Traumas/Intoxicações (S/T): ${dsComp.st_primary_with_diagsec1 || 0}/${dsComp.st_primary_total || 0} (${dsComp.st_primary_pct || 0}%) · Cap. V Primário com secundário: ${dsComp.capv_primary_with_any_secondary || 0}/${dsComp.capv_primary_total || 0} (${dsComp.capv_primary_pct || 0}%) · DIAGSEC2..9 preenchidos: ${dsComp.diagsec2_to_9_filled || 0} (${dsComp.diagsec2_to_9_pct || 0}%).`}
+              </p>
+            </div>
             <details style="margin-top:8px;">
               <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? `Secondary Chapter V subgroup & detail (${(sec.detail_rows || []).length} combinations)` : `Subgrupos e tabela detalhada (${(sec.detail_rows || []).length} combinações)`}</summary>
-              <p class="muted" style="margin:6px 0;">${(sec.detail_rows || []).length ? '' : (isEn ? 'No accepted non-Chapter-V AIH carried a Chapter V secondary code in this competency.' : 'Nenhuma AIH aceita nesta competência apresentou diagnóstico secundário do Capítulo V.')}</p>
+              <p class="muted" style="margin:6px 0;">${(sec.detail_rows || []).length ? '' : (isEn ? 'No accepted non-Chapter-V AIH carried a Chapter V secondary code in this competency (reflects DIAGSEC2..9 non-population at local billing level, unlike statewide MG).' : 'Nenhuma AIH aceita nesta competência apresentou diagnóstico secundário do Capítulo V (reflete ausência de preenchimento em DIAGSEC2..9 no nível hospitalar local, diferentemente da média estadual MG).')}</p>
               ${(sec.detail_rows || []).length ? `<div class="table-wrap"><table class="responsive-cards"><thead><tr><th>DIAG_PRINC</th><th>${isEn ? 'Secondary Cap. V' : 'Cap. V Secundário'}</th><th>AIHs</th></tr></thead><tbody>${sec.detail_rows.map(r => `<tr><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc)}</td><td data-label="Cap. V Sec." class="mono">${escapeHtml(r.secondaryCode)} (${escapeHtml(isEn ? r.subgroupEn : r.subgroupPt)})</td><td data-label="AIHs" class="mono">${r.aihCount}</td></tr>`).join('')}</tbody></table></div>` : ''}
             </details>
           </div>
@@ -6923,8 +10517,9 @@ python -m acquisition.cli sync-dashboard</pre>
             <div class="sec-head">
               <div>
                 <h3>${isEn ? '1.3 Self-Inflicted Injuries (X60–X84 · Separate Dimension)' : '1.3 Lesões Autoprovocadas (X60–X84 · Dimensão Separada)'}</h3>
-                <p class="muted">${isEn ? 'Evaluated independently across principal, secondary, and associated positions.' : 'Avaliada independentemente nas posições principal, secundária e associadas.'}</p>
+                <p class="muted">${isEn ? 'Bidirectional cross-check across all 14 ICD-10 columns (Via 1: Cap. V→X; Via 2: Non-Cap. V→X+F).' : 'Checagem e rechecagem bidirecional nas 14 posições CID-10 (Via 1: Cap. V→X; Via 2: Não-Cap. V→X+F).'}</p>
               </div>
+              <span class="badge ${crossCheck.recheck_partition_consistent !== false ? 'badge-success' : 'badge-danger'} mono">${crossCheck.recheck_partition_consistent !== false ? 'RECHECK OK' : 'CHECK'}</span>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
               ${(xh.groups || []).map(g => `
@@ -6934,23 +10529,76 @@ python -m acquisition.cli sync-dashboard</pre>
                 </div>
               `).join('')}
             </div>
+            <div class="subcard" style="margin-top:8px; padding:10px 12px;">
+              <strong>${isEn ? 'Bidirectional X60–X84 × Chapter V Recheck' : 'Rechecagem Bidirecional X60–X84 × Capítulo V'}</strong>
+              <p class="muted mono" style="margin-top:4px; font-size:11.5px;">
+                Via 1 (Cap.V→Sec X): ${crossCheck.via1_primary_capv_with_secondary_x60_x84 || 0} ·
+                Via 2 (Non-Cap.V→X+F): ${crossCheck.via2_non_capv_primary_with_x60_x84_and_capv_secondary || 0} ·
+                Linked Group A: ${crossCheck.total_x60_x84_linked_to_capv_unique_aihs || 0}
+              </p>
+            </div>
             <div class="callout" style="margin-top:10px;">
               <p class="callout-title">${isEn ? 'Methodological Safeguard (X60–X84)' : 'Salvaguarda Metodológica (X60–X84)'}</p>
-              <p class="muted" style="color:var(--text);">${isEn ? 'X60–X84 codes never automatically imply suicide attempt or establish psychiatric diagnosis. Kept separate from Chapter V primary counts.' : 'Códigos X60–X84 não equivalem automaticamente a tentativa de suicídio nem estabelecem diagnóstico psiquiátrico. Dimensão mantida separada do Cap. V principal.'}</p>
+              <p class="muted" style="color:var(--text);">${isEn ? 'X60–X84 codes never automatically imply suicide attempt or establish psychiatric diagnosis without clinical/SINAN confirmation. Kept separate from Chapter V primary counts.' : 'Códigos X60–X84 não equivalem automaticamente a tentativa de suicídio ou autoextermínio, nem estabelecem diagnóstico psiquiátrico sem confirmação clínica/SINAN. Dimensão mantida separada do Cap. V principal.'}</p>
             </div>
             ${Number(xh.total_self_harm_aihs || 0) > 0 && Array.isArray(xh.detail_rows) && xh.detail_rows.length ? `
               <details style="margin-top:8px;">
-                <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? `View ${xh.detail_rows.length} anonymized X60–X84 records (positions, age & LOS)` : `Ver ${xh.detail_rows.length} registros X60–X84 anonimizados (posições, idade e permanência)`}</summary>
+                <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? `View ${xh.detail_rows.length} anonymized X60–X84 records (plausibility, age & LOS)` : `Ver ${xh.detail_rows.length} registros X60–X84 anonimizados (plausibilidade, idade e permanência)`}</summary>
                 <div class="table-wrap" style="margin-top:6px;">
                   <table class="responsive-cards">
-                    <thead><tr><th>Ref</th><th>${isEn ? 'Group' : 'Grupo'}</th><th>${isEn ? 'Age' : 'Faixa'}</th><th>DIAG_PRINC</th><th>X60–X84</th><th>DIAS_PERM</th></tr></thead>
+                    <thead><tr><th>Ref</th><th>${isEn ? 'Group' : 'Grupo'}</th><th>${isEn ? 'Age' : 'Faixa'}</th><th>DIAG_PRINC</th><th>X60–X84</th><th>${isEn ? 'Plausibility' : 'Plausibilidade'}</th></tr></thead>
                     <tbody>
-                      ${xh.detail_rows.map(r => `<tr><td data-label="Ref" class="mono">${escapeHtml(r.recordRef || '—')}</td><td data-label="${isEn ? 'Group' : 'Grupo'}" class="mono">${escapeHtml(r.group)}</td><td data-label="${isEn ? 'Age' : 'Faixa'}">${escapeHtml(isEn ? r.ageStratum : (agePtMap[r.ageStratum] || r.ageStratum))}</td><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc || '—')}</td><td data-label="X60–X84" class="mono">${escapeHtml((r.x60X84Codes || []).join(', '))}</td><td data-label="DIAS_PERM" class="mono">${r.diasPerm != null ? `${r.diasPerm}d` : '—'}</td></tr>`).join('')}
+                      ${xh.detail_rows.map(r => `<tr><td data-label="Ref" class="mono">${escapeHtml(r.recordRef || '—')}</td><td data-label="${isEn ? 'Group' : 'Grupo'}" class="mono">${escapeHtml(r.group)}</td><td data-label="${isEn ? 'Age' : 'Faixa'}">${escapeHtml(isEn ? r.ageStratum : (agePtMap[r.ageStratum] || r.ageStratum))}</td><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc || '—')}</td><td data-label="X60–X84" class="mono">${escapeHtml((r.x60X84Codes || []).join(', '))}</td><td data-label="${isEn ? 'Plausibility' : 'Plausibilidade'}">${renderPlausibilityBadge(r.plausibilityFlag, isEn)} ${r.alertId ? `<button type="button" data-inspect-alert="${escapeHtml(r.alertId)}" style="padding:2px 7px; font-size:11px; margin-left:4px;">🔍</button>` : ''}</td></tr>`).join('')}
                     </tbody>
                   </table>
                 </div>
               </details>
             ` : ''}
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h3>${isEn ? '1.4a Undetermined Intent Surveillance (Y10–Y34)' : '1.4a Vigilância de Intenção Indeterminada (Y10–Y34)'}</h3>
+                <p class="muted">${isEn ? 'Events of undetermined intent monitored strictly as an under-reporting alert layer (never merged into X60–X84).' : 'Eventos cuja intenção é indeterminada monitorados como camada autônoma de possível subnotificação (nunca somados em X60–X84).'}</p>
+              </div>
+              <span class="badge badge-primary mono">${Number(uiY.total_aihs || 0)} AIHs</span>
+            </div>
+            ${Array.isArray(uiY.detail_rows) && uiY.detail_rows.length ? `
+              <div class="table-wrap">
+                <table class="responsive-cards">
+                  <thead><tr><th>Ref</th><th>Comp.</th><th>${isEn ? 'Age' : 'Idade'}</th><th>DIAG_PRINC</th><th>Y10–Y34</th><th>DIAS_PERM</th></tr></thead>
+                  <tbody>
+                    ${uiY.detail_rows.map(r => `<tr><td data-label="Ref" class="mono">${escapeHtml(r.recordRef)}</td><td data-label="Comp." class="mono">${escapeHtml(r.competency)}</td><td data-label="${isEn ? 'Age' : 'Idade'}">${escapeHtml(isEn ? r.ageStratum : (agePtMap[r.ageStratum] || r.ageStratum))}</td><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc)}</td><td data-label="Y10–Y34" class="mono"><strong>${escapeHtml((r.y10Y34Codes || []).join(', '))}</strong></td><td data-label="DIAS_PERM" class="mono">${r.diasPerm != null ? `${r.diasPerm}d` : '—'}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<p class="muted">${isEn ? 'No Y10–Y34 records in this scope.' : 'Sem registros Y10–Y34 neste recorte.'}</p>`}
+          </div>
+
+          <div class="card">
+            <div class="sec-head">
+              <div>
+                <h3>${isEn ? '1.4b Drug & Medication Poisonings (T36–T50)' : '1.4b Intoxicações Medicamentosas (T36–T50)'}</h3>
+                <p class="muted">${isEn ? `Separates pharmaceutical poisonings from accidental animal venom encounters (excluded T63: ${Number(dpT.excluded_animal_venom_t63_count || 0)} AIHs).` : `Separa intoxicações medicamentosas de acidentes por animais peçonhentos (excluídos T63: ${Number(dpT.excluded_animal_venom_t63_count || 0)} AIHs).`}</p>
+              </div>
+              <span class="badge badge-primary mono">${Number(dpT.total_aihs || 0)} AIHs</span>
+            </div>
+            ${Array.isArray(dpT.detail_rows) && dpT.detail_rows.length ? `
+              <details open>
+                <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? `Inspect ${dpT.detail_rows.length} anonymized T36–T50 AIHs + external cause` : `Ver ${dpT.detail_rows.length} AIHs T36–T50 anonimizadas + causa externa`}</summary>
+                <div class="table-wrap" style="margin-top:6px;">
+                  <table class="responsive-cards">
+                    <thead><tr><th>Ref</th><th>Comp.</th><th>${isEn ? 'Age' : 'Idade'}</th><th>DIAG_PRINC</th><th>DIAGSEC</th><th>${isEn ? 'Intent Group' : 'Intenção'}</th></tr></thead>
+                    <tbody>
+                      ${dpT.detail_rows.map(r => `<tr><td data-label="Ref" class="mono">${escapeHtml(r.recordRef)}</td><td data-label="Comp." class="mono">${escapeHtml(r.competency)}</td><td data-label="${isEn ? 'Age' : 'Idade'}">${escapeHtml(isEn ? r.ageStratum : (agePtMap[r.ageStratum] || r.ageStratum))}</td><td data-label="DIAG_PRINC" class="mono">${escapeHtml(r.diagPrinc)}</td><td data-label="DIAGSEC" class="mono">${escapeHtml((r.secondaryDiagnoses || []).join(', ') || '—')}</td><td data-label="${isEn ? 'Intent' : 'Intenção'}">${escapeHtml((isEn ? extCauseMapEn : extCauseMapPt)[r.externalCauseGroup] || r.externalCauseGroup)}</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            ` : `<p class="muted">${isEn ? 'No T36–T50 records in this scope.' : 'Sem registros T36–T50 neste recorte.'}</p>`}
           </div>
         </div>
 
@@ -7012,12 +10660,14 @@ python -m acquisition.cli sync-dashboard</pre>
               <tbody>
                 <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Total accepted inpatient AIHs' : 'Total de AIHs hospitalares aceitas'}</td><td data-label="AIHs" class="mono"><strong>${rec.total_accepted_aihs || 0}</strong></td><td data-label="${isEn ? 'Verification' : 'Verificação'}">Unique <code>N_AIH</code> (${ep.unique_n_aih_count || 0})</td></tr>
                 <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Principal Chapter V / Secondary Chapter V / Any Chapter V' : 'Cap. V Principal / Cap. V Secundário / Qualquer Cap. V'}</td><td data-label="AIHs" class="mono">${rec.principal_chapter_v_aihs || 0} / ${rec.secondary_chapter_v_aihs || 0} / <strong>${rec.any_chapter_v_unique_aihs || 0}</strong></td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Deduplicated union (zero double-counting)' : 'União deduplicada (zero dupla contagem)'}</td></tr>
-                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Self-harm X60–X84 (overlap Cap. V primary / secondary)' : 'Lesões X60–X84 (sobreposição Cap. V princ. / sec.)'}</td><td data-label="AIHs" class="mono">${rec.self_harm_x60_x84_aihs || 0} (${rec.overlap_x60_x84_and_principal_chapv || 0} / ${rec.overlap_x60_x84_and_secondary_chapv || 0})</td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Independent dimension never summed blindly' : 'Dimensão independente nunca somada cegamente'}</td></tr>
+                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Self-harm X60–X84 (overlap Cap. V primary / secondary)' : 'Lesões X60–X84 (sobreposição Cap. V princ. / sec.)'}</td><td data-label="AIHs" class="mono">${rec.self_harm_x60_x84_aihs || 0} (${rec.overlap_x60_x84_and_principal_chapv || 0} / ${rec.overlap_x60_x84_and_secondary_chapv || 0})</td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Bidirectional cross-check partition consistent' : 'Checagem bidirecional consistente'} (${rec.self_harm_recheck_consistent !== false ? 'OK' : 'CHECK'})</td></tr>
+                <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Surveillance Y10–Y34 / T36–T50 / Plausibility Flags' : 'Vigilância Y10–Y34 / T36–T50 / Alertas Etários'}</td><td data-label="AIHs" class="mono">${rec.undetermined_intent_y10_y34_aihs || 0} / ${rec.drug_poisoning_t36_t50_aihs || 0} / ${rec.clinical_plausibility_flagged_aihs || 0}</td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Audited separate layers without raw deletion' : 'Camadas separadas sem remoção silenciosa'}</td></tr>
                 <tr><td data-label="${isEn ? 'Indicator' : 'Indicador'}">${isEn ? 'Valid DIAS_PERM / Missing analytical age or diag' : 'DIAS_PERM válidos / Idade ou diag. ausentes'}</td><td data-label="AIHs" class="mono">${rec.valid_los_aihs || 0} / ${rec.missing_or_unclassifiable_age_aihs || 0} + ${rec.missing_principal_diag_aihs || 0}</td><td data-label="${isEn ? 'Verification' : 'Verificação'}">${isEn ? 'Reconciled with source Parquet' : 'Reconciliado com o Parquet validado'}</td></tr>
               </tbody>
             </table>
           </div>
         </div>
+        ${renderAuditEvidenceModal(flaggedRecords, isEn)}
       `;
 
       const cntBtn = document.getElementById('anModeCountBtn');
@@ -7029,6 +10679,60 @@ python -m acquisition.cli sync-dashboard</pre>
       });
       container.querySelectorAll('[data-anchart-metric]').forEach(btn => {
         btn.addEventListener('click', () => { annualChartMetric = btn.dataset.anchartMetric; renderAnalytics(); });
+      });
+
+      const dimSel = document.getElementById('epiFilterDim');
+      const plausSel = document.getElementById('epiFilterPlaus');
+      const ageSel = document.getElementById('epiFilterAge');
+      const qInp = document.getElementById('epiFilterQuery');
+      const rstFilterBtn = document.getElementById('epiFilterResetBtn');
+      const showAllBtn = document.getElementById('epiFilterShowAllBtn');
+      if (dimSel) dimSel.addEventListener('change', () => { epiFilter.dim = dimSel.value; epiFilter.showAll = false; renderAnalytics(); });
+      if (plausSel) plausSel.addEventListener('change', () => { epiFilter.plausibility = plausSel.value; epiFilter.showAll = false; renderAnalytics(); });
+      if (ageSel) ageSel.addEventListener('change', () => { epiFilter.age = ageSel.value; epiFilter.showAll = false; renderAnalytics(); });
+      if (qInp) {
+        qInp.addEventListener('input', () => {
+          const caret = qInp.selectionStart;
+          epiFilter.query = qInp.value;
+          epiFilter.showAll = false;
+          renderAnalytics();
+          const nxt = document.getElementById('epiFilterQuery');
+          if (nxt) {
+            nxt.focus();
+            if (caret !== null) try { nxt.setSelectionRange(caret, caret); } catch (e) {}
+          }
+        });
+      }
+      if (rstFilterBtn) {
+        rstFilterBtn.addEventListener('click', () => {
+          epiFilter = { dim: 'all', plausibility: 'all', age: 'all', query: '', showAll: false };
+          renderAnalytics();
+        });
+      }
+      if (showAllBtn) {
+        showAllBtn.addEventListener('click', () => {
+          epiFilter.showAll = !epiFilter.showAll;
+          renderAnalytics();
+        });
+      }
+      container.querySelectorAll('[data-inspect-alert]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          epiModalAlertId = btn.dataset.inspectAlert;
+          renderAnalytics();
+        });
+      });
+      const modalBackdrop = document.getElementById('epiAuditModal');
+      const closeModal = () => { epiModalAlertId = null; renderAnalytics(); };
+      document.getElementById('epiModalCloseBtn')?.addEventListener('click', closeModal);
+      document.getElementById('epiModalDismissBtn')?.addEventListener('click', closeModal);
+      modalBackdrop?.addEventListener('click', e => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+      document.getElementById('epiModalCopyCliBtn')?.addEventListener('click', async () => {
+        const recItem = flaggedRecords.find(r => r.alertId === epiModalAlertId);
+        if (recItem && navigator.clipboard) {
+          try { await navigator.clipboard.writeText(recItem.localCliCommand || ''); } catch (e) {}
+        }
       });
     }
 
@@ -7076,7 +10780,17 @@ python -m acquisition.cli sync-dashboard</pre>
     }
 
     document.querySelectorAll('#tabsNav .tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      btn.addEventListener('click', () => {
+        if (window.__goTab) window.__goTab(btn.dataset.tab);
+        else switchTab(btn.dataset.tab);
+      });
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && epiModalAlertId) {
+        epiModalAlertId = null;
+        renderAnalytics();
+      }
     });
 
     document.getElementById('langEnBtn').addEventListener('click', () => {

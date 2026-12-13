@@ -37,6 +37,7 @@ from acquisition.services.security_guard import (
     record_security_events,
 )
 from src.annual_analytics import load_annual_analytics_from_disk
+from src.epidemiological_analytics import analyze_clinical_plausibility, export_plausibility_audit_artifacts
 from src.extract_pilot import load_config
 
 
@@ -107,6 +108,30 @@ def build_parser() -> argparse.ArgumentParser:
     p_ann_rep = sub.add_parser("annual-summary", help="Print JSON summary of validated months & highlights for a year")
     p_ann_rep.add_argument("--uf", default="MG")
     p_ann_rep.add_argument("--year", type=int, default=2024)
+
+    p_plaus = sub.add_parser(
+        "audit-plausibility",
+        help="Audit clinical-age plausibility alerts and export local CSV / sanitized Markdown",
+    )
+    p_plaus.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_plaus.add_argument("--year", type=int, default=2024, help="4-digit reference year (default: 2024)")
+    p_plaus.add_argument("--competency", default=None, help="Optional competency filter (e.g. 2024-09)")
+    p_plaus.add_argument(
+        "--flag",
+        default="ALL",
+        choices=["ALL", "AGE_CLINICAL_ANOMALY", "AGE_REVIEW_REQUIRED"],
+        help="Optional plausibility flag filter",
+    )
+    p_plaus.add_argument(
+        "--export-local-csv",
+        action="store_true",
+        help="Write local-only audit CSV inside gitignored data/validated/",
+    )
+    p_plaus.add_argument(
+        "--write-public-md",
+        action="store_true",
+        help="Write LGPD-sanitized Markdown audit report in docs/",
+    )
 
     p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
     p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase")
@@ -228,6 +253,66 @@ def main() -> int:
             validated_dir=Path(acq_cfg.get("validated_dir", "data/validated")),
         )
         print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "audit-plausibility":
+        import pandas as pd
+
+        uf_code = str(args.uf).upper()
+        val_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
+        pq_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.parquet"
+        csv_file = val_dir / f"RD{uf_code}{args.year:04d}_annual_validated.csv"
+        if pq_file.exists():
+            df_val = pd.read_parquet(pq_file)
+        elif csv_file.exists():
+            df_val = pd.read_csv(csv_file, dtype=str, low_memory=False)
+        else:
+            raise FileNotFoundError(
+                f"Annual validated dataset not found for {uf_code}/{args.year} in {val_dir}"
+            )
+
+        export_info: dict = {}
+        if args.export_local_csv or args.write_public_md:
+            local_csv = (
+                val_dir / f"RD{uf_code}{args.year:04d}_plausibility_audit.csv"
+                if args.export_local_csv
+                else None
+            )
+            public_md = (
+                Path(f"docs/clinical_plausibility_audit_{args.year:04d}.md")
+                if args.write_public_md
+                else None
+            )
+            export_info = export_plausibility_audit_artifacts(
+                df_val,
+                local_csv_path=local_csv,
+                public_md_path=public_md,
+                raw_dir=raw_dir,
+            )
+
+        plaus = analyze_clinical_plausibility(df_val, raw_dir=raw_dir)
+        records = plaus.get("flagged_records", [])
+        if args.competency:
+            records = [r for r in records if r.get("competency") == args.competency]
+        if args.flag != "ALL":
+            records = [r for r in records if r.get("flag") == args.flag]
+
+        payload = {
+            "uf": uf_code,
+            "year": args.year,
+            "competency_filter": args.competency,
+            "flag_filter": args.flag,
+            "total_accepted_aihs": plaus.get("total_accepted_aihs", 0),
+            "anomaly_count": plaus.get("anomaly_count", 0),
+            "review_required_count": plaus.get("review_required_count", 0),
+            "sensitivity_summary": plaus.get("sensitivity_summary", {}),
+            "exported": {
+                "local_csv_path": export_info.get("local_csv_path"),
+                "public_md_path": export_info.get("public_md_path"),
+            },
+            "flagged_records": records,
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "full-extract":

@@ -28,7 +28,7 @@ from acquisition.services.file_manager import (
     read_execution_history,
 )
 from src.annual_analytics import load_annual_analytics_from_disk
-from src.epidemiological_analytics import build_epidemiological_analytics
+from src.epidemiological_analytics import build_epidemiological_analytics, export_plausibility_audit_artifacts
 from src.extract_pilot import load_config
 
 CONFIG_PATH = Path("config/project_config.yaml")
@@ -112,6 +112,31 @@ def _render_epidemiological_summary(ep: dict, key_prefix: str = "ep") -> None:
     if los_rows:
         st.markdown("**2. Length of Stay (`DIAS_PERM`) Summary**")
         st.dataframe(pd.DataFrame(los_rows), use_container_width=True, key=f"{key_prefix}_los")
+
+    plaus = ep.get("clinical_plausibility") or {}
+    surv = ep.get("secondary_surveillance") or {}
+    cc = (sh.get("cross_check") or {})
+    if plaus:
+        sens = plaus.get("sensitivity_summary") or {}
+        st.markdown("**3. Clinical-Age Plausibility Audit & Secondary Surveillance (`DIAGSEC1..9`)**")
+        p1, p2, p3, p4 = st.columns(4)
+        p1.metric("Flagged Alerts", plaus.get("total_flagged_count", 0), f"{plaus.get('anomaly_count', 0)} HIGH · {plaus.get('review_required_count', 0)} REVIEW")
+        p2.metric("Cap. V (Raw → Plausible)", f"{sens.get('chapter_v_raw', 0)} → {sens.get('chapter_v_plausible_only', 0)}")
+        y_tot = ((surv.get("undetermined_intent_y10_y34") or {}).get("total_aihs", 0))
+        t_tot = ((surv.get("drug_poisoning_t36_t50") or {}).get("total_aihs", 0))
+        p3.metric("Undetermined Y10–Y34", y_tot)
+        p4.metric("Drug Poisoning T36–T50", t_tot)
+        st.caption(
+            f"Bidirectional X60–X84 × F00–F99 check — Via 1 (Cap.V→X): {cc.get('via1_primary_capv_with_secondary_x60_x84', 0)} · "
+            f"Via 2 (Non-Cap.V→X+F): {cc.get('via2_non_capv_primary_with_x60_x84_and_capv_secondary', 0)} · "
+            f"Partition consistent: `{cc.get('recheck_partition_consistent', True)}`"
+        )
+        if plaus.get("flagged_records"):
+            st.dataframe(
+                pd.DataFrame(plaus["flagged_records"])[["alertId", "flag", "competency", "ageStratum", "diagPrinc", "espec", "diasPerm", "ruleId"]],
+                use_container_width=True,
+                key=f"{key_prefix}_plaus_alerts",
+            )
 
 
 def render_app() -> None:
@@ -218,6 +243,19 @@ def render_app() -> None:
         if not rank_df.empty:
             st.markdown("**Annual Chapter V ICD-10 Ranking (`DIAG_PRINC`, 3-char categories)**")
             st.dataframe(rank_df, use_container_width=True, key="ann_rank_table")
+        if st.button("🔍 Export Local Plausibility Audit CSV & Public Report", key="btn_export_plaus_audit"):
+            val_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
+            pq_path = val_dir / f"RD{ann_uf}{ann_year:04d}_annual_validated.parquet"
+            if pq_path.exists():
+                res_aud = export_plausibility_audit_artifacts(
+                    pd.read_parquet(pq_path),
+                    local_csv_path=val_dir / f"RD{ann_uf}{ann_year:04d}_plausibility_audit.csv",
+                    public_md_path=Path(f"docs/clinical_plausibility_audit_{ann_year:04d}.md"),
+                    raw_dir=raw_dir,
+                )
+                st.success(f"Exported {res_aud['total_flagged_count']} flagged records to `{res_aud['local_csv_path']}` and `{res_aud['public_md_path']}`.")
+            else:
+                st.warning(f"Validated Parquet not found at `{pq_path}`.")
         _render_epidemiological_summary(annual_data.get("epidemiological_annual", {}), key_prefix="annual_cohort")
 
     with tab_manual:

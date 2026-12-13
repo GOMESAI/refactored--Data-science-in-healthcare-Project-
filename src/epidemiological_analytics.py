@@ -5,11 +5,17 @@ Operates strictly on accepted inpatient AIH records produced by the Extraction H
 unique AIH counting via `N_AIH`, and non-extrapolation methodological guardrails.
 """
 
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+import json
+import re
 
 import pandas as pd
 
-ANALYTICS_VERSION = "1.0.0"
+ANALYTICS_VERSION = "1.1.0"
+REPO_BLOB_BASE_URL = (
+    "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main"
+)
 
 AGE_STRATA_ORDER: List[Tuple[str, str]] = [
     ("< 1 year", "Menores de 1 ano"),
@@ -46,6 +52,45 @@ ALL_INSPECTED_SECONDARY_COLUMNS: List[str] = (
 )
 
 X60_X84_PREFIXES: Tuple[str, ...] = ("X6", "X7", "X80", "X81", "X82", "X83", "X84")
+UNDETERMINED_INTENT_PREFIXES: Tuple[str, ...] = ("Y1", "Y2", "Y30", "Y31", "Y32", "Y33", "Y34")
+DRUG_POISONING_PREFIXES: Tuple[str, ...] = tuple(f"T{n}" for n in range(36, 51))
+ANIMAL_VENOM_PREFIX = "T63"
+TPDISEC_COLUMNS: List[str] = [f"TPDISEC{i}" for i in range(1, 10)]
+
+_AGE_STRATUM_MIDPOINT: Dict[str, float] = {
+    "< 1 year": 0.0,
+    "1 to 4 years": 2.0,
+    "5 to 9 years": 7.0,
+    "10 to 14 years": 12.0,
+    "15 to 17 years": 16.0,
+}
+
+PLAUSIBILITY_RULES_META: Dict[str, Dict[str, str]] = {
+    "CPA_CAPV_UNDER5": {
+        "flag": "AGE_CLINICAL_ANOMALY",
+        "severity": "HIGH",
+        "reasonEn": "Mood/depressive (F30–F39), substance (F10–F19), or psychotic (F20–F29) principal diagnosis recorded under 5 years of age — likely birth-year/DOB entry error or mother-infant record swap in SIH/SUS.",
+        "reasonPt": "Diagnóstico principal de transtorno do humor/depressão (F30–F39), uso de substâncias (F10–F19) ou psicose (F20–F29) registrado em menor de 5 anos — provável erro de digitação do ano de nascimento ou troca de prontuário mãe/lactente no SIH/SUS.",
+    },
+    "CPA_SELFHARM_UNDER5": {
+        "flag": "AGE_CLINICAL_ANOMALY",
+        "severity": "HIGH",
+        "reasonEn": "Intentional self-harm external-cause code (X60–X84) recorded under 5 years of age — clinically implausible as intentional self-harm; likely coding error for pediatric accident.",
+        "reasonPt": "Causa externa de lesão autoprovocada (X60–X84) registrada em menor de 5 anos — clinicamente implausível como autolesão intencional; provável erro de codificação de acidente infantil.",
+    },
+    "CPA_SELFHARM_5_TO_9": {
+        "flag": "AGE_REVIEW_REQUIRED",
+        "severity": "MEDIUM",
+        "reasonEn": "Intentional self-harm code (X60–X84) recorded between 5 and 9 years — requires human clinical-epidemiological and vulnerability/coding review.",
+        "reasonPt": "Código X60–X84 registrado entre 5 e 9 anos — requer revisão humano-epidemiológica quanto a erro de codificação ou situação de vulnerabilidade.",
+    },
+    "CPA_DEPRESSIVE_5_TO_9": {
+        "flag": "AGE_REVIEW_REQUIRED",
+        "severity": "MEDIUM",
+        "reasonEn": "Depressive episode diagnosis (F32–F33) recorded between 5 and 9 years — requires human verification of age encoding and clinical context.",
+        "reasonPt": "Diagnóstico de episódio depressivo (F32–F33) registrado entre 5 e 9 anos — requer verificação humana da codificação etária e do contexto clínico.",
+    },
+}
 
 
 def normalize_icd10_code(value: object) -> str:
@@ -66,6 +111,85 @@ def is_chapter_v_code(code: str) -> bool:
 def is_self_harm_code(code: str) -> bool:
     """Return True if normalized code falls inside ICD-10 X60–X84."""
     return bool(code) and code.startswith(X60_X84_PREFIXES)
+
+
+def is_undetermined_intent_code(code: str) -> bool:
+    """Return True if normalized code falls inside ICD-10 Y10–Y34."""
+    return bool(code) and code.startswith(UNDETERMINED_INTENT_PREFIXES)
+
+
+def is_drug_poisoning_code(code: str) -> bool:
+    """Return True if normalized code falls inside ICD-10 T36–T50 (drugs/medications, excluding T63 venom)."""
+    return bool(code) and code.startswith(DRUG_POISONING_PREFIXES)
+
+
+def classify_external_cause_group(code: str) -> str:
+    """Classify a secondary external-cause ICD-10 code cleanly without conflating intent."""
+    clean = normalize_icd10_code(code)
+    if not clean:
+        return "none"
+    if is_self_harm_code(clean):
+        return "self_harm_x60_x84"
+    if is_undetermined_intent_code(clean):
+        return "undetermined_y10_y34"
+    if clean.startswith("X4"):
+        return "accidental_poisoning_x40_x49"
+    if clean[0] in ("V", "W", "X", "Y"):
+        return "other_external_v_y"
+    return "none"
+
+
+def _resolve_numeric_age(row: pd.Series) -> Optional[float]:
+    """Resolve numeric age in years from IDADE_ANOS or validated FAIXA_ETARIA bucket."""
+    val = row.get("IDADE_ANOS")
+    if val is not None and not pd.isna(val):
+        num = pd.to_numeric(val, errors="coerce")
+        if not pd.isna(num):
+            return float(num)
+    faixa = str(row.get("FAIXA_ETARIA", "") or "").strip()
+    return _AGE_STRATUM_MIDPOINT.get(faixa)
+
+
+def evaluate_clinical_plausibility(
+    row: pd.Series,
+    diag_cols: Optional[Sequence[str]] = None,
+) -> Dict[str, str]:
+    """Evaluate clinical-age plausibility without removing records from raw totals."""
+    cols = list(diag_cols) if diag_cols is not None else ALL_INSPECTED_SECONDARY_COLUMNS
+    age_years = _resolve_numeric_age(row)
+    prin_code = normalize_icd10_code(row.get("DIAG_PRINC"))
+
+    sec_pairs = _extract_row_secondary_codes(row, [c for c in cols if c != "DIAG_PRINC"])
+    all_codes = ([prin_code] if prin_code else []) + [code for _, code in sec_pairs]
+    has_x = any(is_self_harm_code(code) for code in all_codes)
+
+    rule_id: Optional[str] = None
+    if age_years is not None:
+        if age_years < 5.0 and prin_code.startswith(("F1", "F2", "F3")):
+            rule_id = "CPA_CAPV_UNDER5"
+        elif age_years < 5.0 and has_x:
+            rule_id = "CPA_SELFHARM_UNDER5"
+        elif 5.0 <= age_years < 10.0 and has_x:
+            rule_id = "CPA_SELFHARM_5_TO_9"
+        elif 5.0 <= age_years < 10.0 and prin_code.startswith(("F32", "F33")):
+            rule_id = "CPA_DEPRESSIVE_5_TO_9"
+
+    if rule_id:
+        meta = PLAUSIBILITY_RULES_META[rule_id]
+        return {
+            "flag": meta["flag"],
+            "severity": meta["severity"],
+            "rule_id": rule_id,
+            "reason_en": meta["reasonEn"],
+            "reason_pt": meta["reasonPt"],
+        }
+    return {
+        "flag": "PLAUSIBLE",
+        "severity": "OK",
+        "rule_id": "",
+        "reason_en": "Clinically plausible age and diagnostic pairing.",
+        "reason_pt": "Pareamento clínico-etário plausível.",
+    }
 
 
 def classify_chapter_v_subgroup(code: str) -> Optional[str]:
@@ -386,8 +510,254 @@ def analyze_secondary_chapter_v(df: pd.DataFrame) -> Dict[str, Any]:
     }
 
 
-def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
-    """1.3 Independent dimension for ICD-10 X60–X84 with Chapter V association groups A/B/C."""
+def _active_diag_columns(df: pd.DataFrame) -> List[str]:
+    """Return all available secondary & associated ICD-10 columns present in DataFrame."""
+    cols = [c for c in ACTIVE_SECONDARY_COLUMNS + ASSOCIATED_DIAG_COLUMNS if c in df.columns]
+    if "DIAG_SECUN" in df.columns and "DIAG_SECUN" not in cols:
+        cols.append("DIAG_SECUN")
+    return cols
+
+
+def _format_nasc_ym(value: object) -> Optional[str]:
+    """Mask birth date strictly to YYYY-MM for LGPD-safe public reporting."""
+    if value is None or pd.isna(value):
+        return None
+    digits = re.sub(r"\D", "", str(value).strip())
+    if len(digits) >= 6:
+        return f"{digits[:4]}-{digits[4:6]}"
+    return None
+
+
+def _lookup_source_meta(competency: str, raw_dir: Optional[Path]) -> Tuple[Optional[str], Optional[str]]:
+    """Resolve raw .dbc filename and SHA-256 prefix from .meta.json when available locally."""
+    if not raw_dir or not competency:
+        return None, None
+    comp = str(competency).strip()
+    m = re.match(r"^(\d{4})-(\d{2})$", comp)
+    if not m or not Path(raw_dir).exists():
+        return None, None
+    yy, mm = m.group(1)[2:], m.group(2)
+    candidates = sorted(Path(raw_dir).glob(f"RD*{yy}{mm}.dbc.meta.json"))
+    if not candidates:
+        fallback_dbc = f"RDMG{yy}{mm}.dbc"
+        return fallback_dbc, None
+    meta_path = candidates[0]
+    source_name = meta_path.name.replace(".meta.json", "")
+    try:
+        payload = json.loads(meta_path.read_text(encoding="utf-8"))
+        sha = str(payload.get("sha256") or "")
+        return source_name, (sha[:16] if sha else None)
+    except (OSError, json.JSONDecodeError):
+        return source_name, None
+
+
+def _clean_str_field(value: object) -> Optional[str]:
+    """Normalize optional administrative string field, returning None if empty/nan."""
+    if value is None or pd.isna(value):
+        return None
+    text = str(value).strip()
+    if text.lower() in {"", "nan", "none", "<na>"}:
+        return None
+    return text
+
+
+def _resolve_competency(row: pd.Series) -> str:
+    """Resolve competency string (YYYY-MM) from COMPETENCIA, _COMPETENCY, or ANO_CMPT/MES_CMPT."""
+    for col in ("COMPETENCIA", "_COMPETENCY"):
+        val = _clean_str_field(row.get(col))
+        if val and val.lower() != "unknown":
+            return val
+    ano = _clean_str_field(row.get("ANO_CMPT"))
+    mes = _clean_str_field(row.get("MES_CMPT"))
+    if ano and mes and ano.isdigit() and mes.isdigit():
+        return f"{int(ano):04d}-{int(mes):02d}"
+    return "unknown"
+
+
+def _safe_dias_perm(value: object) -> Optional[Any]:
+    """Convert numeric DIAS_PERM cleanly to int/float or None."""
+    num = pd.to_numeric(value, errors="coerce")
+    if pd.isna(num):
+        return None
+    f_val = float(num)
+    return int(f_val) if f_val.is_integer() else round(f_val, 2)
+
+
+def analyze_clinical_plausibility(
+    df: pd.DataFrame,
+    raw_dir: Optional[Path] = Path("data/raw/sihsus"),
+) -> Dict[str, Any]:
+    """Audit clinical-age plausibility across all accepted AIHs with LGPD-safe evidence records."""
+    diag_cols = _active_diag_columns(df)
+    total_aihs = int(len(df))
+    anomaly_indices: List[Any] = []
+    review_indices: List[Any] = []
+    row_flags: Dict[Any, Dict[str, str]] = {}
+
+    chapv_raw = 0
+    chapv_plausible = 0
+    chapv_excl_review = 0
+    chapv_anomaly = 0
+    chapv_review = 0
+
+    dep_raw = 0
+    dep_plausible = 0
+    dep_anomaly = 0
+    dep_review = 0
+
+    sh_raw = 0
+    sh_plausible = 0
+    sh_excl_review = 0
+    sh_anomaly = 0
+    sh_review = 0
+
+    raw_flagged_items: List[Tuple[str, float, str, Any, Dict[str, str], List[Tuple[str, str]]]] = []
+
+    for idx, row in df.iterrows():
+        eval_res = evaluate_clinical_plausibility(row, diag_cols=diag_cols)
+        flag = eval_res["flag"]
+        row_flags[idx] = eval_res
+
+        prin_code = normalize_icd10_code(row.get("DIAG_PRINC"))
+        sec_pairs = _extract_row_secondary_codes(row, [c for c in diag_cols if c != "DIAG_PRINC"])
+        all_codes = ([prin_code] if prin_code else []) + [code for _, code in sec_pairs]
+
+        is_capv = is_chapter_v_code(prin_code)
+        is_dep = classify_chapter_v_subgroup(prin_code) == "depressive_episodes"
+        is_sh = any(is_self_harm_code(code) for code in all_codes)
+
+        if is_capv:
+            chapv_raw += 1
+        if is_dep:
+            dep_raw += 1
+        if is_sh:
+            sh_raw += 1
+
+        if flag == "AGE_CLINICAL_ANOMALY":
+            anomaly_indices.append(idx)
+            if is_capv:
+                chapv_anomaly += 1
+            if is_dep:
+                dep_anomaly += 1
+            if is_sh:
+                sh_anomaly += 1
+        elif flag == "AGE_REVIEW_REQUIRED":
+            review_indices.append(idx)
+            if is_capv:
+                chapv_review += 1
+                chapv_plausible += 1
+            if is_dep:
+                dep_review += 1
+                dep_plausible += 1
+            if is_sh:
+                sh_review += 1
+                sh_plausible += 1
+        else:
+            if is_capv:
+                chapv_plausible += 1
+                chapv_excl_review += 1
+            if is_dep:
+                dep_plausible += 1
+            if is_sh:
+                sh_plausible += 1
+                sh_excl_review += 1
+
+        if flag != "PLAUSIBLE":
+            comp = _resolve_competency(row)
+            age_num = _resolve_numeric_age(row)
+            raw_flagged_items.append(
+                (comp, age_num if age_num is not None else -1.0, prin_code, idx, eval_res, sec_pairs)
+            )
+
+    raw_flagged_items.sort(key=lambda item: (item[0], item[1], item[2]))
+    flagged_records: List[Dict[str, Any]] = []
+    alert_id_by_idx: Dict[Any, str] = {}
+
+    for seq, (comp, _, prin_code, idx, eval_res, sec_pairs) in enumerate(raw_flagged_items, start=1):
+        row = df.loc[idx]
+        alert_id = f"ALERT-{seq:02d}"
+        anchor_id = f"alert-{seq:02d}"
+        alert_id_by_idx[idx] = alert_id
+        src_file, sha_prefix = _lookup_source_meta(comp, raw_dir)
+        age_num = _resolve_numeric_age(row)
+        flag = eval_res["flag"]
+        cli_cmd = (
+            f"python -m acquisition.cli audit-plausibility --competency {comp} --flag {flag}"
+            if comp
+            else f"python -m acquisition.cli audit-plausibility --flag {flag}"
+        )
+
+        # Strictly exclude N_AIH, full NASC (YYYYMMDD), CEP, and CPF_AUT in public records.
+        flagged_records.append(
+            {
+                "alertId": alert_id,
+                "anchorId": anchor_id,
+                "flag": flag,
+                "severity": eval_res["severity"],
+                "ruleId": eval_res["rule_id"],
+                "reasonEn": eval_res["reason_en"],
+                "reasonPt": eval_res["reason_pt"],
+                "competency": comp or "unknown",
+                "sourceFile": src_file,
+                "sourceSha256Prefix": sha_prefix,
+                "municRes": _clean_str_field(row.get("MUNIC_RES")),
+                "municMov": _clean_str_field(row.get("MUNIC_MOV")),
+                "codIdade": _clean_str_field(row.get("COD_IDADE")),
+                "idadeRaw": _clean_str_field(row.get("IDADE")),
+                "idadeAnos": age_num,
+                "ageStratum": _normalized_age_label(row),
+                "nascYm": _format_nasc_ym(row.get("NASC")),
+                "sexo": _clean_str_field(row.get("SEXO")),
+                "diagPrinc": prin_code,
+                "secondaryDiagnoses": [{"column": col, "code": code} for col, code in sec_pairs],
+                "espec": _clean_str_field(row.get("ESPEC")),
+                "procRea": _clean_str_field(row.get("PROC_REA")),
+                "diasPerm": _safe_dias_perm(row.get("DIAS_PERM")),
+                "ident": _clean_str_field(row.get("IDENT")),
+                "cobranca": _clean_str_field(row.get("COBRANCA")),
+                "cnes": _clean_str_field(row.get("CNES")),
+                "githubAuditUrl": f"{REPO_BLOB_BASE_URL}/docs/clinical_plausibility_audit_2024.md#{anchor_id}",
+                "localCliCommand": cli_cmd,
+            }
+        )
+
+    flagged_indices = [item[3] for item in raw_flagged_items]
+    total_flagged = len(flagged_indices)
+
+    return {
+        "total_accepted_aihs": total_aihs,
+        "plausible_count": total_aihs - total_flagged,
+        "anomaly_count": len(anomaly_indices),
+        "review_required_count": len(review_indices),
+        "total_flagged_count": total_flagged,
+        "sensitivity_summary": {
+            "chapter_v_raw": chapv_raw,
+            "chapter_v_plausible_only": chapv_plausible,
+            "chapter_v_excluding_review": chapv_excl_review,
+            "chapter_v_flagged_anomaly": chapv_anomaly,
+            "chapter_v_flagged_review": chapv_review,
+            "depressive_raw": dep_raw,
+            "depressive_plausible_only": dep_plausible,
+            "depressive_flagged_anomaly": dep_anomaly,
+            "depressive_flagged_review": dep_review,
+            "self_harm_raw": sh_raw,
+            "self_harm_plausible_only": sh_plausible,
+            "self_harm_excluding_review": sh_excl_review,
+            "self_harm_flagged_anomaly": sh_anomaly,
+            "self_harm_flagged_review": sh_review,
+        },
+        "flagged_records": flagged_records,
+        "_flagged_indices": flagged_indices,
+        "_row_flags": row_flags,
+        "_alert_id_by_idx": alert_id_by_idx,
+    }
+
+
+def analyze_self_harm_x60_x84(
+    df: pd.DataFrame,
+    plausibility_info: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """1.3 Independent dimension for ICD-10 X60–X84 with Chapter V association & bidirectional cross-check."""
     work = df.copy()
     work["_AIH_ID"] = _row_unique_aih_key(work)
     work["_DIAG_NORM"] = work["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in work.columns else ""
@@ -397,6 +767,11 @@ def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
     if "DIAG_SECUN" in work.columns and work["DIAG_SECUN"].apply(normalize_icd10_code).ne("").any():
         available_sec_cols.append("DIAG_SECUN")
     has_secondary_schema = bool(available_sec_cols)
+    tp_cols_present = [c for c in TPDISEC_COLUMNS if c in work.columns]
+    columns_scanned = (["DIAG_PRINC"] if "DIAG_PRINC" in work.columns else []) + available_sec_cols
+
+    row_flags = (plausibility_info or {}).get("_row_flags") or {}
+    alert_map = (plausibility_info or {}).get("_alert_id_by_idx") or {}
 
     group_a_indices: List[Any] = []
     group_b_indices: List[Any] = []
@@ -404,13 +779,31 @@ def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
     detail_rows: List[Dict[str, Any]] = []
     position_counts = {"principal": 0, "secondary": 0, "associated": 0}
 
+    via1_capv_x_ids: set = set()
+    via1_capv_y_ids: set = set()
+    via1_capv_t_ids: set = set()
+    via2_non_capv_x_and_f_sec_ids: set = set()
+    via2_prin_x_and_f_sec_ids: set = set()
+
     for idx, row in work.iterrows():
+        aih_id = str(row["_AIH_ID"])
         prin_code = str(row["_DIAG_NORM"])
         sec_pairs = _extract_row_secondary_codes(row, available_sec_cols) if has_secondary_schema else []
+        sec_codes = [code for _, code in sec_pairs]
+        prin_is_capv = is_chapter_v_code(prin_code)
+
+        if prin_is_capv:
+            if any(is_self_harm_code(code) for code in sec_codes):
+                via1_capv_x_ids.add(aih_id)
+            if any(is_undetermined_intent_code(code) for code in sec_codes):
+                via1_capv_y_ids.add(aih_id)
+            if any(is_drug_poisoning_code(code) for code in sec_codes):
+                via1_capv_t_ids.add(aih_id)
 
         x_positions: List[str] = []
         x_codes: List[str] = []
-        if is_self_harm_code(prin_code):
+        prin_is_x = is_self_harm_code(prin_code)
+        if prin_is_x:
             x_positions.append("principal")
             x_codes.append(prin_code)
             position_counts["principal"] += 1
@@ -435,8 +828,13 @@ def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
         if not x_codes:
             continue
 
-        all_diag_codes = ([prin_code] if prin_code else []) + [code for _, code in sec_pairs]
-        has_chapter_v = any(is_chapter_v_code(code) for code in all_diag_codes)
+        sec_has_capv = any(is_chapter_v_code(code) for code in sec_codes)
+        has_chapter_v = prin_is_capv or sec_has_capv
+
+        if not prin_is_capv and not prin_is_x and sec_x_hits and sec_has_capv:
+            via2_non_capv_x_and_f_sec_ids.add(aih_id)
+        if prin_is_x and sec_has_capv:
+            via2_prin_x_and_f_sec_ids.add(aih_id)
 
         # Insufficient information: e.g. X60-X84 is principal diagnosis without any secondary columns in source
         insufficient_info = (not has_chapter_v) and (not has_secondary_schema)
@@ -451,23 +849,56 @@ def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
             group_code = "B"
             group_b_indices.append(idx)
 
-        dp_val = pd.to_numeric(row.get("DIAS_PERM"), errors="coerce") if "DIAS_PERM" in work.columns else float("nan")
+        tp_vals: List[Dict[str, str]] = []
+        for tcol in tp_cols_present:
+            tval = _clean_str_field(row.get(tcol))
+            if tval and tval != "0":
+                tp_vals.append({"column": tcol, "value": tval})
+
+        p_info = row_flags.get(idx) or evaluate_clinical_plausibility(row, diag_cols=available_sec_cols)
+        dp_val = _safe_dias_perm(row.get("DIAS_PERM")) if "DIAS_PERM" in work.columns else None
         detail_rows.append(
             {
-                "nAih": str(row["_AIH_ID"]),
+                "nAih": aih_id,
                 "group": group_code,
+                "competency": _resolve_competency(row),
                 "ageStratum": str(row["_AGE_STRATUM"]),
+                "idadeAnos": _resolve_numeric_age(row),
                 "diagPrinc": prin_code,
-                "secondaryDiagnoses": [code for _, code in sec_pairs],
+                "secondaryDiagnoses": sec_codes,
+                "secondaryPositions": [{"column": col, "code": code} for col, code in sec_pairs],
+                "tpdisecValues": tp_vals,
                 "x60X84Codes": sorted(set(x_codes)),
                 "positions": x_positions,
-                "diasPerm": None if pd.isna(dp_val) else int(dp_val) if float(dp_val).is_integer() else round(float(dp_val), 2),
+                "diasPerm": dp_val,
                 "hasChapterVAssociation": has_chapter_v,
+                "plausibilityFlag": p_info["flag"],
+                "plausibilityRuleId": p_info["rule_id"],
+                "alertId": alert_map.get(idx),
             }
         )
 
     matched_indices = group_a_indices + group_b_indices + group_c_indices
     matched_df = work.loc[matched_indices]
+    linked_unique_ids = via1_capv_x_ids | via2_non_capv_x_and_f_sec_ids | via2_prin_x_and_f_sec_ids
+    # Account also for any associated-col X60-X84 + secondary Cap V overlap inside Group A.
+    group_a_aih_ids = {str(work.loc[i, "_AIH_ID"]) for i in group_a_indices}
+    linked_total = len(group_a_aih_ids)
+
+    cross_check = {
+        "columns_scanned": columns_scanned,
+        "via1_primary_capv_with_secondary_x60_x84": len(via1_capv_x_ids),
+        "via1_primary_capv_with_secondary_y10_y34": len(via1_capv_y_ids),
+        "via1_primary_capv_with_secondary_t36_t50": len(via1_capv_t_ids),
+        "via2_non_capv_primary_with_x60_x84_and_capv_secondary": len(via2_non_capv_x_and_f_sec_ids),
+        "via2_principal_x60_x84_with_capv_secondary": len(via2_prin_x_and_f_sec_ids),
+        "via2_non_capv_x_and_f_union_count": len(linked_unique_ids),
+        "total_x60_x84_linked_to_capv_unique_aihs": linked_total,
+        "recheck_partition_consistent": (
+            len(group_a_indices) + len(group_b_indices) + len(group_c_indices) == len(matched_indices)
+            and linked_total == len(group_a_indices)
+        ),
+    }
 
     return {
         "total_self_harm_aihs": len(matched_indices),
@@ -493,6 +924,7 @@ def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
             },
         ],
         "position_counts": position_counts,
+        "cross_check": cross_check,
         "age_distribution": _age_distribution_dict(matched_df),
         "detail_rows": detail_rows,
         "_group_a_indices": group_a_indices,
@@ -500,6 +932,237 @@ def analyze_self_harm_x60_x84(df: pd.DataFrame) -> Dict[str, Any]:
         "_group_c_indices": group_c_indices,
         "_all_indices": matched_indices,
     }
+
+
+def analyze_secondary_surveillance(
+    df: pd.DataFrame,
+    plausibility_info: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """Audit DIAGSEC1..9 completeness and monitor independent Y10–Y34 & T36–T50 cohorts."""
+    total_aihs = int(len(df))
+    work = df.copy()
+    work["_DIAG_NORM"] = work["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in work.columns else ""
+    work["_AGE_STRATUM"] = work.apply(_normalized_age_label, axis=1)
+
+    diagsec_1 = "DIAGSEC1" if "DIAGSEC1" in work.columns else None
+    diagsec_2_to_9 = [f"DIAGSEC{i}" for i in range(2, 10) if f"DIAGSEC{i}" in work.columns]
+    assoc_cols = [c for c in ASSOCIATED_DIAG_COLUMNS if c in work.columns]
+    all_sec_cols = _active_diag_columns(work)
+
+    row_flags = (plausibility_info or {}).get("_row_flags") or {}
+    alert_map = (plausibility_info or {}).get("_alert_id_by_idx") or {}
+
+    if diagsec_1:
+        ds1_non_empty = work[diagsec_1].apply(normalize_icd10_code).ne("")
+        diagsec1_filled = int(ds1_non_empty.sum())
+    else:
+        ds1_non_empty = pd.Series(False, index=work.index)
+        diagsec1_filled = 0
+
+    ds2_9_any = pd.Series(False, index=work.index)
+    for col in diagsec_2_to_9:
+        ds2_9_any |= work[col].apply(normalize_icd10_code).ne("")
+    diagsec2_to_9_filled = int(ds2_9_any.sum())
+
+    assoc_any = pd.Series(False, index=work.index)
+    for col in assoc_cols:
+        assoc_any |= work[col].apply(normalize_icd10_code).ne("")
+    associated_cols_filled = int(assoc_any.sum())
+
+    any_sec = ds1_non_empty | ds2_9_any | assoc_any
+    if "DIAG_SECUN" in work.columns:
+        any_sec |= work["DIAG_SECUN"].apply(normalize_icd10_code).ne("")
+
+    is_st = work["_DIAG_NORM"].str.match(r"^[ST]", na=False)
+    is_capv = work["_DIAG_NORM"].apply(is_chapter_v_code)
+    is_other = (~is_st) & (~is_capv)
+
+    st_total = int(is_st.sum())
+    st_with_ds1 = int((is_st & ds1_non_empty).sum())
+    capv_total = int(is_capv.sum())
+    capv_with_any_sec = int((is_capv & any_sec).sum())
+    other_total = int(is_other.sum())
+    other_with_any_sec = int((is_other & any_sec).sum())
+
+    diagsec_completeness = {
+        "total_aihs": total_aihs,
+        "diagsec1_filled": diagsec1_filled,
+        "diagsec1_pct": round((diagsec1_filled / total_aihs) * 100.0, 1) if total_aihs else 0.0,
+        "diagsec2_to_9_filled": diagsec2_to_9_filled,
+        "diagsec2_to_9_pct": round((diagsec2_to_9_filled / total_aihs) * 100.0, 1) if total_aihs else 0.0,
+        "associated_cols_filled": associated_cols_filled,
+        "st_primary_total": st_total,
+        "st_primary_with_diagsec1": st_with_ds1,
+        "st_primary_pct": round((st_with_ds1 / st_total) * 100.0, 1) if st_total else 0.0,
+        "capv_primary_total": capv_total,
+        "capv_primary_with_any_secondary": capv_with_any_sec,
+        "capv_primary_pct": round((capv_with_any_sec / capv_total) * 100.0, 1) if capv_total else 0.0,
+        "other_primary_total": other_total,
+        "other_primary_with_any_secondary": other_with_any_sec,
+        "other_primary_pct": round((other_with_any_sec / other_total) * 100.0, 1) if other_total else 0.0,
+        "hospital_coding_limitation_detected": (diagsec1_filled > 0 and diagsec2_to_9_filled == 0),
+    }
+
+    y_indices: List[Any] = []
+    y_detail_rows: List[Dict[str, Any]] = []
+    t_indices: List[Any] = []
+    t_detail_rows: List[Dict[str, Any]] = []
+    t_ext_counts: Dict[str, int] = {
+        "self_harm_x60_x84": 0,
+        "undetermined_y10_y34": 0,
+        "accidental_poisoning_x40_x49": 0,
+        "other_external_v_y": 0,
+        "none": 0,
+    }
+    animal_venom_t63_count = 0
+
+    for idx, row in work.iterrows():
+        prin_code = str(row["_DIAG_NORM"])
+        sec_pairs = _extract_row_secondary_codes(row, all_sec_cols)
+        sec_codes = [code for _, code in sec_pairs]
+        all_codes = ([prin_code] if prin_code else []) + sec_codes
+        has_capv = any(is_chapter_v_code(code) for code in all_codes)
+        p_info = row_flags.get(idx) or evaluate_clinical_plausibility(row, diag_cols=all_sec_cols)
+
+        if prin_code.startswith(ANIMAL_VENOM_PREFIX):
+            animal_venom_t63_count += 1
+
+        y_codes = sorted({code for code in all_codes if is_undetermined_intent_code(code)})
+        if y_codes:
+            y_indices.append(idx)
+            y_detail_rows.append(
+                {
+                    "recordRef": f"UI-{len(y_detail_rows) + 1:02d}",
+                    "competency": _resolve_competency(row),
+                    "ageStratum": str(row["_AGE_STRATUM"]),
+                    "idadeAnos": _resolve_numeric_age(row),
+                    "diagPrinc": prin_code,
+                    "y10Y34Codes": y_codes,
+                    "secondaryDiagnoses": sec_codes,
+                    "diasPerm": _safe_dias_perm(row.get("DIAS_PERM")) if "DIAS_PERM" in work.columns else None,
+                    "hasChapterVAssociation": has_capv,
+                    "plausibilityFlag": p_info["flag"],
+                    "alertId": alert_map.get(idx),
+                }
+            )
+
+        t_codes = [code for code in all_codes if is_drug_poisoning_code(code)]
+        if t_codes:
+            t_indices.append(idx)
+            sec_ext_groups = [classify_external_cause_group(code) for code in sec_codes]
+            if "self_harm_x60_x84" in sec_ext_groups:
+                ext_group = "self_harm_x60_x84"
+            elif "undetermined_y10_y34" in sec_ext_groups:
+                ext_group = "undetermined_y10_y34"
+            elif "accidental_poisoning_x40_x49" in sec_ext_groups:
+                ext_group = "accidental_poisoning_x40_x49"
+            elif "other_external_v_y" in sec_ext_groups:
+                ext_group = "other_external_v_y"
+            else:
+                ext_group = "none"
+            t_ext_counts[ext_group] = t_ext_counts.get(ext_group, 0) + 1
+            t_detail_rows.append(
+                {
+                    "recordRef": f"DP-{len(t_detail_rows) + 1:02d}",
+                    "competency": _resolve_competency(row),
+                    "ageStratum": str(row["_AGE_STRATUM"]),
+                    "idadeAnos": _resolve_numeric_age(row),
+                    "diagPrinc": prin_code,
+                    "t36T50Codes": sorted(set(t_codes)),
+                    "secondaryDiagnoses": sec_codes,
+                    "externalCauseGroup": ext_group,
+                    "diasPerm": _safe_dias_perm(row.get("DIAS_PERM")) if "DIAS_PERM" in work.columns else None,
+                    "plausibilityFlag": p_info["flag"],
+                    "alertId": alert_map.get(idx),
+                }
+            )
+
+    return {
+        "diagsec_completeness": diagsec_completeness,
+        "undetermined_intent_y10_y34": {
+            "total_aihs": len(y_indices),
+            "age_distribution": _age_distribution_dict(work.loc[y_indices]),
+            "detail_rows": y_detail_rows,
+        },
+        "drug_poisoning_t36_t50": {
+            "total_aihs": len(t_indices),
+            "excluded_animal_venom_t63_count": animal_venom_t63_count,
+            "age_distribution": _age_distribution_dict(work.loc[t_indices]),
+            "by_external_cause": t_ext_counts,
+            "detail_rows": t_detail_rows,
+        },
+        "_y_indices": y_indices,
+        "_t_indices": t_indices,
+    }
+
+
+def build_research_explorer_records(
+    df: pd.DataFrame,
+    plausibility_info: Dict[str, Any],
+    sec_info: Dict[str, Any],
+    x_info: Dict[str, Any],
+    surveillance_info: Dict[str, Any],
+) -> List[Dict[str, Any]]:
+    """Build compact deduplicated LGPD-safe explorer dataset for client-side multi-filter research."""
+    if df is None or len(df) == 0:
+        return []
+
+    prin_norm = df["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in df.columns else pd.Series("", index=df.index)
+    prin_capv_set = set(df.index[prin_norm.apply(is_chapter_v_code)])
+    sec_capv_set = set(sec_info.get("_matched_indices", []))
+    x_group_a_set = set(x_info.get("_group_a_indices", []))
+    x_isolated_set = set(x_info.get("_group_b_indices", [])) | set(x_info.get("_group_c_indices", []))
+    y_set = set(surveillance_info.get("_y_indices", []))
+    t_set = set(surveillance_info.get("_t_indices", []))
+    flagged_set = set(plausibility_info.get("_flagged_indices", []))
+
+    target_union = prin_capv_set | sec_capv_set | x_group_a_set | x_isolated_set | y_set | t_set | flagged_set
+    ordered_indices = [idx for idx in df.index if idx in target_union]
+
+    all_sec_cols = _active_diag_columns(df)
+    row_flags = plausibility_info.get("_row_flags") or {}
+    alert_map = plausibility_info.get("_alert_id_by_idx") or {}
+
+    records: List[Dict[str, Any]] = []
+    for seq, idx in enumerate(ordered_indices, start=1):
+        row = df.loc[idx]
+        prin_code = normalize_icd10_code(row.get("DIAG_PRINC"))
+        sec_pairs = _extract_row_secondary_codes(row, all_sec_cols)
+        sec_codes = [code for _, code in sec_pairs]
+
+        dims: List[str] = []
+        if idx in prin_capv_set:
+            dims.append("capv_primary")
+        if idx in sec_capv_set:
+            dims.append("capv_secondary")
+        if idx in x_group_a_set:
+            dims.append("x60_x84_linked_capv")
+        if idx in x_isolated_set:
+            dims.append("x60_x84_isolated")
+        if idx in y_set:
+            dims.append("y10_y34_undetermined")
+        if idx in t_set:
+            dims.append("t36_t50_drug_poisoning")
+
+        p_info = row_flags.get(idx) or evaluate_clinical_plausibility(row, diag_cols=all_sec_cols)
+        records.append(
+            {
+                "recordRef": f"EX-{seq:03d}",
+                "competency": _resolve_competency(row),
+                "dimensions": dims,
+                "subgroupKey": classify_chapter_v_subgroup(prin_code),
+                "ageStratum": _normalized_age_label(row),
+                "idadeAnos": _resolve_numeric_age(row),
+                "sexo": _clean_str_field(row.get("SEXO")),
+                "diagPrinc": prin_code,
+                "secondaryDiagnoses": sec_codes,
+                "diasPerm": _safe_dias_perm(row.get("DIAS_PERM")) if "DIAS_PERM" in df.columns else None,
+                "espec": _clean_str_field(row.get("ESPEC")),
+                "plausibilityFlag": p_info["flag"],
+                "alertId": alert_map.get(idx),
+            }
+        )
+    return records
 
 
 def analyze_length_of_stay(
@@ -596,31 +1259,44 @@ def analyze_length_of_stay(
     }
 
 
-def compute_epidemiological_expansion(df: pd.DataFrame) -> Dict[str, Any]:
+def compute_epidemiological_expansion(
+    df: pd.DataFrame,
+    raw_dir: Optional[Path] = Path("data/raw/sihsus"),
+) -> Dict[str, Any]:
     """Compute complete verified epidemiological dimensions & analytical reconciliation."""
     if df is None or len(df) == 0:
         empty_df = pd.DataFrame(
             columns=["N_AIH", "DIAG_PRINC", "FAIXA_ETARIA", "DIAS_PERM", "DT_INTER", "DT_SAIDA"]
         )
+        plaus_empty = analyze_clinical_plausibility(empty_df, raw_dir=raw_dir)
         sec_empty = analyze_secondary_chapter_v(empty_df)
-        x_empty = analyze_self_harm_x60_x84(empty_df)
+        x_empty = analyze_self_harm_x60_x84(empty_df, plausibility_info=plaus_empty)
+        surv_empty = analyze_secondary_surveillance(empty_df, plausibility_info=plaus_empty)
         los_empty = analyze_length_of_stay(empty_df, sec_empty, x_empty)
         return {
             "analytics_version": ANALYTICS_VERSION,
             "total_accepted_aihs": 0,
             "unique_n_aih_count": 0,
             "chapter_v_by_age": analyze_chapter_v_by_age(empty_df),
+            "clinical_plausibility": {k: v for k, v in plaus_empty.items() if not k.startswith("_")},
             "secondary_chapter_v": {k: v for k, v in sec_empty.items() if not k.startswith("_")},
             "self_harm_x60_x84": {k: v for k, v in x_empty.items() if not k.startswith("_")},
+            "secondary_surveillance": {k: v for k, v in surv_empty.items() if not k.startswith("_")},
+            "research_explorer_records": [],
             "length_of_stay": los_empty,
             "reconciliation": {
                 "total_accepted_aihs": 0,
+                "unique_n_aih_count": 0,
                 "principal_chapter_v_aihs": 0,
                 "secondary_chapter_v_aihs": 0,
                 "any_chapter_v_unique_aihs": 0,
                 "self_harm_x60_x84_aihs": 0,
                 "overlap_x60_x84_and_principal_chapv": 0,
                 "overlap_x60_x84_and_secondary_chapv": 0,
+                "clinical_plausibility_flagged_aihs": 0,
+                "undetermined_intent_y10_y34_aihs": 0,
+                "drug_poisoning_t36_t50_aihs": 0,
+                "self_harm_recheck_consistent": True,
                 "valid_los_aihs": 0,
                 "missing_or_invalid_los_aihs": 0,
                 "missing_or_unclassifiable_age_aihs": 0,
@@ -631,8 +1307,11 @@ def compute_epidemiological_expansion(df: pd.DataFrame) -> Dict[str, Any]:
 
     unique_ids = _row_unique_aih_key(df)
     chapv_age = analyze_chapter_v_by_age(df)
+    plaus_full = analyze_clinical_plausibility(df, raw_dir=raw_dir)
     sec_full = analyze_secondary_chapter_v(df)
-    x_full = analyze_self_harm_x60_x84(df)
+    x_full = analyze_self_harm_x60_x84(df, plausibility_info=plaus_full)
+    surv_full = analyze_secondary_surveillance(df, plausibility_info=plaus_full)
+    explorer_rows = build_research_explorer_records(df, plaus_full, sec_full, x_full, surv_full)
     los_res = analyze_length_of_stay(df, sec_full, x_full)
 
     diag_norm = df["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in df.columns else pd.Series("", index=df.index)
@@ -649,24 +1328,31 @@ def compute_epidemiological_expansion(df: pd.DataFrame) -> Dict[str, Any]:
     all_los = los_res.get("cohorts", {}).get("all_accepted_aihs", {})
     valid_los_n = int(all_los.get("valid_los_count", 0)) if los_res.get("dias_perm_available") else 0
     invalid_los_n = int(len(df)) - valid_los_n
+    sh_recheck_ok = bool((x_full.get("cross_check") or {}).get("recheck_partition_consistent", True))
 
     consistent = (
         bool(chapv_age["reconciled"])
         and bool(sec_full["reconciled_remaining_partition"])
         and (len(prin_chapv_set) + len(sec_chapv_set) == len(any_chapv_set))
         and (valid_los_n + invalid_los_n == int(len(df)))
+        and sh_recheck_ok
     )
 
+    plaus_public = {k: v for k, v in plaus_full.items() if not k.startswith("_")}
     sec_public = {k: v for k, v in sec_full.items() if not k.startswith("_")}
     x_public = {k: v for k, v in x_full.items() if not k.startswith("_")}
+    surv_public = {k: v for k, v in surv_full.items() if not k.startswith("_")}
 
     return {
         "analytics_version": ANALYTICS_VERSION,
         "total_accepted_aihs": int(len(df)),
         "unique_n_aih_count": int(unique_ids.nunique()),
         "chapter_v_by_age": chapv_age,
+        "clinical_plausibility": plaus_public,
         "secondary_chapter_v": sec_public,
         "self_harm_x60_x84": x_public,
+        "secondary_surveillance": surv_public,
+        "research_explorer_records": explorer_rows,
         "length_of_stay": los_res,
         "reconciliation": {
             "total_accepted_aihs": int(len(df)),
@@ -676,6 +1362,10 @@ def compute_epidemiological_expansion(df: pd.DataFrame) -> Dict[str, Any]:
             "self_harm_x60_x84_aihs": len(x_all_set),
             "overlap_x60_x84_and_principal_chapv": overlap_x_prin,
             "overlap_x60_x84_and_secondary_chapv": overlap_x_sec,
+            "clinical_plausibility_flagged_aihs": int(plaus_full.get("total_flagged_count", 0)),
+            "undetermined_intent_y10_y34_aihs": int(surv_full["undetermined_intent_y10_y34"]["total_aihs"]),
+            "drug_poisoning_t36_t50_aihs": int(surv_full["drug_poisoning_t36_t50"]["total_aihs"]),
+            "self_harm_recheck_consistent": sh_recheck_ok,
             "valid_los_aihs": valid_los_n,
             "missing_or_invalid_los_aihs": invalid_los_n,
             "missing_or_unclassifiable_age_aihs": missing_age_all,
@@ -683,3 +1373,87 @@ def compute_epidemiological_expansion(df: pd.DataFrame) -> Dict[str, Any]:
             "reconciliation_consistent": consistent,
         },
     }
+
+
+def export_plausibility_audit_artifacts(
+    df: pd.DataFrame,
+    local_csv_path: Optional[Path] = Path("data/validated/RDMG2024_plausibility_audit.csv"),
+    public_md_path: Optional[Path] = Path("docs/clinical_plausibility_audit_2024.md"),
+    raw_dir: Optional[Path] = Path("data/raw/sihsus"),
+) -> Dict[str, Any]:
+    """Export local-only full CSV audit trail and LGPD-sanitized versioned Markdown report."""
+    plaus_full = analyze_clinical_plausibility(df, raw_dir=raw_dir)
+    flagged_indices = plaus_full.get("_flagged_indices", [])
+    row_flags = plaus_full.get("_row_flags", {})
+    alert_map = plaus_full.get("_alert_id_by_idx", {})
+
+    csv_written: Optional[str] = None
+    if local_csv_path is not None:
+        out_csv = Path(local_csv_path)
+        out_csv.parent.mkdir(parents=True, exist_ok=True)
+        sub = df.loc[flagged_indices].copy() if flagged_indices else df.iloc[0:0].copy()
+        sub.insert(0, "ALERT_ID", [alert_map.get(i, "") for i in sub.index])
+        sub.insert(1, "PLAUSIBILITY_FLAG", [row_flags[i]["flag"] for i in sub.index])
+        sub.insert(2, "PLAUSIBILITY_RULE_ID", [row_flags[i]["rule_id"] for i in sub.index])
+        sub.insert(3, "PLAUSIBILITY_REASON_PT", [row_flags[i]["reason_pt"] for i in sub.index])
+        sub.to_csv(out_csv, index=False, encoding="utf-8")
+        csv_written = str(out_csv)
+
+    md_written: Optional[str] = None
+    if public_md_path is not None:
+        out_md = Path(public_md_path)
+        out_md.parent.mkdir(parents=True, exist_ok=True)
+        sens = plaus_full.get("sensitivity_summary", {})
+        lines: List[str] = [
+            "# Auditoria de Plausibilidade Clínico-Etária / Clinical-Age Plausibility Audit (MG · 2024)",
+            "",
+            "> **LGPD / Privacidade:** Este relatório versionado é **100% sanitizado** (sem `N_AIH`, sem dia de nascimento em `NASC`, sem `CEP` e sem `CPF_AUT`). Registros aceitos originais nunca são apagados silenciosamente: o impacto é reportado via análise de sensibilidade.",
+            ">",
+            "> **LGPD / Privacy Notice:** This versioned report is **strictly sanitized** (no `N_AIH`, no full birth day in `NASC`, no `CEP`, no `CPF_AUT`). Accepted records are never silently deleted; clinical anomalies are surfaced via sensitivity analysis.",
+            "",
+            "## Resumo de Sensibilidade / Sensitivity Summary",
+            "",
+            "| Indicador / Indicator | Bruto Aceito (Raw Accepted) | Clinicamente Plausível (Plausible) | Sinalizados (Anomalia / Revisão) |",
+            "| :--- | ---: | ---: | ---: |",
+            f"| Capítulo V Primário (`F00–F99`) | {sens.get('chapter_v_raw', 0)} | {sens.get('chapter_v_plausible_only', 0)} | {sens.get('chapter_v_flagged_anomaly', 0)} anomalia · {sens.get('chapter_v_flagged_review', 0)} revisão |",
+            f"| Episódios Depressivos (`F32–F33`) | {sens.get('depressive_raw', 0)} | {sens.get('depressive_plausible_only', 0)} | {sens.get('depressive_flagged_anomaly', 0)} anomalia · {sens.get('depressive_flagged_review', 0)} revisão |",
+            f"| Lesões Autoprovocadas (`X60–X84`) | {sens.get('self_harm_raw', 0)} | {sens.get('self_harm_plausible_only', 0)} ({sens.get('self_harm_excluding_review', 0)} sem revisão 5–9a) | {sens.get('self_harm_flagged_anomaly', 0)} anomalia · {sens.get('self_harm_flagged_review', 0)} revisão |",
+            "",
+            "## Registros Sinalizados / Flagged Evidence Records",
+            "",
+        ]
+        for rec in plaus_full.get("flagged_records", []):
+            sec_txt = ", ".join(f"{s['column']}={s['code']}" for s in rec.get("secondaryDiagnoses", [])) or "Nenhum / None"
+            lines.extend(
+                [
+                    f"### <a id=\"{rec['anchorId']}\"></a>{rec['alertId']} · `{rec['flag']}` (`{rec['competency']}` · `{rec['diagPrinc']}`)",
+                    "",
+                    f"- **Regra / Rule:** `{rec['ruleId']}` (Severidade / Severity: `{rec['severity']}`)",
+                    f"- **Motivo (PT-BR):** {rec['reasonPt']}",
+                    f"- **Reason (EN):** {rec['reasonEn']}",
+                    f"- **Arquivo Fonte / Source File:** `{rec.get('sourceFile') or 'N/A'}` · SHA-256 prefix: `{rec.get('sourceSha256Prefix') or 'N/A'}`",
+                    f"- **Inspeção Local (CLI):** `{rec['localCliCommand']}`",
+                    "",
+                    "| Campo / Field | Valor Sanitizado / Sanitized Value | Campo / Field | Valor Sanitizado / Sanitized Value |",
+                    "| :--- | :--- | :--- | :--- |",
+                    f"| `MUNIC_RES` / `MUNIC_MOV` | `{rec.get('municRes')}` / `{rec.get('municMov')}` | `ESPEC` / `PROC_REA` | `{rec.get('espec')}` / `{rec.get('procRea')}` |",
+                    f"| `COD_IDADE` / `IDADE` | `{rec.get('codIdade')}` / `{rec.get('idadeRaw')}` ({rec.get('idadeAnos')}a · `{rec.get('ageStratum')}`) | `DIAS_PERM` / `IDENT` | `{rec.get('diasPerm')}`d / `{rec.get('ident')}` |",
+                    f"| `NASC` (mascarado) / `SEXO` | `{rec.get('nascYm')}` / `{rec.get('sexo')}` | `DIAG_PRINC` / Secundários | `{rec.get('diagPrinc')}` / `{sec_txt}` |",
+                    f"| `COBRANCA` / `CNES` | `{rec.get('cobranca')}` / `{rec.get('cnes')}` | Privacidade / Privacy | `N_AIH`, dia `NASC`, `CEP` omitidos |",
+                    "",
+                ]
+            )
+        out_md.write_text("\n".join(lines), encoding="utf-8", newline="\n")
+        md_written = str(out_md)
+
+    return {
+        "total_flagged_count": plaus_full.get("total_flagged_count", 0),
+        "anomaly_count": plaus_full.get("anomaly_count", 0),
+        "review_required_count": plaus_full.get("review_required_count", 0),
+        "local_csv_path": csv_written,
+        "public_md_path": md_written,
+        "flagged_records": plaus_full.get("flagged_records", []),
+    }
+
+
+build_epidemiological_analytics = compute_epidemiological_expansion

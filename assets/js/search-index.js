@@ -146,6 +146,15 @@
         title: isEn ? '2024 Annual Cohort & ICD-10 Indicators' : 'Coorte Anual 2024 & Indicadores CID-10',
         text: `${m.annualYear} ${m.annualAccepted} ${m.annualCapV} ${m.pilotJanAccepted} F32 F329 F33 F01 F20 X60-X84 DIAS_PERM 5.10 314330 ${m.latestExecutionId} ${m.latestSha256}`
       });
+      const plaus = m.annualPlausibility || {};
+      const flaggedCodes = (plaus.flagged_records || []).map(r => `${r.alertId} ${r.flag} ${r.diagPrinc} ${(r.secondaryDiagnoses || []).map(s => s.code).join(' ')} ${r.sourceFile || ''}`).join(' ');
+      docs.push({
+        routeId: 'research/epidemiology',
+        catId: 'cat-research',
+        catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
+        title: isEn ? 'Plausibility Audit, Surveillance Y10–Y34 & T36–T50 Filter' : 'Plausibilidade Clínico-Etária, Vigilância Y10–Y34 & T36–T50',
+        text: `AGE_CLINICAL_ANOMALY AGE_REVIEW_REQUIRED plausibility F328 X845 X789 X649 T432 Y10-Y34 Y190 Y199 Y289 Y34 T36-T50 DIAGSEC completeness audit-plausibility ${flaggedCodes}`
+      });
     }
 
     return docs;

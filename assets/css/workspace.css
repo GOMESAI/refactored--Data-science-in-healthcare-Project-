@@ -601,7 +601,117 @@ details.readme-section-details:not([open]) > summary::after {
 }
 
 /* ==========================================================================
-   5. RESPONSIVE MATRIX: 1440, 1024, 768, 430, 390, 375
+   5. EPIDEMIOLOGICAL FILTER BAR & SANITIZED EVIDENCE MODAL (v3.1.0)
+   ========================================================================== */
+.epi-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  margin-bottom: 14px;
+}
+
+.epi-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.epi-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.epi-filter-field label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.epi-filter-field select,
+.epi-filter-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.badge-anomaly {
+  background: rgba(244, 63, 94, 0.16);
+  color: var(--viz-rose);
+  border-color: rgba(244, 63, 94, 0.4);
+}
+
+.badge-review {
+  background: rgba(245, 158, 11, 0.16);
+  color: var(--viz-amber);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.epi-audit-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.epi-audit-modal {
+  width: min(720px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  border-radius: 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  padding: 18px 20px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45);
+}
+
+.epi-audit-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 12px 0;
+}
+
+.epi-audit-kv {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+  .epi-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 540px) {
+  .epi-filter-grid,
+  .epi-audit-kv-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   6. RESPONSIVE MATRIX: 1440, 1024, 768, 430, 390, 375
    ========================================================================== */
 @media (max-width: 1024px) {
   .ws-body {
@@ -677,6 +787,7 @@ details.readme-section-details:not([open]) > summary::after {
   .ws-drawer-backdrop,
   .ws-drawer,
   .ws-search-backdrop,
+  .epi-audit-modal-backdrop,
   .ws-tools-menu,
   .readme-toolbar {
     display: none !important;

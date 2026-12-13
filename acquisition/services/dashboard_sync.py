@@ -151,19 +151,35 @@ def _read_source_metadata(source_path_str: str, default_uf: str) -> Dict[str, An
     return info
 
 
+PII_STRIP_KEYS = {"naih", "n_aih", "nasc", "cep", "cpf_aut"}
+
+
+def _strip_sensitive_keys(obj: Any) -> Any:
+    """Recursively remove raw administrative/PII identifiers from public static payloads."""
+    if isinstance(obj, list):
+        return [_strip_sensitive_keys(item) for item in obj]
+    if isinstance(obj, dict):
+        return {
+            k: _strip_sensitive_keys(v)
+            for k, v in obj.items()
+            if str(k).lower() not in PII_STRIP_KEYS
+        }
+    return obj
+
+
 def _sanitize_epidemio_for_public_snapshot(ep: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """Strip raw 13-digit N_AIH administrative numbers from public static snapshot payloads."""
+    """Strip raw 13-digit N_AIH and quasi-identifiers from public static snapshot payloads."""
     if not isinstance(ep, dict):
         return ep
-    cleaned = copy.deepcopy(ep)
+    cleaned = _strip_sensitive_keys(copy.deepcopy(ep))
     xh = cleaned.get("self_harm_x60_x84")
     if isinstance(xh, dict) and isinstance(xh.get("detail_rows"), list):
         sanitized_rows = []
         for idx, row in enumerate(xh["detail_rows"], start=1):
             if not isinstance(row, dict):
                 continue
-            item = {k: v for k, v in row.items() if k != "nAih"}
-            item["recordRef"] = f"SH-{idx:02d}"
+            item = dict(row)
+            item.setdefault("recordRef", f"SH-{idx:02d}")
             sanitized_rows.append(item)
         xh["detail_rows"] = sanitized_rows
     return cleaned
