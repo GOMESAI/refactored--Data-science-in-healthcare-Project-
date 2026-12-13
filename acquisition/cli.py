@@ -19,6 +19,7 @@ from acquisition.services.acquisition_service import (
     MODE_PILOT_DOWNLOAD,
     check_remote_availability,
     download_pilot_competency,
+    run_annual_cohort_extraction,
     run_full_extraction,
     run_pilot_extraction,
 )
@@ -35,6 +36,7 @@ from acquisition.services.security_guard import (
     generate_project_integrity_manifest,
     record_security_events,
 )
+from src.annual_analytics import load_annual_analytics_from_disk
 from src.extract_pilot import load_config
 
 
@@ -95,6 +97,17 @@ def build_parser() -> argparse.ArgumentParser:
     p_cov.add_argument("--remote", action="store_true", help="Also query DATASUS FTP directory listing (no file download)")
     sub.add_parser("security-audit", help="Run defensive prompt-injection, secret & exfiltration audit")
     sub.add_parser("build-manifest", help="Generate SHA-256 PROJECT_INTEGRITY_MANIFEST.json")
+    p_ann = sub.add_parser("run-annual", help="Run controlled 12-month single-year cohort extraction & analytics")
+    p_ann.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_ann.add_argument("--year", type=int, default=2024, help="4-digit reference year (default: 2024)")
+    p_ann.add_argument("--download-missing", action="store_true", help="Download missing months of the selected year from DATASUS FTP")
+    p_ann.add_argument("--force", action="store_true", help="Reprocess even if competency already passed in logs")
+    p_ann.add_argument("--no-sync-dashboard", action="store_true", help="Skip HTML dashboard sync")
+
+    p_ann_rep = sub.add_parser("annual-summary", help="Print JSON summary of validated months & highlights for a year")
+    p_ann_rep.add_argument("--uf", default="MG")
+    p_ann_rep.add_argument("--year", type=int, default=2024)
+
     p_full = sub.add_parser("full-extract", help="Mode 3: Full 2015–2025 extraction (locked until pilot approval)")
     p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase")
     return parser
@@ -192,6 +205,29 @@ def main() -> int:
     if args.command == "build-manifest":
         man = generate_project_integrity_manifest(Path("."))
         print(json.dumps({k: v for k, v in man.items() if k != "artifacts"}, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "run-annual":
+        target_htmls = None if args.no_sync_dashboard else (Path("PAINEL_ESTUDOS.html"), Path("index.html"))
+        res = run_annual_cohort_extraction(
+            uf=args.uf,
+            year=args.year,
+            download_missing=args.download_missing,
+            force_reprocess=args.force,
+            config_path=Path(args.config),
+            dashboard_paths=target_htmls,
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "annual-summary":
+        res = load_annual_analytics_from_disk(
+            year=args.year,
+            uf=args.uf,
+            logs_dir=logs_dir,
+            validated_dir=Path(acq_cfg.get("validated_dir", "data/validated")),
+        )
+        print(json.dumps(res, indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "full-extract":

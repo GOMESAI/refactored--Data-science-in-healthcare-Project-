@@ -19,6 +19,7 @@ from acquisition.services.integrity_checker import (
     find_duplicate_by_hash,
     validate_dbc_file,
 )
+from src.annual_analytics import ANNUAL_ANALYTICS_VERSION, load_annual_analytics_from_disk
 from src.epidemiological_analytics import compute_epidemiological_expansion
 from src.extract_pilot import export_dataframe, load_config, read_dbc_to_dataframe
 from src.transform_clean import ETL_VERSION, RULES_VERSION, transform_with_rejected
@@ -29,6 +30,7 @@ FULL_EXTRACTION_CONFIRM_PHRASE = "AUTHORIZE_FULL_2015_2025"
 
 MODE_MANUAL = "MANUAL"
 MODE_PILOT_DOWNLOAD = "PILOT_DOWNLOAD"
+MODE_ANNUAL_COHORT = "ANNUAL_PILOT_12M"
 MODE_FULL_EXTRACTION = "FULL_EXTRACTION"
 
 DEFAULT_FTP_HOST = "ftp.datasus.gov.br"
@@ -568,3 +570,235 @@ def run_full_extraction(
             f"(confirm_authorized=True and confirmation_phrase='{FULL_EXTRACTION_CONFIRM_PHRASE}')."
         )
     raise NotImplementedError("Full extraction orchestration awaits Phase 5 batch scheduling authorization.")
+
+
+def _write_annual_report(
+    report_path: Path,
+    annual: Dict[str, object],
+) -> Path:
+    """Generate docs/annual_<year>_report.md with 12-month series and highlights."""
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    year = int(annual["year"])
+    uf = str(annual["uf"])
+    rec = annual["reconciliation_annual"]  # type: ignore[index]
+    hl = annual["highlights"]  # type: ignore[index]
+    series = annual["monthly_series"]  # type: ignore[index]
+    ep_a = annual["epidemiological_annual"]  # type: ignore[index]
+    cv_a = ep_a["chapter_v_by_age"]
+
+    month_rows = []
+    for m in series:
+        mlos_cv = f"{m['mean_los_cap_v']:.2f}" if m.get("mean_los_cap_v") is not None else "N/A"
+        mlos_all = f"{m['mean_los_all']:.2f}" if m.get("mean_los_all") is not None else "N/A"
+        month_rows.append(
+            f"| `{m['competency']}` ({m['shortPt']}) | `{m['status']}` | {m['raw_rows']:,} | "
+            f"{m['after_munic_res']:,} | {m['accepted_aihs']:,} | {m['chapter_v_aihs']:,} | "
+            f"{m['depressive_episodes']:,} | {mlos_cv} | {mlos_all} |"
+        )
+
+    pm_cv = hl.get("peak_month_chapter_v") or {}
+    pm_all = hl.get("peak_month_all_pediatric") or {}
+    dom_cv = hl.get("dominant_age_group_chapter_v") or {}
+    dom_all = hl.get("dominant_age_group_all_pediatric") or {}
+    dom_rank = hl.get("top_in_dominant_age_group_chapter_v") or {}
+    dom_top_cat = dom_rank.get("top_category") or {}
+    dom_top_code = dom_rank.get("top_code") or {}
+    ov_rank = hl.get("overall_chapter_v_ranking") or {}
+    ov_top_cat = ov_rank.get("top_category") or {}
+    ov_top_code = ov_rank.get("top_code") or {}
+
+    code_lines = []
+    for c in ov_rank.get("categories_3char", [])[:15]:
+        code_lines.append(
+            f"| `{c['code']}` | {c['descPt']} ({c['descEn']}) | {c['count']:,} | {c['pct']:.1f}% |"
+        )
+
+    content = f"""# Annual Cohort Extraction Report — {uf} / {year} (12-Month Controlled Pilot)
+
+- **Reference Scope:** `{uf} / {year}` (`{annual['months_validated']}/{annual['months_expected']}` monthly competencies validated)
+- **Full Year Complete:** `{annual['coverage_complete_for_year']}` (Mode 3 2015–2025 remains **LOCKED**)
+- **Analytics Engine:** `annual_analytics v{ANNUAL_ANALYTICS_VERSION}`
+
+## 1. Month-by-Month Consolidated Table (`{year}-01` .. `{year}-12`)
+
+| Competency | Status | Raw MG AIHs | MOC `314330` | Accepted `0–17` | Cap. V (`F00–F99`) | `F32–F33` | Cap. V Mean LOS | All `0–17` Mean LOS |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+{chr(10).join(month_rows)}
+
+## 2. Annual Reconciliation Totals (`{year}`)
+
+- **Raw MG AIHs Read:** `{rec['raw_rows']:,}`
+- **Montes Claros (`MUNIC_RES = 314330`):** `{rec['after_munic_res']:,}` (Excluded geography: `{rec['rejected_stage_1_geography']:,}`)
+- **Accepted Pediatric AIHs (`0–17`):** `{rec['final_validated']:,}` (Unique `N_AIH` across months: `{rec['unique_n_aih_across_months']:,}`, cross-month repeated `N_AIH`: `{rec['cross_month_repeated_n_aih_count']:,}`)
+- **Target MOC Rejected:** `{rec['rejected_target_municipality']:,}` · **All-Stage Rejected:** `{rec['unique_rejected_records']:,}` · **Reconciled:** `{rec['reconciliation_balanced']}`
+- **Total Chapter V (`F00–F99` Primary):** `{cv_a['total_chapter_v_primary_aihs']:,}`
+
+## 3. Epidemiological Prevalence Highlights (`{year}`)
+
+1. **Peak Month (Chapter V `F00–F99`):** `{pm_cv.get('competency', 'N/A')}` ({pm_cv.get('fullPt', '')}) — `{pm_cv.get('chapter_v_aihs', 0)}` AIHs (`{pm_cv.get('pct_of_annual_capv', 0)}%` of annual Cap. V; ties: `{pm_cv.get('tied_months', [])}`)
+2. **Peak Month (All Pediatric `0–17`):** `{pm_all.get('competency', 'N/A')}` — `{pm_all.get('accepted_aihs', 0)}` AIHs (`{pm_all.get('pct_of_annual_accepted', 0)}%`)
+3. **Dominant Age Group (Chapter V):** `{dom_cv.get('agePt', 'N/A')}` (`{dom_cv.get('ageEn', 'N/A')}`) — `{dom_cv.get('count', 0)}` AIHs (`{dom_cv.get('pct', 0)}%` of Cap. V; All `0–17` dominant: `{dom_all.get('agePt', 'N/A')}` with `{dom_all.get('count', 0)}`)
+4. **Top Pathology in Dominant Cap. V Age Group (`{dom_cv.get('agePt', 'N/A')}`):** Category `{dom_top_cat.get('code', 'N/A')}` (*{dom_top_cat.get('descPt', 'N/A')}*, `{dom_top_cat.get('count', 0)}` AIHs / `{dom_top_cat.get('pct', 0)}%`); Specific ICD-10 `{dom_top_code.get('code', 'N/A')}` (*{dom_top_code.get('descPt', 'N/A')}*, `{dom_top_code.get('count', 0)}` AIHs / `{dom_top_code.get('pct', 0)}%`)
+5. **Top Pathology Overall (Annual Chapter V Closing):** Category `{ov_top_cat.get('code', 'N/A')}` (*{ov_top_cat.get('descPt', 'N/A')}*, `{ov_top_cat.get('count', 0)}` AIHs / `{ov_top_cat.get('pct', 0)}%`); Specific ICD-10 `{ov_top_code.get('code', 'N/A')}` (*{ov_top_code.get('descPt', 'N/A')}*, `{ov_top_code.get('count', 0)}` AIHs / `{ov_top_code.get('pct', 0)}%`)
+
+## 4. Chapter V 3-Character Category Ranking (`DIAG_PRINC`, `{year}`)
+
+| ICD-10 | Description | AIHs | Share of Cap. V |
+| :--- | :--- | ---: | ---: |
+{chr(10).join(code_lines) if code_lines else "| `—` | No Chapter V records validated yet | 0 | 0.0% |"}
+"""
+    report_path.write_text(content, encoding="utf-8", newline="\n")
+    return report_path
+
+
+def run_annual_cohort_extraction(
+    uf: Optional[str] = None,
+    year: Optional[int] = None,
+    months: Optional[Iterable[int]] = None,
+    download_missing: bool = False,
+    force_reprocess: bool = False,
+    config_path: Path = Path("config/project_config.yaml"),
+    output_formats: Iterable[str] = ("csv", "parquet"),
+    dashboard_paths: Optional[Iterable[Path]] = (Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+    ftp_factory: Callable[..., ftplib.FTP] = ftplib.FTP,
+) -> Dict[str, object]:
+    """Controlled 12-month single-year acquisition, ETL, reconciliation, and reporting.
+
+    Operates strictly on ONE authorized reference year (1..12 months) and never
+    unlocks Mode 3 multi-year extraction (2015–2025).
+    """
+    import pandas as pd
+
+    cfg = load_config(Path(config_path))
+    acq_cfg = cfg.get("acquisition", {})
+    target_uf = str(uf or acq_cfg.get("annual_pilot_uf") or acq_cfg.get("default_uf", "MG")).strip().upper()
+    target_year = int(year or acq_cfg.get("annual_pilot_year", 2024))
+    raw_dir = Path(acq_cfg.get("raw_dir", "data/raw/sihsus"))
+    validated_dir = Path(acq_cfg.get("validated_dir", "data/validated"))
+    logs_dir = Path(acq_cfg.get("logs_dir", "logs"))
+    ftp_host = str(acq_cfg.get("official_ftp_host", DEFAULT_FTP_HOST))
+    ftp_dir = str(acq_cfg.get("official_ftp_dir", DEFAULT_FTP_DIR))
+
+    month_list = [int(m) for m in (months or acq_cfg.get("annual_pilot_months", list(range(1, 13))))]
+    if len(month_list) > 12 or any(m < 1 or m > 12 for m in month_list):
+        raise ValueError("Controlled annual cohort permits at most months 1..12 of a single year.")
+
+    from acquisition.services.file_manager import read_execution_history
+
+    existing_history = read_execution_history(logs_dir)
+    passing_comps = {
+        str(e.get("competency")): e
+        for e in reversed(existing_history)
+        if str(e.get("validation_status", "")) in {"PASSED", "PASSED_WITH_WARNINGS"}
+        and str(e.get("uf", target_uf)).upper() == target_uf
+    }
+
+    per_month_status: List[Dict[str, object]] = []
+    for m in month_list:
+        comp = f"{target_year:04d}-{m:02d}"
+        filename = build_rd_filename(target_uf, target_year, m)
+        dbc_path = raw_dir / filename
+        downloaded_info = None
+        if not dbc_path.exists() and download_missing:
+            downloaded_info = download_pilot_competency(
+                target_uf,
+                target_year,
+                m,
+                raw_dir=raw_dir,
+                host=ftp_host,
+                directory=ftp_dir,
+                ftp_factory=ftp_factory,
+            )
+            dbc_path = Path(str(downloaded_info["file_path"]))
+
+        if not dbc_path.exists():
+            per_month_status.append({"competency": comp, "file": filename, "action": "missing_pending"})
+            continue
+
+        val_pq = validated_dir / f"{dbc_path.stem}_validated.parquet"
+        val_csv = validated_dir / f"{dbc_path.stem}_validated.csv"
+        already_ok = (comp in passing_comps) and (val_pq.exists() or val_csv.exists())
+        if force_reprocess or not already_ok:
+            res = run_pilot_extraction(
+                dbc_path,
+                competency=comp,
+                mode=MODE_PILOT_DOWNLOAD,
+                config_path=config_path,
+                output_formats=output_formats,
+                dashboard_paths=None,
+                prevent_duplicate=False,
+            )
+            per_month_status.append(
+                {
+                    "competency": comp,
+                    "file": dbc_path.name,
+                    "action": "processed",
+                    "execution_id": res["execution"]["execution_id"],
+                    "records_processed": res["execution"]["records_processed"],
+                    "status": res["validation"]["status"],
+                }
+            )
+        else:
+            per_month_status.append(
+                {
+                    "competency": comp,
+                    "file": dbc_path.name,
+                    "action": "reused_validated",
+                    "execution_id": passing_comps[comp].get("execution_id"),
+                    "records_processed": passing_comps[comp].get("records_processed"),
+                    "status": passing_comps[comp].get("validation_status"),
+                }
+            )
+
+    annual = load_annual_analytics_from_disk(
+        year=target_year,
+        uf=target_uf,
+        logs_dir=logs_dir,
+        validated_dir=validated_dir,
+    )
+
+    # Save consolidated annual dataset from verified monthly outputs without touching raw files
+    frames = []
+    for m in month_list:
+        stem = build_rd_filename(target_uf, target_year, m).replace(".dbc", "")
+        pq_p = validated_dir / f"{stem}_validated.parquet"
+        csv_p = validated_dir / f"{stem}_validated.csv"
+        if pq_p.exists():
+            df_m = pd.read_parquet(pq_p)
+            df_m["COMPETENCIA"] = f"{target_year:04d}-{m:02d}"
+            frames.append(df_m)
+        elif csv_p.exists():
+            df_m = pd.read_csv(csv_p, dtype=str, low_memory=False)
+            df_m["COMPETENCIA"] = f"{target_year:04d}-{m:02d}"
+            frames.append(df_m)
+
+    annual_outputs: Dict[str, str] = {}
+    if frames:
+        annual_df = pd.concat(frames, ignore_index=True)
+        annual_outputs = export_dataframe(
+            annual_df,
+            validated_dir,
+            f"RD{target_uf}{target_year}_annual_validated",
+            formats=output_formats,
+        )
+
+    annual_report_path = _write_annual_report(Path(f"docs/annual_{target_year}_report.md"), annual)
+
+    synced_files: List[str] = []
+    if dashboard_paths:
+        sync_res = sync_dashboard_from_latest(
+            config_path=config_path,
+            logs_dir=logs_dir,
+            html_paths=dashboard_paths,
+        )
+        synced_files = list(sync_res.get("updated_files", []))
+
+    return {
+        "uf": target_uf,
+        "year": target_year,
+        "per_month": per_month_status,
+        "annual_analytics": annual,
+        "annual_outputs": annual_outputs,
+        "annual_report_path": str(annual_report_path),
+        "dashboard_sync": synced_files,
+    }

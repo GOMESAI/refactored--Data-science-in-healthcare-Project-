@@ -15,6 +15,7 @@ from acquisition.services.acquisition_service import (
     build_rd_filename,
     check_remote_availability,
     download_pilot_competency,
+    run_annual_cohort_extraction,
     run_full_extraction,
     run_pilot_extraction,
 )
@@ -26,6 +27,7 @@ from acquisition.services.file_manager import (
     list_raw_dbc_files,
     read_execution_history,
 )
+from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import build_epidemiological_analytics
 from src.extract_pilot import load_config
 
@@ -142,8 +144,9 @@ def render_app() -> None:
             f"- **Mode 3 (Full 2015–2025):** `{'ENABLED' if acq_cfg.get('full_extraction_enabled') else 'LOCKED'}`"
         )
 
-    tab_pilot, tab_manual, tab_download, tab_coverage, tab_full, tab_history = st.tabs(
+    tab_annual, tab_pilot, tab_manual, tab_download, tab_coverage, tab_full, tab_history = st.tabs(
         [
+            "📆 Annual 12-Month Cohort & Chart (2024)",
             "🚀 Pilot Extraction & Validation",
             "📥 Mode 1 · Manual DBC Import",
             "🌐 Mode 2 · Controlled Pilot Download",
@@ -152,6 +155,70 @@ def render_app() -> None:
             "📜 Execution History & Report",
         ]
     )
+
+    with tab_annual:
+        st.subheader("12-Month Reference Cohort — Month-by-Month Chart & Annual Highlights")
+        c_uf, c_yr, c_dl = st.columns([1, 1, 2])
+        ann_uf = c_uf.text_input("UF", value=str(acq_cfg.get("default_uf", "MG")), max_chars=2, key="ann_uf").upper()
+        ann_year = int(c_yr.number_input("Reference Year (12 months)", min_value=2015, max_value=2025, value=int(acq_cfg.get("annual_pilot_year", 2024)), step=1, key="ann_year"))
+        ann_dl_missing = c_dl.checkbox("Download missing monthly DBCs from official DATASUS FTP", value=False, key="ann_dl")
+        if st.button("🔄 Run / Refresh 12-Month Cohort Consolidation", type="primary", key="btn_run_annual"):
+            with st.spinner(f"Consolidating {ann_uf}/{ann_year} (Jan–Dec)..."):
+                try:
+                    run_annual_cohort_extraction(
+                        uf=ann_uf,
+                        year=ann_year,
+                        download_missing=ann_dl_missing,
+                        force_reprocess=False,
+                        config_path=CONFIG_PATH,
+                        dashboard_paths=(Path("PAINEL_ESTUDOS.html"), Path("index.html")),
+                    )
+                    st.success(f"12-month consolidation updated for {ann_uf}/{ann_year} and synced to dashboards!")
+                except Exception as exc:
+                    st.error(f"Annual consolidation failed: {exc}")
+
+        annual_data = load_annual_analytics_from_disk(
+            year=ann_year,
+            uf=ann_uf,
+            logs_dir=logs_dir,
+            validated_dir=Path(acq_cfg.get("validated_dir", "data/validated")),
+        )
+        hl = annual_data.get("highlights", {})
+        rec_a = annual_data.get("reconciliation_annual", {})
+        pm_cv = hl.get("peak_month_chapter_v") or {}
+        dom_cv = hl.get("dominant_age_group_chapter_v") or {}
+        dom_cat = (hl.get("top_in_dominant_age_group_chapter_v") or {}).get("top_category") or {}
+        ov_cat = (hl.get("overall_chapter_v_ranking") or {}).get("top_category") or {}
+
+        a1, a2, a3, a4 = st.columns(4)
+        a1.metric("Months Validated", f"{annual_data.get('months_validated', 0)}/12", f"0–17 AIHs: {rec_a.get('final_validated', 0):,}")
+        a2.metric("Peak Month (Cap. V)", ", ".join(pm_cv.get("tied_months", [])) or "N/A", f"{pm_cv.get('chapter_v_aihs', 0)} AIHs ({pm_cv.get('pct_of_annual_capv', 0)}%)")
+        a3.metric("Dominant Age (Cap. V)", dom_cv.get("agePt") or "N/A", f"{dom_cv.get('count', 0)} AIHs ({dom_cat.get('code', '—')}: {dom_cat.get('count', 0)})")
+        a4.metric("Top Cap. V Overall", ov_cat.get("code") or "N/A", f"{ov_cat.get('descPt', '')} ({ov_cat.get('count', 0)} · {ov_cat.get('pct', 0)}%)")
+
+        m_df = pd.DataFrame(annual_data.get("monthly_series", []))
+        if not m_df.empty:
+            chart_choice = st.selectbox(
+                "Month-by-Month Metric",
+                ["chapter_v_aihs", "depressive_episodes", "accepted_aihs"],
+                format_func=lambda k: {
+                    "chapter_v_aihs": "Capítulo V Principal (F00–F99)",
+                    "depressive_episodes": "Episódios Depressivos (F32–F33)",
+                    "accepted_aihs": "Todas as AIHs Pediátricas (0–17)",
+                }[k],
+                key="ann_chart_metric",
+            )
+            st.bar_chart(m_df.set_index("competency")[chart_choice])
+            st.dataframe(
+                m_df[["competency", "shortPt", "status", "raw_rows", "after_munic_res", "accepted_aihs", "chapter_v_aihs", "depressive_episodes", "mean_los_cap_v", "mean_los_all"]],
+                use_container_width=True,
+                key="ann_month_table",
+            )
+        rank_df = pd.DataFrame((hl.get("overall_chapter_v_ranking") or {}).get("categories_3char", []))
+        if not rank_df.empty:
+            st.markdown("**Annual Chapter V ICD-10 Ranking (`DIAG_PRINC`, 3-char categories)**")
+            st.dataframe(rank_df, use_container_width=True, key="ann_rank_table")
+        _render_epidemiological_summary(annual_data.get("epidemiological_annual", {}), key_prefix="annual_cohort")
 
     with tab_manual:
         st.subheader("Mode 1 — Import Official Local `.dbc` File")

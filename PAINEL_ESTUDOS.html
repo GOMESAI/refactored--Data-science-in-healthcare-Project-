@@ -657,6 +657,48 @@
       border-radius: 999px;
       background: var(--primary);
     }
+    .month-chart-wrap {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      padding: 12px 10px 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 10px;
+    }
+    .month-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .month-bar-area {
+      width: 100%;
+      height: 120px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .month-bar {
+      width: 72%;
+      max-width: 28px;
+      border-radius: 5px 5px 2px 2px;
+      background: var(--primary);
+    }
+    .month-bar.peak { background: var(--success); }
+    .month-bar.pending { background: var(--border); opacity: 0.45; }
+    .month-val { font-size: 11px; font-weight: 700; color: var(--text); }
+    .month-lbl { font-size: 11px; color: var(--muted); white-space: nowrap; }
+    @media (max-width: 640px) {
+      .month-chart-wrap {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        row-gap: 10px;
+      }
+      .month-bar-area { height: 84px; }
+    }
     .site-footer {
       font-size: 12.5px;
       color: var(--muted);
@@ -1019,7 +1061,7 @@
         footerMeta: {
           attribution: 'Created and developed by Gabriel Gomes da Silva — Health Data Science & Engineering — SIH/SUS.',
           repoLabel: 'Public Repository',
-          version: 'v2.3.0 · Integrity Manifest SHA-256'
+          version: 'v2.4.0 · Integrity Manifest SHA-256'
         },
         introHero: {
           badge: 'PROJECT OVERVIEW · INSTITUTIONAL PRESENTATION',
@@ -1057,9 +1099,9 @@
           lead: 'Before drawing any quantitative conclusion, every step must verify:',
           items: [
             '<strong>Clear delimitation:</strong> problem, population (0–17), territory (Montes Claros/MG), period (2015–2025), source (SIH/SUS), and hospital-only care scope.',
-            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, cross-tabulating Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, and tested with <code>pytest</code> (35 tests).',
-            '<strong>Epidemiological Rigor (Stage 2):</strong> Separate hospitalizations, AIHs (<code>IDENT</code>), and unique patients; never infer suicide attempts from <code>X60–X84</code>, preserve valid 0-day stays/outliers, and note partial 2025 coverage.',
-            '<strong>BI, Security &amp; Integrity (Stages 3 &amp; 4):</strong> Power BI dashboard, defensive static scanner (<code>security_guard.py</code>), SHA-256 artifact manifest (<code>PROJECT_INTEGRITY_MANIFEST.json</code>), and technical report with explicit limitations and zero unverified claims.'
+            '<strong>Reproducible ETL &amp; Analytical Expansion (Stage 1):</strong> Python + Pandas pipeline driven by <code>config/project_config.yaml</code>, documented in <code>docs/transformation_rules.md</code> and <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidating 12-month cohorts (<code>src/annual_analytics.py</code>), Chapter V × Age, secondary diagnoses (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Groups A–C), and <code>DIAS_PERM</code> without double-counting, tested with <code>pytest</code> (37 tests).',
+            '<strong>Epidemiological Rigor (Stage 2):</strong> Distinguish hospitalizations, AIHs (<code>IDENT</code>), and unique patients; compute month-by-month evolution, peak month, dominant age stratum, and leading Chapter V pathology accurately; never infer suicide attempts from <code>X60–X84</code>.',
+            '<strong>BI, Security &amp; Integrity (Stages 3 &amp; 4):</strong> Interactive Power BI / Web charts, defensive static scanner (<code>security_guard.py</code>), SHA-256 artifact manifest (<code>PROJECT_INTEGRITY_MANIFEST.json</code>), and technical reports (<code>docs/annual_2024_report.md</code>) with explicit limitations.'
           ]
         },
         pipelineTitle: 'Complete Journey (4 Weeks & 4 Engineering Stages)',
@@ -1071,7 +1113,7 @@
         auditCardTitle: 'Audit · Rigor, Reproducibility & 10 Fields',
         auditCardSub: (fd, ft, rd, rt, repD, repT) => `${fd}/${ft} fields · ${rd}/${rt} rigor · ${repD}/${repT} repro`,
         scopeTitle: 'Research Delimitation & Scope',
-        scopeBadge: 'Pilot 2024-01 Verified · 2015–2025 Series Pending (1/132)',
+        scopeBadge: '2024 Annual Cohort Validated (12/12) · 2015–2025 Series (12/132)',
         scopeCards: [
           {
             title: '📍 Territory & Source',
@@ -1084,19 +1126,19 @@
             pills: ['< 1 yr', '1–4 yrs', '5–9 yrs', '10–14 yrs', '15–17 yrs']
           },
           {
-            title: '🩺 ICD-10 Dimensions, LOS & Period',
-            desc: 'Intended period <strong>2015–2025</strong>. Analytical engine isolates <strong>Cap. V × Age</strong> (<code>10</code>), <strong>Secondary Cap. V</strong> (<code>DIAGSEC1..9: 0/397</code>), independent <strong>X60–X84</strong> (Groups A–C: <code>0</code>), and <strong>DIAS_PERM</strong> (Cap. V mean <code>4.20d</code>) without double-counting.',
-            pills: ['Cap. V × Age', 'DIAGSEC1..9', 'X60–X84 (A/B/C)', 'DIAS_PERM']
+            title: '🩺 ICD-10 Dimensions, 2024 12m Cohort & Period',
+            desc: 'Scope <strong>2015–2025</strong> (Mode 3 locked; <code>2024</code> 12/12 validated: <strong>5,281</strong> 0–17 AIHs, <strong>115</strong> Cap. V). Peak Cap. V: <code>2024-08 &amp; 2024-12</code> (<code>13</code> each); dominant age: <code>15–17</code> (<code>74 / 64.3%</code>); top pathology: <code>F32</code> (<code>49</code>) / <code>F329</code> (<code>20</code>).',
+            pills: ['Jan–Dec Chart', 'Cap. V × Age', 'DIAGSEC1..9', 'X60–X84', 'DIAS_PERM']
           }
         ],
         scheduleTitle: 'Weekly Schedule & Engineering Stages',
         scheduleHint: 'Automatically highlights the active stage',
         scheduleHeaders: ['Week / Stage', 'Engineering Focus', 'Stack', 'Planned Deliverables & Milestones'],
         scheduleRows: [
-          { id: 'w1', label: 'Week 1', focus: 'Delimitation & Pilot Extraction', tool: 'DATASUS · Python', meta: 'Study SIH/SUS, validate 10 fields, configure config/project_config.yaml & docs/data_dictionary.md, run src/extract_pilot.py.' },
-          { id: 'w2', label: 'Week 2 · Stage 1', focus: 'Data Engineering / Data Quality (Top Priority)', tool: 'Python · Pandas · Pytest', meta: 'Build src/transform_clean.py (0–17 filter, 5 strata, ICD-10 groups), document docs/transformation_rules.md, pass tests/.' },
-          { id: 'w3', label: 'Week 3 · Stage 2', focus: 'Data Modeling & SQL Epidemiology', tool: 'SQL · Python', meta: 'Build sql/schema.sql & sql/epidemiological_queries.sql: annual frequency, sex, 5 strata, DIAS_PERM/VAL_TOT, IDENT audit.' },
-          { id: 'w4', label: 'Week 4 · Stages 3 & 4', focus: 'Business Intelligence, Reproducibility & Report', tool: 'Power BI · Pytest · Report', meta: 'Build interactive Power BI dashboard, validate all 7 reproducibility artifacts, and write technical report with readmissions section.' }
+          { id: 'w1', label: 'Week 1', focus: 'Delimitation, Pilot & 12-Month Reference Config', tool: 'DATASUS · Python', meta: 'Study SIH/SUS, validate 10+3 fields, configure 2024 annual cohort in config/project_config.yaml, audit 12/132 coverage keeping Mode 3 locked.' },
+          { id: 'w2', label: 'Week 2 · Stage 1', focus: 'Data Engineering / Data Quality (Top Priority)', tool: 'Python · Pandas · Pytest', meta: 'Run src/transform_clean.py across RDMG2401..2412 (5,281 unique N_AIHs), Cap. V × Age, DIAGSEC1..9, X60–X84, DIAS_PERM & pass 37 pytest tests.' },
+          { id: 'w3', label: 'Week 3 · Stage 2', focus: 'Month-by-Month Analytics & SQL Epidemiology', tool: 'SQL · Python', meta: 'Build sql/schema.sql, sql/epidemiological_queries.sql & src/annual_analytics.py: Jan–Dec peak, dominant age (15–17), F32/F329 ranking & IDENT audit.' },
+          { id: 'w4', label: 'Week 4 · Stages 3 & 4', focus: 'BI Charts, Reproducibility, Security & Report', tool: 'Power BI · Streamlit · Report', meta: 'Integrate monthly chart & annual highlights in Panel/BI, publish docs/annual_2024_report.md, verify security-audit & SHA-256 manifest.' }
         ],
         filters: { all: 'All', prep: 'Pre-Extraction', w1: 'Week 1', w2: 'Week 2 (Stage 1)', w3: 'Week 3 (Stage 2)', w4: 'Week 4 (Stages 3–4)' },
         checklistSaveHint: 'Progress saves automatically in your browser · Export JSON to back up',
@@ -1108,7 +1150,7 @@
         routineBlocks: [
           { title: '1. Official Docs & Data Architecture', pct: '35%', desc: 'Review SIH/SUS dictionaries, ICD-10 tables, and Python/SQL/Power BI patterns while updating docs/.' },
           { title: '2. Hands-On Coding, SQL & BI Execution', pct: '55%', desc: 'Implement Python + Pandas ETL in src/, SQL models/queries in sql/, and Power BI visuals keeping raw files untouched.' },
-          { title: '3. Rigor, Quality Tests & Incremental Logs', pct: '10%', desc: 'Run pytest (35 tests), verify the 8 rigor rules, 8 reproducibility/integrity artifacts & SHA-256 manifest, and log progress.' }
+          { title: '3. Rigor, Quality Tests & Incremental Logs', pct: '10%', desc: 'Run pytest (37 tests), verify the 8 rigor rules, 8 reproducibility/integrity artifacts & SHA-256 manifest, and log progress.' }
         ],
         rigorTitle: '🛡️ Epidemiological Rigor Lens',
         clearRigorBtn: 'Clear checks',
@@ -1246,7 +1288,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             <h2>2. Technological Differentiation &amp; Applied Innovation</h2>
             <p><strong>Core Concept:</strong> <em>Integrated application of Data Engineering, Data Science, and automation technologies to strengthen research workflows and the acquisition, processing, validation, and organization of public healthcare data.</em></p>
             <ul>
-              <li><strong>A. Automation of Healthcare Research &amp; Collection:</strong> Controlled single-competency DATASUS acquisition, manual <code>.dbc</code> import, cryptographic SHA-256 duplicate prevention, crash-resilient execution manifests, automated validation reports, and dashboard snapshot sync (full 2015–2025 Mode 3 remains locked until authorization).</li>
+              <li><strong>A. Automation of Healthcare Research &amp; Collection:</strong> Controlled single-competency &amp; 12-month reference-year cohort (<code>run-annual</code>) DATASUS acquisition, manual <code>.dbc</code> import, cryptographic SHA-256 duplicate prevention, crash-resilient execution manifests, automated validation reports, and dashboard snapshot sync (full 2015–2025 Mode 3 remains locked until authorization).</li>
               <li><strong>B. Data Engineering Applied to Healthcare:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Pytest (tests/)</code> → planned <code>Power BI (.pbix)</code>.</li>
               <li><strong>C. Reproducibility &amp; Reliability:</strong> Untouched raw files, versioned transformation rules (<code>COD_IDADE</code>, <code>MUNIC_RES=314330</code>), stage-by-stage reconciliation separating target exclusions from out-of-territory records, and automated tests.</li>
               <li><strong>D. Transformation of Data into Knowledge:</strong> <code>Acquisition → Automation → Processing → Validation → Structured Storage → Analysis → Bilingual Documentation</code>.</li>
@@ -1273,7 +1315,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
                 </tbody>
               </table>
             </div>
-            <p><strong>Pilot Breakdown &amp; 2015–2025 Coverage:</strong> Validated <code>407</code> AIHs (all <code>IDENT='1'</code>): ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>; mutually exclusive ICD-10 groups: <code>F32–F33: 7</code>, <code>Other mood (F30–F39): 0</code>, <code>Other Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Other pediatric: 397</code>. <strong>Temporal Coverage Matrix (<code>2015–2025</code>):</strong> <code>1/132</code> monthly MG competencies validated (<code>2024-01</code>); <code>131/132</code> remain <code>PENDING_VERIFICATION</code> (Mode 3 remains locked).</p>
+            <p><strong>Pilot Breakdown &amp; 2015–2025 Coverage:</strong> Validated <code>407</code> AIHs (all <code>IDENT='1'</code>): ages <code>&lt;1y: 153</code>, <code>1–4y: 69</code>, <code>5–9y: 96</code>, <code>10–14y: 44</code>, <code>15–17y: 45</code>; mutually exclusive ICD-10 groups: <code>F32–F33: 7</code>, <code>Other mood (F30–F39): 0</code>, <code>Other Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Other pediatric: 397</code>. <strong>Temporal Coverage Matrix (<code>2015–2025</code>):</strong> <code>12/132</code> monthly MG competencies validated (<code>2024-01..2024-12</code>, complete 2024 annual cohort); <code>120/132</code> remain <code>PENDING_VERIFICATION</code> (Mode 3 remains locked).</p>
 
             <h3>4.1. Epidemiological Expansion &amp; Length of Stay (<code>v2.3.0</code> · <code>src/epidemiological_analytics.py</code>)</h3>
             <ul>
@@ -1281,6 +1323,14 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
               <li><strong>Secondary Chapter V Across Non-Primary Accepted AIHs (<code>397</code> AIHs):</strong> Inspected <code>DIAGSEC1..9</code>, <code>CID_ASSO</code>, <code>CID_MORTE</code>, and <code>CID_NOTIF</code> (while <code>DIAG_SECUN</code> is zeroed <code>'0000'</code> post-201501): <code>42</code> carried non-psychiatric secondary ICD-10 codes, <code>355</code> had no secondary code, and <strong><code>0</code></strong> carried a Chapter V secondary code.</li>
               <li><strong>Self-Harm (<code>X60–X84</code>) Independent Dimension:</strong> Evaluated separately in Groups A (with Cap. V), B (without Cap. V), and C (insufficient secondary info): <strong><code>0</code></strong> AIHs across all positions in <code>RDMG2401.dbc</code>. <em><code>X60–X84</code> is never equated automatically with suicide attempt.</em></li>
               <li><strong>Length of Stay (<code>DIAS_PERM</code>, <code>407/407</code> valid):</strong> <code>0</code> nulls, <code>0</code> mismatches against <code>DT_SAIDA - DT_INTER</code>, and <code>63</code> valid zero-day stays preserved. Chapter V (<code>n=10</code>): <code>42</code> total days, mean <strong><code>4.20d</code></strong>, median <strong><code>2.0d</code></strong>, range <code>0–12</code>, SD <code>4.02</code>; Other pediatric (<code>n=397</code>): mean <strong><code>5.92d</code></strong>; All accepted (<code>n=407</code>): mean <strong><code>5.88d</code></strong>, median <strong><code>3.0d</code></strong>, range <code>0–97</code>.</li>
+            </ul>
+
+            <h3>4.2. Controlled 12-Month 2024 Annual Cohort &amp; Month-by-Month Closure (<code>v2.4.0</code> · <code>src/annual_analytics.py</code>)</h3>
+            <ul>
+              <li><strong>Annual 12-Month Reconciliation (<code>MG / 2024-01..2024-12</code>, <code>reconciliation_balanced = true</code>):</strong> <code>1,558,079</code> raw MG AIHs → <code>34,454</code> Montes Claros (<code>MUNIC_RES=314330</code>) → <strong><code>5,281</code></strong> accepted <code>0–17</code> AIHs (<code>5,281</code> unique <code>N_AIH</code>, <code>0</code> cross-month repeats; <code>29,173</code> rejected in MOC) → <strong><code>115</code></strong> principal Chapter V (<code>F00–F99</code>) AIHs.</li>
+              <li><strong>Peak Prevalence Months:</strong> Chapter V (<code>F00–F99</code>) tied between <strong><code>2024-08</code> (August)</strong> and <strong><code>2024-12</code> (December)</strong> with <strong><code>13</code> AIHs (<code>11.3%</code> each)</strong>; all accepted pediatric admissions (<code>0–17</code>) peaked in <strong><code>2024-05</code> (<code>536</code> AIHs, <code>10.1%</code>)</strong>.</li>
+              <li><strong>Dominant Age Stratum:</strong> <strong><code>15 to 17 years</code></strong> leads Chapter V admissions (<strong><code>74</code> AIHs = <code>64.3%</code></strong> of annual Cap. V), whereas overall pediatric admissions (<code>0–17</code>) are concentrated in <code>&lt; 1 year</code> (<code>1,806</code> AIHs).</li>
+              <li><strong>Leading Chapter V Pathologies (<code>DIAG_PRINC</code>):</strong> Within the dominant <code>15–17</code> age group: category <strong><code>F32</code></strong> (<em>Depressive episode</em>, <code>34</code> AIHs, <code>45.9%</code>) and specific code <strong><code>F329</code></strong> (<code>13</code> AIHs, <code>17.6%</code>). Across the entire 2024 annual closure (all ages <code>0–17</code>): category <strong><code>F32</code></strong> (<code>49</code> AIHs, <code>42.6%</code>) and specific code <strong><code>F329</code></strong> (<code>20</code> AIHs, <code>17.4%</code>), followed by <code>F01</code> (<code>9</code>), <code>F20</code> (<code>8</code>), and <code>F33</code> (<code>6</code>). Full report in <code>docs/annual_2024_report.md</code>.</li>
             </ul>
 
             <h2>5. 10 Core SIH/SUS Fields + 3 Complementary Structural Fields (<code>docs/data_dictionary.md</code>)</h2>
@@ -1354,7 +1404,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         footerMeta: {
           attribution: 'Criado e desenvolvido por Gabriel Gomes da Silva — Engenharia & Ciência de Dados em Saúde — SIH/SUS.',
           repoLabel: 'Repositório Público',
-          version: 'v2.3.0 · Manifesto de Integridade SHA-256'
+          version: 'v2.4.0 · Manifesto de Integridade SHA-256'
         },
         introHero: {
           badge: 'APRESENTAÇÃO DO PROJETO · VISÃO INSTITUCIONAL',
@@ -1392,9 +1442,9 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
           lead: 'Antes de qualquer conclusão quantitativa, todas as etapas devem verificar:',
           items: [
             '<strong>Delimitação clara:</strong> problema, população (0–17), território (Montes Claros/MG), período (2015–2025), fonte (SIH/SUS) e escopo apenas hospitalar.',
-            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, cruzando Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (35 testes).',
-            '<strong>Rigor epidemiológico (Etapa 2):</strong> distinguir internações, AIHs (<code>IDENT</code>) e pacientes únicos; nunca inferir tentativa de suicídio de <code>X60–X84</code>, preservar estadias de 0 dia/extremos e checar cobertura parcial de 2025.',
-            '<strong>BI, Segurança &amp; Integridade (Etapas 3 e 4):</strong> dashboard Power BI, scanner estático defensivo (<code>security_guard.py</code>), manifesto SHA-256 (<code>PROJECT_INTEGRITY_MANIFEST.json</code>) e relatório técnico com limitações explícitas e zero conclusões sem evidência.'
+            '<strong>ETL reproduzível &amp; Expansão Analítica (Etapa 1):</strong> pipeline Python + Pandas guiado por <code>config/project_config.yaml</code>, documentado em <code>docs/transformation_rules.md</code> e <code>docs/EPIDEMIOLOGICAL_EXPANSION.md</code>, consolidando coortes de 12 meses (<code>src/annual_analytics.py</code>), Cap. V × Idade, diagnósticos secundários (<code>DIAGSEC1..9</code>), <code>X60–X84</code> (Grupos A–C) e <code>DIAS_PERM</code> sem dupla contagem, validado por <code>pytest</code> (37 testes).',
+            '<strong>Rigor epidemiológico (Etapa 2):</strong> distinguir internações, AIHs (<code>IDENT</code>) e pacientes únicos; apurar evolução mês a mês, mês de pico, faixa etária dominante e CID-10 líder na faixa e no fechamento anual; nunca inferir tentativa de suicídio de <code>X60–X84</code>.',
+            '<strong>BI, Segurança &amp; Integridade (Etapas 3 e 4):</strong> gráficos no Power BI e Painel Web, scanner estático defensivo (<code>security_guard.py</code>), manifesto SHA-256 (<code>PROJECT_INTEGRITY_MANIFEST.json</code>) e relatórios (<code>docs/annual_2024_report.md</code>) com limitações explícitas.'
           ]
         },
         pipelineTitle: 'Jornada Completa (4 Semanas e 4 Etapas de Engenharia)',
@@ -1406,7 +1456,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         auditCardTitle: 'Auditoria · Rigor, Reprodutibilidade & 10 Campos',
         auditCardSub: (fd, ft, rd, rt, repD, repT) => `${fd}/${ft} campos · ${rd}/${rt} rigor · ${repD}/${repT} repro`,
         scopeTitle: 'Delimitação & Escopo da Pesquisa',
-        scopeBadge: 'Piloto 2024-01 Validado · Série 2015–2025 Pendente (1/132)',
+        scopeBadge: 'Coorte 2024 Validada (12/12) · Série 2015–2025 (12/132)',
         scopeCards: [
           {
             title: '📍 Território & Fonte',
@@ -1419,19 +1469,19 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
             pills: ['< 1 ano', '1–4 anos', '5–9 anos', '10–14 anos', '15–17 anos']
           },
           {
-            title: '🩺 Dimensões CID-10, Permanência & Série',
-            desc: 'Período pretendido <strong>2015–2025</strong>. Motor analítico separa <strong>Cap. V × Idade</strong> (<code>10</code>), <strong>Secundário Cap. V</strong> (<code>DIAGSEC1..9: 0/397</code>), dimensão <strong>X60–X84</strong> (Grupos A–C: <code>0</code>) e <strong>DIAS_PERM</strong> (média Cap. V <code>4,20d</code>) sem dupla contagem.',
-            pills: ['Cap. V × Idade', 'DIAGSEC1..9', 'X60–X84 (A/B/C)', 'DIAS_PERM']
+            title: '🩺 Dimensões CID-10, Coorte 2024 (12m) & Série',
+            desc: 'Escopo <strong>2015–2025</strong> (Modo 3 bloqueado; <code>2024</code> 12/12 validado: <strong>5.281</strong> AIHs 0–17, <strong>115</strong> Cap. V). Pico Cap. V: <code>2024-08 &amp; 2024-12</code> (<code>13</code> cada); faixa dominante: <code>15–17</code> (<code>74 / 64,3%</code>); líder: <code>F32</code> (<code>49</code>) / <code>F329</code> (<code>20</code>).',
+            pills: ['Gráfico Jan–Dez', 'Cap. V × Idade', 'DIAGSEC1..9', 'X60–X84', 'DIAS_PERM']
           }
         ],
         scheduleTitle: 'Cronograma Semanal & Etapas de Engenharia',
         scheduleHint: 'Destaque automático na etapa ativa',
         scheduleHeaders: ['Semana / Etapa', 'Foco de Engenharia', 'Stack', 'Entregáveis e Marcos Planejados'],
         scheduleRows: [
-          { id: 'w1', label: 'Semana 1', focus: 'Delimitação e extração-piloto', tool: 'DATASUS · Python', meta: 'Estudar SIH/SUS, validar 10 campos, preencher config/project_config.yaml e docs/data_dictionary.md, rodar src/extract_pilot.py.' },
-          { id: 'w2', label: 'Semana 2 · Etapa 1', focus: 'Data Engineering / Data Quality (Prioridade máxima)', tool: 'Python · Pandas · Pytest', meta: 'Implementar src/transform_clean.py (0–17 anos, 5 faixas, CID-10), documentar docs/transformation_rules.md e passar tests/.' },
-          { id: 'w3', label: 'Semana 3 · Etapa 2', focus: 'Modelagem de Dados & SQL', tool: 'SQL · Python', meta: 'Estruturar sql/schema.sql e sql/epidemiological_queries.sql: frequência anual, sexo, 5 faixas, DIAS_PERM/VAL_TOT e IDENT.' },
-          { id: 'w4', label: 'Semana 4 · Etapas 3 e 4', focus: 'Business Intelligence, Reprodutibilidade & Relatório', tool: 'Power BI · Pytest · Texto', meta: 'Construir dashboard no Power BI, validar os 7 artefatos de reprodutibilidade e redigir relatório com seção sobre reinternações.' }
+          { id: 'w1', label: 'Semana 1', focus: 'Delimitação, Piloto & Config 12 Meses', tool: 'DATASUS · Python', meta: 'Estudar SIH/SUS, validar 10+3 campos, configurar coorte anual 2024 em config/project_config.yaml e auditar 12/132 na matriz mantendo Modo 3 bloqueado.' },
+          { id: 'w2', label: 'Semana 2 · Etapa 1', focus: 'Data Engineering / Data Quality (Prioridade máxima)', tool: 'Python · Pandas · Pytest', meta: 'Executar src/transform_clean.py em RDMG2401..2412 (5.281 N_AIHs únicos), Cap. V × Idade, DIAGSEC1..9, X60–X84, DIAS_PERM e passar 37 testes pytest.' },
+          { id: 'w3', label: 'Semana 3 · Etapa 2', focus: 'Série Mensal, SQL & Prevalência Anual', tool: 'SQL · Python', meta: 'Estruturar sql/schema.sql, sql/epidemiological_queries.sql e src/annual_analytics.py: pico mensal, faixa dominante (15–17), F32/F329 e auditoria IDENT.' },
+          { id: 'w4', label: 'Semana 4 · Etapas 3 e 4', focus: 'BI Mensal, Reprodutibilidade, Segurança & Relatório', tool: 'Power BI · Streamlit · Texto', meta: 'Integrar gráfico mês a mês e 4 destaques no Painel/BI, publicar docs/annual_2024_report.md, validar security-audit e manifesto SHA-256.' }
         ],
         filters: { all: 'Todos', prep: 'Pré-Extração', w1: 'Semana 1', w2: 'Semana 2 (Etapa 1)', w3: 'Semana 3 (Etapa 2)', w4: 'Semana 4 (Etapas 3–4)' },
         checklistSaveHint: 'Progresso salvo automaticamente no navegador · Use Exportar JSON para backup',
@@ -1443,7 +1493,7 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         routineBlocks: [
           { title: '1. Documentação Oficial & Arquitetura', pct: '35%', desc: 'Consultar dicionário do SIH/SUS, tabela CID-10 oficial e padrões de Python/SQL/Power BI atualizando docs/.' },
           { title: '2. Código, Modelagem SQL & Power BI', pct: '55%', desc: 'Desenvolver ETL Python + Pandas em src/, modelagem e consultas em sql/ e visuais no Power BI preservando dados brutos.' },
-          { title: '3. Rigor, Testes Pytest & Registros', pct: '10%', desc: 'Rodar pytest (35 testes), checar os 8 pontos de rigor, os 8 pilares de reprodutibilidade/integridade SHA-256 e registrar avanços.' }
+          { title: '3. Rigor, Testes Pytest & Registros', pct: '10%', desc: 'Rodar pytest (37 testes), checar os 8 pontos de rigor, os 8 pilares de reprodutibilidade/integridade SHA-256 e registrar avanços.' }
         ],
         rigorTitle: '🛡️ Lente de Rigor Epidemiológico',
         clearRigorBtn: 'Limpar checks',
@@ -1581,7 +1631,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             <h2>2. Diferencial Tecnológico &amp; Inovação Aplicada</h2>
             <p><strong>Conceito Central:</strong> <em>Aplicação integrada de Engenharia de Dados, Ciência de Dados e tecnologias de automação para qualificar processos de pesquisa e a aquisição, coleta, tratamento, validação e organização de dados públicos em saúde.</em></p>
             <ul>
-              <li><strong>A. Automação da Pesquisa e Coleta em Saúde:</strong> Verificação e download controlado de competência única no DATASUS, importação manual de <code>.dbc</code>, prevenção de duplicidades via SHA-256, manifestos resilientes a falhas, relatórios automáticos de validação e sincronização do painel (Modo 3 completo 2015–2025 permanece travado até autorização).</li>
+              <li><strong>A. Automação da Pesquisa e Coleta em Saúde:</strong> Verificação e download controlado de competência única ou coorte anual controlada de 12 meses (<code>run-annual</code>) no DATASUS, importação manual de <code>.dbc</code>, prevenção de duplicidades via SHA-256, manifestos resilientes a falhas, relatórios automáticos e sincronização do painel (Modo 3 completo 2015–2025 permanece travado até autorização).</li>
               <li><strong>B. Engenharia de Dados Aplicada à Saúde:</strong> <code>DATASUS (SIH/SUS)</code> → <strong><code>Extraction Harness (acquisition/)</code></strong> → <code>Python + Pandas (src/)</code> → <code>SQL (sql/)</code> → <code>Pytest (tests/)</code> → <code>Power BI (.pbix planejado)</code>.</li>
               <li><strong>C. Reprodutibilidade e Confiabilidade:</strong> Originais intactos, regras versionadas (<code>COD_IDADE</code>, <code>MUNIC_RES=314330</code>), reconciliação por etapas separando exclusões geográficas de rejeições no município-alvo e suíte automatizada.</li>
               <li><strong>D. Transformação de Dados em Conhecimento:</strong> <code>Aquisição → Automação → Processamento → Validação → Organização → Análise → Documentação Bilíngue</code>.</li>
@@ -1608,7 +1658,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 </tbody>
               </table>
             </div>
-            <p><strong>Distribuição do Piloto &amp; Cobertura 2015–2025:</strong> <code>407</code> AIHs validadas (todas <code>IDENT='1'</code>): faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>; CID-10 mutuamente exclusivo: <code>F32–F33: 7</code>, <code>Outros humor (F30–F39): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Demais pediátricas: 397</code>. <strong>Matriz de Cobertura (<code>2015–2025</code>):</strong> <code>1/132</code> competências mensais MG validadas (<code>2024-01</code>); <code>131/132</code> permanecem como <code>PENDING_VERIFICATION</code> (Modo 3 bloqueado).</p>
+            <p><strong>Distribuição do Piloto &amp; Cobertura 2015–2025:</strong> <code>407</code> AIHs validadas (todas <code>IDENT='1'</code>): faixas <code>&lt;1a: 153</code>, <code>1–4a: 69</code>, <code>5–9a: 96</code>, <code>10–14a: 44</code>, <code>15–17a: 45</code>; CID-10 mutuamente exclusivo: <code>F32–F33: 7</code>, <code>Outros humor (F30–F39): 0</code>, <code>Outros Cap. V (F00–F99): 3</code> (Total Cap. V = <code>10</code>), <code>X60–X84: 0</code>, <code>Demais pediátricas: 397</code>. <strong>Matriz de Cobertura (<code>2015–2025</code>):</strong> <code>12/132</code> competências mensais MG validadas (<code>2024-01..2024-12</code>, ano de referência 2024 completo); <code>120/132</code> permanecem como <code>PENDING_VERIFICATION</code> (Modo 3 bloqueado).</p>
 
             <h3>4.1. Expansão Epidemiológica &amp; Tempo de Permanência (<code>v2.3.0</code> · <code>src/epidemiological_analytics.py</code>)</h3>
             <ul>
@@ -1616,6 +1666,14 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <li><strong>Diagnósticos Secundários do Cap. V entre as Demais AIHs Aceitas (<code>397</code>):</strong> Inspecionados <code>DIAGSEC1..9</code>, <code>CID_ASSO</code>, <code>CID_MORTE</code> e <code>CID_NOTIF</code> (com <code>DIAG_SECUN</code> zerado <code>'0000'</code> pós-201501): <code>42</code> possuem CID-10 secundário não psiquiátrico, <code>355</code> não têm secundário e <strong><code>0</code></strong> possuem secundário do Capítulo V.</li>
               <li><strong>Lesões Autoprovocadas (<code>X60–X84</code>) — Dimensão Independente:</strong> Avaliadas nos Grupos A (com Cap. V), B (sem Cap. V) e C (informação insuficiente): <strong><code>0</code></strong> AIHs em qualquer posição diagnóstica no piloto. <em>Nunca se equipara <code>X60–X84</code> automaticamente a tentativa de suicídio.</em></li>
               <li><strong>Tempo de Permanência (<code>DIAS_PERM</code>, <code>407/407</code> válidos):</strong> <code>0</code> nulos, <code>0</code> divergências contra <code>DT_SAIDA - DT_INTER</code> e <code>63</code> internações de <code>0</code> dia preservadas. Capítulo V (<code>n=10</code>): <code>42</code> dias totais, média <strong><code>4,20d</code></strong>, mediana <strong><code>2,0d</code></strong>, amplitude <code>0–12</code>, DP <code>4,02</code>; Demais pediátricas (<code>n=397</code>): média <strong><code>5,92d</code></strong>; Total aceito (<code>n=407</code>): média <strong><code>5,88d</code></strong>, mediana <strong><code>3,0d</code></strong>, amplitude <code>0–97</code>.</li>
+            </ul>
+
+            <h3>4.2. Coorte Anual Controlada de 12 Meses (2024) &amp; Fechamento Mês a Mês (<code>v2.4.0</code> · <code>src/annual_analytics.py</code>)</h3>
+            <ul>
+              <li><strong>Reconciliação Anual (<code>MG / 2024-01..2024-12</code>, <code>reconciliation_balanced = true</code>):</strong> <code>1.558.079</code> AIHs brutas em MG → <code>34.454</code> Montes Claros (<code>MUNIC_RES=314330</code>) → <strong><code>5.281</code></strong> AIHs pediátricas <code>0–17</code> aceitas (<code>5.281</code> <code>N_AIH</code> únicos, <code>0</code> repetições entre meses; <code>29.173</code> rejeitadas em MOC) → <strong><code>115</code></strong> AIHs no Capítulo V (<code>F00–F99</code> principal).</li>
+              <li><strong>Mês de Maior Prevalência:</strong> Capítulo V (<code>F00–F99</code>) empatou em <strong><code>2024-08</code> (Agosto)</strong> e <strong><code>2024-12</code> (Dezembro)</strong> com <strong><code>13</code> AIHs (<code>11,3%</code> ao ano cada)</strong>; o total pediátrico geral (<code>0–17</code>) teve pico em <strong><code>2024-05</code> (<code>536</code> AIHs, <code>10,1%</code>)</strong>.</li>
+              <li><strong>Faixa Etária de Maior Incidência:</strong> <strong><code>15 a 17 anos</code></strong> concentra o Capítulo V (<strong><code>74</code> AIHs = <code>64,3%</code></strong> do Cap. V anual), enquanto o total pediátrico (<code>0–17</code>) concentra-se em <code>Menores de 1 ano</code> (<code>1.806</code> AIHs).</li>
+              <li><strong>Patologia / CID-10 Líder (<code>DIAG_PRINC</code>):</strong> Na faixa etária dominante (<code>15–17 anos</code>): categoria <strong><code>F32</code></strong> (<em>Episódio depressivo</em>, <code>34</code> AIHs, <code>45,9%</code>) e subcódigo específico <strong><code>F329</code></strong> (<code>13</code> AIHs, <code>17,6%</code>). No fechamento anual geral do Capítulo V (<code>0–17</code> em 2024): categoria <strong><code>F32</code></strong> (<code>49</code> AIHs, <code>42,6%</code>) e subcódigo <strong><code>F329</code></strong> (<code>20</code> AIHs, <code>17,4%</code>), seguidos de <code>F01</code> (<code>9</code>), <code>F20</code> (<code>8</code>) e <code>F33</code> (<code>6</code>). Relatório completo em <code>docs/annual_2024_report.md</code>.</li>
             </ul>
 
             <h2>5. Os 10 Campos Principais do SIH/SUS + 3 Campos Estruturais Complementares (<code>docs/data_dictionary.md</code>)</h2>
@@ -1688,7 +1746,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           { id: 'w1-2', en: 'Confirm care scope: hospital admissions only (no outpatient urgency without admission)', pt: 'Conferir escopo assistencial: exclusivamente internações hospitalares (sem urgência sem internação)' },
           { id: 'w1-3', en: 'Download pilot sample into data/raw/ and inspect columns via python -m src.extract_pilot', pt: 'Baixar amostra piloto em data/raw/ e inspecionar colunas com python -m src.extract_pilot' },
           { id: 'w1-4', en: 'Document observed encodings & formats for all 10 fields in docs/data_dictionary.md', pt: 'Documentar codificações e formatos observados dos 10 campos em docs/data_dictionary.md' },
-          { id: 'w1-5', en: 'Record pilot findings, issues, and decisions in Week 1 notebook', pt: 'Registrar achados, problemas e decisões técnicas no caderno da Semana 1' }
+          { id: 'w1-5', en: 'Record pilot findings, issues, and decisions in Week 1 notebook', pt: 'Registrar achados, problemas e decisões técnicas no caderno da Semana 1' },
+          { id: 'w1-6', en: 'Configure 12-month reference cohort (annual_pilot_year: 2024) and audit 12/132 competencies via coverage-matrix with Mode 3 locked', pt: 'Configurar coorte anual de 12 meses (annual_pilot_year: 2024) e auditar 12/132 competências na matriz mantendo Modo 3 bloqueado' }
         ]
       },
       {
@@ -1702,7 +1761,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           { id: 'w2-3', en: 'Audit missing values, invalid dates (DT_SAIDA < DT_INTER), and flag IDENT continuations', pt: 'Auditar ausentes, datas inválidas (DT_SAIDA < DT_INTER) e sinalizar continuações IDENT' },
           { id: 'w2-4', en: 'Apply strict 0–17 filter, create the 5 age strata, and map the 4 ICD-10 groups', pt: 'Aplicar filtro estrito de 0–17 anos, criar as 5 faixas etárias e os 4 grupos CID-10' },
           { id: 'w2-5', en: 'Document all cleaning rules & exclusion counts in docs/transformation_rules.md', pt: 'Documentar todas as regras de limpeza e contagens de exclusão em docs/transformation_rules.md' },
-          { id: 'w2-6', en: 'Write and pass automated quality tests in tests/test_data_quality.py (pytest -v)', pt: 'Atualizar e aprovar testes automatizados em tests/test_data_quality.py (pytest -v)' }
+          { id: 'w2-6', en: 'Write and pass automated quality tests in tests/test_data_quality.py (pytest -v)', pt: 'Atualizar e aprovar testes automatizados em tests/test_data_quality.py (pytest -v)' },
+          { id: 'w2-7', en: 'Consolidate all 12 months of 2024 (RDMG2401..2412, 5,281 unique N_AIHs), Cap. V × Age, DIAGSEC1..9, X60–X84, DIAS_PERM & pass 37 pytest tests', pt: 'Consolidar os 12 meses de 2024 (RDMG2401..2412, 5.281 N_AIHs únicos), Cap. V × Idade, DIAGSEC1..9, X60–X84, DIAS_PERM e aprovar 37 testes pytest' }
         ]
       },
       {
@@ -1716,7 +1776,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           { id: 'w3-3', en: 'Run SQL annual frequency query noting breaks or partial 2025 coverage', pt: 'Executar consulta SQL de frequência anual observando quebras ou cobertura parcial de 2025' },
           { id: 'w3-4', en: 'Compare records by sex, 5 age strata, and top DIAG_PRINC diagnoses via sql/epidemiological_queries.sql', pt: 'Comparar sexo, 5 faixas etárias e DIAG_PRINC mais frequentes via sql/epidemiological_queries.sql' },
           { id: 'w3-5', en: 'Analyze DIAS_PERM and VAL_TOT via SQL (only if available and consistent)', pt: 'Analisar DIAS_PERM e VAL_TOT via SQL (somente se disponíveis e consistentes)' },
-          { id: 'w3-6', en: 'Audit IDENT distribution in SQL without conflating continuation AIHs with new admissions', pt: 'Auditar distribuição de IDENT em SQL sem confundir continuações com novas internações' }
+          { id: 'w3-6', en: 'Audit IDENT distribution in SQL without conflating continuation AIHs with new admissions', pt: 'Auditar distribuição de IDENT em SQL sem confundir continuações com novas internações' },
+          { id: 'w3-7', en: 'Compute 12-month Jan–Dec evolution, peak Cap. V month (2024-08 & 2024-12), dominant age group (15–17), and top pathology (F32 / F329) via src/annual_analytics.py', pt: 'Calcular evolução mês a mês (Jan–Dez), mês de pico (2024-08 e 2024-12), faixa etária dominante (15–17) e CID-10 líder (F32 / F329) via src/annual_analytics.py' }
         ]
       },
       {
@@ -1730,7 +1791,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           { id: 'w4-3', en: 'Stage 4 (Reproducibility): Verify all 7 reproducibility pillars and clean end-to-end execution from README.md', pt: 'Etapa 4 (Reprodutibilidade): Validar os 7 pilares e execução limpa de ponta a ponta pelo README.md' },
           { id: 'w4-4', en: 'Stage 4 (Report): Write Introduction, Objective, Methodology (Python + SQL + ICD-10), Results & Discussion', pt: 'Etapa 4 (Relatório): Redigir Introdução, Objetivo, Metodologia (Python + SQL + CID-10), Resultados e Discussão' },
           { id: 'w4-5', en: 'Stage 4 (Report): Explain self-harm vs. suicide attempts distinction and dedicated readmissions limitation section', pt: 'Etapa 4 (Relatório): Explicar distinção lesões autoprovocadas vs. suicídio e seção de limitação de reinternações' },
-          { id: 'w4-6', en: 'Stage 4 (Final Check): Review conclusions for strict alignment with analyzed data and log in Week 4 notebook', pt: 'Etapa 4 (Revisão Final): Garantir conclusões fiéis aos dados analisados e registrar na Semana 4' }
+          { id: 'w4-6', en: 'Stage 4 (Final Check): Review conclusions for strict alignment with analyzed data and log in Week 4 notebook', pt: 'Etapa 4 (Revisão Final): Garantir conclusões fiéis aos dados analisados e registrar na Semana 4' },
+          { id: 'w4-7', en: 'Publish interactive Jan–Dec chart + annual highlights in Harness/Analytics tabs, generate docs/annual_2024_report.md, verify security-audit & SHA-256 manifest', pt: 'Publicar gráfico mês a mês Jan–Dez + destaques anuais no Harness/Analítico, gerar docs/annual_2024_report.md, validar security-audit e manifesto SHA-256' }
         ]
       }
     ];
@@ -1753,7 +1815,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       { id: 'rep-4', enTitle: '4. Organized Source & SQL Code', enDesc: 'Modular scripts in src/ and relational SQL in sql/', ptTitle: '4. Código Organizado (Python & SQL)', ptDesc: 'Scripts modulares em src/ e modelagem/queries em sql/' },
       { id: 'rep-5', enTitle: '5. Execution Instructions', enDesc: 'README.md step-by-step commands tested from a clean setup', ptTitle: '5. Instruções de Execução', ptDesc: 'Comandos passo a passo do README.md testados do zero' },
       { id: 'rep-6', enTitle: '6. Pinned Dependencies', enDesc: 'requirements.txt complete and verified in clean virtualenv', ptTitle: '6. Dependências Utilizadas', ptDesc: 'requirements.txt completo e verificado em ambiente virtual limpo' },
-      { id: 'rep-7', enTitle: '7. Quality Verification Tests', enDesc: 'tests/test_data_quality.py & 35 Pytest checks passing with pytest -v', ptTitle: '7. Testes de Qualidade', ptDesc: 'tests/ e 35 verificações Pytest passando com pytest -v' },
+      { id: 'rep-7', enTitle: '7. Quality Verification Tests', enDesc: 'tests/ & 37 Pytest checks passing with pytest -v', ptTitle: '7. Testes de Qualidade', ptDesc: 'tests/ e 37 verificações Pytest passando com pytest -v' },
       { id: 'rep-8', enTitle: '8. Security Audit & SHA-256 Manifest', enDesc: 'security-audit clean & PROJECT_INTEGRITY_MANIFEST.json synced', ptTitle: '8. Auditoria de Segurança & Manifesto SHA-256', ptDesc: 'security-audit limpo e PROJECT_INTEGRITY_MANIFEST.json sincronizado' }
     ];
 
@@ -1766,7 +1828,9 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       { id: 'auto-6', en: 'Automated validation executed (src/validate_data.py & pytest suite)', pt: 'Validação automatizada executada (src/validate_data.py e suíte pytest)' },
       { id: 'auto-7', en: 'Pilot approval signed off (pilot technical report reviewed & approved)', pt: 'Homologação e aprovação do piloto (relatório técnico revisado e aprovado)' },
       { id: 'auto-8', en: 'Full extraction authorization granted (unlock Mode 3 in project_config.yaml)', pt: 'Autorização de extração completa concedida (desbloquear Modo 3 em project_config.yaml)' },
-      { id: 'auto-9', en: 'Full extraction execution completed (2015–2025 validated series)', pt: 'Execução da extração completa concluída (série validada 2015–2025)' }
+      { id: 'auto-9', en: 'Full extraction execution completed (2015–2025 validated series)', pt: 'Execução da extração completa concluída (série validada 2015–2025)' },
+      { id: 'auto-10', en: '12-month reference year acquisition & consolidation executed (MG 2024-01..2024-12, 12/12 validated)', pt: 'Coorte anual de 12 meses executada e consolidada (MG 2024-01..2024-12, 12/12 validados)' },
+      { id: 'auto-11', en: 'Automated month-by-month chart, peak highlights & annual report synced to Harness/Dashboard', pt: 'Gráfico mês a mês, destaques de pico e relatório anual sincronizados no Harness e Painel' }
     ];
 
     const FIELDS_META = [
@@ -1788,7 +1852,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       { id: 'd-3', stepEn: 'Week 3 · Stage 2', stepPt: 'Semana 3 · Etapa 2', titleEn: 'SQL Schema & Epidemiological Analytical Queries', titlePt: 'Modelagem SQL & Consultas Epidemiológicas', hint: 'sql/schema.sql + sql/epidemiological_queries.sql' },
       { id: 'd-4', stepEn: 'Week 4 · Stage 3', stepPt: 'Semana 4 · Etapa 3', titleEn: 'Interactive Power BI Dashboard', titlePt: 'Dashboard Interativo no Power BI', hint: 'bi/painel_sih_moc_0_17.pbix' },
       { id: 'd-5', stepEn: 'Week 4 · Stage 4', stepPt: 'Semana 4 · Etapa 4', titleEn: 'Quality Test Suite (Pytest) & Technical Report', titlePt: 'Testes Pytest & Relatório Técnico + Reinternações', hint: 'tests/test_data_quality.py + relatorio_tecnico.pdf' },
-      { id: 'd-6', stepEn: 'v2.3.0 · Expansion & Security', stepPt: 'v2.3.0 · Expansão & Segurança', titleEn: 'Epidemiological Expansion (Cap. V × Age, DIAS_PERM), Security Audit & SHA-256 Manifest', titlePt: 'Expansão Epidemiológica (Cap. V × Idade, DIAS_PERM), Auditoria de Segurança & Manifesto SHA-256', hint: 'src/epidemiological_analytics.py + docs/SECURITY_AUDIT.md + PROJECT_INTEGRITY_MANIFEST.json' }
+      { id: 'd-6', stepEn: 'v2.3.0 · Expansion & Security', stepPt: 'v2.3.0 · Expansão & Segurança', titleEn: 'Epidemiological Expansion (Cap. V × Age, DIAS_PERM), Security Audit & SHA-256 Manifest', titlePt: 'Expansão Epidemiológica (Cap. V × Idade, DIAS_PERM), Auditoria de Segurança & Manifesto SHA-256', hint: 'src/epidemiological_analytics.py + docs/SECURITY_AUDIT.md + PROJECT_INTEGRITY_MANIFEST.json' },
+      { id: 'd-7', stepEn: 'v2.4.0 · 12-Month Cohort', stepPt: 'v2.4.0 · Coorte 12 Meses', titleEn: '12-Month Cohort Engine, Monthly Chart, Annual Closure Highlights & Report (2024)', titlePt: 'Coorte Anual 12 Meses, Gráfico Mensal, Destaques de Pico & Relatório Anual (2024)', hint: 'src/annual_analytics.py + docs/annual_2024_report.md' }
     ];
 
     const NOTEBOOK_SCHEMAS = {
@@ -1918,12 +1983,17 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       });
       const deliverables = {};
       DELIVERABLES_META.forEach(d => {
-        deliverables[d.id] = d.id === 'd-6'
-          ? { done: true, path: 'src/epidemiological_analytics.py + acquisition/services/security_guard.py + PROJECT_INTEGRITY_MANIFEST.json' }
-          : { done: false, path: '' };
+        if (d.id === 'd-6') {
+          deliverables[d.id] = { done: true, path: 'src/epidemiological_analytics.py + acquisition/services/security_guard.py + PROJECT_INTEGRITY_MANIFEST.json' };
+        } else if (d.id === 'd-7') {
+          deliverables[d.id] = { done: true, path: 'src/annual_analytics.py + docs/annual_2024_report.md' };
+        } else {
+          deliverables[d.id] = { done: false, path: '' };
+        }
       });
       const automation = {};
-      AUTOMATION_META.forEach(a => { automation[a.id] = ['auto-1', 'auto-2', 'auto-3', 'auto-4', 'auto-5', 'auto-6', 'auto-7'].includes(a.id); });
+      AUTOMATION_META.forEach(a => { automation[a.id] = ['auto-1', 'auto-2', 'auto-3', 'auto-4', 'auto-5', 'auto-6', 'auto-7', 'auto-10', 'auto-11'].includes(a.id); });
+      ['w1-6', 'w2-7', 'w3-7', 'w4-7'].forEach(k => { checks[k] = true; });
 
       return {
         lang: 'en',
@@ -1933,6 +2003,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         activeNoteWeek: 'w1',
         lastSavedAt: null,
         pilotHomologationV1Synced: true,
+        v240AnnualCohortSynced: true,
         checks,
         customTasks: [],
         rigor,
@@ -1987,16 +2058,28 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           if (mergedNb.w1 && mergedNb.w1.retro && typeof mergedNb.w1.retro.validated === 'string') {
             mergedNb.w1.retro.validated = mergedNb.w1.retro.validated.replace('(eu)', '(desenvolvedor do projeto)');
           }
+          const v240Synced = Boolean(p.v240AnnualCohortSynced);
+          const mergedChecks = { ...def.checks, ...(p.checks || {}) };
+          if (!v240Synced) {
+            ['w1-6', 'w2-7', 'w3-7', 'w4-7'].forEach(k => { mergedChecks[k] = true; });
+          }
           return {
             ...def,
             ...p,
             pilotHomologationV1Synced: true,
-            checks: { ...def.checks, ...(p.checks || {}) },
+            v240AnnualCohortSynced: true,
+            checks: mergedChecks,
             rigor: { ...def.rigor, ...(p.rigor || {}) },
             repro: { ...def.repro, ...(p.repro || {}) },
-            automation: { ...def.automation, ...(p.automation || {}), ...(!syncedOnce ? { 'auto-7': true } : {}) },
+            automation: { ...def.automation, ...(p.automation || {}), ...(!syncedOnce ? { 'auto-7': true } : {}), ...(!v240Synced ? { 'auto-10': true, 'auto-11': true } : {}) },
             fields: mergedFields,
-            deliverables: Object.fromEntries(DELIVERABLES_META.map(d => [d.id, { ...def.deliverables[d.id], ...((p.deliverables && p.deliverables[d.id]) || {}) }])),
+            deliverables: Object.fromEntries(DELIVERABLES_META.map(d => {
+              const savedDel = (p.deliverables && p.deliverables[d.id]) || {};
+              if (!v240Synced && (d.id === 'd-6' || d.id === 'd-7')) {
+                return [d.id, { ...def.deliverables[d.id] }];
+              }
+              return [d.id, { ...def.deliverables[d.id], ...savedDel }];
+            })),
             customTasks: Array.isArray(p.customTasks) ? p.customTasks : [],
             customDeliverables: Array.isArray(p.customDeliverables) ? p.customDeliverables : [],
             logs: mergedLogs,
@@ -3025,41 +3108,41 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
     // <HARNESS_SNAPSHOT_START>
     const DEFAULT_HARNESS_SNAPSHOT = {
-      "execution_id": "exec-20261212T202314Z-e6bf81",
-      "timestamp": "2026-12-12T20:24:18+00:00",
+      "execution_id": "exec-20261213T004848Z-df04e0",
+      "timestamp": "2026-12-13T00:51:51+00:00",
       "pipeline_version": "1.1.0",
       "rules_version": "2024.1-pilot-verified",
-      "competency": "2024-01",
+      "competency": "2024-12",
       "uf": "MG",
-      "source_file": "data/raw/sihsus/RDMG2401.dbc",
-      "source_url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2401.dbc",
-      "size_bytes": 9548183,
-      "sha256": "aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c",
+      "source_file": "data/raw/sihsus/RDMG2412.dbc",
+      "source_url": "ftp://ftp.datasus.gov.br/dissemin/publicos/SIHSUS/200801_/Dados/RDMG2412.dbc",
+      "size_bytes": 9666160,
+      "sha256": "fb8f9fd912c1ae6f2e6c4bfe36b89c837b9370632df47f21e8a60a2937b9e30a",
       "decompression_ok": true,
       "validation_status": "PASSED",
       "pilot_approved": true,
       "mode3_locked": true,
-      "records_read": 122143,
-      "after_munic_res": 2803,
-      "records_processed": 407,
-      "rejected_rows": 121736,
+      "records_read": 123002,
+      "after_munic_res": 2873,
+      "records_processed": 434,
+      "rejected_rows": 122568,
       "reconciliation": {
-        "raw_rows": 122143,
-        "rejected_stage_1_geography": 119340,
-        "after_munic_res": 2803,
-        "rejected_stage_2_age": 2396,
-        "after_age_0_17": 407,
+        "raw_rows": 123002,
+        "rejected_stage_1_geography": 120129,
+        "after_munic_res": 2873,
+        "rejected_stage_2_age": 2439,
+        "after_age_0_17": 434,
         "rejected_stage_3_dates": 0,
-        "after_date_validation": 407,
+        "after_date_validation": 434,
         "rejected_stage_4_quality": 0,
-        "final_validated": 407,
-        "rejected_target_municipality": 2396,
-        "unique_rejected_records": 121736,
+        "final_validated": 434,
+        "rejected_target_municipality": 2439,
+        "unique_rejected_records": 122568,
         "multiple_rejection_records_target": 0,
         "reconciliation_balanced": true,
         "exclusion_categories": {
-          "A_geography": 119340,
-          "B_age": 2396,
+          "A_geography": 120129,
+          "B_age": 2439,
           "C_dates": 0,
           "D_data_integrity_quality": 0,
           "E_other_methodological": 0
@@ -3070,14 +3153,25 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         "total_competencies": 132,
         "full_series_complete": false,
         "counts": {
-          "AVAILABLE_VALIDATED": 1,
+          "AVAILABLE_VALIDATED": 12,
           "AVAILABLE_UNVALIDATED": 0,
           "MISSING_FILE": 0,
           "INTEGRITY_FAILED": 0,
-          "PENDING_VERIFICATION": 131
+          "PENDING_VERIFICATION": 120
         },
         "validated_competencies": [
-          "2024-01"
+          "2024-01",
+          "2024-02",
+          "2024-03",
+          "2024-04",
+          "2024-05",
+          "2024-06",
+          "2024-07",
+          "2024-08",
+          "2024-09",
+          "2024-10",
+          "2024-11",
+          "2024-12"
         ]
       },
       "age_strata": [
@@ -3089,29 +3183,29 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         {
           "labelEn": "1 to 4 years",
           "labelPt": "1 a 4 anos",
-          "count": 69
+          "count": 83
         },
         {
           "labelEn": "5 to 9 years",
           "labelPt": "5 a 9 anos",
-          "count": 96
+          "count": 78
         },
         {
           "labelEn": "10 to 14 years",
           "labelPt": "10 a 14 anos",
-          "count": 44
+          "count": 69
         },
         {
           "labelEn": "15 to 17 years",
           "labelPt": "15 a 17 anos",
-          "count": 45
+          "count": 51
         }
       ],
       "icd10_groups": [
         {
           "labelEn": "Depressive episodes (F32–F33)",
           "labelPt": "Episódios depressivos (F32–F33)",
-          "count": 7
+          "count": 4
         },
         {
           "labelEn": "Other mood disorders (F30–F31, F34–F39)",
@@ -3121,7 +3215,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         {
           "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
           "labelPt": "Outros transtornos Cap. V (F00–F29, F40–F99)",
-          "count": 3
+          "count": 9
         },
         {
           "labelEn": "Intentional self-harm (X60–X84 in DIAG_PRINC)",
@@ -3131,21 +3225,21 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         {
           "labelEn": "Other pediatric hospitalizations (0–17)",
           "labelPt": "Demais internações pediátricas (0–17)",
-          "count": 397
+          "count": 421
         }
       ],
       "epidemiological_analytics": {
         "analytics_version": "1.0.0",
-        "total_accepted_aihs": 407,
-        "unique_n_aih_count": 407,
+        "total_accepted_aihs": 434,
+        "unique_n_aih_count": 434,
         "chapter_v_by_age": {
-          "total_chapter_v_primary_aihs": 10,
+          "total_chapter_v_primary_aihs": 13,
           "missing_or_invalid_age_count": 0,
           "age_totals": {
             "< 1 year": 0,
             "1 to 4 years": 0,
-            "5 to 9 years": 1,
-            "10 to 14 years": 3,
+            "5 to 9 years": 0,
+            "10 to 14 years": 7,
             "15 to 17 years": 6
           },
           "subgroups": [
@@ -3153,8 +3247,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupKey": "depressive_episodes",
               "labelEn": "Depressive episodes (F32–F33)",
               "labelPt": "Episódios depressivos (F32–F33)",
-              "total": 7,
-              "pctOfChapterV": 70.0,
+              "total": 4,
+              "pctOfChapterV": 30.8,
               "ages": [
                 {
                   "ageEn": "< 1 year",
@@ -3180,16 +3274,16 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 {
                   "ageEn": "10 to 14 years",
                   "agePt": "10 a 14 anos",
-                  "count": 3,
-                  "pctWithinSubgroup": 42.9,
-                  "pctWithinChapterV": 30.0
+                  "count": 2,
+                  "pctWithinSubgroup": 50.0,
+                  "pctWithinChapterV": 15.4
                 },
                 {
                   "ageEn": "15 to 17 years",
                   "agePt": "15 to 17 anos",
-                  "count": 4,
-                  "pctWithinSubgroup": 57.1,
-                  "pctWithinChapterV": 40.0
+                  "count": 2,
+                  "pctWithinSubgroup": 50.0,
+                  "pctWithinChapterV": 15.4
                 }
               ]
             },
@@ -3241,8 +3335,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupKey": "mental_behavioral_disorders",
               "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
               "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
-              "total": 3,
-              "pctOfChapterV": 30.0,
+              "total": 9,
+              "pctOfChapterV": 69.2,
               "ages": [
                 {
                   "ageEn": "< 1 year",
@@ -3261,23 +3355,23 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 {
                   "ageEn": "5 to 9 years",
                   "agePt": "5 a 9 anos",
-                  "count": 1,
-                  "pctWithinSubgroup": 33.3,
-                  "pctWithinChapterV": 10.0
-                },
-                {
-                  "ageEn": "10 to 14 years",
-                  "agePt": "10 a 14 anos",
                   "count": 0,
                   "pctWithinSubgroup": 0.0,
                   "pctWithinChapterV": 0.0
                 },
                 {
+                  "ageEn": "10 to 14 years",
+                  "agePt": "10 a 14 anos",
+                  "count": 5,
+                  "pctWithinSubgroup": 55.6,
+                  "pctWithinChapterV": 38.5
+                },
+                {
                   "ageEn": "15 to 17 years",
                   "agePt": "15 to 17 anos",
-                  "count": 2,
-                  "pctWithinSubgroup": 66.7,
-                  "pctWithinChapterV": 20.0
+                  "count": 4,
+                  "pctWithinSubgroup": 44.4,
+                  "pctWithinChapterV": 30.8
                 }
               ]
             }
@@ -3289,8 +3383,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupPt": "Episódios depressivos (F32–F33)",
               "ageEn": "10 to 14 years",
               "agePt": "10 a 14 anos",
-              "aihCount": 3,
-              "pctWithinSubgroup": 42.9
+              "aihCount": 2,
+              "pctWithinSubgroup": 50.0
             },
             {
               "subgroupKey": "depressive_episodes",
@@ -3298,17 +3392,17 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupPt": "Episódios depressivos (F32–F33)",
               "ageEn": "15 to 17 years",
               "agePt": "15 to 17 anos",
-              "aihCount": 4,
-              "pctWithinSubgroup": 57.1
+              "aihCount": 2,
+              "pctWithinSubgroup": 50.0
             },
             {
               "subgroupKey": "mental_behavioral_disorders",
               "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
               "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
-              "ageEn": "5 to 9 years",
-              "agePt": "5 a 9 anos",
-              "aihCount": 1,
-              "pctWithinSubgroup": 33.3
+              "ageEn": "10 to 14 years",
+              "agePt": "10 a 14 anos",
+              "aihCount": 5,
+              "pctWithinSubgroup": 55.6
             },
             {
               "subgroupKey": "mental_behavioral_disorders",
@@ -3316,8 +3410,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
               "ageEn": "15 to 17 years",
               "agePt": "15 to 17 anos",
-              "aihCount": 2,
-              "pctWithinSubgroup": 66.7
+              "aihCount": 4,
+              "pctWithinSubgroup": 44.4
             }
           ],
           "reconciled": true
@@ -3339,11 +3433,11 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ],
           "diag_secun_present": true,
           "diag_secun_non_zero_count": 0,
-          "total_accepted_aihs": 407,
-          "total_non_chapter_v_primary_aihs": 397,
+          "total_accepted_aihs": 434,
+          "total_non_chapter_v_primary_aihs": 421,
           "secondary_chapter_v_aih_count": 0,
-          "secondary_non_chapter_v_count": 42,
-          "no_secondary_recorded_count": 355,
+          "secondary_non_chapter_v_count": 35,
+          "no_secondary_recorded_count": 386,
           "unavailable_secondary_schema_count": 0,
           "primary_chapter_v_with_secondary_chapter_v": 0,
           "subgroup_distribution": [
@@ -3400,9 +3494,9 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             }
           ],
           "principal_vs_secondary_comparison": {
-            "principal_chapter_v": 10,
+            "principal_chapter_v": 13,
             "secondary_chapter_v_only": 0,
-            "any_chapter_v_unique_aihs": 10
+            "any_chapter_v_unique_aihs": 13
           },
           "reconciled_remaining_partition": true
         },
@@ -3476,16 +3570,16 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupKey": "depressive_episodes",
               "labelEn": "Depressive episodes (F32–F33)",
               "labelPt": "Episódios depressivos (F32–F33)",
-              "aih_count": 7,
-              "valid_los_count": 7,
+              "aih_count": 4,
+              "valid_los_count": 4,
               "missing_or_invalid_los_count": 0,
-              "zero_day_los_count": 1,
-              "total_days": 16,
-              "mean_days": 2.29,
-              "median_days": 2.0,
-              "min_days": 0,
-              "max_days": 8,
-              "std_days": 2.63
+              "zero_day_los_count": 0,
+              "total_days": 12,
+              "mean_days": 3.0,
+              "median_days": 2.5,
+              "min_days": 2,
+              "max_days": 5,
+              "std_days": 1.41
             },
             {
               "subgroupKey": "mood_disorders",
@@ -3506,32 +3600,32 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               "subgroupKey": "mental_behavioral_disorders",
               "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
               "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
-              "aih_count": 3,
-              "valid_los_count": 3,
+              "aih_count": 9,
+              "valid_los_count": 9,
               "missing_or_invalid_los_count": 0,
               "zero_day_los_count": 0,
-              "total_days": 26,
-              "mean_days": 8.67,
-              "median_days": 8.0,
-              "min_days": 6,
-              "max_days": 12,
-              "std_days": 3.06
+              "total_days": 61,
+              "mean_days": 6.78,
+              "median_days": 3.0,
+              "min_days": 1,
+              "max_days": 27,
+              "std_days": 8.3
             }
           ],
           "cohorts": {
             "principal_chapter_v": {
               "labelEn": "Principal Chapter V diagnosis (F00–F99)",
               "labelPt": "Diagnóstico principal no Cap. V (F00–F99)",
-              "aih_count": 10,
-              "valid_los_count": 10,
+              "aih_count": 13,
+              "valid_los_count": 13,
               "missing_or_invalid_los_count": 0,
-              "zero_day_los_count": 1,
-              "total_days": 42,
-              "mean_days": 4.2,
-              "median_days": 2.0,
-              "min_days": 0,
-              "max_days": 12,
-              "std_days": 4.02
+              "zero_day_los_count": 0,
+              "total_days": 73,
+              "mean_days": 5.62,
+              "median_days": 3.0,
+              "min_days": 1,
+              "max_days": 27,
+              "std_days": 7.05
             },
             "secondary_chapter_v": {
               "labelEn": "Secondary Chapter V diagnosis (non-primary)",
@@ -3550,16 +3644,16 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             "any_chapter_v_unique": {
               "labelEn": "Any Chapter V diagnosis (deduplicated AIHs)",
               "labelPt": "Qualquer diagnóstico no Cap. V (AIHs únicas)",
-              "aih_count": 10,
-              "valid_los_count": 10,
+              "aih_count": 13,
+              "valid_los_count": 13,
               "missing_or_invalid_los_count": 0,
-              "zero_day_los_count": 1,
-              "total_days": 42,
-              "mean_days": 4.2,
-              "median_days": 2.0,
-              "min_days": 0,
-              "max_days": 12,
-              "std_days": 4.02
+              "zero_day_los_count": 0,
+              "total_days": 73,
+              "mean_days": 5.62,
+              "median_days": 3.0,
+              "min_days": 1,
+              "max_days": 27,
+              "std_days": 7.05
             },
             "self_harm_with_chapter_v": {
               "labelEn": "X60–X84 with Chapter V association",
@@ -3592,50 +3686,2306 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             "remaining_non_chapv_non_x": {
               "labelEn": "Other pediatric accepted AIHs",
               "labelPt": "Demais AIHs pediátricas aceitas",
-              "aih_count": 397,
-              "valid_los_count": 397,
+              "aih_count": 421,
+              "valid_los_count": 421,
               "missing_or_invalid_los_count": 0,
-              "zero_day_los_count": 62,
-              "total_days": 2350,
-              "mean_days": 5.92,
-              "median_days": 3.0,
+              "zero_day_los_count": 86,
+              "total_days": 1915,
+              "mean_days": 4.55,
+              "median_days": 2.0,
               "min_days": 0,
-              "max_days": 97,
-              "std_days": 9.48
+              "max_days": 44,
+              "std_days": 6.44
             },
             "all_accepted_aihs": {
               "labelEn": "All accepted inpatient AIHs (benchmark)",
               "labelPt": "Todas as AIHs hospitalares aceitas (referência)",
-              "aih_count": 407,
-              "valid_los_count": 407,
+              "aih_count": 434,
+              "valid_los_count": 434,
               "missing_or_invalid_los_count": 0,
-              "zero_day_los_count": 63,
-              "total_days": 2392,
-              "mean_days": 5.88,
-              "median_days": 3.0,
+              "zero_day_los_count": 86,
+              "total_days": 1988,
+              "mean_days": 4.58,
+              "median_days": 2.0,
               "min_days": 0,
-              "max_days": 97,
-              "std_days": 9.38
+              "max_days": 44,
+              "std_days": 6.45
             }
           }
         },
         "reconciliation": {
-          "total_accepted_aihs": 407,
-          "principal_chapter_v_aihs": 10,
+          "total_accepted_aihs": 434,
+          "principal_chapter_v_aihs": 13,
           "secondary_chapter_v_aihs": 0,
-          "any_chapter_v_unique_aihs": 10,
+          "any_chapter_v_unique_aihs": 13,
           "self_harm_x60_x84_aihs": 0,
           "overlap_x60_x84_and_principal_chapv": 0,
           "overlap_x60_x84_and_secondary_chapv": 0,
-          "valid_los_aihs": 407,
+          "valid_los_aihs": 434,
           "missing_or_invalid_los_aihs": 0,
           "missing_or_unclassifiable_age_aihs": 0,
           "missing_principal_diag_aihs": 0,
           "reconciliation_consistent": true
         }
       },
-      "noteEn": "Latest run on RDMG2401.dbc (2024-01) approved after human review. Mode 3 stays locked until full-extraction phase authorization.",
-      "notePt": "Última execução em RDMG2401.dbc (2024-01) homologado após revisão humana. Modo 3 permanece bloqueado até autorização da etapa completa."
+      "annual_analytics": {
+        "analytics_version": "1.0.0",
+        "year": 2024,
+        "uf": "MG",
+        "months_expected": 12,
+        "months_validated": 12,
+        "coverage_complete_for_year": true,
+        "monthly_series": [
+          {
+            "month": 1,
+            "competency": "2024-01",
+            "shortEn": "Jan",
+            "fullEn": "January",
+            "shortPt": "Jan",
+            "fullPt": "Janeiro",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261212T202314Z-e6bf81",
+            "sha256": "aa6b3057f5870bb8e63c19681df20e9b34a3ae05e978466ff92222f8ffc3066c",
+            "raw_rows": 122143,
+            "after_munic_res": 2803,
+            "accepted_aihs": 407,
+            "chapter_v_aihs": 10,
+            "depressive_episodes": 7,
+            "mood_disorders": 0,
+            "other_chapter_v": 3,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 4.2,
+            "mean_los_all": 5.88,
+            "age_counts_all": {
+              "< 1 year": 153,
+              "1 to 4 years": 69,
+              "5 to 9 years": 96,
+              "10 to 14 years": 44,
+              "15 to 17 years": 45
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 1,
+              "10 to 14 years": 3,
+              "15 to 17 years": 6
+            }
+          },
+          {
+            "month": 2,
+            "competency": "2024-02",
+            "shortEn": "Feb",
+            "fullEn": "February",
+            "shortPt": "Fev",
+            "fullPt": "Fevereiro",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T002026Z-bc5417",
+            "sha256": "fb3155b7e8195a7f21410799bc20651f745e716cb1ca4d9ab63df21ca059eabd",
+            "raw_rows": 122371,
+            "after_munic_res": 2825,
+            "accepted_aihs": 508,
+            "chapter_v_aihs": 11,
+            "depressive_episodes": 5,
+            "mood_disorders": 0,
+            "other_chapter_v": 6,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 6.0,
+            "mean_los_all": 4.93,
+            "age_counts_all": {
+              "< 1 year": 157,
+              "1 to 4 years": 97,
+              "5 to 9 years": 132,
+              "10 to 14 years": 74,
+              "15 to 17 years": 48
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 4,
+              "15 to 17 years": 7
+            }
+          },
+          {
+            "month": 3,
+            "competency": "2024-03",
+            "shortEn": "Mar",
+            "fullEn": "March",
+            "shortPt": "Mar",
+            "fullPt": "Março",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T002142Z-6ee2dd",
+            "sha256": "1a4d37e413a87d3f34650410fffec43fe5c2ae7665cc4ddadf8c2af4d21bcc5f",
+            "raw_rows": 131254,
+            "after_munic_res": 2925,
+            "accepted_aihs": 435,
+            "chapter_v_aihs": 4,
+            "depressive_episodes": 4,
+            "mood_disorders": 0,
+            "other_chapter_v": 0,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 4.5,
+            "mean_los_all": 4.61,
+            "age_counts_all": {
+              "< 1 year": 129,
+              "1 to 4 years": 70,
+              "5 to 9 years": 112,
+              "10 to 14 years": 64,
+              "15 to 17 years": 60
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 0,
+              "15 to 17 years": 4
+            }
+          },
+          {
+            "month": 4,
+            "competency": "2024-04",
+            "shortEn": "Apr",
+            "fullEn": "April",
+            "shortPt": "Abr",
+            "fullPt": "Abril",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T002341Z-fd8095",
+            "sha256": "56c2cfa3c4f1c7b5ab2bac0b3cb2fcf8f5ebf1007a8b8a0a5e4e9ee1f97291ac",
+            "raw_rows": 139135,
+            "after_munic_res": 3298,
+            "accepted_aihs": 514,
+            "chapter_v_aihs": 5,
+            "depressive_episodes": 4,
+            "mood_disorders": 0,
+            "other_chapter_v": 1,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 1,
+            "mean_los_cap_v": 2.4,
+            "mean_los_all": 5.34,
+            "age_counts_all": {
+              "< 1 year": 151,
+              "1 to 4 years": 101,
+              "5 to 9 years": 128,
+              "10 to 14 years": 82,
+              "15 to 17 years": 52
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 1,
+              "15 to 17 years": 4
+            }
+          },
+          {
+            "month": 5,
+            "competency": "2024-05",
+            "shortEn": "May",
+            "fullEn": "May",
+            "shortPt": "Mai",
+            "fullPt": "Maio",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T003102Z-1a1e04",
+            "sha256": "bb300e3488c0a887c891ceb8d05a660faa595ea36cb7473a72235a0ef6464940",
+            "raw_rows": 133685,
+            "after_munic_res": 2987,
+            "accepted_aihs": 536,
+            "chapter_v_aihs": 12,
+            "depressive_episodes": 6,
+            "mood_disorders": 0,
+            "other_chapter_v": 6,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 3.42,
+            "mean_los_all": 5.07,
+            "age_counts_all": {
+              "< 1 year": 231,
+              "1 to 4 years": 98,
+              "5 to 9 years": 96,
+              "10 to 14 years": 59,
+              "15 to 17 years": 52
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 1,
+              "5 to 9 years": 1,
+              "10 to 14 years": 2,
+              "15 to 17 years": 8
+            }
+          },
+          {
+            "month": 6,
+            "competency": "2024-06",
+            "shortEn": "Jun",
+            "fullEn": "June",
+            "shortPt": "Jun",
+            "fullPt": "Junho",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T003349Z-3abd42",
+            "sha256": "d7ca7fae642d427a515e2caae3b29817b2b9e94fe0b53c355e048990206686d4",
+            "raw_rows": 128533,
+            "after_munic_res": 2957,
+            "accepted_aihs": 449,
+            "chapter_v_aihs": 9,
+            "depressive_episodes": 2,
+            "mood_disorders": 0,
+            "other_chapter_v": 7,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 3.67,
+            "mean_los_all": 4.87,
+            "age_counts_all": {
+              "< 1 year": 150,
+              "1 to 4 years": 84,
+              "5 to 9 years": 101,
+              "10 to 14 years": 59,
+              "15 to 17 years": 55
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 1,
+              "10 to 14 years": 5,
+              "15 to 17 years": 3
+            }
+          },
+          {
+            "month": 7,
+            "competency": "2024-07",
+            "shortEn": "Jul",
+            "fullEn": "July",
+            "shortPt": "Jul",
+            "fullPt": "Julho",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T003612Z-4fb898",
+            "sha256": "a67074a022488ef4c76d0681a43fd1d842d0f19376b3c625e5c79b915189324c",
+            "raw_rows": 132337,
+            "after_munic_res": 2619,
+            "accepted_aihs": 411,
+            "chapter_v_aihs": 9,
+            "depressive_episodes": 6,
+            "mood_disorders": 0,
+            "other_chapter_v": 3,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 3.0,
+            "mean_los_all": 5.25,
+            "age_counts_all": {
+              "< 1 year": 149,
+              "1 to 4 years": 87,
+              "5 to 9 years": 91,
+              "10 to 14 years": 40,
+              "15 to 17 years": 44
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 1,
+              "15 to 17 years": 8
+            }
+          },
+          {
+            "month": 8,
+            "competency": "2024-08",
+            "shortEn": "Aug",
+            "fullEn": "August",
+            "shortPt": "Ago",
+            "fullPt": "Agosto",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T003836Z-59c64c",
+            "sha256": "5bd38dc7e96138b9ae2e40428e96dfcdc8192d0a2e1c6d7d47b2767a46a369dd",
+            "raw_rows": 134161,
+            "after_munic_res": 2766,
+            "accepted_aihs": 395,
+            "chapter_v_aihs": 13,
+            "depressive_episodes": 9,
+            "mood_disorders": 0,
+            "other_chapter_v": 4,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 5.23,
+            "mean_los_all": 4.68,
+            "age_counts_all": {
+              "< 1 year": 149,
+              "1 to 4 years": 73,
+              "5 to 9 years": 68,
+              "10 to 14 years": 49,
+              "15 to 17 years": 56
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 4,
+              "15 to 17 years": 9
+            }
+          },
+          {
+            "month": 9,
+            "competency": "2024-09",
+            "shortEn": "Sep",
+            "fullEn": "September",
+            "shortPt": "Set",
+            "fullPt": "Setembro",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T004143Z-45635f",
+            "sha256": "badb4e6d1092883f225e4d325439733186e02ffc0959bdcdceccbf4758cdcf94",
+            "raw_rows": 131953,
+            "after_munic_res": 2378,
+            "accepted_aihs": 325,
+            "chapter_v_aihs": 9,
+            "depressive_episodes": 2,
+            "mood_disorders": 1,
+            "other_chapter_v": 6,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 8.78,
+            "mean_los_all": 5.7,
+            "age_counts_all": {
+              "< 1 year": 103,
+              "1 to 4 years": 64,
+              "5 to 9 years": 78,
+              "10 to 14 years": 37,
+              "15 to 17 years": 43
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 1,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 3,
+              "15 to 17 years": 5
+            }
+          },
+          {
+            "month": 10,
+            "competency": "2024-10",
+            "shortEn": "Oct",
+            "fullEn": "October",
+            "shortPt": "Out",
+            "fullPt": "Outubro",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T004412Z-f1c89d",
+            "sha256": "2e2170738c93070ec48aa2fcd03e427442e042a4a0030988f4c111a3b9ddfb55",
+            "raw_rows": 132844,
+            "after_munic_res": 2873,
+            "accepted_aihs": 400,
+            "chapter_v_aihs": 12,
+            "depressive_episodes": 4,
+            "mood_disorders": 2,
+            "other_chapter_v": 6,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 3.5,
+            "mean_los_all": 5.94,
+            "age_counts_all": {
+              "< 1 year": 132,
+              "1 to 4 years": 75,
+              "5 to 9 years": 77,
+              "10 to 14 years": 60,
+              "15 to 17 years": 56
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 4,
+              "15 to 17 years": 8
+            }
+          },
+          {
+            "month": 11,
+            "competency": "2024-11",
+            "shortEn": "Nov",
+            "fullEn": "November",
+            "shortPt": "Nov",
+            "fullPt": "Novembro",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T004630Z-03f81d",
+            "sha256": "2341875237369ab5168e5f0cd806c77a4bcf96f54f8ad9d012338950321cecf4",
+            "raw_rows": 126661,
+            "after_munic_res": 3150,
+            "accepted_aihs": 467,
+            "chapter_v_aihs": 8,
+            "depressive_episodes": 2,
+            "mood_disorders": 0,
+            "other_chapter_v": 6,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 2,
+            "mean_los_cap_v": 3.38,
+            "mean_los_all": 4.59,
+            "age_counts_all": {
+              "< 1 year": 149,
+              "1 to 4 years": 94,
+              "5 to 9 years": 118,
+              "10 to 14 years": 50,
+              "15 to 17 years": 56
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 2,
+              "10 to 14 years": 0,
+              "15 to 17 years": 6
+            }
+          },
+          {
+            "month": 12,
+            "competency": "2024-12",
+            "shortEn": "Dec",
+            "fullEn": "December",
+            "shortPt": "Dez",
+            "fullPt": "Dezembro",
+            "status": "VALIDATED",
+            "execution_id": "exec-20261213T004848Z-df04e0",
+            "sha256": "fb8f9fd912c1ae6f2e6c4bfe36b89c837b9370632df47f21e8a60a2937b9e30a",
+            "raw_rows": 123002,
+            "after_munic_res": 2873,
+            "accepted_aihs": 434,
+            "chapter_v_aihs": 13,
+            "depressive_episodes": 4,
+            "mood_disorders": 0,
+            "other_chapter_v": 9,
+            "secondary_chapter_v_aihs": 0,
+            "self_harm_x60_x84": 0,
+            "mean_los_cap_v": 5.62,
+            "mean_los_all": 4.58,
+            "age_counts_all": {
+              "< 1 year": 153,
+              "1 to 4 years": 83,
+              "5 to 9 years": 78,
+              "10 to 14 years": 69,
+              "15 to 17 years": 51
+            },
+            "age_counts_chapter_v": {
+              "< 1 year": 0,
+              "1 to 4 years": 0,
+              "5 to 9 years": 0,
+              "10 to 14 years": 7,
+              "15 to 17 years": 6
+            }
+          }
+        ],
+        "reconciliation_annual": {
+          "raw_rows": 1558079,
+          "rejected_stage_1_geography": 1523625,
+          "after_munic_res": 34454,
+          "rejected_stage_2_age": 29173,
+          "after_age_0_17": 5281,
+          "rejected_stage_3_dates": 0,
+          "rejected_stage_4_quality": 0,
+          "final_validated": 5281,
+          "rejected_target_municipality": 29173,
+          "unique_rejected_records": 1552798,
+          "reconciliation_balanced": true,
+          "unique_n_aih_across_months": 5281,
+          "cross_month_repeated_n_aih_count": 0
+        },
+        "epidemiological_annual": {
+          "analytics_version": "1.0.0",
+          "total_accepted_aihs": 5281,
+          "unique_n_aih_count": 5281,
+          "chapter_v_by_age": {
+            "total_chapter_v_primary_aihs": 115,
+            "missing_or_invalid_age_count": 0,
+            "age_totals": {
+              "< 1 year": 1,
+              "1 to 4 years": 1,
+              "5 to 9 years": 5,
+              "10 to 14 years": 34,
+              "15 to 17 years": 74
+            },
+            "subgroups": [
+              {
+                "subgroupKey": "depressive_episodes",
+                "labelEn": "Depressive episodes (F32–F33)",
+                "labelPt": "Episódios depressivos (F32–F33)",
+                "total": 55,
+                "pctOfChapterV": 47.8,
+                "ages": [
+                  {
+                    "ageEn": "< 1 year",
+                    "agePt": "Menores de 1 ano",
+                    "count": 1,
+                    "pctWithinSubgroup": 1.8,
+                    "pctWithinChapterV": 0.9
+                  },
+                  {
+                    "ageEn": "1 to 4 years",
+                    "agePt": "1 a 4 anos",
+                    "count": 0,
+                    "pctWithinSubgroup": 0.0,
+                    "pctWithinChapterV": 0.0
+                  },
+                  {
+                    "ageEn": "5 to 9 years",
+                    "agePt": "5 a 9 anos",
+                    "count": 0,
+                    "pctWithinSubgroup": 0.0,
+                    "pctWithinChapterV": 0.0
+                  },
+                  {
+                    "ageEn": "10 to 14 years",
+                    "agePt": "10 a 14 anos",
+                    "count": 17,
+                    "pctWithinSubgroup": 30.9,
+                    "pctWithinChapterV": 14.8
+                  },
+                  {
+                    "ageEn": "15 to 17 years",
+                    "agePt": "15 to 17 anos",
+                    "count": 37,
+                    "pctWithinSubgroup": 67.3,
+                    "pctWithinChapterV": 32.2
+                  }
+                ]
+              },
+              {
+                "subgroupKey": "mood_disorders",
+                "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+                "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+                "total": 3,
+                "pctOfChapterV": 2.6,
+                "ages": [
+                  {
+                    "ageEn": "< 1 year",
+                    "agePt": "Menores de 1 ano",
+                    "count": 0,
+                    "pctWithinSubgroup": 0.0,
+                    "pctWithinChapterV": 0.0
+                  },
+                  {
+                    "ageEn": "1 to 4 years",
+                    "agePt": "1 a 4 anos",
+                    "count": 0,
+                    "pctWithinSubgroup": 0.0,
+                    "pctWithinChapterV": 0.0
+                  },
+                  {
+                    "ageEn": "5 to 9 years",
+                    "agePt": "5 a 9 anos",
+                    "count": 0,
+                    "pctWithinSubgroup": 0.0,
+                    "pctWithinChapterV": 0.0
+                  },
+                  {
+                    "ageEn": "10 to 14 years",
+                    "agePt": "10 a 14 anos",
+                    "count": 2,
+                    "pctWithinSubgroup": 66.7,
+                    "pctWithinChapterV": 1.7
+                  },
+                  {
+                    "ageEn": "15 to 17 years",
+                    "agePt": "15 to 17 anos",
+                    "count": 1,
+                    "pctWithinSubgroup": 33.3,
+                    "pctWithinChapterV": 0.9
+                  }
+                ]
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "total": 57,
+                "pctOfChapterV": 49.6,
+                "ages": [
+                  {
+                    "ageEn": "< 1 year",
+                    "agePt": "Menores de 1 ano",
+                    "count": 0,
+                    "pctWithinSubgroup": 0.0,
+                    "pctWithinChapterV": 0.0
+                  },
+                  {
+                    "ageEn": "1 to 4 years",
+                    "agePt": "1 a 4 anos",
+                    "count": 1,
+                    "pctWithinSubgroup": 1.8,
+                    "pctWithinChapterV": 0.9
+                  },
+                  {
+                    "ageEn": "5 to 9 years",
+                    "agePt": "5 a 9 anos",
+                    "count": 5,
+                    "pctWithinSubgroup": 8.8,
+                    "pctWithinChapterV": 4.3
+                  },
+                  {
+                    "ageEn": "10 to 14 years",
+                    "agePt": "10 a 14 anos",
+                    "count": 15,
+                    "pctWithinSubgroup": 26.3,
+                    "pctWithinChapterV": 13.0
+                  },
+                  {
+                    "ageEn": "15 to 17 years",
+                    "agePt": "15 to 17 anos",
+                    "count": 36,
+                    "pctWithinSubgroup": 63.2,
+                    "pctWithinChapterV": 31.3
+                  }
+                ]
+              }
+            ],
+            "drilldown_rows": [
+              {
+                "subgroupKey": "depressive_episodes",
+                "subgroupEn": "Depressive episodes (F32–F33)",
+                "subgroupPt": "Episódios depressivos (F32–F33)",
+                "ageEn": "< 1 year",
+                "agePt": "Menores de 1 ano",
+                "aihCount": 1,
+                "pctWithinSubgroup": 1.8
+              },
+              {
+                "subgroupKey": "depressive_episodes",
+                "subgroupEn": "Depressive episodes (F32–F33)",
+                "subgroupPt": "Episódios depressivos (F32–F33)",
+                "ageEn": "10 to 14 years",
+                "agePt": "10 a 14 anos",
+                "aihCount": 17,
+                "pctWithinSubgroup": 30.9
+              },
+              {
+                "subgroupKey": "depressive_episodes",
+                "subgroupEn": "Depressive episodes (F32–F33)",
+                "subgroupPt": "Episódios depressivos (F32–F33)",
+                "ageEn": "15 to 17 years",
+                "agePt": "15 to 17 anos",
+                "aihCount": 37,
+                "pctWithinSubgroup": 67.3
+              },
+              {
+                "subgroupKey": "mood_disorders",
+                "subgroupEn": "Other mood disorders (F30–F31, F34–F39)",
+                "subgroupPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+                "ageEn": "10 to 14 years",
+                "agePt": "10 a 14 anos",
+                "aihCount": 2,
+                "pctWithinSubgroup": 66.7
+              },
+              {
+                "subgroupKey": "mood_disorders",
+                "subgroupEn": "Other mood disorders (F30–F31, F34–F39)",
+                "subgroupPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+                "ageEn": "15 to 17 years",
+                "agePt": "15 to 17 anos",
+                "aihCount": 1,
+                "pctWithinSubgroup": 33.3
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "ageEn": "1 to 4 years",
+                "agePt": "1 a 4 anos",
+                "aihCount": 1,
+                "pctWithinSubgroup": 1.8
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "ageEn": "5 to 9 years",
+                "agePt": "5 a 9 anos",
+                "aihCount": 5,
+                "pctWithinSubgroup": 8.8
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "ageEn": "10 to 14 years",
+                "agePt": "10 a 14 anos",
+                "aihCount": 15,
+                "pctWithinSubgroup": 26.3
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "subgroupEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "subgroupPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "ageEn": "15 to 17 years",
+                "agePt": "15 to 17 anos",
+                "aihCount": 36,
+                "pctWithinSubgroup": 63.2
+              }
+            ],
+            "reconciled": true
+          },
+          "secondary_chapter_v": {
+            "schema_columns_inspected": [
+              "DIAGSEC1",
+              "DIAGSEC2",
+              "DIAGSEC3",
+              "DIAGSEC4",
+              "DIAGSEC5",
+              "DIAGSEC6",
+              "DIAGSEC7",
+              "DIAGSEC8",
+              "DIAGSEC9",
+              "CID_ASSO",
+              "CID_MORTE",
+              "CID_NOTIF"
+            ],
+            "diag_secun_present": true,
+            "diag_secun_non_zero_count": 0,
+            "total_accepted_aihs": 5281,
+            "total_non_chapter_v_primary_aihs": 5166,
+            "secondary_chapter_v_aih_count": 0,
+            "secondary_non_chapter_v_count": 467,
+            "no_secondary_recorded_count": 4699,
+            "unavailable_secondary_schema_count": 0,
+            "primary_chapter_v_with_secondary_chapter_v": 0,
+            "subgroup_distribution": [
+              {
+                "subgroupKey": "depressive_episodes",
+                "labelEn": "Depressive episodes (F32–F33)",
+                "labelPt": "Episódios depressivos (F32–F33)",
+                "uniqueAihCount": 0
+              },
+              {
+                "subgroupKey": "mood_disorders",
+                "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+                "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+                "uniqueAihCount": 0
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "uniqueAihCount": 0
+              }
+            ],
+            "detail_rows": [],
+            "age_distribution": [
+              {
+                "labelEn": "< 1 year",
+                "labelPt": "Menores de 1 ano",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "1 to 4 years",
+                "labelPt": "1 a 4 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "5 to 9 years",
+                "labelPt": "5 a 9 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "10 to 14 years",
+                "labelPt": "10 a 14 anos",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "15 to 17 years",
+                "labelPt": "15 to 17 anos",
+                "count": 0,
+                "pct": 0.0
+              }
+            ],
+            "principal_vs_secondary_comparison": {
+              "principal_chapter_v": 115,
+              "secondary_chapter_v_only": 0,
+              "any_chapter_v_unique_aihs": 115
+            },
+            "reconciled_remaining_partition": true
+          },
+          "self_harm_x60_x84": {
+            "total_self_harm_aihs": 3,
+            "secondary_schema_available": true,
+            "groups": [
+              {
+                "group": "A",
+                "labelEn": "X60–X84 with associated Chapter V diagnosis",
+                "labelPt": "X60–X84 com diagnóstico associado do Cap. V",
+                "count": 0
+              },
+              {
+                "group": "B",
+                "labelEn": "X60–X84 without identified Chapter V diagnosis",
+                "labelPt": "X60–X84 sem diagnóstico identificado do Cap. V",
+                "count": 3
+              },
+              {
+                "group": "C",
+                "labelEn": "X60–X84 with insufficient diagnostic information",
+                "labelPt": "X60–X84 com informação diagnóstica insuficiente",
+                "count": 0
+              }
+            ],
+            "position_counts": {
+              "principal": 0,
+              "secondary": 3,
+              "associated": 0
+            },
+            "age_distribution": [
+              {
+                "labelEn": "< 1 year",
+                "labelPt": "Menores de 1 ano",
+                "count": 0,
+                "pct": 0.0
+              },
+              {
+                "labelEn": "1 to 4 years",
+                "labelPt": "1 a 4 anos",
+                "count": 1,
+                "pct": 33.3
+              },
+              {
+                "labelEn": "5 to 9 years",
+                "labelPt": "5 a 9 anos",
+                "count": 1,
+                "pct": 33.3
+              },
+              {
+                "labelEn": "10 to 14 years",
+                "labelPt": "10 a 14 anos",
+                "count": 1,
+                "pct": 33.3
+              },
+              {
+                "labelEn": "15 to 17 years",
+                "labelPt": "15 to 17 anos",
+                "count": 0,
+                "pct": 0.0
+              }
+            ],
+            "detail_rows": [
+              {
+                "nAih": "3124127104549",
+                "group": "B",
+                "ageStratum": "5 to 9 years",
+                "diagPrinc": "T192",
+                "secondaryDiagnoses": [
+                  "X789"
+                ],
+                "x60X84Codes": [
+                  "X789"
+                ],
+                "positions": [
+                  "secondary"
+                ],
+                "diasPerm": 1,
+                "hasChapterVAssociation": false
+              },
+              {
+                "nAih": "3124127439807",
+                "group": "B",
+                "ageStratum": "1 to 4 years",
+                "diagPrinc": "T16",
+                "secondaryDiagnoses": [
+                  "X845"
+                ],
+                "x60X84Codes": [
+                  "X845"
+                ],
+                "positions": [
+                  "secondary"
+                ],
+                "diasPerm": 0,
+                "hasChapterVAssociation": false
+              },
+              {
+                "nAih": "3124127513750",
+                "group": "B",
+                "ageStratum": "10 to 14 years",
+                "diagPrinc": "T432",
+                "secondaryDiagnoses": [
+                  "X649"
+                ],
+                "x60X84Codes": [
+                  "X649"
+                ],
+                "positions": [
+                  "secondary"
+                ],
+                "diasPerm": 5,
+                "hasChapterVAssociation": false
+              }
+            ]
+          },
+          "length_of_stay": {
+            "dias_perm_available": true,
+            "dt_diff_mismatch_count": 0,
+            "by_chapter_v_subgroup": [
+              {
+                "subgroupKey": "depressive_episodes",
+                "labelEn": "Depressive episodes (F32–F33)",
+                "labelPt": "Episódios depressivos (F32–F33)",
+                "aih_count": 55,
+                "valid_los_count": 55,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 2,
+                "total_days": 225,
+                "mean_days": 4.09,
+                "median_days": 2.0,
+                "min_days": 0,
+                "max_days": 30,
+                "std_days": 5.11
+              },
+              {
+                "subgroupKey": "mood_disorders",
+                "labelEn": "Other mood disorders (F30–F31, F34–F39)",
+                "labelPt": "Outros transtornos do humor (F30–F31, F34–F39)",
+                "aih_count": 3,
+                "valid_los_count": 3,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 0,
+                "total_days": 7,
+                "mean_days": 2.33,
+                "median_days": 2.0,
+                "min_days": 1,
+                "max_days": 4,
+                "std_days": 1.53
+              },
+              {
+                "subgroupKey": "mental_behavioral_disorders",
+                "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+                "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+                "aih_count": 57,
+                "valid_los_count": 57,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 2,
+                "total_days": 296,
+                "mean_days": 5.19,
+                "median_days": 3.0,
+                "min_days": 0,
+                "max_days": 27,
+                "std_days": 5.44
+              }
+            ],
+            "cohorts": {
+              "principal_chapter_v": {
+                "labelEn": "Principal Chapter V diagnosis (F00–F99)",
+                "labelPt": "Diagnóstico principal no Cap. V (F00–F99)",
+                "aih_count": 115,
+                "valid_los_count": 115,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 4,
+                "total_days": 528,
+                "mean_days": 4.59,
+                "median_days": 3.0,
+                "min_days": 0,
+                "max_days": 30,
+                "std_days": 5.24
+              },
+              "secondary_chapter_v": {
+                "labelEn": "Secondary Chapter V diagnosis (non-primary)",
+                "labelPt": "Diagnóstico secundário no Cap. V (não principal)",
+                "aih_count": 0,
+                "valid_los_count": 0,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 0,
+                "total_days": 0,
+                "mean_days": null,
+                "median_days": null,
+                "min_days": null,
+                "max_days": null,
+                "std_days": null
+              },
+              "any_chapter_v_unique": {
+                "labelEn": "Any Chapter V diagnosis (deduplicated AIHs)",
+                "labelPt": "Qualquer diagnóstico no Cap. V (AIHs únicas)",
+                "aih_count": 115,
+                "valid_los_count": 115,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 4,
+                "total_days": 528,
+                "mean_days": 4.59,
+                "median_days": 3.0,
+                "min_days": 0,
+                "max_days": 30,
+                "std_days": 5.24
+              },
+              "self_harm_with_chapter_v": {
+                "labelEn": "X60–X84 with Chapter V association",
+                "labelPt": "X60–X84 com associação ao Cap. V",
+                "aih_count": 0,
+                "valid_los_count": 0,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 0,
+                "total_days": 0,
+                "mean_days": null,
+                "median_days": null,
+                "min_days": null,
+                "max_days": null,
+                "std_days": null
+              },
+              "self_harm_without_chapter_v": {
+                "labelEn": "X60–X84 without Chapter V association",
+                "labelPt": "X60–X84 sem associação ao Cap. V",
+                "aih_count": 3,
+                "valid_los_count": 3,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 1,
+                "total_days": 6,
+                "mean_days": 2.0,
+                "median_days": 1.0,
+                "min_days": 0,
+                "max_days": 5,
+                "std_days": 2.65
+              },
+              "remaining_non_chapv_non_x": {
+                "labelEn": "Other pediatric accepted AIHs",
+                "labelPt": "Demais AIHs pediátricas aceitas",
+                "aih_count": 5163,
+                "valid_los_count": 5163,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 956,
+                "total_days": 26391,
+                "mean_days": 5.11,
+                "median_days": 3.0,
+                "min_days": 0,
+                "max_days": 97,
+                "std_days": 7.89
+              },
+              "all_accepted_aihs": {
+                "labelEn": "All accepted inpatient AIHs (benchmark)",
+                "labelPt": "Todas as AIHs hospitalares aceitas (referência)",
+                "aih_count": 5281,
+                "valid_los_count": 5281,
+                "missing_or_invalid_los_count": 0,
+                "zero_day_los_count": 961,
+                "total_days": 26925,
+                "mean_days": 5.1,
+                "median_days": 3.0,
+                "min_days": 0,
+                "max_days": 97,
+                "std_days": 7.84
+              }
+            }
+          },
+          "reconciliation": {
+            "total_accepted_aihs": 5281,
+            "principal_chapter_v_aihs": 115,
+            "secondary_chapter_v_aihs": 0,
+            "any_chapter_v_unique_aihs": 115,
+            "self_harm_x60_x84_aihs": 3,
+            "overlap_x60_x84_and_principal_chapv": 0,
+            "overlap_x60_x84_and_secondary_chapv": 0,
+            "valid_los_aihs": 5281,
+            "missing_or_invalid_los_aihs": 0,
+            "missing_or_unclassifiable_age_aihs": 0,
+            "missing_principal_diag_aihs": 0,
+            "reconciliation_consistent": true
+          }
+        },
+        "highlights": {
+          "peak_month_chapter_v": {
+            "competency": "2024-08",
+            "shortEn": "Aug",
+            "fullEn": "August",
+            "shortPt": "Ago",
+            "fullPt": "Agosto",
+            "chapter_v_aihs": 13,
+            "pct_of_annual_capv": 11.3,
+            "tied_months": [
+              "2024-08",
+              "2024-12"
+            ]
+          },
+          "peak_month_all_pediatric": {
+            "competency": "2024-05",
+            "shortEn": "May",
+            "fullEn": "May",
+            "shortPt": "Mai",
+            "fullPt": "Maio",
+            "accepted_aihs": 536,
+            "pct_of_annual_accepted": 10.1,
+            "tied_months": [
+              "2024-05"
+            ]
+          },
+          "dominant_age_group_chapter_v": {
+            "ageEn": "15 to 17 years",
+            "agePt": "15 to 17 anos",
+            "count": 74,
+            "pct": 64.3,
+            "tied_strata": [
+              "15 to 17 years"
+            ]
+          },
+          "dominant_age_group_all_pediatric": {
+            "ageEn": "< 1 year",
+            "agePt": "Menores de 1 ano",
+            "count": 1806,
+            "pct": 34.2,
+            "tied_strata": [
+              "< 1 year"
+            ]
+          },
+          "top_subgroup_chapter_v": {
+            "subgroupKey": "mental_behavioral_disorders",
+            "labelEn": "Other Chapter V disorders (F00–F29, F40–F99)",
+            "labelPt": "Outros transtornos do Cap. V (F00–F29, F40–F99)",
+            "total": 57,
+            "pctOfChapterV": 49.6,
+            "ages": [
+              {
+                "ageEn": "< 1 year",
+                "agePt": "Menores de 1 ano",
+                "count": 0,
+                "pctWithinSubgroup": 0.0,
+                "pctWithinChapterV": 0.0
+              },
+              {
+                "ageEn": "1 to 4 years",
+                "agePt": "1 a 4 anos",
+                "count": 1,
+                "pctWithinSubgroup": 1.8,
+                "pctWithinChapterV": 0.9
+              },
+              {
+                "ageEn": "5 to 9 years",
+                "agePt": "5 a 9 anos",
+                "count": 5,
+                "pctWithinSubgroup": 8.8,
+                "pctWithinChapterV": 4.3
+              },
+              {
+                "ageEn": "10 to 14 years",
+                "agePt": "10 a 14 anos",
+                "count": 15,
+                "pctWithinSubgroup": 26.3,
+                "pctWithinChapterV": 13.0
+              },
+              {
+                "ageEn": "15 to 17 years",
+                "agePt": "15 to 17 anos",
+                "count": 36,
+                "pctWithinSubgroup": 63.2,
+                "pctWithinChapterV": 31.3
+              }
+            ]
+          },
+          "top_in_dominant_age_group_chapter_v": {
+            "total_aihs": 74,
+            "categories_3char": [
+              {
+                "code": "F32",
+                "descEn": "Depressive episode",
+                "descPt": "Episódio depressivo",
+                "subgroupKey": "depressive_episodes",
+                "count": 34,
+                "pct": 45.9
+              },
+              {
+                "code": "F01",
+                "descEn": "Vascular dementia",
+                "descPt": "Demência vascular",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 8,
+                "pct": 10.8
+              },
+              {
+                "code": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 7,
+                "pct": 9.5
+              },
+              {
+                "code": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 4.1
+              },
+              {
+                "code": "F33",
+                "descEn": "Recurrent depressive disorder",
+                "descPt": "Transtorno depressivo recorrente",
+                "subgroupKey": "depressive_episodes",
+                "count": 3,
+                "pct": 4.1
+              },
+              {
+                "code": "F41",
+                "descEn": "Other anxiety disorders",
+                "descPt": "Outros transtornos ansiosos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 4.1
+              },
+              {
+                "code": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F05",
+                "descEn": "Delirium, not induced by alcohol/psychoactive substances",
+                "descPt": "Delirium não induzido pelo álcool/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F06",
+                "descEn": "Other mental disorders due to brain damage/dysfunction",
+                "descPt": "Outros transtornos mentais devidos a lesão cerebral",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F22",
+                "descEn": "Persistent delusional disorders",
+                "descPt": "Transtornos delirantes persistentes",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F19",
+                "descEn": "Disorders due to multiple drug/psychoactive substance use",
+                "descPt": "Transtornos devidos a múltiplas drogas/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F91",
+                "descEn": "Conduct disorders",
+                "descPt": "Distúrbios de conduta",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F00",
+                "descEn": "Dementia in Alzheimer disease",
+                "descPt": "Demência na doença de Alzheimer",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F12",
+                "descEn": "Disorders due to use of cannabinoids",
+                "descPt": "Transtornos devidos ao uso de canabinoides",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F71",
+                "descEn": "Moderate mental retardation",
+                "descPt": "Retardo mental moderado",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F39",
+                "descEn": "Unspecified mood [affective] disorder",
+                "descPt": "Transtorno do humor [afetivo] não especificado",
+                "subgroupKey": "mood_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F55",
+                "descEn": "ICD-10 F55",
+                "descPt": "CID-10 F55",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F16",
+                "descEn": "Disorders due to use of hallucinogens",
+                "descPt": "Transtornos devidos ao uso de alucinógenos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              }
+            ],
+            "specific_codes": [
+              {
+                "code": "F329",
+                "cat3": "F32",
+                "descEn": "Depressive episode, unspecified",
+                "descPt": "Episódio depressivo não especificado",
+                "subgroupKey": "depressive_episodes",
+                "count": 13,
+                "pct": 17.6
+              },
+              {
+                "code": "F322",
+                "cat3": "F32",
+                "descEn": "Severe depressive episode without psychotic symptoms",
+                "descPt": "Episódio depressivo grave sem sintomas psicóticos",
+                "subgroupKey": "depressive_episodes",
+                "count": 10,
+                "pct": 13.5
+              },
+              {
+                "code": "F012",
+                "cat3": "F01",
+                "descEn": "Vascular dementia",
+                "descPt": "Demência vascular",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 8,
+                "pct": 10.8
+              },
+              {
+                "code": "F321",
+                "cat3": "F32",
+                "descEn": "Moderate depressive episode",
+                "descPt": "Episódio depressivo moderado",
+                "subgroupKey": "depressive_episodes",
+                "count": 5,
+                "pct": 6.8
+              },
+              {
+                "code": "F209",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 4,
+                "pct": 5.4
+              },
+              {
+                "code": "F323",
+                "cat3": "F32",
+                "descEn": "Severe depressive episode with psychotic symptoms",
+                "descPt": "Episódio depressivo grave com sintomas psicóticos",
+                "subgroupKey": "depressive_episodes",
+                "count": 3,
+                "pct": 4.1
+              },
+              {
+                "code": "F411",
+                "cat3": "F41",
+                "descEn": "Generalized anxiety disorder",
+                "descPt": "Ansiedade generalizada",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 4.1
+              },
+              {
+                "code": "F338",
+                "cat3": "F33",
+                "descEn": "Recurrent depressive disorder",
+                "descPt": "Transtorno depressivo recorrente",
+                "subgroupKey": "depressive_episodes",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F320",
+                "cat3": "F32",
+                "descEn": "Mild depressive episode",
+                "descPt": "Episódio depressivo leve",
+                "subgroupKey": "depressive_episodes",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F064",
+                "cat3": "F06",
+                "descEn": "Other mental disorders due to brain damage/dysfunction",
+                "descPt": "Outros transtornos mentais devidos a lesão cerebral",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F228",
+                "cat3": "F22",
+                "descEn": "Persistent delusional disorders",
+                "descPt": "Transtornos delirantes persistentes",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 2.7
+              },
+              {
+                "code": "F239",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F202",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F606",
+                "cat3": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F059",
+                "cat3": "F05",
+                "descEn": "Delirium, not induced by alcohol/psychoactive substances",
+                "descPt": "Delirium não induzido pelo álcool/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F233",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F203",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F339",
+                "cat3": "F33",
+                "descEn": "Recurrent depressive disorder, unspecified",
+                "descPt": "Transtorno depressivo recorrente não especificado",
+                "subgroupKey": "depressive_episodes",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F198",
+                "cat3": "F19",
+                "descEn": "Disorders due to multiple drug/psychoactive substance use",
+                "descPt": "Transtornos devidos a múltiplas drogas/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F058",
+                "cat3": "F05",
+                "descEn": "Delirium, not induced by alcohol/psychoactive substances",
+                "descPt": "Delirium não induzido pelo álcool/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F918",
+                "cat3": "F91",
+                "descEn": "Conduct disorders",
+                "descPt": "Distúrbios de conduta",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F201",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F009",
+                "cat3": "F00",
+                "descEn": "Dementia in Alzheimer disease",
+                "descPt": "Demência na doença de Alzheimer",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F328",
+                "cat3": "F32",
+                "descEn": "Other depressive episodes",
+                "descPt": "Outros episódios depressivos",
+                "subgroupKey": "depressive_episodes",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F129",
+                "cat3": "F12",
+                "descEn": "Disorders due to use of cannabinoids",
+                "descPt": "Transtornos devidos ao uso de canabinoides",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F711",
+                "cat3": "F71",
+                "descEn": "Moderate mental retardation",
+                "descPt": "Retardo mental moderado",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F39",
+                "cat3": "F39",
+                "descEn": "Unspecified mood [affective] disorder",
+                "descPt": "Transtorno do humor [afetivo] não especificado",
+                "subgroupKey": "mood_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F55",
+                "cat3": "F55",
+                "descEn": "ICD-10 F55",
+                "descPt": "CID-10 F55",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F603",
+                "cat3": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F238",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              },
+              {
+                "code": "F164",
+                "cat3": "F16",
+                "descEn": "Disorders due to use of hallucinogens",
+                "descPt": "Transtornos devidos ao uso de alucinógenos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 1.4
+              }
+            ],
+            "top_category": {
+              "code": "F32",
+              "descEn": "Depressive episode",
+              "descPt": "Episódio depressivo",
+              "subgroupKey": "depressive_episodes",
+              "count": 34,
+              "pct": 45.9,
+              "tied_codes": [
+                "F32"
+              ]
+            },
+            "top_code": {
+              "code": "F329",
+              "cat3": "F32",
+              "descEn": "Depressive episode, unspecified",
+              "descPt": "Episódio depressivo não especificado",
+              "subgroupKey": "depressive_episodes",
+              "count": 13,
+              "pct": 17.6,
+              "tied_codes": [
+                "F329"
+              ]
+            }
+          },
+          "overall_chapter_v_ranking": {
+            "total_aihs": 115,
+            "categories_3char": [
+              {
+                "code": "F32",
+                "descEn": "Depressive episode",
+                "descPt": "Episódio depressivo",
+                "subgroupKey": "depressive_episodes",
+                "count": 49,
+                "pct": 42.6
+              },
+              {
+                "code": "F01",
+                "descEn": "Vascular dementia",
+                "descPt": "Demência vascular",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 9,
+                "pct": 7.8
+              },
+              {
+                "code": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 8,
+                "pct": 7.0
+              },
+              {
+                "code": "F33",
+                "descEn": "Recurrent depressive disorder",
+                "descPt": "Transtorno depressivo recorrente",
+                "subgroupKey": "depressive_episodes",
+                "count": 6,
+                "pct": 5.2
+              },
+              {
+                "code": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 4,
+                "pct": 3.5
+              },
+              {
+                "code": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 4,
+                "pct": 3.5
+              },
+              {
+                "code": "F84",
+                "descEn": "Pervasive developmental disorders",
+                "descPt": "Transtornos globais do desenvolvimento",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 4,
+                "pct": 3.5
+              },
+              {
+                "code": "F05",
+                "descEn": "Delirium, not induced by alcohol/psychoactive substances",
+                "descPt": "Delirium não induzido pelo álcool/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F06",
+                "descEn": "Other mental disorders due to brain damage/dysfunction",
+                "descPt": "Outros transtornos mentais devidos a lesão cerebral",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F41",
+                "descEn": "Other anxiety disorders",
+                "descPt": "Outros transtornos ansiosos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F39",
+                "descEn": "Unspecified mood [affective] disorder",
+                "descPt": "Transtorno do humor [afetivo] não especificado",
+                "subgroupKey": "mood_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F09",
+                "descEn": "Unspecified organic mental disorder",
+                "descPt": "Transtorno mental orgânico não especificado",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F91",
+                "descEn": "Conduct disorders",
+                "descPt": "Distúrbios de conduta",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F22",
+                "descEn": "Persistent delusional disorders",
+                "descPt": "Transtornos delirantes persistentes",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F29",
+                "descEn": "Unspecified nonorganic psychosis",
+                "descPt": "Psicose não orgânica não especificada",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F95",
+                "descEn": "Tic disorders",
+                "descPt": "Tiques",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F19",
+                "descEn": "Disorders due to multiple drug/psychoactive substance use",
+                "descPt": "Transtornos devidos a múltiplas drogas/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F43",
+                "descEn": "Reaction to severe stress, and adjustment disorders",
+                "descPt": "Reações ao stress grave e transtornos de adaptação",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F94",
+                "descEn": "Disorders of social functioning with onset specific to childhood",
+                "descPt": "Transtornos do funcionamento social na infância",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F00",
+                "descEn": "Dementia in Alzheimer disease",
+                "descPt": "Demência na doença de Alzheimer",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F12",
+                "descEn": "Disorders due to use of cannabinoids",
+                "descPt": "Transtornos devidos ao uso de canabinoides",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F71",
+                "descEn": "Moderate mental retardation",
+                "descPt": "Retardo mental moderado",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F28",
+                "descEn": "Other nonorganic psychotic disorders",
+                "descPt": "Outros transtornos psicóticos não orgânicos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F55",
+                "descEn": "ICD-10 F55",
+                "descPt": "CID-10 F55",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F88",
+                "descEn": "ICD-10 F88",
+                "descPt": "CID-10 F88",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F61",
+                "descEn": "ICD-10 F61",
+                "descPt": "CID-10 F61",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F16",
+                "descEn": "Disorders due to use of hallucinogens",
+                "descPt": "Transtornos devidos ao uso de alucinógenos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              }
+            ],
+            "specific_codes": [
+              {
+                "code": "F329",
+                "cat3": "F32",
+                "descEn": "Depressive episode, unspecified",
+                "descPt": "Episódio depressivo não especificado",
+                "subgroupKey": "depressive_episodes",
+                "count": 20,
+                "pct": 17.4
+              },
+              {
+                "code": "F322",
+                "cat3": "F32",
+                "descEn": "Severe depressive episode without psychotic symptoms",
+                "descPt": "Episódio depressivo grave sem sintomas psicóticos",
+                "subgroupKey": "depressive_episodes",
+                "count": 11,
+                "pct": 9.6
+              },
+              {
+                "code": "F012",
+                "cat3": "F01",
+                "descEn": "Vascular dementia",
+                "descPt": "Demência vascular",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 9,
+                "pct": 7.8
+              },
+              {
+                "code": "F321",
+                "cat3": "F32",
+                "descEn": "Moderate depressive episode",
+                "descPt": "Episódio depressivo moderado",
+                "subgroupKey": "depressive_episodes",
+                "count": 6,
+                "pct": 5.2
+              },
+              {
+                "code": "F323",
+                "cat3": "F32",
+                "descEn": "Severe depressive episode with psychotic symptoms",
+                "descPt": "Episódio depressivo grave com sintomas psicóticos",
+                "subgroupKey": "depressive_episodes",
+                "count": 5,
+                "pct": 4.3
+              },
+              {
+                "code": "F328",
+                "cat3": "F32",
+                "descEn": "Other depressive episodes",
+                "descPt": "Outros episódios depressivos",
+                "subgroupKey": "depressive_episodes",
+                "count": 5,
+                "pct": 4.3
+              },
+              {
+                "code": "F338",
+                "cat3": "F33",
+                "descEn": "Recurrent depressive disorder",
+                "descPt": "Transtorno depressivo recorrente",
+                "subgroupKey": "depressive_episodes",
+                "count": 4,
+                "pct": 3.5
+              },
+              {
+                "code": "F209",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 4,
+                "pct": 3.5
+              },
+              {
+                "code": "F840",
+                "cat3": "F84",
+                "descEn": "Childhood autism",
+                "descPt": "Autismo infantil",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F064",
+                "cat3": "F06",
+                "descEn": "Other mental disorders due to brain damage/dysfunction",
+                "descPt": "Outros transtornos mentais devidos a lesão cerebral",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F411",
+                "cat3": "F41",
+                "descEn": "Generalized anxiety disorder",
+                "descPt": "Ansiedade generalizada",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F39",
+                "cat3": "F39",
+                "descEn": "Unspecified mood [affective] disorder",
+                "descPt": "Transtorno do humor [afetivo] não especificado",
+                "subgroupKey": "mood_disorders",
+                "count": 3,
+                "pct": 2.6
+              },
+              {
+                "code": "F603",
+                "cat3": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F320",
+                "cat3": "F32",
+                "descEn": "Mild depressive episode",
+                "descPt": "Episódio depressivo leve",
+                "subgroupKey": "depressive_episodes",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F058",
+                "cat3": "F05",
+                "descEn": "Delirium, not induced by alcohol/psychoactive substances",
+                "descPt": "Delirium não induzido pelo álcool/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F09",
+                "cat3": "F09",
+                "descEn": "Unspecified organic mental disorder",
+                "descPt": "Transtorno mental orgânico não especificado",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F228",
+                "cat3": "F22",
+                "descEn": "Persistent delusional disorders",
+                "descPt": "Transtornos delirantes persistentes",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 2,
+                "pct": 1.7
+              },
+              {
+                "code": "F239",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F202",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F608",
+                "cat3": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F29",
+                "cat3": "F29",
+                "descEn": "Unspecified nonorganic psychosis",
+                "descPt": "Psicose não orgânica não especificada",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F606",
+                "cat3": "F60",
+                "descEn": "Specific personality disorders",
+                "descPt": "Transtornos específicos da personalidade",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F059",
+                "cat3": "F05",
+                "descEn": "Delirium, not induced by alcohol/psychoactive substances",
+                "descPt": "Delirium não induzido pelo álcool/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F233",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F203",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F339",
+                "cat3": "F33",
+                "descEn": "Recurrent depressive disorder, unspecified",
+                "descPt": "Transtorno depressivo recorrente não especificado",
+                "subgroupKey": "depressive_episodes",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F231",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F959",
+                "cat3": "F95",
+                "descEn": "Tic disorders",
+                "descPt": "Tiques",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F198",
+                "cat3": "F19",
+                "descEn": "Disorders due to multiple drug/psychoactive substance use",
+                "descPt": "Transtornos devidos a múltiplas drogas/substâncias",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F208",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F430",
+                "cat3": "F43",
+                "descEn": "Reaction to severe stress, and adjustment disorders",
+                "descPt": "Reações ao stress grave e transtornos de adaptação",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F918",
+                "cat3": "F91",
+                "descEn": "Conduct disorders",
+                "descPt": "Distúrbios de conduta",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F332",
+                "cat3": "F33",
+                "descEn": "Recurrent depressive disorder, current episode severe",
+                "descPt": "Transtorno depressivo recorrente, episódio grave",
+                "subgroupKey": "depressive_episodes",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F948",
+                "cat3": "F94",
+                "descEn": "Disorders of social functioning with onset specific to childhood",
+                "descPt": "Transtornos do funcionamento social na infância",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F201",
+                "cat3": "F20",
+                "descEn": "Schizophrenia",
+                "descPt": "Esquizofrenia",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F009",
+                "cat3": "F00",
+                "descEn": "Dementia in Alzheimer disease",
+                "descPt": "Demência na doença de Alzheimer",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F129",
+                "cat3": "F12",
+                "descEn": "Disorders due to use of cannabinoids",
+                "descPt": "Transtornos devidos ao uso de canabinoides",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F711",
+                "cat3": "F71",
+                "descEn": "Moderate mental retardation",
+                "descPt": "Retardo mental moderado",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F28",
+                "cat3": "F28",
+                "descEn": "Other nonorganic psychotic disorders",
+                "descPt": "Outros transtornos psicóticos não orgânicos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F910",
+                "cat3": "F91",
+                "descEn": "Conduct disorders",
+                "descPt": "Distúrbios de conduta",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F55",
+                "cat3": "F55",
+                "descEn": "ICD-10 F55",
+                "descPt": "CID-10 F55",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F88",
+                "cat3": "F88",
+                "descEn": "ICD-10 F88",
+                "descPt": "CID-10 F88",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F841",
+                "cat3": "F84",
+                "descEn": "Pervasive developmental disorders",
+                "descPt": "Transtornos globais do desenvolvimento",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F238",
+                "cat3": "F23",
+                "descEn": "Acute and transient psychotic disorders",
+                "descPt": "Transtornos psicóticos agudos e transitórios",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F61",
+                "cat3": "F61",
+                "descEn": "ICD-10 F61",
+                "descPt": "CID-10 F61",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              },
+              {
+                "code": "F164",
+                "cat3": "F16",
+                "descEn": "Disorders due to use of hallucinogens",
+                "descPt": "Transtornos devidos ao uso de alucinógenos",
+                "subgroupKey": "mental_behavioral_disorders",
+                "count": 1,
+                "pct": 0.9
+              }
+            ],
+            "top_category": {
+              "code": "F32",
+              "descEn": "Depressive episode",
+              "descPt": "Episódio depressivo",
+              "subgroupKey": "depressive_episodes",
+              "count": 49,
+              "pct": 42.6,
+              "tied_codes": [
+                "F32"
+              ]
+            },
+            "top_code": {
+              "code": "F329",
+              "cat3": "F32",
+              "descEn": "Depressive episode, unspecified",
+              "descPt": "Episódio depressivo não especificado",
+              "subgroupKey": "depressive_episodes",
+              "count": 20,
+              "pct": 17.4,
+              "tied_codes": [
+                "F329"
+              ]
+            }
+          }
+        }
+      },
+      "noteEn": "12-month cohort MG 2024 (12/12 months validated) · Latest run RDMG2412.dbc (2024-12) approved after human review. Mode 3 stays locked until full-extraction phase authorization.",
+      "notePt": "Coorte anual 12 meses MG 2024 (12/12 meses validados) · Última execução RDMG2412.dbc (2024-12) homologado após revisão humana. Modo 3 permanece bloqueado até autorização da etapa completa."
     };
     // <HARNESS_SNAPSHOT_END>
 
@@ -3663,13 +6013,105 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       return { ok: true, exec, audit: parsed.audit || exec.reconciliation || null, parsed };
     }
 
+    let harnessScope = 'annual';
+    let annualChartMetric = 'chapter_v_aihs';
+    let analyticsScope = 'annual';
+
+    function buildAnnualHighlightsCardsHtml(annual, isEn) {
+      if (!annual || !annual.highlights) return '';
+      const hl = annual.highlights;
+      const pmCv = hl.peak_month_chapter_v || {};
+      const pmAll = hl.peak_month_all_pediatric || {};
+      const domCv = hl.dominant_age_group_chapter_v || {};
+      const domAll = hl.dominant_age_group_all_pediatric || {};
+      const domRank = hl.top_in_dominant_age_group_chapter_v || {};
+      const domCat = domRank.top_category || {};
+      const domCode = domRank.top_code || {};
+      const ovRank = hl.overall_chapter_v_ranking || {};
+      const ovCat = ovRank.top_category || {};
+      const ovCode = ovRank.top_code || {};
+      const tiedStr = Array.isArray(pmCv.tied_months) && pmCv.tied_months.length > 1
+        ? pmCv.tied_months.join(' & ')
+        : (pmCv.competency || 'N/A');
+
+      return `
+        <div class="grid-4" style="margin-top:12px;">
+          <div class="subcard">
+            <p class="muted">${isEn ? 'Peak Prevalence Month (Cap. V)' : 'Mês de Maior Prevalência (Cap. V)'}</p>
+            <p class="kpi-value mono">${escapeHtml(tiedStr)}</p>
+            <p class="muted mono">${pmCv.chapter_v_aihs || 0} AIHs (${pmCv.pct_of_annual_capv || 0}%/yr) · ${isEn ? 'All 0–17 peak' : 'Pico Geral 0–17'}: ${escapeHtml(pmAll.competency || '—')} (${pmAll.accepted_aihs || 0})</p>
+          </div>
+          <div class="subcard">
+            <p class="muted">${isEn ? 'Dominant Age Stratum (Cap. V)' : 'Grupo Etário de Maior Incidência (Cap. V)'}</p>
+            <p class="kpi-value">${escapeHtml(isEn ? (domCv.ageEn || 'N/A') : (domCv.agePt || 'N/A'))}</p>
+            <p class="muted mono">${domCv.count || 0} AIHs (${domCv.pct || 0}% Cap. V) · ${isEn ? 'All 0–17' : 'Geral 0–17'}: ${escapeHtml(isEn ? (domAll.ageEn || '—') : (domAll.agePt || '—'))} (${domAll.count || 0})</p>
+          </div>
+          <div class="subcard">
+            <p class="muted">${isEn ? 'Top Pathology in Dominant Age' : 'CID-10 Líder na Faixa Dominante'}</p>
+            <p class="kpi-value mono">${escapeHtml(domCat.code || 'N/A')} · ${escapeHtml(domCode.code || 'N/A')}</p>
+            <p class="muted">${escapeHtml(isEn ? (domCat.descEn || 'N/A') : (domCat.descPt || 'N/A'))}: <strong class="mono">${domCat.count || 0}</strong> (${domCat.pct || 0}%) · ${escapeHtml(domCode.code || '')}: <strong class="mono">${domCode.count || 0}</strong> (${domCode.pct || 0}%)</p>
+          </div>
+          <div class="subcard">
+            <p class="muted">${isEn ? 'Top Cap. V Pathology (Annual Closure)' : 'CID-10 Cap. V Líder (Fechamento Anual)'}</p>
+            <p class="kpi-value mono">${escapeHtml(ovCat.code || 'N/A')} · ${escapeHtml(ovCode.code || 'N/A')}</p>
+            <p class="muted">${escapeHtml(isEn ? (ovCat.descEn || 'N/A') : (ovCat.descPt || 'N/A'))}: <strong class="mono">${ovCat.count || 0}</strong> (${ovCat.pct || 0}%) · ${escapeHtml(ovCode.code || '')}: <strong class="mono">${ovCode.count || 0}</strong> (${ovCode.pct || 0}%)</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMonthlyChartBlockHtml(annual, metricKey, isEn, btnAttrName) {
+      if (!annual || !Array.isArray(annual.monthly_series)) return '';
+      const series = annual.monthly_series;
+      const valList = series.filter(m => m.status === 'VALIDATED').map(m => Number(m[metricKey] || 0));
+      const maxVal = Math.max(1, ...valList);
+      const totalMetric = valList.reduce((a, b) => a + b, 0);
+      const metricLabels = {
+        chapter_v_aihs: isEn ? 'Chapter V (F00–F99)' : 'Capítulo V (F00–F99)',
+        depressive_episodes: isEn ? 'Depressive (F32–F33)' : 'Depressivos (F32–F33)',
+        accepted_aihs: isEn ? 'All Pediatric (0–17)' : 'Total Pediátrico (0–17)'
+      };
+      return `
+        <div style="margin-top:12px;">
+          <div class="sec-head" style="border-bottom:none; padding-bottom:0; margin-bottom:4px;">
+            <div>
+              <h3 style="margin:0;">${isEn ? `Month-by-Month Evolution & Annual Total (${annual.uf} ${annual.year})` : `Gráfico Mês a Mês & Fechamento Anual (${annual.uf} ${annual.year})`}</h3>
+              <p class="muted">${isEn ? `${annual.months_validated}/12 months validated · Annual total (${metricLabels[metricKey]}):` : `${annual.months_validated}/12 meses validados · Total anual (${metricLabels[metricKey]}):`} <strong class="mono">${totalMetric.toLocaleString()} AIHs</strong> ${isEn ? '(green bar = peak month)' : '(barra verde = mês de pico)'}</p>
+            </div>
+            <div class="btn-row">
+              ${['chapter_v_aihs', 'depressive_episodes', 'accepted_aihs'].map(k => `<button type="button" class="filter-btn ${metricKey === k ? 'active' : ''}" ${btnAttrName}="${k}">${escapeHtml(metricLabels[k])}</button>`).join('')}
+            </div>
+          </div>
+          <div class="month-chart-wrap" role="img" aria-label="${escapeHtml(metricLabels[metricKey])}">
+            ${series.map(m => {
+              const v = Number(m[metricKey] || 0);
+              const pctH = m.status === 'VALIDATED' && maxVal > 0 ? Math.max(6, Math.round((v / maxVal) * 100)) : 6;
+              const isPeak = m.status === 'VALIDATED' && v === maxVal && maxVal > 0;
+              const barCls = m.status !== 'VALIDATED' ? 'pending' : (isPeak ? 'peak' : '');
+              const tip = `${m.competency}: ${v} AIHs (${m.status})`;
+              return `
+                <div class="month-col" title="${escapeHtml(tip)}">
+                  <span class="month-val mono">${m.status === 'VALIDATED' ? v.toLocaleString() : '—'}</span>
+                  <div class="month-bar-area"><div class="month-bar ${barCls}" style="height:${pctH}%"></div></div>
+                  <span class="month-lbl mono">${escapeHtml(isEn ? m.shortEn : m.shortPt)}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderHarness() {
       const container = document.getElementById('tab-harness');
       if (!container) return;
       const isEn = state.lang === 'en';
       const isRealLog = Boolean(state.harnessImportedSnapshot);
       const snap = isRealLog ? state.harnessImportedSnapshot : cloneDefaultHarnessSnapshot();
-      const rec = snap.reconciliation || {
+      const annual = snap.annual_analytics || null;
+      const hasAnnual = Boolean(annual && annual.months_validated >= 1);
+      const activeHarnessScope = (hasAnnual && harnessScope === 'annual') ? 'annual' : 'single';
+      const recSingle = snap.reconciliation || {
         raw_rows: snap.records_read,
         rejected_stage_1_geography: Math.max(0, snap.records_read - snap.after_munic_res),
         after_munic_res: snap.after_munic_res,
@@ -3684,6 +6126,13 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         multiple_rejection_records_target: 0,
         reconciliation_balanced: snap.records_read === (snap.records_processed + snap.rejected_rows)
       };
+      const rec = (activeHarnessScope === 'annual' && annual && annual.reconciliation_annual)
+        ? { ...recSingle, ...annual.reconciliation_annual }
+        : recSingle;
+      const epActive = (activeHarnessScope === 'annual' && annual && annual.epidemiological_annual)
+        ? annual.epidemiological_annual
+        : snap.epidemiological_analytics;
+      const scopeBadgeLbl = activeHarnessScope === 'annual' ? `${annual.uf} · ${annual.year} (${annual.months_validated}/12)` : `${snap.uf} (${snap.competency})`;
       const cat = rec.exclusion_categories || {
         A_geography: rec.rejected_stage_1_geography || 0,
         B_age: rec.rejected_stage_2_age || 0,
@@ -3705,7 +6154,26 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
         ? (isEn ? `REAL · IMPORTED LOG (${snap.validation_status})` : `REAL · LOG IMPORTADO (${snap.validation_status})`)
         : (isEn ? 'DEMO · AUDITED PILOT SNAPSHOT' : 'DEMO · SNAPSHOT AUDITADO DO PILOTO');
 
-      const steps = [
+      const steps = activeHarnessScope === 'annual' ? [
+        isEn
+          ? `[1/6] Checking official DATASUS FTP for 12-month cohort (${annual.uf} · ${annual.year}-01..${annual.year}-12 -> ${annual.months_validated}/12 validated)`
+          : `[1/6] Verificando fontes oficiais DATASUS FTP para coorte de 12 meses (${annual.uf} · ${annual.year}-01..${annual.year}-12 -> ${annual.months_validated}/12 validados)`,
+        isEn
+          ? `[2/6] Per-month SHA-256 integrity & pyreaddbc decompression verified across ${annual.months_validated} monthly DBCs`
+          : `[2/6] Integridade SHA-256 e descompressão pyreaddbc verificadas nos ${annual.months_validated} arquivos DBC mensais`,
+        isEn
+          ? `[3/6] Stage 1 Geography (MUNIC_RES="314330"): ${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()} MOC AIHs`
+          : `[3/6] Etapa 1 Território (MUNIC_RES="314330"): ${rec.raw_rows.toLocaleString()} − ${rec.rejected_stage_1_geography.toLocaleString()} = ${rec.after_munic_res.toLocaleString()} AIHs MOC`,
+        isEn
+          ? `[4/6] Stage 2 Age 0–17 (COD_IDADE): ${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()} annual pediatric AIHs`
+          : `[4/6] Etapa 2 Idade 0–17 (COD_IDADE): ${rec.after_munic_res.toLocaleString()} − ${rec.rejected_stage_2_age.toLocaleString()} = ${rec.after_age_0_17.toLocaleString()} AIHs pediátricas anuais`,
+        isEn
+          ? `[5/6] Stage 3–4 Dates, CID-10 & Annual Peak: ${rec.final_validated.toLocaleString()} AIHs (unique N_AIH=${rec.unique_n_aih_across_months ? rec.unique_n_aih_across_months.toLocaleString() : rec.final_validated.toLocaleString()}, Cap. V=${(annual.epidemiological_annual && annual.epidemiological_annual.chapter_v_by_age ? annual.epidemiological_annual.chapter_v_by_age.total_chapter_v_primary_aihs : 0)})`
+          : `[5/6] Etapas 3–4 Datas, CID-10 & Fechamento Anual: ${rec.final_validated.toLocaleString()} AIHs (N_AIH únicos=${rec.unique_n_aih_across_months ? rec.unique_n_aih_across_months.toLocaleString() : rec.final_validated.toLocaleString()}, Cap. V=${(annual.epidemiological_annual && annual.epidemiological_annual.chapter_v_by_age ? annual.epidemiological_annual.chapter_v_by_age.total_chapter_v_primary_aihs : 0)})`,
+        isEn
+          ? `[6/6] Annual 12-Month Cohort Consolidated · Year Complete=${annual.coverage_complete_for_year} · Mode 3 (2015–2025)=LOCKED`
+          : `[6/6] Coorte Anual 12 Meses Consolidada · Ano Completo=${annual.coverage_complete_for_year} · Modo 3 (2015–2025)=BLOQUEADO`
+      ] : [
         isEn
           ? `[1/6] Checking official DATASUS FTP (${snap.uf} · ${snap.competency} -> ${snap.source_file.split('/').pop()})`
           : `[1/6] Verificando fonte oficial DATASUS FTP (${snap.uf} · ${snap.competency} -> ${snap.source_file.split('/').pop()})`,
@@ -3731,11 +6199,11 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ? 'Validates a local official .dbc file, computes SHA-256 to prevent duplicates, copies into data/raw/sihsus/ preserving original, and runs ETL + validation.'
           : 'Valida um arquivo .dbc oficial local, calcula SHA-256 contra duplicidade, copia para data/raw/sihsus/ preservando o original e executa ETL + validação.',
         mode2: isEn
-          ? 'Checks remote availability on ftp.datasus.gov.br for ONE selected UF + competency, verifies byte size, logs origin URL & hash, and executes the pilot pipeline.'
-          : 'Verifica disponibilidade em ftp.datasus.gov.br para UMA única UF + competência, valida tamanho em bytes, registra URL e hash de origem e executa o pipeline piloto.',
+          ? 'Checks remote availability on ftp.datasus.gov.br for one selected UF + competency (or the controlled 12-month reference year cohort via run-annual), verifies byte size, logs origin URL & SHA-256, and executes the pipeline.'
+          : 'Verifica disponibilidade em ftp.datasus.gov.br para competência única ou para a coorte anual controlada de 12 meses (run-annual), valida tamanho e SHA-256 e executa o pipeline.',
         mode3: isEn
-          ? 'Batch orchestration for the full 2015–2025 period. Remains LOCKED by backend safety guardrail; a static UI change never authorizes full extraction.'
-          : 'Orquestração em lote da série 2015–2025. Permanece BLOQUEADA por trava no backend; nenhuma alteração visual no navegador autoriza extração completa.'
+          ? 'Batch orchestration for the full 2015–2025 period (132 months). Remains LOCKED by backend safety guardrail; a static UI change never authorizes full extraction.'
+          : 'Orquestração em lote de toda a série 2015–2025 (132 meses). Permanece BLOQUEADA por trava no backend; nenhuma alteração visual no navegador autoriza extração completa.'
       };
 
       const maxStratum = Math.max(1, ...(snap.age_strata || []).map(s => s.count));
@@ -3782,9 +6250,15 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
           <div class="btn-row" style="margin-bottom:12px;">
             <button type="button" class="filter-btn ${harnessDemoMode === 'mode1' ? 'active' : ''}" data-hmode="mode1">${isEn ? 'Mode 1 · Manual Import' : 'Modo 1 · Importação Manual'}</button>
-            <button type="button" class="filter-btn ${harnessDemoMode === 'mode2' ? 'active' : ''}" data-hmode="mode2">${isEn ? 'Mode 2 · Controlled Pilot' : 'Modo 2 · Piloto Controlado'}</button>
+            <button type="button" class="filter-btn ${harnessDemoMode === 'mode2' ? 'active' : ''}" data-hmode="mode2">${isEn ? 'Mode 2 · Controlled Pilot / 12-Month Cohort' : 'Modo 2 · Piloto / Coorte Anual 12 Meses'}</button>
             <button type="button" class="filter-btn ${harnessDemoMode === 'mode3' ? 'active' : ''}" data-hmode="mode3">${isEn ? 'Mode 3 · Full 2015–2025 (Locked)' : 'Modo 3 · Completa 2015–2025 (Bloqueado)'}</button>
           </div>
+          ${hasAnnual ? `
+            <div class="btn-row" style="margin-bottom:10px;">
+              <button type="button" class="filter-btn ${activeHarnessScope === 'annual' ? 'active' : ''}" data-hscope="annual">${isEn ? `📅 12-Month Annual Cohort (${annual.year} · ${annual.months_validated}/12)` : `📅 Coorte Anual 12 Meses (${annual.year} · ${annual.months_validated}/12)`}</button>
+              <button type="button" class="filter-btn ${activeHarnessScope === 'single' ? 'active' : ''}" data-hscope="single">${isEn ? `📄 Latest Single Month (${snap.competency})` : `📄 Último Mês Individual (${snap.competency})`}</button>
+            </div>
+          ` : ''}
 
           <div class="subcard" style="margin-bottom:14px;">
             <p class="muted" style="color:var(--text); margin:0;">${escapeHtml(modeDesc[harnessDemoMode])}</p>
@@ -3842,11 +6316,18 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
         ${showResults ? `
           <div class="grid-4">
-            <div class="card"><p class="muted">${isEn ? 'Raw MG AIHs Read' : 'AIHs Brutas MG'}</p><p class="kpi-value mono">${rec.raw_rows.toLocaleString()}</p><p class="muted">${escapeHtml(snap.uf)} (${escapeHtml(snap.competency)})</p></div>
+            <div class="card"><p class="muted">${isEn ? 'Raw MG AIHs Read' : 'AIHs Brutas MG'}</p><p class="kpi-value mono">${rec.raw_rows.toLocaleString()}</p><p class="muted">${escapeHtml(scopeBadgeLbl)}</p></div>
             <div class="card"><p class="muted">${isEn ? 'Target MOC (314330)' : 'Alvo MOC (314330)'}</p><p class="kpi-value mono">${rec.after_munic_res.toLocaleString()}</p><p class="muted">−${rec.rejected_stage_1_geography.toLocaleString()} ${isEn ? 'outside MOC' : 'fora de MOC'}</p></div>
             <div class="card"><p class="muted">${isEn ? 'Validated (0–17 yrs)' : 'Validadas (0–17 anos)'}</p><p class="kpi-value mono" style="color:${isFailedOrIncomplete ? 'var(--danger)' : 'var(--success)'};">${rec.final_validated.toLocaleString()}</p><p class="muted">${escapeHtml(snap.validation_status)}</p></div>
             <div class="card"><p class="muted">${isEn ? 'Rejected in MOC / Total' : 'Rejeitados MOC / Total'}</p><p class="kpi-value mono">${rec.rejected_target_municipality.toLocaleString()} / ${rec.unique_rejected_records.toLocaleString()}</p><p class="muted">${rec.reconciliation_balanced ? (isEn ? 'Balanced ✓' : 'Reconciliado ✓') : (isEn ? 'Mismatch !' : 'Divergência !')}</p></div>
           </div>
+
+          ${hasAnnual && activeHarnessScope === 'annual' ? `
+            <div class="card" id="harnessAnnualChartCard">
+              ${buildAnnualHighlightsCardsHtml(annual, isEn)}
+              ${buildMonthlyChartBlockHtml(annual, annualChartMetric, isEn, 'data-hchart-metric')}
+            </div>
+          ` : ''}
 
           <div class="card">
             <div class="sec-head" style="border-bottom:none; margin-bottom:4px; padding-bottom:0;">
@@ -3878,37 +6359,69 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
             ` : ''}
           </div>
 
+          ${(() => {
+            let activeAgeStrata = snap.age_strata || [];
+            let activeIcdGroups = snap.icd10_groups || [];
+            if (activeHarnessScope === 'annual' && annual && epActive) {
+              const ageOrder = [
+                { en: '< 1 year', pt: 'Menores de 1 ano' },
+                { en: '1 to 4 years', pt: '1 a 4 anos' },
+                { en: '5 to 9 years', pt: '5 a 9 anos' },
+                { en: '10 to 14 years', pt: '10 a 14 anos' },
+                { en: '15 to 17 years', pt: '15 a 17 anos' }
+              ];
+              activeAgeStrata = ageOrder.map(ao => ({
+                labelEn: ao.en,
+                labelPt: ao.pt,
+                count: (annual.monthly_series || []).reduce((acc, m) => acc + Number((m.age_counts_all && m.age_counts_all[ao.en]) || 0), 0)
+              }));
+              const sgs = (epActive.chapter_v_by_age && epActive.chapter_v_by_age.subgroups) || [];
+              const sgByKey = Object.fromEntries(sgs.map(s => [s.subgroupKey, s.total || 0]));
+              const totAcc = Number(epActive.total_accepted_aihs || rec.final_validated || 0);
+              const capvTot = Number((epActive.chapter_v_by_age && epActive.chapter_v_by_age.total_chapter_v_primary_aihs) || 0);
+              const shPrin = Number((epActive.self_harm_x60_x84 && epActive.self_harm_x60_x84.position_counts && epActive.self_harm_x60_x84.position_counts.principal) || 0);
+              activeIcdGroups = [
+                { labelEn: 'Depressive episodes (F32–F33)', labelPt: 'Episódios depressivos (F32–F33)', count: sgByKey.depressive_episodes || 0 },
+                { labelEn: 'Other mood disorders (F30–F31, F34–F39)', labelPt: 'Outros transtornos do humor (F30–F31, F34–F39)', count: sgByKey.mood_disorders || 0 },
+                { labelEn: 'Other Chapter V disorders (F00–F29, F40–F99)', labelPt: 'Outros transtornos Cap. V (F00–F29, F40–F99)', count: sgByKey.mental_behavioral_disorders || 0 },
+                { labelEn: 'Intentional self-harm (X60–X84 in DIAG_PRINC)', labelPt: 'Lesões autoprovocadas (X60–X84 em DIAG_PRINC)', count: shPrin },
+                { labelEn: 'Other pediatric hospitalizations (0–17)', labelPt: 'Demais internações pediátricas (0–17)', count: Math.max(0, totAcc - capvTot - shPrin) }
+              ];
+            }
+            const localMaxStratum = Math.max(1, ...activeAgeStrata.map(s => s.count));
+            return `
           <div class="grid-2">
             <div class="card">
-              <h3>${isEn ? 'Validated Age Strata (COD_IDADE normalized)' : 'Faixas Etárias Validadas (COD_IDADE normalizado)'}</h3>
+              <h3>${isEn ? `Validated Age Strata (${scopeBadgeLbl})` : `Faixas Etárias Validadas (${scopeBadgeLbl})`}</h3>
               <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
-                ${(snap.age_strata || []).map(s => `
+                ${activeAgeStrata.map(s => `
                   <div>
                     <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
                       <span>${escapeHtml(isEn ? s.labelEn : s.labelPt)}</span>
-                      <span class="mono"><strong>${s.count}</strong> AIHs</span>
+                      <span class="mono"><strong>${s.count.toLocaleString()}</strong> AIHs</span>
                     </div>
-                    <div class="bar-bg sm"><div class="bar-fill" style="width:${Math.round((s.count / maxStratum) * 100)}%"></div></div>
+                    <div class="bar-bg sm"><div class="bar-fill" style="width:${Math.round((s.count / localMaxStratum) * 100)}%"></div></div>
                   </div>
                 `).join('')}
               </div>
             </div>
             <div class="card">
-              <h3>${isEn ? 'Mutually Exclusive ICD-10 Groups (DIAG_PRINC)' : 'Grupos CID-10 Mutuamente Exclusivos (DIAG_PRINC)'}</h3>
+              <h3>${isEn ? `Mutually Exclusive ICD-10 Groups (${scopeBadgeLbl})` : `Grupos CID-10 Mutuamente Exclusivos (${scopeBadgeLbl})`}</h3>
               <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-                ${(snap.icd10_groups || []).map(g => `
+                ${activeIcdGroups.map(g => `
                   <div class="subcard" style="flex-direction:row; justify-content:space-between; align-items:center; padding:8px 12px;">
                     <span>${escapeHtml(isEn ? g.labelEn : g.labelPt)}</span>
-                    <span class="badge ${g.count > 0 ? 'badge-primary' : 'badge-muted'} mono">${g.count}</span>
+                    <span class="badge ${g.count > 0 ? 'badge-primary' : 'badge-muted'} mono">${Number(g.count || 0).toLocaleString()}</span>
                   </div>
                 `).join('')}
               </div>
               <p class="muted" style="margin-top:10px;">${isEn ? 'Reminder: counts represent AIH hospitalization records, never unique patients. Self-harm ≠ suicide attempt.' : 'Lembrete metodológico: contagens representam registros de AIH, nunca pacientes únicos. Lesão autoprovocada ≠ tentativa de suicídio.'}</p>
             </div>
-          </div>
+          </div>`;
+          })()}
 
-          ${snap.epidemiological_analytics ? (() => {
-            const ep = snap.epidemiological_analytics;
+          ${epActive ? (() => {
+            const ep = epActive;
             const cv = ep.chapter_v_by_age || {};
             const sec = ep.secondary_chapter_v || {};
             const sh = ep.self_harm_x60_x84 || {};
@@ -3920,8 +6433,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <div class="card" id="harnessEpidemiologyCard">
                 <div class="sec-head">
                   <div>
-                    <h3>${isEn ? 'Epidemiological Cross-Tabulation Preview (Cap. V × Age, Secondary, X60–X84 & DIAS_PERM)' : 'Cruzamento Epidemiológico Atualizado (Cap. V × Idade, Secundários, X60–X84 & DIAS_PERM)'}</h3>
-                    <p class="muted" style="margin-top:2px;">${isEn ? 'Integrated directly from the latest validated pilot snapshot:' : 'Integrado diretamente do snapshot validado mais recente:'} <span class="mono">total_capV=${cv.total_chapter_v_primary_aihs || 0} · sec_capV=${sec.secondary_chapter_v_aih_count || 0} · X60–X84=${sh.total_self_harm_aihs || 0}</span></p>
+                    <h3>${isEn ? `Epidemiological Cross-Tabulation Preview (${scopeBadgeLbl})` : `Cruzamento Epidemiológico Atualizado (${scopeBadgeLbl})`}</h3>
+                    <p class="muted" style="margin-top:2px;">${isEn ? 'Integrated directly from validated cohort:' : 'Integrado diretamente da coorte validada:'} <span class="mono">total_capV=${cv.total_chapter_v_primary_aihs || 0} · sec_capV=${sec.secondary_chapter_v_aih_count || 0} · X60–X84=${sh.total_self_harm_aihs || 0}</span></p>
                   </div>
                   <button id="harnessOpenAnalyticsBtn" type="button" class="btn-primary">${isEn ? 'Open Full Analytics Tab →' : 'Abrir Análises Epidemiológicas →'}</button>
                 </div>
@@ -3966,8 +6479,8 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 python -m streamlit run acquisition/app.py
 
 # Terminal CLI execution (same shared acquisition/services engine)
-python -m acquisition.cli check-remote --uf MG --year 2024 --month 1
-python -m acquisition.cli run-pilot --file data/raw/sihsus/RDMG2401.dbc --competency 2024-01 --mode PILOT_DOWNLOAD
+python -m acquisition.cli check-remote --uf MG --year 2024 --month 12
+python -m acquisition.cli run-annual --uf MG --year 2024 --download-missing
 python -m acquisition.cli coverage-matrix --uf MG
 python -m acquisition.cli sync-dashboard</pre>
         </div>
@@ -3977,6 +6490,20 @@ python -m acquisition.cli sync-dashboard</pre>
         btn.addEventListener('click', () => {
           harnessDemoMode = btn.dataset.hmode;
           harnessMode3Message = '';
+          renderHarness();
+        });
+      });
+
+      container.querySelectorAll('[data-hscope]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          harnessScope = btn.dataset.hscope;
+          renderHarness();
+        });
+      });
+
+      container.querySelectorAll('[data-hchart-metric]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          annualChartMetric = btn.dataset.hchartMetric;
           renderHarness();
         });
       });
@@ -4140,7 +6667,12 @@ python -m acquisition.cli sync-dashboard</pre>
       const container = document.getElementById('tab-analytics');
       if (!container) return;
       const isEn = state.lang === 'en';
-      const { isRealLog, snap, ep } = getActiveEpidemioSnapshot();
+      const { isRealLog, snap, ep: epSingle } = getActiveEpidemioSnapshot();
+      const annual = snap.annual_analytics || null;
+      const hasAnnual = Boolean(annual && annual.months_validated >= 1);
+      const useAnnual = hasAnnual && analyticsScope === 'annual';
+      const ep = (useAnnual && annual.epidemiological_annual) ? annual.epidemiological_annual : epSingle;
+      const scopeTag = useAnnual ? `${annual.uf} · ${annual.year} (${annual.months_validated}/12 meses)` : `${snap.uf} · ${snap.competency}`;
 
       if (!ep) {
         container.innerHTML = `<div class="card"><p class="muted">${isEn ? 'Epidemiological expansion data unavailable in this imported snapshot. Run sync-dashboard or restore the audited pilot.' : 'Dados da expansão epidemiológica indisponíveis neste log importado. Execute sync-dashboard ou restaure o piloto auditado.'}</p></div>`;
@@ -4164,7 +6696,9 @@ python -m acquisition.cli sync-dashboard</pre>
       const maxMeanLos = Math.max(1, ...losSubgroups.map(r => Number(r.mean_days || 0)), Number(((los.cohorts || {}).all_accepted_aihs || {}).mean_days || 0));
       const maxMedianLos = Math.max(1, ...losSubgroups.map(r => Number(r.median_days || 0)), Number(((los.cohorts || {}).all_accepted_aihs || {}).median_days || 0));
       const sourceBadgeCls = isRealLog ? 'badge-success' : 'badge-primary';
-      const sourceBadgeTxt = isRealLog ? (isEn ? 'REAL · IMPORTED LOG' : 'REAL · LOG IMPORTADO') : (isEn ? 'DEMO · AUDITED PILOT SNAPSHOT' : 'DEMO · SNAPSHOT AUDITADO DO PILOTO');
+      const sourceBadgeTxt = isRealLog ? (isEn ? 'REAL · IMPORTED LOG' : 'REAL · LOG IMPORTADO') : (isEn ? 'DEMO · AUDITED COHORT SNAPSHOT' : 'DEMO · SNAPSHOT AUDITADO');
+      const ovRanking = (annual && annual.highlights && annual.highlights.overall_chapter_v_ranking) || {};
+      const domRanking = (annual && annual.highlights && annual.highlights.top_in_dominant_age_group_chapter_v) || {};
 
       container.innerHTML = `
         <div class="card">
@@ -4172,12 +6706,13 @@ python -m acquisition.cli sync-dashboard</pre>
             <div>
               <div class="badges" style="margin-bottom:4px;">
                 <span class="badge ${sourceBadgeCls} mono">${escapeHtml(sourceBadgeTxt)}</span>
-                <span class="badge badge-muted mono">${escapeHtml(snap.uf)} · ${escapeHtml(snap.competency)} · ${escapeHtml(snap.execution_id)}</span>
+                <span class="badge badge-muted mono">${escapeHtml(scopeTag)} · ${escapeHtml(snap.execution_id)}</span>
               </div>
               <h2>${isEn ? 'Epidemiological Expansion — Accepted Inpatient AIHs' : 'Expansão Epidemiológica — AIHs Hospitalares Aceitas'}</h2>
               <p class="muted">${isEn ? 'Strictly derived from accepted inpatient AIH records (unique N_AIH counts — never equated to unique patients or community prevalence).' : 'Derivado estritamente de AIHs hospitalares aceitas (contagens por N_AIH único — nunca equivalentes a pacientes únicos ou prevalência populacional).'}</p>
             </div>
             <div class="btn-row">
+              ${hasAnnual ? `<button type="button" class="filter-btn ${useAnnual ? 'active' : ''}" data-anscope="annual">${isEn ? `📅 Annual ${annual.year} (12m)` : `📅 Ano ${annual.year} (12m)`}</button><button type="button" class="filter-btn ${!useAnnual ? 'active' : ''}" data-anscope="single">${isEn ? `📄 Month (${snap.competency})` : `📄 Mês (${snap.competency})`}</button>` : ''}
               <button type="button" id="anModeCountBtn" class="${analyticsMode === 'count' ? 'active' : ''}">${isEn ? 'AIH Counts' : 'Contagens (AIHs)'}</button>
               <button type="button" id="anModePctBtn" class="${analyticsMode === 'pct' ? 'active' : ''}">${isEn ? '% Share' : '% Proporção'}</button>
             </div>
@@ -4189,6 +6724,49 @@ python -m acquisition.cli sync-dashboard</pre>
             <div class="subcard"><p class="muted">${isEn ? 'Self-Harm X60–X84 (Separate)' : 'Lesões X60–X84 (Dimensão Separada)'}</p><p class="kpi-value mono">${Number(xh.total_self_harm_aihs || 0).toLocaleString()}</p><p class="muted">${isEn ? 'Never equated to suicide attempts' : 'Não equivale a tentativa de suicídio'}</p></div>
           </div>
         </div>
+
+        ${useAnnual ? `
+          <div class="card" id="annualSeriesCard">
+            <div class="sec-head">
+              <div>
+                <h2>${isEn ? `1.0 Annual Time Series & Prevalence Highlights (${annual.uf} · ${annual.year})` : `1.0 Série Mensal & Destaques de Prevalência (${annual.uf} · ${annual.year})`}</h2>
+                <p class="muted">${isEn ? 'Automatic consolidated 12-month analysis identifying peak month, dominant age stratum, leading pathology in that stratum, and leading Chapter V pathology overall.' : 'Consolidação automática dos 12 meses trazendo mês de maior prevalência, faixa etária dominante, CID-10 líder nessa faixa etária e no fechamento anual geral do Capítulo V.'}</p>
+              </div>
+              <span class="badge ${annual.coverage_complete_for_year ? 'badge-success' : 'badge-warning'} mono">${annual.months_validated}/12 VALIDATED</span>
+            </div>
+            ${buildAnnualHighlightsCardsHtml(annual, isEn)}
+            ${buildMonthlyChartBlockHtml(annual, annualChartMetric, isEn, 'data-anchart-metric')}
+            <details style="margin-top:12px;">
+              <summary style="cursor:pointer; font-weight:600; color:var(--primary);">${isEn ? 'Open Month-by-Month Consolidated Table & Full Chapter V ICD-10 Ranking' : 'Abrir Tabela Mês a Mês Consolidada & Ranking Completo CID-10 Cap. V'}</summary>
+              <div class="table-wrap" style="margin-top:8px;">
+                <table class="responsive-cards">
+                  <thead><tr><th>${isEn ? 'Competency' : 'Competência'}</th><th>${isEn ? 'Accepted 0–17' : 'Aceitas 0–17'}</th><th>Cap. V</th><th>F32–F33</th><th>${isEn ? 'Mean LOS Cap. V' : 'Média DIAS_PERM Cap. V'}</th></tr></thead>
+                  <tbody>
+                    ${(annual.monthly_series || []).map(m => `<tr><td data-label="Comp." class="mono">${escapeHtml(m.competency)} (${escapeHtml(isEn ? m.shortEn : m.shortPt)})</td><td data-label="0–17" class="mono">${m.accepted_aihs}</td><td data-label="Cap. V" class="mono"><strong>${m.chapter_v_aihs}</strong></td><td data-label="F32–F33" class="mono">${m.depressive_episodes}</td><td data-label="LOS" class="mono">${m.mean_los_cap_v != null ? m.mean_los_cap_v.toFixed(2) + 'd' : '—'}</td></tr>`).join('')}
+                  </tbody>
+                </table>
+              </div>
+              <div class="grid-2" style="margin-top:10px;">
+                <div class="table-wrap">
+                  <table class="responsive-cards">
+                    <thead><tr><th>${isEn ? 'Top ICD-10 in Dominant Age' : 'CID-10 Líder na Faixa Dominante'}</th><th>AIHs</th><th>%</th></tr></thead>
+                    <tbody>
+                      ${(domRanking.specific_codes || []).slice(0, 10).map(c => `<tr><td data-label="CID-10"><span class="mono"><strong>${escapeHtml(c.code)}</strong></span> · ${escapeHtml(isEn ? c.descEn : c.descPt)}</td><td data-label="AIHs" class="mono">${c.count}</td><td data-label="%" class="mono">${c.pct}%</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+                <div class="table-wrap">
+                  <table class="responsive-cards">
+                    <thead><tr><th>${isEn ? 'Annual Cap. V Ranking (All Ages 0–17)' : 'Ranking Anual Cap. V (Todas as Idades 0–17)'}</th><th>AIHs</th><th>%</th></tr></thead>
+                    <tbody>
+                      ${(ovRanking.categories_3char || []).slice(0, 10).map(c => `<tr><td data-label="CID-10"><span class="mono"><strong>${escapeHtml(c.code)}</strong></span> · ${escapeHtml(isEn ? c.descEn : c.descPt)}</td><td data-label="AIHs" class="mono">${c.count}</td><td data-label="%" class="mono">${c.pct}%</td></tr>`).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </div>
+        ` : ''}
 
         <div class="card">
           <div class="sec-head">
@@ -4384,6 +6962,12 @@ python -m acquisition.cli sync-dashboard</pre>
       const pctBtn = document.getElementById('anModePctBtn');
       if (cntBtn) cntBtn.addEventListener('click', () => { analyticsMode = 'count'; renderAnalytics(); });
       if (pctBtn) pctBtn.addEventListener('click', () => { analyticsMode = 'pct'; renderAnalytics(); });
+      container.querySelectorAll('[data-anscope]').forEach(btn => {
+        btn.addEventListener('click', () => { analyticsScope = btn.dataset.anscope; renderAnalytics(); });
+      });
+      container.querySelectorAll('[data-anchart-metric]').forEach(btn => {
+        btn.addEventListener('click', () => { annualChartMetric = btn.dataset.anchartMetric; renderAnalytics(); });
+      });
     }
 
     function renderAll() {

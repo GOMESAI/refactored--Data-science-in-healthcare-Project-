@@ -16,6 +16,7 @@ import pandas as pd
 from acquisition.services.coverage_checker import build_coverage_matrix
 from acquisition.services.file_manager import read_execution_history
 from acquisition.services.integrity_checker import compute_sha256
+from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import compute_epidemiological_expansion
 from src.extract_pilot import load_config
 
@@ -172,6 +173,15 @@ def build_dashboard_snapshot(
     df = validated_df if validated_df is not None else _load_validated_df(event)
     distributions = summarize_validated_dataframe(df)
     epidemio_analytics = compute_epidemiological_expansion(df)
+    validated_dir = Path(acq_cfg.get("validated_dir", Path(logs_dir).parent / "data" / "validated"))
+    annual_year = int(acq_cfg.get("annual_pilot_year", 2024))
+    annual_uf = str(acq_cfg.get("annual_pilot_uf") or default_uf).upper()
+    annual_analytics = load_annual_analytics_from_disk(
+        year=annual_year,
+        uf=annual_uf,
+        logs_dir=Path(logs_dir),
+        validated_dir=validated_dir,
+    )
 
     source_file = str(event.get("source_file", "")).replace("\\", "/")
     src_meta = _read_source_metadata(str(event.get("source_file", "")), default_uf)
@@ -323,8 +333,15 @@ def build_dashboard_snapshot(
         "age_strata": distributions["age_strata"],
         "icd10_groups": distributions["icd10_groups"],
         "epidemiological_analytics": epidemio_analytics,
-        "noteEn": f"Latest run on {src_name} ({comp}) {approval_en}. {lock_note_en}",
-        "notePt": f"Última execução em {src_name} ({comp}) {approval_pt}. {lock_note_pt}",
+        "annual_analytics": annual_analytics,
+        "noteEn": (
+            f"12-month cohort {annual_uf} {annual_year} ({annual_analytics['months_validated']}/12 months validated) · "
+            f"Latest run {src_name} ({comp}) {approval_en}. {lock_note_en}"
+        ),
+        "notePt": (
+            f"Coorte anual 12 meses {annual_uf} {annual_year} ({annual_analytics['months_validated']}/12 meses validados) · "
+            f"Última execução {src_name} ({comp}) {approval_pt}. {lock_note_pt}"
+        ),
     }
 
 

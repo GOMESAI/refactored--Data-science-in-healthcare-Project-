@@ -1,0 +1,58 @@
+# Annual Cohort Extraction Report — MG / 2024 (12-Month Controlled Pilot)
+
+- **Reference Scope:** `MG / 2024` (`12/12` monthly competencies validated)
+- **Full Year Complete:** `True` (Mode 3 2015–2025 remains **LOCKED**)
+- **Analytics Engine:** `annual_analytics v1.0.0`
+
+## 1. Month-by-Month Consolidated Table (`2024-01` .. `2024-12`)
+
+| Competency | Status | Raw MG AIHs | MOC `314330` | Accepted `0–17` | Cap. V (`F00–F99`) | `F32–F33` | Cap. V Mean LOS | All `0–17` Mean LOS |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `2024-01` (Jan) | `VALIDATED` | 122,143 | 2,803 | 407 | 10 | 7 | 4.20 | 5.88 |
+| `2024-02` (Fev) | `VALIDATED` | 122,371 | 2,825 | 508 | 11 | 5 | 6.00 | 4.93 |
+| `2024-03` (Mar) | `VALIDATED` | 131,254 | 2,925 | 435 | 4 | 4 | 4.50 | 4.61 |
+| `2024-04` (Abr) | `VALIDATED` | 139,135 | 3,298 | 514 | 5 | 4 | 2.40 | 5.34 |
+| `2024-05` (Mai) | `VALIDATED` | 133,685 | 2,987 | 536 | 12 | 6 | 3.42 | 5.07 |
+| `2024-06` (Jun) | `VALIDATED` | 128,533 | 2,957 | 449 | 9 | 2 | 3.67 | 4.87 |
+| `2024-07` (Jul) | `VALIDATED` | 132,337 | 2,619 | 411 | 9 | 6 | 3.00 | 5.25 |
+| `2024-08` (Ago) | `VALIDATED` | 134,161 | 2,766 | 395 | 13 | 9 | 5.23 | 4.68 |
+| `2024-09` (Set) | `VALIDATED` | 131,953 | 2,378 | 325 | 9 | 2 | 8.78 | 5.70 |
+| `2024-10` (Out) | `VALIDATED` | 132,844 | 2,873 | 400 | 12 | 4 | 3.50 | 5.94 |
+| `2024-11` (Nov) | `VALIDATED` | 126,661 | 3,150 | 467 | 8 | 2 | 3.38 | 4.59 |
+| `2024-12` (Dez) | `VALIDATED` | 123,002 | 2,873 | 434 | 13 | 4 | 5.62 | 4.58 |
+
+## 2. Annual Reconciliation Totals (`2024`)
+
+- **Raw MG AIHs Read:** `1,558,079`
+- **Montes Claros (`MUNIC_RES = 314330`):** `34,454` (Excluded geography: `1,523,625`)
+- **Accepted Pediatric AIHs (`0–17`):** `5,281` (Unique `N_AIH` across months: `5,281`, cross-month repeated `N_AIH`: `0`)
+- **Target MOC Rejected:** `29,173` · **All-Stage Rejected:** `1,552,798` · **Reconciled:** `True`
+- **Total Chapter V (`F00–F99` Primary):** `115`
+
+## 3. Epidemiological Prevalence Highlights (`2024`)
+
+1. **Peak Month (Chapter V `F00–F99`):** `2024-08` (Agosto) — `13` AIHs (`11.3%` of annual Cap. V; ties: `['2024-08', '2024-12']`)
+2. **Peak Month (All Pediatric `0–17`):** `2024-05` — `536` AIHs (`10.1%`)
+3. **Dominant Age Group (Chapter V):** `15 to 17 anos` (`15 to 17 years`) — `74` AIHs (`64.3%` of Cap. V; All `0–17` dominant: `Menores de 1 ano` with `1806`)
+4. **Top Pathology in Dominant Cap. V Age Group (`15 to 17 anos`):** Category `F32` (*Episódio depressivo*, `34` AIHs / `45.9%`); Specific ICD-10 `F329` (*Episódio depressivo não especificado*, `13` AIHs / `17.6%`)
+5. **Top Pathology Overall (Annual Chapter V Closing):** Category `F32` (*Episódio depressivo*, `49` AIHs / `42.6%`); Specific ICD-10 `F329` (*Episódio depressivo não especificado*, `20` AIHs / `17.4%`)
+
+## 4. Chapter V 3-Character Category Ranking (`DIAG_PRINC`, `2024`)
+
+| ICD-10 | Description | AIHs | Share of Cap. V |
+| :--- | :--- | ---: | ---: |
+| `F32` | Episódio depressivo (Depressive episode) | 49 | 42.6% |
+| `F01` | Demência vascular (Vascular dementia) | 9 | 7.8% |
+| `F20` | Esquizofrenia (Schizophrenia) | 8 | 7.0% |
+| `F33` | Transtorno depressivo recorrente (Recurrent depressive disorder) | 6 | 5.2% |
+| `F23` | Transtornos psicóticos agudos e transitórios (Acute and transient psychotic disorders) | 4 | 3.5% |
+| `F60` | Transtornos específicos da personalidade (Specific personality disorders) | 4 | 3.5% |
+| `F84` | Transtornos globais do desenvolvimento (Pervasive developmental disorders) | 4 | 3.5% |
+| `F05` | Delirium não induzido pelo álcool/substâncias (Delirium, not induced by alcohol/psychoactive substances) | 3 | 2.6% |
+| `F06` | Outros transtornos mentais devidos a lesão cerebral (Other mental disorders due to brain damage/dysfunction) | 3 | 2.6% |
+| `F41` | Outros transtornos ansiosos (Other anxiety disorders) | 3 | 2.6% |
+| `F39` | Transtorno do humor [afetivo] não especificado (Unspecified mood [affective] disorder) | 3 | 2.6% |
+| `F09` | Transtorno mental orgânico não especificado (Unspecified organic mental disorder) | 2 | 1.7% |
+| `F91` | Distúrbios de conduta (Conduct disorders) | 2 | 1.7% |
+| `F22` | Transtornos delirantes persistentes (Persistent delusional disorders) | 2 | 1.7% |
+| `F29` | Psicose não orgânica não especificada (Unspecified nonorganic psychosis) | 1 | 0.9% |
