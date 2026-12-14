@@ -836,6 +836,72 @@
       return;
     }
 
+    if (key === 'build-journal') {
+      const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
+      const milestones = [
+        ['1 · 2026-11-28 → 12-07', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).'],
+        ['2 · 2026-12-08 → 12-09', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.'],
+        ['3 · 2026-12-10', isEn ? 'Reconciliation & IT_SIHSUS_1603 Rigor' : 'Reconciliação & Rigor IT_SIHSUS_1603', isEn ? 'Fixed stage exclusion formulas, cross-checked IDENT/SEQ_AIH5 against official DATASUS layout docs, and added mobile cards + A4 PDF print.' : 'Correção matemática das exclusões por etapa, conferência oficial de IDENT/SEQ_AIH5 no layout DATASUS e responsividade A4/mobile.'],
+        ['4 · 2026-12-12', isEn ? '2024 Annual Cohort (5,281 AIHs)' : 'Coorte Anual 2024 (5.281 AIHs)', isEn ? 'Consolidated 12/12 monthly competencies of MG/2024 with Chapter V x Age, DIAGSEC1..9, DIAS_PERM, and Apache-2.0/security governance.' : 'Consolidação dos 12 meses de 2024 (115 Cap. V) com cruzamentos CID-10 × Idade, DIAGSEC1..9, DIAS_PERM e governança Apache-2.0.'],
+        ['5 · 2026-12-13 (v3.0)', isEn ? 'Quantum Research Workspace' : 'Workspace Quantum & Busca Global', isEn ? 'Unified navigation into a 5-folder hierarchical directory with Executive/Technical lenses, global Ctrl+K search, and color-coded visualizations.' : 'Navegação unificada em diretório de 5 pastas estilo GitHub Settings, jornadas Executiva/Técnica, busca Ctrl+K e gráficos comparativos.'],
+        ['6 · 2026-12-13 (v3.1)', isEn ? 'Human Clinical Audit Catch (<1y F328)' : 'Auditoria Humana (<1a F328 & Vigilância)', isEn ? 'Manual testing caught a broken analytics shortcut and an implausible <1y F328 record, driving non-destructive plausibility rules & Y10–Y34/T36–T50 layers.' : 'Auditoria manual própria identificou falha no atalho e AIH anômala de <1 ano com F328, originando regras não destrutivas e camadas Y10–Y34/T36–T50.'],
+        ['7 · 2026-12-13 (v4.0)', isEn ? 'English Repo, SQLite Star Schema, BI & 2015–2025' : 'SQLite Star Schema, Power BI & Série 2015–2025', isEn ? '100% English repo structure (bilingual UI preserved), verified SQL==Python Star Schema, Power BI bi/ package, factorial profile, and 132/132 months (46,134 AIHs).' : 'Estrutura em inglês para recrutadores, Star Schema SQL==Python, pacote Power BI (bi/), análise fatorial e série completa 2015–2025 (46.134 AIHs).']
+      ];
+      mountEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="q-card glow">
+            <div class="sec-head">
+              <div>
+                <p class="q-eyebrow">${isEn ? '1st-Person Narrative · Honest Transition Portfolio' : 'Relato em 1ª Pessoa · Transição de Carreira Honesta'}</p>
+                <h2>${isEn ? 'Build Journal, Prompt Engineering & ICMJE/CRediT AI Provenance' : 'Diário de Construção, Engenharia de Prompt & Proveniência Científica'}</h2>
+                <p class="muted">${isEn ? 'How I—a public healthcare Nursing Technician (8+ yrs, HUCF/SUS), freshman ADS student, AI evaluator (Outlier/OneForma), and DIO/Itaú student (English A2 in remote course)—built and audited this system with AI coding assistance.' : 'Como eu — Técnico em Enfermagem servidor público (8+ anos, HUCF/SUS), graduando recém-ingresso em ADS, avaliador de IA (Outlier/OneForma) e aluno DIO/Itaú (Inglês A2 em curso remoto) — projetei, dirigi e auditei este sistema.'}</p>
+              </div>
+              <span class="badge badge-cyan mono">2026-11-28 → v4.0.1</span>
+            </div>
+            <div class="ws-kpi-grid" style="margin-bottom:14px;">
+              <div class="kpi-tile accent-cyan"><p class="kpi-lbl">${isEn ? 'Project Origin' : 'Início Real'}</p><p class="kpi-num mono" style="font-size:17px;">28/11 → 03/12</p><p class="muted">${isEn ? 'Smartphone draft -> Desktop -> 26+ commits' : 'Celular (28/11) -> PC (03/12) -> GitHub'}</p></div>
+              <div class="kpi-tile accent-indigo"><p class="kpi-lbl">DIO + Itaú Java+IA</p><p class="kpi-num mono">22%</p><p class="muted">${isEn ? '6/27 activities · Module 1 (8h) + Python/Trello lab' : '6/27 ativ. · Mód. 1 (8h) + Lab Python/Trello'}</p></div>
+              <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Deterministic Proof' : 'Prova Determinística'}</p><p class="kpi-num mono">SQL == Python</p><p class="muted">${isEn ? '0% LLM numbers · 63 pytest · SHA-256' : '0% números de LLM · 63 testes · SHA-256'}</p></div>
+              <div class="kpi-tile accent-amber"><p class="kpi-lbl">${isEn ? 'English Level' : 'Idioma Inglês'}</p><p class="kpi-num mono" style="font-size:17px;">A2 (In Progress)</p><p class="muted">${isEn ? 'Remote course · Targeting global & BR firms' : 'Curso remoto A2 · Empresas globais/BR'}</p></div>
+            </div>
+            <div class="callout info">
+              <p class="callout-title">${isEn ? 'Honest First-Person Principle (Human-in-the-Loop)' : 'Princípio de Transparência em 1ª Pessoa (Human-in-the-Loop)'}</p>
+              <p style="margin:0; font-size:13px; line-height:1.55;">
+                ${isEn
+                  ? 'As an early-stage ADS student, I did not memorize or hand-type 15,000+ lines of code alone. Applying the evaluation rigor from Outlier AI and OneForma, I directed an AI coding agent via structured prompts while keeping 100% human ownership over public-health domain rules, clinical plausibility catches (like the <1y F328 record), architectural guardrails, and deterministic verification (Pytest + SQLite).'
+                  : 'Como estudante recém-ingresso em ADS, não escrevi mais de 15 mil linhas sozinho de memória. Aplicando o rigor de avaliação que pratico na Outlier AI e OneForma, dirigi o agente de IA via engenharia de prompt mantendo 100% do domínio clínico do SUS, auditorias humanas (como a detecção da AIH <1a com F328), governança e validação determinística (Pytest + SQLite).'}
+              </p>
+            </div>
+          </div>
+
+          <div class="q-card">
+            <h3>${isEn ? 'Seven Auditable Turning Points (Git-Verified)' : 'Sete Marcos Decisórios de Virada (Auditáveis no Git)'}</h3>
+            <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+              ${milestones.map(([dt, tt, desc]) => `
+                <div class="subcard" style="padding:10px 12px;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+                    <strong>${esc(tt)}</strong>
+                    <span class="badge badge-muted mono">${esc(dt)}</span>
+                  </div>
+                  <p class="muted" style="margin:0; color:var(--text); font-size:12.5px;">${esc(desc)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="q-card">
+            <h3>${isEn ? 'Verified Certifications & Full Markdown Documents' : 'Certificações Verificadas & Documentos Completos'}</h3>
+            <p class="muted">${isEn ? '7 DIO certificates (AI Foundations, Prompt Engineering, DIO Agent, Module 1 — 8h), Fiocruz Mental Health (xtYnZWyVqN), Outlier AI (Aether Generalist), and OneForma Project Echo (93.52% / 93.33%).' : '7 certificados DIO (IA Moderna, Engenharia de Prompt, DIO Agent, Módulo 1 — 8h), Fiocruz Saúde Mental (xtYnZWyVqN), Outlier AI (Aether Generalist) e OneForma Project Echo (93,52% / 93,33%).'}</p>
+            <div class="btn-row" style="margin-top:10px;">
+              <a class="btn-primary" style="text-decoration:none; padding:7px 12px; border-radius:8px;" href="${repoBlob}/docs/BUILD_JOURNAL.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read docs/BUILD_JOURNAL.md (1st Person) ↗' : 'Ler docs/BUILD_JOURNAL.md (1ª Pessoa) ↗'}</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/docs/AI_DISCLOSURE_AND_PROVENANCE.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read ICMJE/CRediT Journal Statement ↗' : 'Declaração Científica ICMJE/CRediT ↗'}</a>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     if (key === 'harness-overview' || key === 'etl-pipeline' || key === 'error-reports' || key === 'processing-snapshots' || key === 'execution-logs') {
       const rec = m.hasHistorical ? m.histRec : (m.reconciliationAnnual || {});
       const rawN = Number(rec.raw_rows || m.annualRaw || 0);
@@ -903,7 +969,7 @@
         <p class="muted" style="color:var(--text); margin-bottom:14px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].descEn : global.WS_ROUTE_INDEX[routeId].descPt)}</p>
         <div class="ws-kpi-grid" style="margin-bottom:14px;">
           <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">75+</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
-          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 62}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
+          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 63}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
           <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Star Schema</p><p class="kpi-num" style="font-size:16px;">${whFallback.sql_vs_python_reconciled ? 'SQL == Python' : 'Implemented'}</p><p class="muted">SQLite + bi/ DAX &amp; Power Query M</p></div>
           <div class="kpi-tile accent-teal"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num" style="font-size:16px;">${m.covComplete ? '132/132 VALID' : (m.mode3Locked ? 'LOCKED' : 'CLI GATED')}</p><p class="muted">YAML + CLI confirmation gate</p></div>
         </div>

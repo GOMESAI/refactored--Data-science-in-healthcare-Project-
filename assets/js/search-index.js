@@ -163,6 +163,13 @@
         title: isEn ? 'Plausibility Audit, Surveillance Y10–Y34 & T36–T50 Filter' : 'Plausibilidade Clínico-Etária, Vigilância Y10–Y34 & T36–T50',
         text: `AGE_CLINICAL_ANOMALY AGE_REVIEW_REQUIRED plausibility F328 X845 X789 X649 T432 Y10-Y34 Y190 Y199 Y289 Y34 T36-T50 DIAGSEC completeness audit-plausibility ${flaggedCodes}`
       });
+      docs.push({
+        routeId: 'docs/build-journal',
+        catId: 'cat-docs',
+        catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
+        title: isEn ? 'Build Journal, Certifications & ICMJE/CRediT AI Provenance' : 'Diário de Construção, Certificações & Declaração ICMJE/CRediT',
+        text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK Outlier AI OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote human-in-the-loop prompt engineering ICMJE CRediT'
+      });
     }
 
     return docs;

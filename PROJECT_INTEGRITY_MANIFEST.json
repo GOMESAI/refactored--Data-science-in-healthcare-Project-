@@ -1,12 +1,12 @@
 {
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
-  "version": "4.0.0",
-  "release_date": "2026-12-13T23:25:49+00:00",
+  "version": "4.0.1",
+  "release_date": "2026-12-14T00:46:48+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "1aa50c47dd4f1706cfb6cb0a5e0e135114eb86a5",
+  "git_commit": "9786cc79c3ae8fd4a47a3d2599c16b62f8111830",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
-  "artifact_count": 90,
+  "artifact_count": 92,
   "artifacts": [
     {
       "path": ".gitattributes",
@@ -71,7 +71,7 @@
     {
       "path": "acquisition/services/security_guard.py",
       "size_bytes": 10343,
-      "sha256": "75bf7207f81448dc6e8508a806702887630cb95077cd0215e34927df4d2aef00"
+      "sha256": "5a9370bb38f3c6db3a4a05a73692fc8034a30bc32246ffe7c400c7d8ac3ea2e6"
     },
     {
       "path": "acquisition/ui/__init__.py",
@@ -95,13 +95,13 @@
     },
     {
       "path": "assets/js/navigation-schema.js",
-      "size_bytes": 25938,
-      "sha256": "e6497d9091313a2a8adb5771307fa2f69762f5b11d473464476c3465afe88d95"
+      "size_bytes": 26622,
+      "sha256": "3affa8cf548f8e59cc4b5eb48a0cee03023325526082063cf1c57a7869f69077"
     },
     {
       "path": "assets/js/project-profile.js",
-      "size_bytes": 6670,
-      "sha256": "57e39fc09c34c515fff50d8bb5afda53da8a16155a2c28b44c96de4faecb29c3"
+      "size_bytes": 6736,
+      "sha256": "f07f3205d205b44b975e49c3c4c42006f1851b98f6b351093f29b490275d2145"
     },
     {
       "path": "assets/js/scroll-manager.js",
@@ -110,13 +110,13 @@
     },
     {
       "path": "assets/js/search-index.js",
-      "size_bytes": 10899,
-      "sha256": "ab474e010e97a8553ad250841d0f1a1418927911ab4d3d6be42a86c4601f291d"
+      "size_bytes": 11461,
+      "sha256": "65884724d4fecb785a3c8201d3a5422e728d1c5056b2752e608e25c85f4a9832"
     },
     {
       "path": "assets/js/workspace-shell.js",
-      "size_bytes": 87509,
-      "sha256": "aeda93306d0c1942dae6ec29c796a9a430260e9aa2a3f01e196fd508c1d259d4"
+      "size_bytes": 96542,
+      "sha256": "cc019a67683cb661293330cc32496c428392b50b602d24356b09b1fb0cbceda3"
     },
     {
       "path": "AUTHORS.md",
@@ -159,9 +159,19 @@
       "sha256": "62bd268dc010800ec46b42051f0b77c522beb9c0ffa17783ec1a9a0c6c41aab8"
     },
     {
+      "path": "docs/AI_DISCLOSURE_AND_PROVENANCE.md",
+      "size_bytes": 5402,
+      "sha256": "59eaf634539f4059cd81f6e5591b01898e2f0ddb5b88357e7c006e9f1fcc0cad"
+    },
+    {
       "path": "docs/annual_2024_report.md",
       "size_bytes": 6033,
       "sha256": "471103f25a921ebc77f96f2c3dfc7a35d33a67a79e0187393daa9e48853c6010"
+    },
+    {
+      "path": "docs/BUILD_JOURNAL.md",
+      "size_bytes": 11648,
+      "sha256": "2cd77dfd37033edbb6e29595eb1931b26ad0dea5ee64800b8e8e5269daf09175"
     },
     {
       "path": "docs/clinical_plausibility_audit_2015_2025.md",
@@ -281,7 +291,7 @@
     {
       "path": "index.html",
       "size_bytes": 1470443,
-      "sha256": "d6ee275045f942c845241629a747935b524f6734340bc0032703a68fc86f8b71"
+      "sha256": "9de29e09e838f83c0a2b3fc51e9d808212711d78edaf39d41b3b12a808548de6"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -295,13 +305,13 @@
     },
     {
       "path": "PROJECT_METADATA.json",
-      "size_bytes": 1356,
-      "sha256": "516e11c7108e59f944c001498886803891778343d940f616ea482d824ef04f1c"
+      "size_bytes": 1429,
+      "sha256": "4dd9e7adf2b12b09f4e2051a35391095e0d674867bb54d3df4f2de16269753e2"
     },
     {
       "path": "PROJECT_ORIGIN.md",
-      "size_bytes": 4549,
-      "sha256": "a004dab18b92ad7bd31f53b21778c8b61610c291caebdf20a43527d5cbf4a29d"
+      "size_bytes": 5044,
+      "sha256": "d5c5c6a734b6fd28d5dc5706459526393ec32695a361a48f469ea5b19ccd9b57"
     },
     {
       "path": "pyproject.toml",
@@ -310,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 41382,
-      "sha256": "f7909b4fb84c225e019fcc5e551aafa5395e91f41d2714192e4a64dc24307d8a"
+      "size_bytes": 41753,
+      "sha256": "9d16b3ba32af20301239df038fcd9c9e693a9229b5caaf9f8fb461a15d8e357b"
     },
     {
       "path": "requirements.txt",
@@ -425,8 +435,8 @@
     },
     {
       "path": "tests/test_platform_redesign.py",
-      "size_bytes": 4765,
-      "sha256": "8b5ac33d4e73355b062a6e7f71c71e53f5bd981cb922400b84cd76d5cea798f7"
+      "size_bytes": 4746,
+      "sha256": "64c8d4dafeab2ab6750a4aaeec17f5f506d4e62c30481749f6e96988c55439b9"
     },
     {
       "path": "tests/test_plausibility_and_surveillance.py",
@@ -440,8 +450,8 @@
     },
     {
       "path": "tests/test_sql_warehouse_and_bi.py",
-      "size_bytes": 10574,
-      "sha256": "957d8549983eea19be1508499a2a55a68af887dda31c824e9df456956fa060b1"
+      "size_bytes": 11386,
+      "sha256": "a5193369cd503a4e585ba7799bf1a903bf0adeef06a451fd708ef2c64b142914"
     },
     {
       "path": "tests/test_transformation.py",

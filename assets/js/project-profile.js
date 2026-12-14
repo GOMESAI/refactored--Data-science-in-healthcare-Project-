@@ -9,8 +9,8 @@
     officialTitle: 'Health Data Science & Engineering — SIH/SUS',
     subtitleEn: 'Healthcare Data Engineering and Epidemiological Analysis Using Brazilian Public Hospital Data.',
     subtitlePt: 'Engenharia de Dados em Saúde e Análise Epidemiológica com Dados Hospitalares Públicos do Brasil.',
-    releaseVersion: 'v4.0.0',
-    automatedTestCount: 62,
+    releaseVersion: 'v4.0.1',
+    automatedTestCount: 63,
     creatorName: 'Gabriel Gomes da Silva',
     creatorHandle: 'GOMESAI',
     ownershipEn: 'Independent Research & Development',
@@ -25,9 +25,9 @@
       'Healthcare professional transitioning into technology, combining practical healthcare experience with software development, data engineering and analytical methods.',
     positioningPt:
       'Profissional da saúde em transição para a tecnologia, combinando vivência prática na rede pública com desenvolvimento de software, engenharia de dados e métodos analíticos.',
-    // Optional fields: strictly omitted when null rather than invented/inferred
+    // Confirmed chronological origin & optional omitted personal fields
     age: null,
-    projectOriginConception: null,
+    projectOriginConception: '2026-11-28 (Smartphone Draft) · 2026-12-03 (Desktop) · 2026-12-07 (GitHub)',
     firstGitCommitDate: '2026-12-07',
     repoUrl: 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-',
     liveUrl: 'https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/'

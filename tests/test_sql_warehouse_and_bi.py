@@ -297,3 +297,19 @@ def test_powerbi_package_and_english_repo_standardization() -> None:
     assert not Path("docs/study_plan/cronograma.md").exists()
     assert not Path("docs/study_plan/recursos.md").exists()
     assert FULL_EXTRACTION_CONFIRM_PHRASE == "AUTHORIZE_FULL_2015_2025"
+
+
+def test_build_journal_and_ai_disclosure_integrated() -> None:
+    journal = Path("docs/BUILD_JOURNAL.md").read_text(encoding="utf-8")
+    disclosure = Path("docs/AI_DISCLOSURE_AND_PROVENANCE.md").read_text(encoding="utf-8")
+    nav_js = Path("assets/js/navigation-schema.js").read_text(encoding="utf-8")
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+
+    assert "2026-11-28" in journal and "2026-12-03" in journal
+    assert "ZKOVRE3L" in journal and "xtYnZWyVqN" in journal
+    assert "A2" in journal
+    assert "ICMJE" in disclosure and "CRediT" in disclosure
+    assert "46,134" in disclosure and "SQL == Python" in disclosure
+    assert "docs/build-journal" in nav_js
+    assert "key === 'build-journal'" in shell_js
+    assert "AUTHORIZE_FULL_2015_2025" not in shell_js

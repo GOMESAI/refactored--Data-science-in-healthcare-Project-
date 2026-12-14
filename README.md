@@ -1,6 +1,6 @@
 # Health Data Science & Engineering — SIH/SUS
 
-**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v4.0.0`  
+**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v4.0.1`  
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-0ea5e9?style=for-the-badge)](./LICENSE)
@@ -16,7 +16,7 @@
 | Evaluation Area | Concrete Repository Evidence |
 | :--- | :--- |
 | **Domain & Public Health Scope** | Pediatric & adolescent mental-health inpatient admissions (`0–17` yrs, Montes Claros/MG, `MUNIC_RES = 314330`) across **`2015–2025` (`132/132` months)** from Brazilian SUS public microdata (`DATASUS / SIH-SUS`). |
-| **Engineering, SQL & BI Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, verified **SQLite Star Schema** (`sql/`, **`SQL == Python`** across `10` queries & `7` BI views), **Power BI semantic package** (`bi/`), **`62` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Quantum Workspace). |
+| **Engineering, SQL & BI Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, verified **SQLite Star Schema** (`sql/`, **`SQL == Python`** across `10` queries & `7` BI views), **Power BI semantic package** (`bi/`), **`63` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Quantum Workspace). |
 | **Full Series & Factorial Findings** | **`14,308,588`** raw MG rows → **`295,933`** MOC (`314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month repeats) → **`715`** Chapter V principal (`709` plausible); female share reaches **`63.1%`** in Cap. V (`80.9%` in `F32–F33` vs. `46.5%` all `0–17`), **`93.8%`** urgency (`CAR_INT=02`), **`99.6%`** local hospital retention (`MUNIC_MOV=314330`). |
 | **Methodological Guardrails** | Strict separation of **AIH billing records ≠ hospital episodes ≠ unique patients**; **`X60–X84` never equated to suicide attempts**; non-destructive plausibility audit (`29` flagged records: `23 HIGH`, `6 REVIEW`); CLI Mode 3 confirmation gate preserved (`AUTHORIZE_FULL_2015_2025`). |
 | **Security, Licensing & Provenance** | **Apache-2.0** ([LICENSE](./LICENSE)) · SHA-256 integrity manifest ([PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)) · LGPD zero-PII SQLite/Power BI exports · Defensive scanner ([SECURITY.md](./SECURITY.md)) · PR checklist ([.github/pull_request_template.md](./.github/pull_request_template.md)). |
@@ -41,7 +41,7 @@ This project applies **Data Engineering, Data Science, and controlled automation
 
 Rather than building isolated scripts or ad-hoc spreadsheets, the repository integrates a controlled **Extraction Harness (`acquisition/`)**, modular **Python + Pandas ETL & data validation (`src/`)**, automated **Pytest quality suites (`tests/`)**, verified **SQLite Star Schema & analytical views (`sql/`, `src/sql_warehouse.py`)**, a **Power BI semantic package (`bi/`)**, documented methodological safeguards (`docs/`), and a bilingual static interactive dashboard (`index.html`).
 
-- **Current Real State (`v4.0.0`):** Starting from the homologated pilot (`RDMG2401.dbc`, `407` AIHs) and controlled `2024` 12-month cohort (`5,281` `0–17` AIHs), **Mode 3 (`run_full_extraction`)** was executed under explicit operator authorization across all **`132/132` monthly competencies (`MG / 2015-01..2025-12`)**: **`14,308,588`** raw MG AIHs → **`295,933`** Montes Claros (`MUNIC_RES = 314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month duplicates) → **`715`** Chapter V (`F00–F99`) principal AIHs (`709` clinically plausible). Downstream, the **SQLite Star Schema** reconciles **`10/10` queries (`SQL == Python`)** and exports 14 LGPD-sanitized `.parquet`/`.csv` tables for Power BI (`bi/`).
+- **Current Real State (`v4.0.1`):** Starting from the homologated pilot (`RDMG2401.dbc`, `407` AIHs) and controlled `2024` 12-month cohort (`5,281` `0–17` AIHs), **Mode 3 (`run_full_extraction`)** was executed under explicit operator authorization across all **`132/132` monthly competencies (`MG / 2015-01..2025-12`)**: **`14,308,588`** raw MG AIHs → **`295,933`** Montes Claros (`MUNIC_RES = 314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month duplicates) → **`715`** Chapter V (`F00–F99`) principal AIHs (`709` clinically plausible). Downstream, the **SQLite Star Schema** reconciles **`10/10` queries (`SQL == Python`)** and exports 14 LGPD-sanitized `.parquet`/`.csv` tables for Power BI (`bi/`). See [docs/BUILD_JOURNAL.md](./docs/BUILD_JOURNAL.md) and [docs/AI_DISCLOSURE_AND_PROVENANCE.md](./docs/AI_DISCLOSURE_AND_PROVENANCE.md) for the full 1st-person build history and ICMJE/CRediT statement.
 
 ---
 
@@ -241,7 +241,7 @@ Generated directly from local raw files, integrity checks, and `logs/execution_h
 5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  
 6. **Authorship & IP provenance:** [AUTHORS.md](./AUTHORS.md) · [COPYRIGHT.md](./COPYRIGHT.md) · [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md) · [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md) · [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md)  
 7. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
-8. **Automated test suite (`62` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v4.0.0.md](./docs/RELEASE_NOTES_v4.0.0.md) · **Plausibility Audits:** [docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md) · [docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)
+8. **Automated test suite (`63` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v4.0.0.md](./docs/RELEASE_NOTES_v4.0.0.md) · **Build Journal & AI Disclosure:** [docs/BUILD_JOURNAL.md](./docs/BUILD_JOURNAL.md) · [docs/AI_DISCLOSURE_AND_PROVENANCE.md](./docs/AI_DISCLOSURE_AND_PROVENANCE.md) · **Plausibility Audits:** [docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md) · [docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)
 
 ---
 

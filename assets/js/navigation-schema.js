@@ -287,6 +287,16 @@
           keywords: 'readme specification documentation brief full'
         },
         {
+          id: 'docs/build-journal',
+          en: 'Build Journal & AI Provenance',
+          pt: 'Diário de Construção & Uso de IA',
+          descEn: '1st-person engineering chronology (smartphone -> Harness -> 2015-2025 SQL/BI), certifications, and ICMJE/CRediT AI disclosure.',
+          descPt: 'Diário factual em 1ª pessoa (planilha -> Harness -> SQL/BI 2015-2025), certificações DIO/SUS e declaração científica ICMJE/CRediT.',
+          lens: 'both',
+          renderer: { type: 'custom', key: 'build-journal' },
+          keywords: 'build journal provenance dio itau prompt engineering human in the loop icmje credit outlier oneforma fiocruz a2'
+        },
+        {
           id: 'docs/diary',
           en: 'Development Diary & Quick Logs',
           pt: 'Diário de Desenvolvimento & Logs',

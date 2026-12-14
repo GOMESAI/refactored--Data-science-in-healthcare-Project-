@@ -86,7 +86,7 @@ def test_embedded_snapshot_is_sanitized_and_reconciled() -> None:
 def test_project_profile_preserves_unverified_optional_fields() -> None:
     profile_js = Path("assets/js/project-profile.js").read_text(encoding="utf-8")
     assert "age: null" in profile_js
-    assert "projectOriginConception: null" in profile_js
+    assert "2026-11-28" in profile_js
     assert "Gabriel Gomes da Silva" in profile_js
     assert "Public Healthcare Professional | Nursing Technician" in profile_js
     assert "Systems Analysis and Development Student" in profile_js
