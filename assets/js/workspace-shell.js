@@ -32,12 +32,16 @@
         activeRoute: 'cover',
         expandedFolders: ['cat-overview', 'cat-research'],
         sidebarCollapsed: false,
-        lens: 'executive'
+        lens: 'executive',
+        lastExecRoute: 'overview/executive-summary',
+        lastTechRoute: 'engineering/architecture'
       };
     }
     if (!Array.isArray(state.nav.expandedFolders)) {
       state.nav.expandedFolders = ['cat-overview', 'cat-research'];
     }
+    if (!state.nav.lastExecRoute) state.nav.lastExecRoute = 'overview/executive-summary';
+    if (!state.nav.lastTechRoute) state.nav.lastTechRoute = 'engineering/architecture';
     return state.nav;
   }
 
@@ -64,8 +68,13 @@
 
     const routeMeta = (global.WS_ROUTE_INDEX || {})[nextRoute];
     if (routeMeta) {
-      if (routeMeta.lens === 'executive') nav.lens = 'executive';
-      else if (routeMeta.lens === 'technical') nav.lens = 'technical';
+      if (routeMeta.lens === 'executive') {
+        nav.lens = 'executive';
+        nav.lastExecRoute = nextRoute;
+      } else if (routeMeta.lens === 'technical') {
+        nav.lens = 'technical';
+        nav.lastTechRoute = nextRoute;
+      }
       if (routeMeta.renderer && routeMeta.renderer.type === 'tab') {
         ctx.state.activeTab = routeMeta.renderer.tab;
         if (routeMeta.renderer.week) {
@@ -863,10 +872,10 @@
           </details>
 
           <div class="btn-row" style="margin-top:14px;">
-            <button type="button" class="btn-primary" data-ws-route="research/icd10">${isEn ? 'ICD-10 Semantic Matrix & F01 Audit →' : 'Matriz Semântica CID-10 & F01 →'}</button>
-            <button type="button" data-ws-route="research/charts">${isEn ? '2015–2025 Charts & Indicators' : 'Gráficos 2015–2025 & Indicadores'}</button>
-            <button type="button" data-ws-route="audit/harness-demo">${isEn ? 'Operational Harness Sandbox' : 'Sandbox Operacional do Harness'}</button>
-            <button type="button" data-ws-route="docs/readme">${isEn ? 'Read Complete README' : 'Ler README Completo'}</button>
+            <button type="button" class="btn-primary" data-ws-route="docs/readme">${isEn ? '1. Read Complete README' : '1. Ler README Completo'}</button>
+            <button type="button" data-ws-route="audit/harness-demo">${isEn ? '2. Operational Harness Sandbox' : '2. Sandbox Operacional'}</button>
+            <button type="button" data-ws-route="research/icd10">${isEn ? '3. ICD-10 Semantic Matrix & F01' : '3. Matriz Semântica CID-10 & F01'}</button>
+            <button type="button" data-ws-route="research/charts">${isEn ? '4. 2015–2025 Charts & Indicators' : '4. Gráficos 2015–2025'}</button>
           </div>
         </div>
       `;
@@ -1348,7 +1357,6 @@
     const { isEn, escapeHtml: esc, state } = ctx;
     const nav = getNavState(state);
     nav.activeRoute = global.WS_NAV_HELPERS.resolveRoute(nav.activeRoute, 'cover');
-    ensureParentExpanded(nav, nav.activeRoute);
 
     const appEl = document.getElementById('wsAppShell');
     if (appEl) appEl.classList.toggle('sidebar-collapsed', Boolean(nav.sidebarCollapsed));
@@ -1543,12 +1551,24 @@
     const lensExec = document.getElementById('wsLensExecBtn');
     const lensTech = document.getElementById('wsLensTechBtn');
     if (lensExec) lensExec.addEventListener('click', () => {
+      const curMeta = (global.WS_ROUTE_INDEX || {})[nav.activeRoute] || {};
       nav.lens = 'executive';
-      navigateTo(nav.activeRoute === 'cover' ? 'overview/executive-summary' : nav.activeRoute);
+      if (nav.activeRoute === 'cover' || curMeta.lens === 'technical') {
+        navigateTo(nav.lastExecRoute || 'overview/executive-summary');
+      } else {
+        ctx.saveState();
+        renderWorkspaceShell();
+      }
     });
     if (lensTech) lensTech.addEventListener('click', () => {
+      const curMeta = (global.WS_ROUTE_INDEX || {})[nav.activeRoute] || {};
       nav.lens = 'technical';
-      navigateTo(nav.activeRoute === 'cover' ? 'engineering/architecture' : nav.activeRoute);
+      if (nav.activeRoute === 'cover' || curMeta.lens === 'executive') {
+        navigateTo(nav.lastTechRoute || 'engineering/architecture');
+      } else {
+        ctx.saveState();
+        renderWorkspaceShell();
+      }
     });
 
     const toolsBtn = document.getElementById('wsToolsBtn');
@@ -1697,6 +1717,11 @@
     if (hashRoute) {
       navigateTo(hashRoute, { skipHashUpdate: true });
     }
+  });
+
+  global.addEventListener('popstate', () => {
+    const hashRoute = global.WS_NAV_HELPERS.parseHashRoute();
+    navigateTo(hashRoute || 'cover', { skipHashUpdate: true });
   });
 
   function initWorkspaceFromUrlOrState() {

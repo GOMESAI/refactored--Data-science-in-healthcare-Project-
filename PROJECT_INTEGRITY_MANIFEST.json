@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "4.1.0",
-  "release_date": "2026-12-14T05:11:34+00:00",
+  "release_date": "2026-12-14T05:29:39+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "5075042afdac24230a9d09597032e7b81018d658",
+  "git_commit": "e94a09d7c0a4fcd1995607b2b033a483da9a5934",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 116,
   "artifacts": [
@@ -100,13 +100,13 @@
     },
     {
       "path": "assets/js/navigation-schema.js",
-      "size_bytes": 26721,
-      "sha256": "9f6fbd771c513ce95f01f5d4141354f558f286de3361f87c99bdcba0524b495e"
+      "size_bytes": 27053,
+      "sha256": "11f4c9e4b0f21c4b386e41f17a22f7776a0bdda9eed4f18b35043bdfd461f66e"
     },
     {
       "path": "assets/js/project-profile.js",
       "size_bytes": 6884,
-      "sha256": "1fb9ac685cfa213c29e793d72d03efdfd13b4393aae38dd271051aa91ca5dfcf"
+      "sha256": "b6fb88adf166da5261201e20df0e576481ebdc795fca4d296c4429aac001deba"
     },
     {
       "path": "assets/js/scroll-manager.js",
@@ -120,8 +120,8 @@
     },
     {
       "path": "assets/js/workspace-shell.js",
-      "size_bytes": 121982,
-      "sha256": "f568b317cf3912c8160262c4d9a1e5592b27752668476d294bb5d85f75cd047f"
+      "size_bytes": 122896,
+      "sha256": "09e76f1bbbec706c8ec52fd2e4320b4d845ec8e2b9b7cd9ac9cf3d97fdd6c237"
     },
     {
       "path": "AUTHORS.md",
@@ -200,13 +200,13 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 20084,
-      "sha256": "6e74e365a96b384c922e8c236254998bb9e27c80aa92a3e1a3b12f320aeea996"
+      "size_bytes": 22693,
+      "sha256": "77305d18e500ee62ed5c66a778680f08f672cd35e6754ba0f49f7a95c191fbdf"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
       "size_bytes": 12835,
-      "sha256": "cf8b5ffcc7d854de1703d31aeb4a19d1eb85bba2e9334e12739cfe8bd193566f"
+      "sha256": "b54f8ad49a118af5517bd9f1f68df104360918863565a719bf90a29e43314ece"
     },
     {
       "path": "docs/CID10_SEMANTIC_AND_F01_REPORT.md",
@@ -360,8 +360,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 832374,
-      "sha256": "2125fd5883f358c7c53023ae70d5fdd9db92b4432d19157cd84ec2195dfb1174"
+      "size_bytes": 832395,
+      "sha256": "4477d268b720f7af61909f1203f2f1bbf12c2b4368476c2dd0c70d9ac04bfea9"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -376,7 +376,7 @@
     {
       "path": "manifests/auditable_files_inventory.json",
       "size_bytes": 87247,
-      "sha256": "9ab3921ef6b844aeb1f4aecc7d96e2ff7890bd536f4b2ecc42e4f0f9c21ea1ca"
+      "sha256": "3acf657411f1373363abdc05dc46ff8eb3a4bcab6a0b16c6002105d37b83d20c"
     },
     {
       "path": "PROJECT_METADATA.json",
@@ -396,7 +396,7 @@
     {
       "path": "README.md",
       "size_bytes": 42499,
-      "sha256": "a82853d2cbfd50ad649f6e7700dcf20ebb24091767395d59dc4828c246513a41"
+      "sha256": "c946386718464fe12a1b1af441ae681beb752cb754788b1f4d01e599f0c73d3f"
     },
     {
       "path": "requirements.txt",
@@ -540,8 +540,8 @@
     },
     {
       "path": "tests/test_executive_refinement_and_harness_demo.py",
-      "size_bytes": 1787,
-      "sha256": "47aa1ee9f075309fe45723611da1a6f06e5cd75268ca95a72ffdfe61f1f69476"
+      "size_bytes": 3093,
+      "sha256": "5027e77f4e7b322a15a33d3e21f9c7e1b3502d091ad9c5d30589a823ce03f2f5"
     },
     {
       "path": "tests/test_extraction.py",

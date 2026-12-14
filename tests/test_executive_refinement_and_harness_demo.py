@@ -42,3 +42,31 @@ def test_auditable_inventory_manifest_builder(tmp_path: Path) -> None:
     assert parsed["restricted_local_boundary_count"] == 3
     assert any(x["path"] == "src/privacy_filter.py" and x["status"] == "Aprovado" for x in parsed["versioned_artifacts"])
     assert any(x["path"] == "data/validated/" and x["publishable"] is False for x in parsed["restricted_non_publishable_boundaries"])
+
+
+def test_executive_action_menu_order_matches_workflow() -> None:
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+    start = shell_js.index("if (key === 'executive-summary'")
+    end = shell_js.index("if (key === 'project-status'")
+    exec_block = shell_js[start:end]
+
+    pos_readme = exec_block.index('data-ws-route="docs/readme"')
+    pos_harness = exec_block.index('data-ws-route="audit/harness-demo"')
+    pos_icd10 = exec_block.index('data-ws-route="research/icd10"')
+    pos_charts = exec_block.index('data-ws-route="research/charts"')
+    assert pos_readme < pos_harness < pos_icd10 < pos_charts
+
+
+def test_navigation_fixes_allow_folder_toggle_lens_switch_and_breadcrumbs() -> None:
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+    nav_js = Path("assets/js/navigation-schema.js").read_text(encoding="utf-8")
+
+    render_start = shell_js.index("function renderWorkspaceShell()")
+    render_end = shell_js.index("function bindWorkspaceEvents(")
+    render_block = shell_js[render_start:render_end]
+    assert "ensureParentExpanded" not in render_block
+
+    assert "lastExecRoute" in shell_js
+    assert "lastTechRoute" in shell_js
+    assert "addEventListener('popstate'" in shell_js
+    assert "catHub = 'audit/modes'" in nav_js

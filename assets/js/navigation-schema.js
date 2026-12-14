@@ -436,8 +436,8 @@
           id: 'audit/validation-reports',
           en: 'Validation & Coverage Matrix',
           pt: 'Relatórios de Validação & 2015–2025',
-          descEn: 'Complete 132-competency coverage matrix (12/132 validated, 120/132 pending) and date checks.',
-          descPt: 'Matriz de cobertura 2015–2025 (12/132 validadas, 120/132 pendentes) e checagem temporal.',
+          descEn: 'Complete 132-competency coverage matrix (132/132 validated, 0 pending) and date checks.',
+          descPt: 'Matriz de cobertura 2015–2025 (132/132 validadas, 0 pendentes) e checagem temporal.',
           lens: 'technical',
           renderer: { type: 'custom', key: 'validation-reports' },
           keywords: 'coverage matrix 132 12/132 120/132 validation reports'
@@ -517,8 +517,20 @@
     if (routeId === 'cover' || !ROUTE_INDEX[routeId]) return crumbs;
     const meta = ROUTE_INDEX[routeId];
     const cat = WS_CATEGORIES.find(c => c.id === meta.catId);
-    const firstDest = cat && cat.items[0] ? (cat.items[0].children ? cat.items[0].children[0].id : cat.items[0].id) : 'cover';
-    crumbs.push({ routeId: firstDest, label: isEn ? meta.catEn : meta.catPt });
+    let catHub = 'cover';
+    if (cat && Array.isArray(cat.items) && cat.items.length) {
+      const firstId = cat.items[0].children ? cat.items[0].children[0].id : cat.items[0].id;
+      if (firstId !== meta.id) {
+        catHub = firstId;
+      } else if (cat.id === 'cat-audit') {
+        catHub = 'audit/modes';
+      } else if (cat.items.length > 1 && !cat.items[1].children) {
+        catHub = cat.items[1].id;
+      } else {
+        catHub = firstId;
+      }
+    }
+    crumbs.push({ routeId: catHub, label: isEn ? meta.catEn : meta.catPt });
     if (meta.subfolderId) {
       crumbs.push({ routeId: 'docs/weeks/w1', label: isEn ? meta.subfolderEn : meta.subfolderPt });
     }

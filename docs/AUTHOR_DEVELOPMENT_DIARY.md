@@ -97,6 +97,17 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Evidências e resultado observado:** `pytest -q` validado com **`79 passed in 52.52s`** (`tests/test_bi_pbip_and_readmission_boundary.py`), `audit_public_artifact_privacy == []`, zero caminhos locais expostos, inventário e manifesto SHA-256 atualizados antes do `git push origin main`.
 * **Limitação honesta preservada:** A geração eventual de um arquivo `.pbix` binário continua dependente apenas de abrir `bi/sihsus_analytics.pbip` no Power BI Desktop quando instalado no Windows.
 
+### Entrada 09 — `2026-12-14` (`v4.1.2`) · Correção do Fluxo Executiva ↔ Harness ↔ Auditoria, Reordenação Guiada & QA Completo EN/PT-BR
+* **Etapa do desenvolvimento:** Correção de usabilidade reportada em uso real e validação bilíngue integral (`v4.1.2`, branch `main`).
+* **Contexto e bug identificado (`[Registro original do autor]`):** Ao testar o painel ao vivo pela aba **Análise Executiva** e abrir o **Sandbox Operacional do Harness**, notei que ficava preso sem conseguir retornar ou navegar confortavelmente pela categoria **05. Execução & Auditoria**, além da necessidade de reordenar os 4 botões de atalho da Análise Executiva em sequência lógica de leitura (`1. README Completo` → `2. Sandbox Operacional` → `3. Matriz Semântica CID-10 & F01` → `4. Gráficos 2015–2025`).
+* **Investigação e causas-raiz encontradas (`[Registro técnico verificado]`):**
+  1. `renderWorkspaceShell()` em `assets/js/workspace-shell.js` chamava `ensureParentExpanded()` em toda renderização, travando a pasta ativa `cat-audit` aberta mesmo quando clicada na barra lateral.
+  2. O botão de lente superior `Executivo / Executivo` apenas mantinha a rota atual (`audit/harness-demo`, lente técnica) sem retornar à última rota executiva (`lastExecRoute`).
+  3. O breadcrumb `05. Execução & Auditoria` apontava para o primeiro item (`audit/harness-demo`), virando um clique nulo quando o usuário já estava no Sandbox; além disso, faltava listener de `popstate` para o botão Voltar do navegador.
+* **Implementação executada:**
+  * Removido `ensureParentExpanded()` de `renderWorkspaceShell()` (mantendo expansão automática apenas em `navigateTo`), adicionado rastreamento `lastExecRoute`/`lastTechRoute` nos botões de lente do topo, adicionado `popstate`, corrigido `getBreadcrumbs()` em `assets/js/navigation-schema.js` para apontar para `audit/modes` quando em `audit/harness-demo`, atualizados selos residuais `12/132` → `132/132`, e reordenados os 4 botões de ação da Análise Executiva na ordem exata solicitada.
+* **Evidências e resultado observado:** Suíte ampliada para **`81` testes (`pytest -q`: `81 passed`)** com novos testes em `tests/test_executive_refinement_and_harness_demo.py`; inspeção completa no **Microsoft Edge Headless (CDP)** percorrendo **todas as `43` rotas em `EN` e todas as `43` rotas em `PT-BR`** (`bad_routes: []`, **`0px` overflow** em desktop e `375×812` mobile, `console_or_runtime_errors: []`, alternância de tema, busca `F012` e retorno `Executiva -> Harness -> 05. Execução & Auditoria -> Executivo` 100% operacionais).
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário
