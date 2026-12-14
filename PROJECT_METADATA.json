@@ -36,6 +36,8 @@
     "docs/EXECUTIVE_REDUNDANCY_AND_UX_AUDIT.md",
     "docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md",
     "docs/AUTHOR_DEVELOPMENT_DIARY.md",
+    "docs/DIARY_SYNC_PROTOCOL.md",
+    ".agent/rules/diary-sync-protocol.md",
     "manifests/auditable_files_inventory.json",
     "docs/BUILD_JOURNAL.md",
     "docs/AI_DISCLOSURE_AND_PROVENANCE.md",

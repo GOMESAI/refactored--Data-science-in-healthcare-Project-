@@ -16,5 +16,6 @@
 ## DevSecOps & Reproducibility Verification
 - [ ] **No secrets, PII, raw `.dbc`/`.parquet`/`.csv` datasets, `.env`, or local temporary logs staged.**
 - [ ] Automated test suite passing locally (`pytest -v`).
-- [ ] Security audit clean (`python -m acquisition.cli security-audit`).
-- [ ] Dashboard sync & SHA-256 manifest updated if versioned artifacts changed (`sync-dashboard` & `build-manifest`).
+- [ ] Security & child privacy audits clean (`python -m acquisition.cli security-audit` and `audit_public_artifact_privacy == []`).
+- [ ] Development Diary & Sync Protocol updated post-verification (`docs/AUTHOR_DEVELOPMENT_DIARY.md` / `.agent/rules/diary-sync-protocol.md`) with honest status and zero PII.
+- [ ] Dashboard sync, auditable inventory & SHA-256 manifest updated (`sync-dashboard`, `build_auditable_inventory`, `build-manifest`).

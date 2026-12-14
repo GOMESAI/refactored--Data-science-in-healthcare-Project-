@@ -1058,14 +1058,24 @@
 
     if (key === 'build-journal') {
       const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
+      const cfg = global.PROJECT_PROFILE_CONFIG || {};
+      const testTotal = Number(cfg.automatedTestCount || 76);
+      const verTag = esc(cfg.releaseVersion || 'v4.1.0');
       const milestones = [
-        ['1 · 2026-11-28 → 12-07', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).'],
-        ['2 · 2026-12-08 → 12-09', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.'],
-        ['3 · 2026-12-10', isEn ? 'Reconciliation & IT_SIHSUS_1603 Rigor' : 'Reconciliação & Rigor IT_SIHSUS_1603', isEn ? 'Fixed stage exclusion formulas, cross-checked IDENT/SEQ_AIH5 against official DATASUS layout docs, and added mobile cards + A4 PDF print.' : 'Correção matemática das exclusões por etapa, conferência oficial de IDENT/SEQ_AIH5 no layout DATASUS e responsividade A4/mobile.'],
-        ['4 · 2026-12-12', isEn ? '2024 Annual Cohort (5,281 AIHs)' : 'Coorte Anual 2024 (5.281 AIHs)', isEn ? 'Consolidated 12/12 monthly competencies of MG/2024 with Chapter V x Age, DIAGSEC1..9, DIAS_PERM, and Apache-2.0/security governance.' : 'Consolidação dos 12 meses de 2024 (115 Cap. V) com cruzamentos CID-10 × Idade, DIAGSEC1..9, DIAS_PERM e governança Apache-2.0.'],
-        ['5 · 2026-12-13 (v3.0)', isEn ? 'Quantum Research Workspace' : 'Workspace Quantum & Busca Global', isEn ? 'Unified navigation into a 5-folder hierarchical directory with Executive/Technical lenses, global Ctrl+K search, and color-coded visualizations.' : 'Navegação unificada em diretório de 5 pastas estilo GitHub Settings, jornadas Executiva/Técnica, busca Ctrl+K e gráficos comparativos.'],
-        ['6 · 2026-12-13 (v3.1)', isEn ? 'Human Clinical Audit Catch (<1y F328)' : 'Auditoria Humana (<1a F328 & Vigilância)', isEn ? 'Manual testing caught a broken analytics shortcut and an implausible <1y F328 record, driving non-destructive plausibility rules & Y10–Y34/T36–T50 layers.' : 'Auditoria manual própria identificou falha no atalho e AIH anômala de <1 ano com F328, originando regras não destrutivas e camadas Y10–Y34/T36–T50.'],
-        ['7 · 2026-12-13 (v4.0)', isEn ? 'English Repo, SQLite Star Schema, BI & 2015–2025' : 'SQLite Star Schema, Power BI & Série 2015–2025', isEn ? '100% English repo structure (bilingual UI preserved), verified SQL==Python Star Schema, Power BI bi/ package, factorial profile, and 132/132 months (46,134 AIHs).' : 'Estrutura em inglês para recrutadores, Star Schema SQL==Python, pacote Power BI (bi/), análise fatorial e série completa 2015–2025 (46.134 AIHs).']
+        ['1 · 2026-11-28 → 12-07', isEn ? 'Pre-Git Author Record · Retrospective' : 'Pré-Git (Autor) · Retrospectivo', 'badge-muted', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).', 'overview/executive-summary'],
+        ['2 · 2026-12-08 → 12-09', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.', 'audit/harness-demo'],
+        ['3 · 2026-12-10', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Reconciliation & IT_SIHSUS_1603 Rigor' : 'Reconciliação & Rigor IT_SIHSUS_1603', isEn ? 'Fixed stage exclusion formulas, cross-checked IDENT/SEQ_AIH5 against official DATASUS layout docs, and added mobile cards + A4 PDF print.' : 'Correção matemática das exclusões por etapa, conferência oficial de IDENT/SEQ_AIH5 no layout DATASUS e responsividade A4/mobile.', 'engineering/architecture'],
+        ['4 · 2026-12-12', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? '2024 Annual Cohort (5,281 AIHs)' : 'Coorte Anual 2024 (5.281 AIHs)', isEn ? 'Consolidated 12/12 monthly competencies of MG/2024 with Chapter V x Age, DIAGSEC1..9, DIAS_PERM, and Apache-2.0/security governance.' : 'Consolidação dos 12 meses de 2024 (115 Cap. V) com cruzamentos CID-10 × Idade, DIAGSEC1..9, DIAS_PERM e governança Apache-2.0.', 'research/annual-cohort'],
+        ['5 · 2026-12-13 (v3.0)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Quantum Research Workspace' : 'Workspace Quantum & Busca Global', isEn ? 'Unified navigation into a 5-folder hierarchical directory with Executive/Technical lenses, global Ctrl+K search, and color-coded visualizations.' : 'Navegação unificada em diretório de 5 pastas estilo GitHub Settings, jornadas Executiva/Técnica, busca Ctrl+K e gráficos comparativos.', 'overview/executive-summary'],
+        ['6 · 2026-12-13 (v3.1)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Human Clinical Audit Catch (<1y F328)' : 'Auditoria Humana (<1a F328 & Vigilância)', isEn ? 'Manual testing caught a broken analytics shortcut and an implausible <1y F328 record, driving non-destructive plausibility rules & Y10–Y34/T36–T50 layers.' : 'Auditoria manual própria identificou falha no atalho e AIH anômala de <1 ano com F328, originando regras não destrutivas e camadas Y10–Y34/T36–T50.', 'research/epidemiology'],
+        ['7 · 2026-12-13 (v4.0)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'English Repo, SQLite Star Schema, BI & 2015–2025' : 'SQLite Star Schema, Power BI & Série 2015–2025', isEn ? '100% English repo structure (bilingual UI preserved), verified SQL==Python Star Schema, Power BI bi/ package, factorial profile, and 132/132 months (46,134 AIHs).' : 'Estrutura em inglês para recrutadores, Star Schema SQL==Python, pacote Power BI (bi/), análise fatorial e série completa 2015–2025 (46.134 AIHs).', 'engineering/sql'],
+        ['8 · 2026-12-14 (v4.1)', isEn ? 'Recent Execution · Verified' : 'Execução Recente · Verificada', 'badge-success', isEn ? 'Semantic CID-10 (F012), Child Privacy (<5), Harness Sandbox & Diary Sync' : 'Semântica CID-10 (F012), Privacidade <5, Sandbox & Diário Contínuo', isEn ? 'Added 11-block WHO semantic matrix & forensic F012 SIGTAP audit, Two-Environment LGPD/ECA <5 child protection (zero public CNES/row PII), 6Q Executive UX, 9-stage synthetic Harness sandbox, and mandatory post-verification diary sync.' : 'Matriz semântica de 11 blocos e auditoria forense F012 SIGTAP, proteção infantil LGPD/ECA (<5 sem CNES ou linhas públicas), UX em 6 perguntas, Sandbox de 9 etapas e regra permanente de sincronização do diário.', 'research/icd10']
+      ];
+      const revisions = [
+        ['2026-11-28 → 12-08', isEn ? 'Manual spreadsheet planning -> Integrated Python Extraction Harness' : 'Planilhas manuais -> Extraction Harness integrado em Python', isEn ? 'Ensured SHA-256 verification, duplicate blocking & reproducibility.' : 'Garantiu SHA-256, idempotência anti-duplicidade e reprodutibilidade.'],
+        ['2026-12-10', isEn ? 'Single 121,736 rejected sum -> Stage-by-stage territory vs. age reconciliation' : 'Soma única de 121.736 rejeitados -> Reconciliação por etapa', isEn ? 'Prevented confusing non-resident AIHs with resident exclusions.' : 'Evitou misturar AIHs de outros municípios com exclusões etárias de Montes Claros.'],
+        ['2026-12-13 (v4.0)', isEn ? 'Mixed PT/EN filenames -> English repository structure (bilingual UI intact)' : 'Arquivos mistos PT/EN -> Repositório em inglês (painel bilíngue)', isEn ? 'Improved readability for global engineering reviewers without losing PT-BR.' : 'Facilitou avaliação internacional preservando integralmente o painel em português.'],
+        ['2026-12-14 (v4.1)', isEn ? 'Public sanitized alert rows -> Strict 2-Environment Isolation & <5 suppression' : 'Linhas sanitizadas no HTML/MD -> Isolamento em 2 Ambientes & supressão <5', isEn ? 'Eliminated indirect re-identification risk (LGPD Art. 14, ECA Digital Lei 15.211/2025).' : 'Eliminou risco de reidentificação indireta infantojuvenil (LGPD Art. 14 / ECA Digital).']
       ];
       mountEl.innerHTML = `
         <div style="display:flex; flex-direction:column; gap:14px;">
@@ -1073,48 +1083,77 @@
             <div class="sec-head">
               <div>
                 <p class="q-eyebrow">${isEn ? '1st-Person Narrative · Honest Transition Portfolio' : 'Relato em 1ª Pessoa · Transição de Carreira Honesta'}</p>
-                <h2>${isEn ? 'Build Journal, Prompt Engineering & ICMJE/CRediT AI Provenance' : 'Diário de Construção, Engenharia de Prompt & Proveniência Científica'}</h2>
+                <h2>${isEn ? 'Build Journal, Consolidated History & ICMJE/CRediT Provenance' : 'Diário de Construção, Memória Histórica & Proveniência Científica'}</h2>
                 <p class="muted">${isEn ? 'How I—a public healthcare Nursing Technician (8+ yrs, HUCF/SUS), freshman ADS student, AI evaluator (Outlier/OneForma), and DIO/Itaú student (English A2 in remote course)—built and audited this system with AI coding assistance.' : 'Como eu — Técnico em Enfermagem servidor público (8+ anos, HUCF/SUS), graduando recém-ingresso em ADS, avaliador de IA (Outlier/OneForma) e aluno DIO/Itaú (Inglês A2 em curso remoto) — projetei, dirigi e auditei este sistema.'}</p>
               </div>
-              <span class="badge badge-cyan mono">2026-11-28 → v4.0.1</span>
+              <span class="badge badge-cyan mono">2026-11-28 → ${verTag}</span>
             </div>
             <div class="ws-kpi-grid" style="margin-bottom:14px;">
-              <div class="kpi-tile accent-cyan"><p class="kpi-lbl">${isEn ? 'Project Origin' : 'Início Real'}</p><p class="kpi-num mono" style="font-size:17px;">28/11 → 03/12</p><p class="muted">${isEn ? 'Smartphone draft -> Desktop -> 26+ commits' : 'Celular (28/11) -> PC (03/12) -> GitHub'}</p></div>
+              <div class="kpi-tile accent-cyan"><p class="kpi-lbl">${isEn ? 'Project Origin' : 'Início Real'}</p><p class="kpi-num mono" style="font-size:17px;">28/11 → 03/12</p><p class="muted">${isEn ? 'Pre-Git Smartphone/PC -> 28+ commits' : 'Pré-Git Celular/PC -> 28+ commits'}</p></div>
               <div class="kpi-tile accent-indigo"><p class="kpi-lbl">DIO + Itaú Java+IA</p><p class="kpi-num mono">22%</p><p class="muted">${isEn ? '6/27 activities · Module 1 (8h) + Python/Trello lab' : '6/27 ativ. · Mód. 1 (8h) + Lab Python/Trello'}</p></div>
-              <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Deterministic Proof' : 'Prova Determinística'}</p><p class="kpi-num mono">SQL == Python</p><p class="muted">${isEn ? '0% LLM numbers · 63 pytest · SHA-256' : '0% números de LLM · 63 testes · SHA-256'}</p></div>
+              <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Deterministic Proof' : 'Prova Determinística'}</p><p class="kpi-num mono">SQL == Python</p><p class="muted">${isEn ? `0% LLM numbers · ${testTotal} pytest · <5 privacy` : `0% números de LLM · ${testTotal} testes · privacidade <5`}</p></div>
               <div class="kpi-tile accent-amber"><p class="kpi-lbl">${isEn ? 'English Level' : 'Idioma Inglês'}</p><p class="kpi-num mono" style="font-size:17px;">A2 (In Progress)</p><p class="muted">${isEn ? 'Remote course · Targeting global & BR firms' : 'Curso remoto A2 · Empresas globais/BR'}</p></div>
             </div>
             <div class="callout info">
-              <p class="callout-title">${isEn ? 'Honest First-Person Principle (Human-in-the-Loop)' : 'Princípio de Transparência em 1ª Pessoa (Human-in-the-Loop)'}</p>
+              <p class="callout-title">${isEn ? 'Honest First-Person Principle & Documentary Limits' : 'Princípio de Transparência em 1ª Pessoa & Limites Documentais'}</p>
               <p style="margin:0; font-size:13px; line-height:1.55;">
                 ${isEn
-                  ? 'As an early-stage ADS student, I did not memorize or hand-type 15,000+ lines of code alone. Applying the evaluation rigor from Outlier AI and OneForma, I directed an AI coding agent via structured prompts while keeping 100% human ownership over public-health domain rules, clinical plausibility catches (like the <1y F328 record), architectural guardrails, and deterministic verification (Pytest + SQLite).'
-                  : 'Como estudante recém-ingresso em ADS, não escrevi mais de 15 mil linhas sozinho de memória. Aplicando o rigor de avaliação que pratico na Outlier AI e OneForma, dirigi o agente de IA via engenharia de prompt mantendo 100% do domínio clínico do SUS, auditorias humanas (como a detecção da AIH <1a com F328), governança e validação determinística (Pytest + SQLite).'}
+                  ? 'As an early-stage ADS student, I directed an AI coding agent via structured prompts while keeping 100% human ownership over public-health domain rules, clinical catches (<1y F328, 17 F012 cases), child privacy boundaries (<5 suppression), and deterministic verification (Pytest + SQLite). Pre-Git dates (Nov 28 – Dec 6) rely on author records and are labeled as retrospective reconstructions rather than automated Git logs.'
+                  : 'Como graduando recém-ingresso em ADS, dirigi o agente de IA por engenharia de prompt mantendo 100% das decisões de saúde pública, auditorias clínicas (<1a F328, 17 casos F012), blindagem infantojuvenil (<5) e validação determinística (Pytest + SQLite). Registros pré-Git (28/11 a 06/12) vêm das anotações do autor e são identificados explicitamente como reconstrução retrospectiva, nunca inventando metadados ausentes.'}
               </p>
             </div>
           </div>
 
           <div class="q-card">
-            <h3>${isEn ? 'Seven Auditable Turning Points (Git-Verified)' : 'Sete Marcos Decisórios de Virada (Auditáveis no Git)'}</h3>
+            <h3>${isEn ? 'Eight Auditable Turning Points (Pre-Git → v4.1.0)' : 'Oito Marcos Decisórios em Ordem Cronológica (Pré-Git → v4.1.0)'}</h3>
             <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-              ${milestones.map(([dt, tt, desc]) => `
+              ${milestones.map(([dt, provLbl, provCls, tt, desc, targetRoute]) => `
                 <div class="subcard" style="padding:10px 12px;">
-                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+                  <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:4px; align-items:center;">
                     <strong>${esc(tt)}</strong>
-                    <span class="badge badge-muted mono">${esc(dt)}</span>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <span class="badge ${provCls}">${esc(provLbl)}</span>
+                      <span class="badge badge-muted mono">${esc(dt)}</span>
+                    </div>
                   </div>
-                  <p class="muted" style="margin:0; color:var(--text); font-size:12.5px;">${esc(desc)}</p>
+                  <p class="muted" style="margin:0 0 6px; color:var(--text); font-size:12.5px;">${esc(desc)}</p>
+                  <button type="button" style="font-size:11.5px; padding:3px 9px;" data-ws-route="${esc(targetRoute)}">${isEn ? 'Open Related Module →' : 'Abrir Módulo Relacionado →'}</button>
                 </div>
               `).join('')}
             </div>
           </div>
 
           <div class="q-card">
-            <h3>${isEn ? 'Verified Certifications & Full Markdown Documents' : 'Certificações Verificadas & Documentos Completos'}</h3>
+            <h3>${isEn ? 'Historical Memory & Permanent Synchronization Protocol' : 'Memória de Decisões & Protocolo Permanente de Sincronização'}</h3>
+            <details class="subcard" style="margin-top:8px; padding:9px 12px;">
+              <summary style="cursor:pointer; font-weight:700; font-size:13px;">${isEn ? 'Methodological & Architectural Decision Revisions (Preserving Prior History)' : 'Revisões Metodológicas & Arquiteturais (Decisões Anteriores Preservadas)'}</summary>
+              <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+                ${revisions.map(([p, chg, why]) => `
+                  <div style="border-top:1px dashed var(--border); padding-top:6px;">
+                    <span class="badge badge-muted mono">${esc(p)}</span> <strong>${esc(chg)}</strong>
+                    <p class="muted" style="margin:3px 0 0; font-size:12px;">${esc(why)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </details>
+            <details class="subcard" style="margin-top:8px; padding:9px 12px;">
+              <summary style="cursor:pointer; font-weight:700; font-size:13px;">${isEn ? 'Permanent Continuous Diary Sync Rule (13 Triggers · 9 Post-Verification Steps)' : 'Regra Permanente de Sincronização Contínua do Diário (13 Gatilhos · 9 Etapas Pós-Validação)'}</summary>
+              <p class="muted" style="margin:8px 0 0; font-size:12.5px; line-height:1.55;">
+                ${isEn
+                  ? 'Enforced via .agent/rules/diary-sync-protocol.md and .github/pull_request_template.md: every relevant code, validation, privacy, UI, or scientific update must update docs/AUTHOR_DEVELOPMENT_DIARY.md in first person AFTER tests pass (never marking planned work as complete) and verify zero PII via audit_public_artifact_privacy.'
+                  : 'Instituída em .agent/rules/diary-sync-protocol.md e .github/pull_request_template.md: toda alteração relevante de código, validação, privacidade, interface ou investigação clínica exige atualizar docs/AUTHOR_DEVELOPMENT_DIARY.md em 1ª pessoa APÓS os testes passarem (proibido marcar trabalho planejado como concluído) e confirmar zero PII.'}
+              </p>
+            </details>
+          </div>
+
+          <div class="q-card">
+            <h3>${isEn ? 'Verified Certifications & Authoritative Diary Files' : 'Certificações Verificadas & Documentos Completos do Diário'}</h3>
             <p class="muted">${isEn ? '7 DIO certificates (AI Foundations, Prompt Engineering, DIO Agent, Module 1 — 8h), Fiocruz Mental Health (xtYnZWyVqN), Outlier AI (Aether Generalist), and OneForma Project Echo (93.52% / 93.33%).' : '7 certificados DIO (IA Moderna, Engenharia de Prompt, DIO Agent, Módulo 1 — 8h), Fiocruz Saúde Mental (xtYnZWyVqN), Outlier AI (Aether Generalist) e OneForma Project Echo (93,52% / 93,33%).'}</p>
             <div class="btn-row" style="margin-top:10px;">
-              <a class="btn-primary" style="text-decoration:none; padding:7px 12px; border-radius:8px;" href="${repoBlob}/docs/BUILD_JOURNAL.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read docs/BUILD_JOURNAL.md (1st Person) ↗' : 'Ler docs/BUILD_JOURNAL.md (1ª Pessoa) ↗'}</a>
-              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/docs/AI_DISCLOSURE_AND_PROVENANCE.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read ICMJE/CRediT Journal Statement ↗' : 'Declaração Científica ICMJE/CRediT ↗'}</a>
+              <a class="btn-primary" style="text-decoration:none; padding:7px 12px; border-radius:8px;" href="${repoBlob}/docs/AUTHOR_DEVELOPMENT_DIARY.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read docs/AUTHOR_DEVELOPMENT_DIARY.md (Consolidated) ↗' : 'Ler docs/AUTHOR_DEVELOPMENT_DIARY.md (Diário Completo) ↗'}</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/docs/BUILD_JOURNAL.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read docs/BUILD_JOURNAL.md ↗' : 'Ler docs/BUILD_JOURNAL.md ↗'}</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/docs/DIARY_SYNC_PROTOCOL.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Continuous Sync Protocol ↗' : 'Protocolo de Sincronização ↗'}</a>
+              <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/docs/AI_DISCLOSURE_AND_PROVENANCE.md" target="_blank" rel="noopener noreferrer">${isEn ? 'ICMJE/CRediT Statement ↗' : 'Declaração ICMJE/CRediT ↗'}</a>
             </div>
           </div>
         </div>

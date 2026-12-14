@@ -10,7 +10,7 @@
     subtitleEn: 'Healthcare Data Engineering and Epidemiological Analysis Using Brazilian Public Hospital Data.',
     subtitlePt: 'Engenharia de Dados em Saúde e Análise Epidemiológica com Dados Hospitalares Públicos do Brasil.',
     releaseVersion: 'v4.1.0',
-    automatedTestCount: 72,
+    automatedTestCount: 76,
     creatorName: 'Gabriel Gomes da Silva',
     creatorHandle: 'GOMESAI',
     ownershipEn: 'Independent Research & Development',

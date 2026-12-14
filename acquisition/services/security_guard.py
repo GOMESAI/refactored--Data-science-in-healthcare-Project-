@@ -244,6 +244,7 @@ def generate_project_integrity_manifest(
     root = Path(root_dir)
     include_prefixes = (
         ".github/",
+        ".agent/",
         "assets/",
         "acquisition/",
         "src/",

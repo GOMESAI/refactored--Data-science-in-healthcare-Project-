@@ -174,8 +174,8 @@
         routeId: 'docs/build-journal',
         catId: 'cat-docs',
         catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
-        title: isEn ? 'Build Journal, Certifications & ICMJE/CRediT AI Provenance' : 'Diário de Construção, Certificações & Declaração ICMJE/CRediT',
-        text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK Outlier AI OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote human-in-the-loop prompt engineering ICMJE CRediT'
+        title: isEn ? 'Build Journal, Consolidated Diary & Continuous Sync Protocol' : 'Diário de Construção, Trajetória em 1ª Pessoa & Sincronização Contínua',
+        text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK Outlier AI OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote prompt engineering ICMJE CRediT author diary diario retrospectiva revisoes sync protocol 13 triggers F012 LGPD ECA <5'
       });
     }
 

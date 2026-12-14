@@ -25,6 +25,7 @@ TRACKED_PREFIXES = (
     ".gitignore",
     ".gitattributes",
     ".github/",
+    ".agent/",
     "config/",
     "acquisition/",
     "src/",
