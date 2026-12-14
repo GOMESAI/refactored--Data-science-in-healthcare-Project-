@@ -778,6 +778,48 @@ details.readme-section-details:not([open]) > summary::after {
 }
 
 /* ==========================================================================
+   5B. EXECUTIVE 6Q SUMMARY, PRIVACY CELLS (<5) & OPERATIONAL HARNESS DEMO
+   ========================================================================== */
+.exec-sixq-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.exec-sixq-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--surface-alt);
+  min-width: 0;
+}
+
+.privacy-cell-suppressed {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(100, 116, 139, 0.22);
+  color: var(--muted);
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+
+.op-stage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+@media (max-width: 900px) {
+  .exec-sixq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
    6. A4 PDF PRINT RULES
    ========================================================================== */
 @media print {

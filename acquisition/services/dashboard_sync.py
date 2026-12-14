@@ -21,6 +21,7 @@ from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import compute_epidemiological_expansion
 from src.extract_pilot import load_config
 from src.historical_analytics import load_historical_analytics_from_disk
+from src.privacy_filter import _sanitize_epidemio_block, apply_public_privacy_filter
 
 SNAPSHOT_START_MARKER = "// <HARNESS_SNAPSHOT_START>"
 SNAPSHOT_END_MARKER = "// <HARNESS_SNAPSHOT_END>"
@@ -169,21 +170,11 @@ def _strip_sensitive_keys(obj: Any) -> Any:
 
 
 def _sanitize_epidemio_for_public_snapshot(ep: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
-    """Strip raw 13-digit N_AIH and quasi-identifiers from public static snapshot payloads."""
+    """Strip raw 13-digit N_AIH, row-level child records & quasi-identifiers; apply <5 small-cell suppression."""
     if not isinstance(ep, dict):
         return ep
     cleaned = _strip_sensitive_keys(copy.deepcopy(ep))
-    xh = cleaned.get("self_harm_x60_x84")
-    if isinstance(xh, dict) and isinstance(xh.get("detail_rows"), list):
-        sanitized_rows = []
-        for idx, row in enumerate(xh["detail_rows"], start=1):
-            if not isinstance(row, dict):
-                continue
-            item = dict(row)
-            item.setdefault("recordRef", f"SH-{idx:02d}")
-            sanitized_rows.append(item)
-        xh["detail_rows"] = sanitized_rows
-    return cleaned
+    return _sanitize_epidemio_block(cleaned)
 
 
 def build_dashboard_snapshot(
@@ -387,7 +378,7 @@ def build_dashboard_snapshot(
         write_artifacts=False,
     )
 
-    return {
+    snapshot_payload = {
         "execution_id": str(event.get("execution_id", "")),
         "timestamp": str(event.get("timestamp", "")),
         "pipeline_version": str(event.get("pipeline_version", "1.1.0")),
@@ -430,6 +421,7 @@ def build_dashboard_snapshot(
             f"Última execução {src_name} ({comp}) {approval_pt}. {lock_note_pt}"
         ),
     }
+    return apply_public_privacy_filter(snapshot_payload)
 
 
 def _format_js_snapshot_block(snapshot: Dict[str, Any]) -> str:

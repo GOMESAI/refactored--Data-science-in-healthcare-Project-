@@ -164,6 +164,13 @@
         text: `AGE_CLINICAL_ANOMALY AGE_REVIEW_REQUIRED plausibility F328 X845 X789 X649 T432 Y10-Y34 Y190 Y199 Y289 Y34 T36-T50 DIAGSEC completeness audit-plausibility ${flaggedCodes}`
       });
       docs.push({
+        routeId: 'research/icd10',
+        catId: 'cat-research',
+        catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
+        title: isEn ? 'Semantic CID-10 (11 Blocks), F01 Audit & Child Privacy Filter' : 'CID-10 Semântico (11 Blocos), Auditoria F01 & Privacidade Infantojuvenil',
+        text: 'F00-F09 F01 F012 F10-F19 F20-F29 F30-F39 F40-F48 F50-F59 F60-F69 F70-F79 F80-F89 F90-F98 F99 SIGTAP 0303170131 0303170140 COMPATIVEL ATIPICO INCONSISTENCIA_PROVAVEL LGPD Art 14 ECA Digital 15.211 15.352 CD/ANPD 1/2023 <5 complementary suppression'
+      });
+      docs.push({
         routeId: 'docs/build-journal',
         catId: 'cat-docs',
         catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',

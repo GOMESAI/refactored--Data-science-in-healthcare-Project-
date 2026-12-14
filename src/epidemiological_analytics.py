@@ -1572,6 +1572,9 @@ def compute_epidemiological_expansion(
     explorer_rows = build_research_explorer_records(df, plaus_full, sec_full, x_full, surv_full)
     los_res = analyze_length_of_stay(df, sec_full, x_full)
     fact_res = analyze_factorial_profile(df)
+    from src.cid10_semantic import compute_cid10_semantic_analysis
+
+    cid10_semantic = compute_cid10_semantic_analysis(df)
 
     diag_norm = df["DIAG_PRINC"].apply(normalize_icd10_code) if "DIAG_PRINC" in df.columns else pd.Series("", index=df.index)
     prin_chapv_set = set(df.index[diag_norm.apply(is_chapter_v_code)])
@@ -1612,6 +1615,7 @@ def compute_epidemiological_expansion(
         "self_harm_x60_x84": x_public,
         "secondary_surveillance": surv_public,
         "factorial_profile": fact_res,
+        "cid10_semantic": cid10_semantic,
         "research_explorer_records": explorer_rows,
         "length_of_stay": los_res,
         "reconciliation": {
@@ -1664,14 +1668,30 @@ def export_plausibility_audit_artifacts(
         out_md = Path(public_md_path)
         out_md.parent.mkdir(parents=True, exist_ok=True)
         sens = plaus_full.get("sensitivity_summary", {})
+        rule_counts: Dict[str, Dict[str, Any]] = {}
+        for rec in plaus_full.get("flagged_records", []):
+            rid = str(rec.get("ruleId") or "OTHER")
+            item = rule_counts.setdefault(
+                rid,
+                {
+                    "ruleId": rid,
+                    "flag": rec.get("flag"),
+                    "severity": rec.get("severity"),
+                    "reasonPt": rec.get("reasonPt"),
+                    "reasonEn": rec.get("reasonEn"),
+                    "count": 0,
+                },
+            )
+            item["count"] += 1
+
         lines: List[str] = [
-            "# Auditoria de Plausibilidade Clínico-Etária / Clinical-Age Plausibility Audit (MG · 2024)",
+            "# Auditoria de Plausibilidade Clínico-Etária / Clinical-Age Plausibility Audit (Privacy-Filtered Public Summary)",
             "",
-            "> **LGPD / Privacidade:** Este relatório versionado é **100% sanitizado** (sem `N_AIH`, sem dia de nascimento em `NASC`, sem `CEP` e sem `CPF_AUT`). Registros aceitos originais nunca são apagados silenciosamente: o impacto é reportado via análise de sensibilidade.",
-            ">",
-            "> **LGPD / Privacy Notice:** This versioned report is **strictly sanitized** (no `N_AIH`, no full birth day in `NASC`, no `CEP`, no `CPF_AUT`). Accepted records are never silently deleted; clinical anomalies are surfaced via sensitivity analysis.",
+            "> **LGPD / ECA / ECA Digital (Leis 13.709/2018, 8.069/1990, 15.211/2025, 15.352/2026 & CD/ANPD 1/2023):** "
+            "Este relatório público versionado contém apenas **sumários agregados por regra** com supressão de pequenas células (`<5`). "
+            "Registros individuais, `N_AIH`, `NASC`, `CEP`, `CPF_AUT`, `CNES` e pareamentos com `PROC_REA` foram integralmente removidos do pacote público e mantidos apenas no **Ambiente Interno Local** (`data/validated/`).",
             "",
-            "## Resumo de Sensibilidade / Sensitivity Summary",
+            "## 1. Resumo de Sensibilidade / Sensitivity Summary",
             "",
             "| Indicador / Indicator | Bruto Aceito (Raw Accepted) | Clinicamente Plausível (Plausible) | Sinalizados (Anomalia / Revisão) |",
             "| :--- | ---: | ---: | ---: |",
@@ -1679,30 +1699,25 @@ def export_plausibility_audit_artifacts(
             f"| Episódios Depressivos (`F32–F33`) | {sens.get('depressive_raw', 0)} | {sens.get('depressive_plausible_only', 0)} | {sens.get('depressive_flagged_anomaly', 0)} anomalia · {sens.get('depressive_flagged_review', 0)} revisão |",
             f"| Lesões Autoprovocadas (`X60–X84`) | {sens.get('self_harm_raw', 0)} | {sens.get('self_harm_plausible_only', 0)} ({sens.get('self_harm_excluding_review', 0)} sem revisão 5–9a) | {sens.get('self_harm_flagged_anomaly', 0)} anomalia · {sens.get('self_harm_flagged_review', 0)} revisão |",
             "",
-            "## Registros Sinalizados / Flagged Evidence Records",
+            "## 2. Distribuição Agregada por Regra / Rule-Level Aggregated Summary (`<5` Suppressed)",
             "",
+            "| Regra / Rule ID | Classificação / Flag | Severidade | Ocorrências Públicas (`n`) | Critério / Justification |",
+            "| :--- | :--- | :--- | ---: | :--- |",
         ]
-        for rec in plaus_full.get("flagged_records", []):
-            sec_txt = ", ".join(f"{s['column']}={s['code']}" for s in rec.get("secondaryDiagnoses", [])) or "Nenhum / None"
-            lines.extend(
-                [
-                    f"### <a id=\"{rec['anchorId']}\"></a>{rec['alertId']} · `{rec['flag']}` (`{rec['competency']}` · `{rec['diagPrinc']}`)",
-                    "",
-                    f"- **Regra / Rule:** `{rec['ruleId']}` (Severidade / Severity: `{rec['severity']}`)",
-                    f"- **Motivo (PT-BR):** {rec['reasonPt']}",
-                    f"- **Reason (EN):** {rec['reasonEn']}",
-                    f"- **Arquivo Fonte / Source File:** `{rec.get('sourceFile') or 'N/A'}` · SHA-256 prefix: `{rec.get('sourceSha256Prefix') or 'N/A'}`",
-                    f"- **Inspeção Local (CLI):** `{rec['localCliCommand']}`",
-                    "",
-                    "| Campo / Field | Valor Sanitizado / Sanitized Value | Campo / Field | Valor Sanitizado / Sanitized Value |",
-                    "| :--- | :--- | :--- | :--- |",
-                    f"| `MUNIC_RES` / `MUNIC_MOV` | `{rec.get('municRes')}` / `{rec.get('municMov')}` | `ESPEC` / `PROC_REA` | `{rec.get('espec')}` / `{rec.get('procRea')}` |",
-                    f"| `COD_IDADE` / `IDADE` | `{rec.get('codIdade')}` / `{rec.get('idadeRaw')}` ({rec.get('idadeAnos')}a · `{rec.get('ageStratum')}`) | `DIAS_PERM` / `IDENT` | `{rec.get('diasPerm')}`d / `{rec.get('ident')}` |",
-                    f"| `NASC` (mascarado) / `SEXO` | `{rec.get('nascYm')}` / `{rec.get('sexo')}` | `DIAG_PRINC` / Secundários | `{rec.get('diagPrinc')}` / `{sec_txt}` |",
-                    f"| `COBRANCA` / `CNES` | `{rec.get('cobranca')}` / `{rec.get('cnes')}` | Privacidade / Privacy | `N_AIH`, dia `NASC`, `CEP` omitidos |",
-                    "",
-                ]
+        for item in sorted(rule_counts.values(), key=lambda x: -x["count"]):
+            cnt_val = int(item["count"])
+            pub_cnt = "`<5`" if 0 < cnt_val < 5 else str(cnt_val)
+            lines.append(
+                f"| `{item['ruleId']}` | `{item['flag']}` | `{item['severity']}` | {pub_cnt} | {item['reasonPt']} |"
             )
+        lines.extend(
+            [
+                "",
+                "## 3. Inspeção Local Restrita / Restricted Internal Environment",
+                "",
+                "- Para investigação caso a caso em ambiente local autorizado (sem publicação web): `python -m acquisition.cli audit-plausibility --uf MG --historical --export-local-csv`",
+            ]
+        )
         out_md.write_text("\n".join(lines), encoding="utf-8", newline="\n")
         md_written = str(out_md)
 

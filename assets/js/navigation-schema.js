@@ -92,13 +92,13 @@
         },
         {
           id: 'research/icd10',
-          en: 'CID-10 Classification',
-          pt: 'Classificação CID-10',
-          descEn: 'Mutually exclusive Chapter V subgroups, depressive episodes (F32–F33), and X60–X84 separation.',
-          descPt: 'Subgrupos mutuamente exclusivos do Cap. V, F32–F33 e separação de X60–X84.',
+          en: 'Semantic ICD-10 (F00–F99) & F01',
+          pt: 'CID-10 Semântico (F00–F99) & F01',
+          descEn: '11 official Chapter V blocks, 4-band plausibility matrix (<5 suppressed), F01 vascular dementia audit & co-occurrence.',
+          descPt: '11 blocos oficiais do Cap. V, matriz de plausibilidade em 4 faixas (supressão <5), auditoria F01 e coexistência.',
           lens: 'both',
           renderer: { type: 'custom', key: 'icd10-classification' },
-          keywords: 'cid-10 icd-10 f32 f33 f30 f39 x60 x84 chapter v depressive'
+          keywords: 'cid-10 icd-10 f00 f01 f32 f60 f70 f99 semantic plausibility privacy small cell'
         },
         {
           id: 'research/annual-cohort',

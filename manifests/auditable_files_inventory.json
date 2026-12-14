@@ -1,0 +1,1923 @@
+{
+  "inventory_version": "4.1.0",
+  "generated_at": "2026-12-14T04:37:38+00:00",
+  "versioned_artifact_count": 104,
+  "restricted_local_boundary_count": 3,
+  "versioned_artifacts": [
+    {
+      "path": ".gitattributes",
+      "name": ".gitattributes",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "ff0c070c1e2872e9513f70b82604f4f4d169e89f80eec9b9e075ab982caa1dc1",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "name": "pull_request_template.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "9e836cff764f4d6192b1647b3aa931451315034e84a50ae4a8708c2e3044bd88",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": ".gitignore",
+      "name": ".gitignore",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "b7b01c9bdd7ac846eb230af49e4e80ede788c8795a4b7fd4e39d40d510ac812e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/__init__.py",
+      "name": "__init__.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "a82928152da4bf766aa19c4ef3eb439110e500394264c45717c74bcdd49b1ca4",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/app.py",
+      "name": "app.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "9f40281a91649957fb672cf4e0fb86e4e0026621da0ac349ae1469c096933c1f",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/cli.py",
+      "name": "cli.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "6ca4de08ca45d846cc37e325be463035d6252ed20b5c8a953270e961d405acb8",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/__init__.py",
+      "name": "__init__.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "39fb42e218c0533d10f1bb992ef7ef9249d4642866e33af0ad33c9878557fd00",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/acquisition_service.py",
+      "name": "acquisition_service.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "af8113b81a1439dbbfe0d6ff4e2a76d11e95afd9206507612a5f4a5b9cf6935e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/coverage_checker.py",
+      "name": "coverage_checker.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "5c75e2bf7e46ea4db4f10e9155d16e9b77cf0846e5884278e981a3d55f13e7fd",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/dashboard_sync.py",
+      "name": "dashboard_sync.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "9c255700cc762a6314d777a78805e81fdc68547c57d2dbd2d66686bce02d5f4a",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/file_manager.py",
+      "name": "file_manager.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "6b2f5da819b4067a4ff6161721fb93b23cde861a8cc11c9b6db4f161ee46c211",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/integrity_checker.py",
+      "name": "integrity_checker.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "09ca7855966e7c91e6ee69683177168e4e12de9e1ae15bed24cfb48db172c057",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/services/security_guard.py",
+      "name": "security_guard.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "53a672eb5fa10e04993e39999c4c55522ab49997c072295547c982660f783a6e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/ui/__init__.py",
+      "name": "__init__.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "e3326467ab0b6cd0fc171900f88528d199034352388c82a3f1bb270fe5231fc5",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "acquisition/ui/local_interface.py",
+      "name": "local_interface.py",
+      "type": "Python Harness",
+      "purpose": "Controlled DATASUS acquisition, CLI/GUI orchestration, coverage, security & sync",
+      "version": "4.1.0",
+      "sha256": "45deb20797b6b1e54b7bb5e825d951d75c6867e2fdb0e47b6868d61aa823108c",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest suite + 132/132 Mode 3 logs",
+      "origin": "acquisition module",
+      "dependencies": [
+        "config/project_config.yaml",
+        "src/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/css/design-system.css",
+      "name": "design-system.css",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "90b8ff44dbf59d90812af155de8f3d0ec1b327c84ed25fdd8fb01ccb04a8e39f",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/css/workspace.css",
+      "name": "workspace.css",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "56596b9c8f9905165a89f035cdfbbd8d1ce5e96d9273a9f8b094c315729f26b0",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/js/navigation-schema.js",
+      "name": "navigation-schema.js",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "9f6fbd771c513ce95f01f5d4141354f558f286de3361f87c99bdcba0524b495e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/js/project-profile.js",
+      "name": "project-profile.js",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "cf75021e61904d55b6c819c89dbc38a49b198ae2fc9ebec8762d809bb6f569ba",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/js/scroll-manager.js",
+      "name": "scroll-manager.js",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "bc51cfa24c32e059438f7799d668aa93f395396c9c7dbc640b5bea50379672ca",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/js/search-index.js",
+      "name": "search-index.js",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "1bfbd06542e771e5efc3d50b010b9ac9618b61213c8e790524a870439b711e0c",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "assets/js/workspace-shell.js",
+      "name": "workspace-shell.js",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "f3aad22031ef1896444d0358aa818d462542493a5ab9b94043f54dfd5966ff57",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "AUTHORS.md",
+      "name": "AUTHORS.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "b4b2ca67265e23afe97a236826cab59d6e38737b6dc9c1a1abfa45f5c64b75a9",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "bi/dax_measures.dax",
+      "name": "dax_measures.dax",
+      "type": "Power BI Semantic Package",
+      "purpose": "DAX measures, Power Query M ingestion, Quantum theme & integration guide (.pbix pending GUI authoring)",
+      "version": "4.1.0",
+      "sha256": "ba87c63b295bf6292578d75f4ef0696b01e11454753498f189f7e287745e1398",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado com ressalvas",
+      "evidence": "Schema/JSON validated; live .pbix authoring pending Power BI Desktop",
+      "origin": "bi module",
+      "dependencies": [
+        "data/warehouse/powerbi_export/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "bi/power_query_m/load_star_schema.pq",
+      "name": "load_star_schema.pq",
+      "type": "Power BI Semantic Package",
+      "purpose": "DAX measures, Power Query M ingestion, Quantum theme & integration guide (.pbix pending GUI authoring)",
+      "version": "4.1.0",
+      "sha256": "7e4412fdc32a7876061068785d559212a01cf8073130e96d0ce655f4697bcb42",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado com ressalvas",
+      "evidence": "Schema/JSON validated; live .pbix authoring pending Power BI Desktop",
+      "origin": "bi module",
+      "dependencies": [
+        "data/warehouse/powerbi_export/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "bi/POWERBI_INTEGRATION_GUIDE.md",
+      "name": "POWERBI_INTEGRATION_GUIDE.md",
+      "type": "Power BI Semantic Package",
+      "purpose": "DAX measures, Power Query M ingestion, Quantum theme & integration guide (.pbix pending GUI authoring)",
+      "version": "4.1.0",
+      "sha256": "59b2d9ad69806709360906bd346f66661bf903cc587a2b205475f78ca71d26cc",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado com ressalvas",
+      "evidence": "Schema/JSON validated; live .pbix authoring pending Power BI Desktop",
+      "origin": "bi module",
+      "dependencies": [
+        "data/warehouse/powerbi_export/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "bi/theme_quantum_sihsus.json",
+      "name": "theme_quantum_sihsus.json",
+      "type": "Power BI Semantic Package",
+      "purpose": "DAX measures, Power Query M ingestion, Quantum theme & integration guide (.pbix pending GUI authoring)",
+      "version": "4.1.0",
+      "sha256": "8b4348c8256f5169e179aca94da9e79eb83afce9d20b17d1f564861016cb85d8",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado com ressalvas",
+      "evidence": "Schema/JSON validated; live .pbix authoring pending Power BI Desktop",
+      "origin": "bi module",
+      "dependencies": [
+        "data/warehouse/powerbi_export/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "config/project_config.yaml",
+      "name": "project_config.yaml",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "1806268f8855f381360c294fa23364e6eea69b34d8b8f6de31bd9249367b4086",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "COPYRIGHT.md",
+      "name": "COPYRIGHT.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "dafe9862b22d111b2d6e21a3030e35b1143e627298726f16df3b0d9285996f2a",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "CREATOR_GLOSSARY.md",
+      "name": "CREATOR_GLOSSARY.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "62bd268dc010800ec46b42051f0b77c522beb9c0ffa17783ec1a9a0c6c41aab8",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/AI_DISCLOSURE_AND_PROVENANCE.md",
+      "name": "AI_DISCLOSURE_AND_PROVENANCE.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "59eaf634539f4059cd81f6e5591b01898e2f0ddb5b88357e7c006e9f1fcc0cad",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/annual_2024_report.md",
+      "name": "annual_2024_report.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "471103f25a921ebc77f96f2c3dfc7a35d33a67a79e0187393daa9e48853c6010",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
+      "name": "AUTHOR_DEVELOPMENT_DIARY.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "0bca109eb522c4e80fa8711ddf19f7075832d64eed7b92e9aeb7c894350b0bca",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/BUILD_JOURNAL.md",
+      "name": "BUILD_JOURNAL.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "2cd77dfd37033edbb6e29595eb1931b26ad0dea5ee64800b8e8e5269daf09175",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/CID10_SEMANTIC_AND_F01_REPORT.md",
+      "name": "CID10_SEMANTIC_AND_F01_REPORT.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "c350217db70584ec0643495db7e572c9287648638bba7b1e465aa448303c96ab",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/clinical_plausibility_audit_2015_2025.md",
+      "name": "clinical_plausibility_audit_2015_2025.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "a50e3a7eaa561d7ccd469ba277ad0d61aadecaf9ad204fe86c8d370bcd3b9070",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/clinical_plausibility_audit_2024.md",
+      "name": "clinical_plausibility_audit_2024.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "fe8354df5c920c81aa420616f6f52169b3f35b8e996ccb1a54d4536bf134b4b6",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/data_dictionary.md",
+      "name": "data_dictionary.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "c5d244c740c24ee6fd56072d736c6b28503f06a74a2ce80c5e1f0404764f16e1",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/EPIDEMIOLOGICAL_EXPANSION.md",
+      "name": "EPIDEMIOLOGICAL_EXPANSION.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "072f1324a4cb6f3403e1fc3d5d45cd95599285f10cb85945e48ea17b3423589e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/EXECUTIVE_REDUNDANCY_AND_UX_AUDIT.md",
+      "name": "EXECUTIVE_REDUNDANCY_AND_UX_AUDIT.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "d1d6bd2eb5105f8bc90ffd023ab0f69108d9c405b97bc33b349fa856c241dca0",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/historical_2015_2025_report.md",
+      "name": "historical_2015_2025_report.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "7c46ab98bfbd4b081d9e1ab525628a5b2ddf6333aeedf709399ef327e5a70c13",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md",
+      "name": "INTEGRATION_AND_AUDIT_REPORT_v4.1.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "e0f39dbfb1985a9852746f514a03c008e88dd0cc06b7cb09216ab34a036f5d86",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/METHODOLOGY.md",
+      "name": "METHODOLOGY.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "da1b2a97024464310dc048e7031c65e3d659a491e6411d12613b5cbd8ed3d1e5",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/pilot_extraction_report.md",
+      "name": "pilot_extraction_report.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "bd6781d732268aa67f9d56ce59e0c3249edbd761ee52f02b27217b36bca7f423",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/PRIVACY_POLICY_AND_NORMATIVE_MATRIX.md",
+      "name": "PRIVACY_POLICY_AND_NORMATIVE_MATRIX.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "0b2e579939908e5169d51393a2c611bfedd1e55cb6d1fba1c3dadc4a13365d53",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/PROMPT_SECURITY.md",
+      "name": "PROMPT_SECURITY.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "511b8a8e01411ae4ba93a7e9eedbee6eaf5003ad056be671798aa3849549d741",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/RELEASE_NOTES_v2.5.0.md",
+      "name": "RELEASE_NOTES_v2.5.0.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "2817843af00ebcd5ddd10607c282d0b31dc85b925904973eb1adab7036f3990d",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/RELEASE_NOTES_v3.0.0.md",
+      "name": "RELEASE_NOTES_v3.0.0.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "8eb27af5666f4ea6a1e49167ceedec7f1bbb0227380b6414a24eef0045ea0eec",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/RELEASE_NOTES_v3.1.0.md",
+      "name": "RELEASE_NOTES_v3.1.0.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "29fa95c6464080d22acad4827253aa11e071fe4c117558ae467a70d7befd8025",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/RELEASE_NOTES_v4.0.0.md",
+      "name": "RELEASE_NOTES_v4.0.0.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "ae3debe67b02441cf28c0445026e0d493d5308cb3ef2da657b56237c50ae96c0",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/RELEASE_NOTES_v4.1.0.md",
+      "name": "RELEASE_NOTES_v4.1.0.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "6a95328e5da109da9b164a3e674b34312b1a85ebe422fcef9ef50ad0c650964b",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/SECURITY_AUDIT.md",
+      "name": "SECURITY_AUDIT.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "ed064638b5b0bd75f747ae8c66fbac46d44313b88923c927bca36627033f0162",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/notes/week-01.md",
+      "name": "week-01.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "c6f23708de93d602af0be629aac5d4b695e584bb5dee09a67b89ba99b2ac45cc",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/notes/week-02.md",
+      "name": "week-02.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "5d62470b51787a3099f25fc018969e26a7aeca5f76a823c47c7dfbf55acd50b2",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/notes/week-03.md",
+      "name": "week-03.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "ddf5f8a4bc390584ba46143492ab881d4fbd646e88b6b4d4a87f0a3cf2e10301",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/notes/week-04.md",
+      "name": "week-04.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "ed4caf0d28d3de73b4035576755abbb2a0caad0f534eb57d5857884306416d24",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/README.md",
+      "name": "README.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "869ce6a4bce2d8c30a305c47e526f189d0c386e011e8724d0ca0a4d6c29f3826",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/resources.md",
+      "name": "resources.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "063477fffe9633fa9484d13068e1a0f948ea63eed835ce4e9d51e47b094bf83b",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/study_plan/schedule.md",
+      "name": "schedule.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "fef58a131dea9492bac5360ec228699c0756a2a804602ac68714e23a3af5a0df",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/system_architecture.md",
+      "name": "system_architecture.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "74cb53b68c92d5086569da7712f87e764e6c3e1861b051357a016f0b99a2882f",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/temporal_coverage_report.md",
+      "name": "temporal_coverage_report.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "50f618562caebc7afcadca886eb2514b370a4a2a2ebba61a61e780bf32256519",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "docs/transformation_rules.md",
+      "name": "transformation_rules.md",
+      "type": "Documentation & Reports",
+      "purpose": "Methodology, CID-10 semantics, privacy compliance, build diary & sanitized audit reports",
+      "version": "4.1.0",
+      "sha256": "2b0db15f0605c4ed3ea79ee2691452713d7e46f65df153b26ed9f372da9dd408",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Cross-checked with repo metrics & privacy audit",
+      "origin": "docs repository",
+      "dependencies": [
+        "src/",
+        "logs/"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "index.html",
+      "name": "index.html",
+      "type": "Static Web UI / Assets",
+      "purpose": "Bilingual Quantum Research Workspace & privacy-protected public snapshot",
+      "version": "4.1.0",
+      "sha256": "149459342e409625296d36f0f8f560fb30330bf17a2085ea7c19bcd45841c9a3",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Headless Edge CDP QA (desktop & mobile) + Privacy Filter check",
+      "origin": "frontend workspace",
+      "dependencies": [
+        "acquisition/services/dashboard_sync.py",
+        "src/privacy_filter.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "INTELLECTUAL_PROPERTY.md",
+      "name": "INTELLECTUAL_PROPERTY.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "9675ba630853f572ca342391ab0444003f61613da73fd4bfa45462b4a5dfe8db",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "LICENSE",
+      "name": "LICENSE",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "8dc484db04fc0f89144ce681cd93fd44f00385ca702d617a0d357005498ebe9b",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "PROJECT_METADATA.json",
+      "name": "PROJECT_METADATA.json",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "3c3b078b4f88b27d9db1ade505db544a88e5cdb0c099bbf67697b9ae9cf444f0",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "PROJECT_ORIGIN.md",
+      "name": "PROJECT_ORIGIN.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "ae8cd7d65f991dc630059d84b538cfa5b58484d7390f4f1b3b3cc8b8cb1e996f",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "pyproject.toml",
+      "name": "pyproject.toml",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "e8c4628ed8f1f109ed9455dff39a67374c0711c7e24e6a5114517abe41fb61db",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "README.md",
+      "name": "README.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "10483eaafe5f8f1a20317bbfc29f2d1e4786a895e286f4e8b17d1b0b2806a00e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "requirements.txt",
+      "name": "requirements.txt",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "aaae3ecf9d6540b00ac4a5363ef8ae7e91f5d72fee557b39d353e3010b6078b6",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "SECURITY.md",
+      "name": "SECURITY.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "740f4b0b468f5f75eff0fc28d1087ffd0b546b9da185c0cdb033fb39442a0945",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "SECURITY_CHANGELOG.md",
+      "name": "SECURITY_CHANGELOG.md",
+      "type": "Governance & Configuration",
+      "purpose": "Repository governance, license, dependencies, metadata & CI/PR controls",
+      "version": "4.1.0",
+      "sha256": "81b1289a37010abffa440c0faf048b401c51650503f44d95c100a720f77290f7",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Verified by security_guard & manifest checks",
+      "origin": "repository root",
+      "dependencies": [],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "sql/epidemiological_queries.sql",
+      "name": "epidemiological_queries.sql",
+      "type": "SQL Star Schema",
+      "purpose": "Relational DDL schema, 7 Power BI views & 10 verified queries",
+      "version": "4.1.0",
+      "sha256": "c947330450704cf8fc3c99b7d6506a7ea4df2ad342efcaa5cad7bf6804c87df5",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed & reconciled against SQLite warehouse",
+      "origin": "sql module",
+      "dependencies": [
+        "src/sql_warehouse.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "sql/schema.sql",
+      "name": "schema.sql",
+      "type": "SQL Star Schema",
+      "purpose": "Relational DDL schema, 7 Power BI views & 10 verified queries",
+      "version": "4.1.0",
+      "sha256": "75c1c9d2effe7d2af3ffe37a9bc02c1fa2d630492bd6cf42e1559e569747b44c",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed & reconciled against SQLite warehouse",
+      "origin": "sql module",
+      "dependencies": [
+        "src/sql_warehouse.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "sql/views_powerbi.sql",
+      "name": "views_powerbi.sql",
+      "type": "SQL Star Schema",
+      "purpose": "Relational DDL schema, 7 Power BI views & 10 verified queries",
+      "version": "4.1.0",
+      "sha256": "09071c075691e5e59c923ce5140b2df292939a38a0061c41709f5c1b0998cd2b",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed & reconciled against SQLite warehouse",
+      "origin": "sql module",
+      "dependencies": [
+        "src/sql_warehouse.py"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/__init__.py",
+      "name": "__init__.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "4488ea5799a289bc13b906801f42c50c43d450592e47caba6e8a56d5f0cd8eeb",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/annual_analytics.py",
+      "name": "annual_analytics.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "594b883c7f341071b36507b735e3fef65062b342cdbacdafefe7f15d49a05972",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/audit_inventory.py",
+      "name": "audit_inventory.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "678ecf8f4a9e2c65183ebb31d95f0e4fbb317e4d2562a69baaafa964f74b760d",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/cid10_semantic.py",
+      "name": "cid10_semantic.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "3065d83d7270f0fd1862695439b7a92365dfc3b571b7e518866128609ffc43a4",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/epidemiological_analytics.py",
+      "name": "epidemiological_analytics.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "35a9d49151fbb7c06be21e0c057d087013001a2205aba4d4f7019d496818d096",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/extract_pilot.py",
+      "name": "extract_pilot.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "f50d328b2968b60a607962654d1badb44c606877f629ee452436240c166afc70",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/historical_analytics.py",
+      "name": "historical_analytics.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "a26b510a931a46e678043f79ca085b46d0e776ac1957794ae99cd4dab142546e",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/privacy_filter.py",
+      "name": "privacy_filter.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "4a7c6784d4a200f250150010b62b1bcb2c14b2891455de7dc3dc451aa37c18ae",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/quality_checks.py",
+      "name": "quality_checks.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "3e0a14e993e9cde00c7209b677010af9d708593d8f2a02edc7ae8e026e0e5123",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/sql_warehouse.py",
+      "name": "sql_warehouse.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "da692c04be27f0a982a5408ee30f6f3eab6e427ebc501299c5dcfa8cf1269c4a",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/transform_clean.py",
+      "name": "transform_clean.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "5549323a25b9e52dc745a0a4fb9a9cfdbe78c9d9d296e605e0471463bbe2fb5b",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "src/validate_data.py",
+      "name": "validate_data.py",
+      "type": "Python ETL & Analytics",
+      "purpose": "ETL, quality validation, CID-10 semantics, privacy filter, SQL warehouse & analytics",
+      "version": "4.1.0",
+      "sha256": "c3615cf789c390cc75dda15e2c21ae8abd232f5a9e889e24f80f3da34621e0c3",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "pytest + SQL==Python 10/10 verification",
+      "origin": "src module",
+      "dependencies": [
+        "pandas",
+        "pyarrow",
+        "sqlite3"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_acquisition.py",
+      "name": "test_acquisition.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "6da7580145bb49a08f08fa454f570d7f296185beb49225a8dd455f8d340c1170",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_annual_analytics.py",
+      "name": "test_annual_analytics.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "1f563e640920dca5fc3a4c675dc30bdb40400a90989efdb21a18c44102253d78",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_cid10_semantic_and_plausibility.py",
+      "name": "test_cid10_semantic_and_plausibility.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "370e26107f7c1c5fb3521f106b58ddee2521c7f9901a4e15315663784013d997",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_coverage.py",
+      "name": "test_coverage.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "747de0408095cd1bfbd05fe530218766168be2d3298c4592a588c5ce88fc42c2",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_dashboard_sync.py",
+      "name": "test_dashboard_sync.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "0677441abdd4c24a4c89abe48c71eee96b5d572e065edcfa6fada71adc991899",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_data_quality.py",
+      "name": "test_data_quality.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "6e532bb51f00658dd0207d280ac77f19f5c2f7931217e31409c7a6d964632515",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_epidemiology.py",
+      "name": "test_epidemiology.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "3d40f318ea257a215a6bedade413c60dd7aa5eefd1ebb5bf74b5ce22c26e6594",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_executive_refinement_and_harness_demo.py",
+      "name": "test_executive_refinement_and_harness_demo.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "47aa1ee9f075309fe45723611da1a6f06e5cd75268ca95a72ffdfe61f1f69476",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_extraction.py",
+      "name": "test_extraction.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "3558777e88f5a8e725f50a816dd299af177c0228f977efda7677079e4e907ee8",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_platform_redesign.py",
+      "name": "test_platform_redesign.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "64c8d4dafeab2ab6750a4aaeec17f5f506d4e62c30481749f6e96988c55439b9",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_plausibility_and_surveillance.py",
+      "name": "test_plausibility_and_surveillance.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "685e69c032080a2fe1953921430ffdfb415d3fdaafcbf3ddac8dd2508b522e07",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_privacy_filter.py",
+      "name": "test_privacy_filter.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "ad96fc97300cbfd2b54fd6e73471fcc11c81aa8e1aa60762670d6f76bada2ce2",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_security.py",
+      "name": "test_security.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "379548b55f0e55de2243ff284a3b3d1fe7fa943a9d825ad69ebacb07343e7372",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_sql_warehouse_and_bi.py",
+      "name": "test_sql_warehouse_and_bi.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "a5193369cd503a4e585ba7799bf1a903bf0adeef06a451fd708ef2c64b142914",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_transformation.py",
+      "name": "test_transformation.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "58792198d8f8730431a0b5f905734b5c64c2c1cd3566158ab1cb534b0f5d9286",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_validation.py",
+      "name": "test_validation.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "3607c1a8a3cf152816a5aeb2535527feb47bf86ee13260c8f29889be53080d2d",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    },
+    {
+      "path": "tests/test_workspace_architecture.py",
+      "name": "test_workspace_architecture.py",
+      "type": "Automated Pytest Suite",
+      "purpose": "Regression verification across ETL, CID-10 semantics, privacy, SQL, UI & security",
+      "version": "4.1.0",
+      "sha256": "93660dec07c439445c2468c9fcc6aabd0527463916497198daa6f2cf454eb487",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Aprovado",
+      "evidence": "Executed cleanly via pytest -v",
+      "origin": "tests suite",
+      "dependencies": [
+        "acquisition/",
+        "src/",
+        "assets/",
+        "index.html"
+      ],
+      "publishable": true,
+      "notes": "Publicly versioned under Apache-2.0 and audited for zero-PII compliance."
+    }
+  ],
+  "restricted_non_publishable_boundaries": [
+    {
+      "path": "data/raw/sihsus/",
+      "name": "sihsus_raw_dbc",
+      "type": "Restricted Raw DATASUS DBCs",
+      "purpose": "Original untouched RDMG1501..RDMG2512.dbc files (132 files)",
+      "version": "4.1.0",
+      "sha256": "PER_FILE_IN_LOCAL_EXECUTION_MANIFESTS",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Restrito",
+      "evidence": "132/132 SHA-256 verified against DATASUS FTP",
+      "origin": "ftp.datasus.gov.br",
+      "dependencies": [],
+      "publishable": false,
+      "notes": "Gitignored raw microdata; never published statically."
+    },
+    {
+      "path": "data/validated/",
+      "name": "validated_parquet_and_local_audit_csv",
+      "type": "Restricted Internal Audit Datasets",
+      "purpose": "Full row-level validated AIHs (46,134) & internal case-level plausibility audit CSVs",
+      "version": "4.1.0",
+      "sha256": "LOCAL_ONLY_ARTIFACT",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Restrito",
+      "evidence": "Reconciled stage-by-stage; zero public exposure via .gitignore",
+      "origin": "src/transform_clean.py",
+      "dependencies": [
+        "data/raw/sihsus/"
+      ],
+      "publishable": false,
+      "notes": "Ambiente Interno de Auditoria (LGPD Art. 14 / ECA Digital)."
+    },
+    {
+      "path": "data/warehouse/sihsus_analytics.db",
+      "name": "sihsus_analytics.db",
+      "type": "Restricted Local SQLite Warehouse",
+      "purpose": "Pseudonymized Star Schema DB & Power BI local Parquet/CSV source tables",
+      "version": "4.1.0",
+      "sha256": "LOCAL_ONLY_ARTIFACT",
+      "audit_date": "2026-12-14T04:37:38+00:00",
+      "status": "Não publicável",
+      "evidence": "10/10 queries verified SQL==Python",
+      "origin": "src/sql_warehouse.py",
+      "dependencies": [
+        "data/validated/",
+        "sql/"
+      ],
+      "publishable": false,
+      "notes": "Local BI backend engine; excluded from GitHub Pages."
+    }
+  ]
+}

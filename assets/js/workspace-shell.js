@@ -499,9 +499,201 @@
     `;
   }
 
+  function renderExecutiveSixQSummary(ctx, modeKey) {
+    const { isEn, escapeHtml: esc } = ctx;
+    const isCid = modeKey === 'icd10-classification';
+    const cards = isCid ? [
+      [isEn ? 'What it is' : 'O que é', isEn ? 'Complete 11-block ICD-10 Chapter V (F00–F99) semantic inventory across 2015–2025 with 4-band clinical age plausibility and F01 forensic auditing.' : 'Inventário semântico completo dos 11 blocos do Capítulo V da CID-10 (F00–F99) em 2015–2025, com plausibilidade etária em 4 faixas e auditoria forense F01.'],
+      [isEn ? 'What it is for' : 'Para que serve', isEn ? 'Prevent misinterpretation of billing anomalies (such as F012 dementia in teenagers) as real clinical prevalence while protecting children under LGPD Art. 14.' : 'Evitar que anomalias de faturamento (como demência vascular F012 em adolescentes) sejam lidas como prevalência clínica real, protegendo crianças sob a LGPD Art. 14.'],
+      [isEn ? 'Why it exists' : 'Por que existe', isEn ? 'Administrative SIH/SUS coding combines authentic clinical admissions with hospital ICD-10/SIGTAP mismatches that must be flagged, not deleted silently.' : 'A codificação administrativa do SIH/SUS mistura internações clínicas reais com divergências CID-10/SIGTAP que exigem triagem rastreável, sem exclusão silenciosa.'],
+      [isEn ? 'Who executes' : 'Quem executa', isEn ? 'Python module src/cid10_semantic.py + src/privacy_filter.py automatically inside every Extraction Harness sync and QA suite run.' : 'Módulos Python src/cid10_semantic.py + src/privacy_filter.py executados automaticamente a cada sincronização do Extraction Harness e suíte Pytest.'],
+      [isEn ? 'How it works' : 'Como funciona', isEn ? 'Normalizes DIAG_PRINC/DIAGSEC1–9, maps 11 WHO blocks × 4 pediatric bands, tags COMPATIVEL/ATIPICO/INCONSISTENCIA_PROVAVEL, and suppresses cells 1–4 (<5).' : 'Normaliza DIAG_PRINC/DIAGSEC1–9, cruza 11 blocos OMS × 4 faixas etárias, classifica plausibilidade e suprime células de 1–4 (<5) na camada pública.'],
+      [isEn ? 'Output produced' : 'Produto gerado', isEn ? 'Privacy-safe aggregated matrices, F01–SIGTAP cross-audit tables, unit-of-analysis reconciliation (AIH vs IDENT), and auditable Markdown/JSON reports.' : 'Matrizes agregadas seguras, auditoria F01–SIGTAP, separação explícita de unidade de análise (AIH vs IDENT) e relatórios Markdown/JSON auditáveis.']
+    ] : [
+      [isEn ? 'What it is' : 'O que é', isEn ? 'An open Healthcare Data Engineering & Epidemiology platform turning Brazilian SUS hospital microdata (RD*.dbc) into reconciled analytical evidence.' : 'Plataforma aberta de Engenharia de Dados e Epidemiologia que converte microdados hospitalares públicos do SUS (RD*.dbc) em evidência analítica reconciliada.'],
+      [isEn ? 'What it is for' : 'Para que serve', isEn ? 'Support public health researchers, students, and managers exploring pediatric mental health hospital admissions (ages 0–17) in Montes Claros, MG.' : 'Apoiar pesquisadores, estudantes e gestores na leitura transparente de internações por saúde mental infantojuvenil (0–17 anos) em Montes Claros, MG.'],
+      [isEn ? 'Why it exists' : 'Por que existe', isEn ? 'Raw DATASUS DBC files lack direct statistical readiness, mix territorial/age encodings, and risk re-identification without child privacy controls.' : 'Arquivos DBC brutos do DATASUS exigem engenharia prévia (COD_IDADE, MUNIC_RES, SQLite) e blindagem rigorosa de privacidade infantojuvenil antes da leitura.'],
+      [isEn ? 'Who executes' : 'Quem executa', isEn ? 'Independent project engineered by Gabriel Gomes da Silva (Healthcare Technician & Systems Analysis Student) via Python, SQL, and Pytest.' : 'Projeto independente desenvolvido por Gabriel Gomes da Silva (Técnico em Enfermagem & graduando em ADS) via Python, SQL e suíte Pytest.'],
+      [isEn ? 'How it works' : 'Como funciona', isEn ? 'Controlled 9-stage Extraction Harness validates SHA-256, filters Montes Claros 0–17 AIHs, loads SQLite Star Schema, and runs semantic + privacy filters.' : 'Extraction Harness em 9 etapas valida SHA-256, filtra AIHs de Montes Claros 0–17, alimenta o Star Schema SQLite e aplica filtros semânticos e de privacidade.'],
+      [isEn ? 'Output produced' : 'Produto gerado', isEn ? 'Verified 2015–2025 series (46,134 AIHs), privacy-shielded public dashboard, Power BI semantic specs (bi/), and SHA-256 integrity manifests.' : 'Série verificada 2015–2025 (46.134 AIHs), painel público anonimizado com supressão <5, pacote semântico Power BI (bi/) e manifestos SHA-256.']
+    ];
+    return `
+      <div class="exec-sixq-grid" style="margin:14px 0;">
+        ${cards.map(([lbl, body]) => `
+          <div class="exec-sixq-item">
+            <span class="exec-sixq-label">${esc(lbl)}</span>
+            <p class="exec-sixq-body">${esc(body)}</p>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderSemanticCid10Html(ctx, m) {
+    const { isEn, escapeHtml: esc } = ctx;
+    const sem = (m.hasHistorical && Object.keys(m.histSemantic || {}).length) ? m.histSemantic : (m.annualSemantic || {});
+    const pg = m.privacyGov || {};
+    const blocks = Array.isArray(sem.blocks_summary) ? sem.blocks_summary : [];
+    const plausMap = sem.plausibility_levels_summary || {};
+    const xPlaus = sem.x60_x84_plausibility_summary || {};
+    const rulesCatalog = Array.isArray(sem.rules_catalog) ? sem.rules_catalog : [];
+    const f01 = sem.f01_audit || {};
+    const cooc = sem.cooccurrence || {};
+    const unit = sem.unit_of_analysis || {};
+    const bands = ['0-4', '5-9', '10-14', '15-17'];
+    const totalCapV = Number(sem.chapter_v_total || 0);
+    const invalidCount = Object.keys(sem.invalid_f_codes || {}).length;
+    const scopeLabel = m.hasHistorical ? `2015–2025 (${m.histMonthsValidated || 132}/132m)` : `${m.annualYear || 2024} (12m)`;
+
+    function fmtCell(cellOrNum) {
+      if (cellOrNum && typeof cellOrNum === 'object') {
+        if (cellOrNum.suppressed) {
+          return `<span class="privacy-cell-suppressed" title="${esc(cellOrNum.suppressionReason || 'small_cell')}">${esc(cellOrNum.display || '<5')}</span>`;
+        }
+        const disp = String(cellOrNum.display ?? cellOrNum.count ?? 0);
+        return disp === '0' ? '<span class="muted mono">0</span>' : `<strong class="mono">${esc(disp)}</strong>`;
+      }
+      if (cellOrNum === '<5') return '<span class="privacy-cell-suppressed">&lt;5</span>';
+      if (cellOrNum === 0 || cellOrNum === '0' || cellOrNum == null) return '<span class="muted mono">0</span>';
+      return `<strong class="mono">${esc(String(cellOrNum))}</strong>`;
+    }
+
+    const plausClassList = [
+      ['COMPATIVEL', isEn ? 'Compatible' : 'Compatível', 'badge-success'],
+      ['ATIPICO', isEn ? 'Atypical (Clinical Review)' : 'Atípico (Revisão Clínica)', 'badge-warning'],
+      ['INCONSISTENCIA_PROVAVEL', isEn ? 'Probable Inconsistency' : 'Inconsistência Provável', 'badge-warning']
+    ];
+    const ageRange = Array.isArray(f01.f01_age_range_years) ? `${f01.f01_age_range_years[0]}–${f01.f01_age_range_years[1]}y` : '14–17y';
+    const f00Display = f01.public_f00_f03_total || f01.f00_f03_total || 0;
+    const capVSecCell = cooc.public_cap_v_with_any_secondary || cooc.cap_v_with_any_secondary || 0;
+
+    return `
+      <div class="q-card glow">
+        <div class="sec-head">
+          <div>
+            <p class="q-eyebrow">${isEn ? 'Axis I & II · Clinical Semantics & Child Privacy' : 'Eixos I & II · Semântica Clínica & Privacidade Infantojuvenil'}</p>
+            <h2 style="font-size:19px;">${isEn ? 'ICD-10 Chapter V (F00–F99) Semantic Matrix & F01 Forensic Audit' : 'Matriz Semântica CID-10 Cap. V (F00–F99) & Auditoria Forense F01'}</h2>
+            <p class="muted">${isEn ? `Scope: ${esc(scopeLabel)} · ${totalCapV.toLocaleString()} Cap. V AIHs analyzed · Invalid F-codes: ${invalidCount}` : `Escopo: ${esc(scopeLabel)} · ${totalCapV.toLocaleString()} AIHs Cap. V analisadas · Códigos F inválidos: ${invalidCount}`}</p>
+          </div>
+          <span class="badge badge-success mono">${pg.small_cell_threshold ? `LGPD Art.14 · <${pg.small_cell_threshold} SUPPRESSED` : 'PUBLIC PRIVACY SHIELD'}</span>
+        </div>
+
+        ${renderExecutiveSixQSummary(ctx, 'icd10-classification')}
+
+        <div class="subcard" style="margin:12px 0;">
+          <p class="kpi-lbl" style="margin-bottom:6px;">${isEn ? 'Semantic Status Color Standard (Strict Visual Governance)' : 'Padrão Semântico de Cores (Governança Visual Estrita)'}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="badge badge-success">${isEn ? 'Green · Validated / Compatible' : 'Verde · Validado / Compatível'}</span>
+            <span class="badge badge-warning">${isEn ? 'Amber · Clinical Review / Atypical' : 'Âmbar · Revisão / Atípico'}</span>
+            <span class="badge badge-rose">${isEn ? 'Red · Real Failure / Corruption Only' : 'Vermelho · Apenas Falha Real'}</span>
+            <span class="privacy-cell-suppressed">${isEn ? 'Gray (<5) · Protected Small Cell' : 'Cinza (<5) · Célula Protegida'}</span>
+            <span class="badge badge-cyan">${isEn ? 'Blue · Contextual Information' : 'Azul · Informação Contextual'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-card" style="margin-top:14px;">
+        <div class="sec-head">
+          <div>
+            <h3>${isEn ? '11 Official WHO Chapter V Blocks × 4 Pediatric Age Bands' : '11 Blocos Oficiais OMS (F00–F99) × 4 Faixas Etárias Pediátricas'}</h3>
+            <p class="muted">${isEn ? 'Primary small cells (1–4) and complementary totals (<5) are suppressed automatically in the public layer to block child re-identification (ECA Digital & LGPD Art. 14).' : 'Células primárias (1–4) e supressões complementares (<5) são ocultadas automaticamente na camada pública contra reidentificação indireta (ECA Digital & LGPD Art. 14).'}</p>
+          </div>
+          <span class="badge badge-cyan mono">n=${totalCapV.toLocaleString()}</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>${isEn ? 'Block' : 'Bloco'}</th>
+                <th>${isEn ? 'Official Description' : 'Descrição Oficial'}</th>
+                <th>${isEn ? 'Total AIHs' : 'Total AIHs'}</th>
+                <th>%</th>
+                ${bands.map(b => `<th>${b}y</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${blocks.map(b => {
+                const cells = b.public_age_cells || b.ages || {};
+                const pct = Number(b.pctOfChapterV || 0).toFixed(1);
+                return `
+                  <tr>
+                    <td class="mono"><strong>${esc(b.block)}</strong></td>
+                    <td>${esc(isEn ? b.labelEn : b.labelPt)}</td>
+                    <td class="mono">${fmtCell(b.public_total !== undefined ? b.public_total : b.total)}</td>
+                    <td class="mono muted">${pct}%</td>
+                    ${bands.map(bd => `<td>${fmtCell(cells[bd] !== undefined ? cells[bd] : 0)}</td>`).join('')}
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="q-card">
+          <h3>${isEn ? '4-Band Clinical-Age Plausibility Audit' : 'Auditoria de Plausibilidade Clínico-Etária (4 Faixas)'}</h3>
+          <p class="muted">${isEn ? 'Non-destructive review flags preserved for clinical governance; zero AIHs excluded solely for diagnostic atypicality.' : 'Sinalizadores não destrutivos preservados para governança clínica; nenhuma AIH é excluída silenciosamente.'}</p>
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">
+            ${plausClassList.map(([ckey, clbl, badgeCls]) => {
+              const cnt = Number(plausMap[ckey] || 0);
+              const xCnt = Number(xPlaus[ckey] || 0);
+              const rules = rulesCatalog.filter(r => r.level === ckey);
+              return `
+                <div class="subcard" style="padding:10px 12px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <span class="badge ${badgeCls}">${esc(clbl)}</span>
+                    <strong class="mono">${cnt.toLocaleString()} AIHs Cap.V ${xCnt ? `· ${xCnt} X60–X84` : ''}</strong>
+                  </div>
+                  ${rules.length ? `<p class="muted" style="margin-top:6px; font-size:11.5px;">${rules.map(r => `${esc(r.rule_id)}: ${esc(isEn ? r.justification_en : r.justification_pt)}`).join(' · ')}</p>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="q-card">
+          <h3>${isEn ? 'Forensic F01 Investigation & Organic Anomalies' : 'Investigação Forense F01 & Anomalias Orgânicas'}</h3>
+          <p class="muted">${isEn ? 'All F01 records are coded as F012 (vascular dementia) in ages 14–17 inside 1 anonymized establishment and billed with psychiatric suicide-risk / crisis procedures.' : 'Todos os registros F01 usam F012 (demência vascular) entre 14–17 anos em 1 único estabelecimento anonimizado e faturam procedimentos psiquiátricos de crise.'}</p>
+          <div class="grid-2" style="margin:10px 0;">
+            <div class="kpi-tile accent-amber"><p class="kpi-lbl">F01 (2015–2025 · ${esc(ageRange)})</p><p class="kpi-num mono">${Number(f01.f01_total_series || 0)}</p><p class="muted">2024: ${Number(f01.f01_2024_count || 0)} · ${esc(f01.f01_classification || 'INCONSISTENCIA_PROVAVEL')}</p></div>
+            <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SIGTAP &amp; Establishment Audit</p><p class="kpi-num mono" style="font-size:16px;">${f01.f01_single_establishment_anonymized ? '100% · 1 Unit' : `${Number(f01.f01_distinct_cnes_count || 0)} Units`}</p><p class="muted">0303170131 / 0303170140 · VAL_TOT=0: ${Number(f01.f01_zero_val_tot_count || 0)}</p></div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            <span class="badge badge-muted">F00/F03 Dementia: ${fmtCell(f00Display)}</span>
+            <span class="badge badge-warning">F068 Special Dental (0414020413): ${Number(f01.f068_odonto_0414020413_count || 0)} / ${Number(f01.f068_total || 0)}</span>
+            <span class="badge badge-success">IDENT=1: ${f01.f01_all_ident_1 !== false ? '100%' : 'Mixed'} · SEQ_AIH5=000: ${f01.f01_seq_aih5_all_zero !== false ? '100%' : 'Mixed'}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:14px;">
+        <div class="q-card">
+          <h3>${isEn ? 'Diagnostic Co-occurrence & Chapter Separation' : 'Coexistência Diagnóstica & Separação de Capítulos'}</h3>
+          <p class="muted">${isEn ? 'Chapter XX intentional self-harm codes (X60–X84) are strictly tracked as a separate external-cause dimension, never merged into Chapter V prevalence.' : 'Códigos de causa externa X60–X84 (Capítulo XX) são rastreados em dimensão separada e jamais somados como prevalência do Cap. V.'}</p>
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="subcard"><p class="kpi-lbl">${isEn ? 'Cap. V with Secondary Codes' : 'Cap. V com Secundário'}</p><p class="mono" style="font-weight:700; font-size:15px;">${fmtCell(capVSecCell)}</p></div>
+            <div class="subcard"><p class="kpi-lbl">Non-Cap.V with X60–X84</p><p class="mono" style="font-weight:700; font-size:15px;">${Number(cooc.non_cap_v_with_x60_x84 || 0)}</p></div>
+          </div>
+        </div>
+        <div class="q-card">
+          <h3>${isEn ? 'Unit of Analysis Separation (IDENT Rigor)' : 'Unidade de Análise Explícita (Rigor IDENT)'}</h3>
+          <p class="muted">${esc(isEn ? (unit.noteEn || '') : (unit.notePt || ''))}</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">
+            <span class="badge badge-cyan mono">Total AIHs: ${Number(unit.total_aih_records || 0).toLocaleString()}</span>
+            <span class="badge badge-success mono">IDENT=1 Initial: ${Number(unit.initial_aih_ident_1 || 0).toLocaleString()}</span>
+            <span class="badge badge-muted mono">IDENT=5 Continuation: ${Number(unit.continuation_aih_ident_5 || 0)}</span>
+            <span class="badge badge-warning">${isEn ? `Unique Patients Identifiable: ${unit.unique_patients_identifiable ? 'YES' : 'NO'}` : `Pacientes Únicos: ${unit.unique_patients_identifiable ? 'SIM' : 'NÃO'}`}</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderCoverSection(ctx, m) {
     const { isEn, escapeHtml: esc } = ctx;
     const cfg = global.PROJECT_PROFILE_CONFIG || {};
+    const pg = m.privacyGov || {};
     const originText = cfg.projectOriginConception
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
@@ -515,17 +707,18 @@
     return `
       <section class="ws-cover-hero">
         <div class="badges" style="margin-bottom:10px;">
-          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v4.0.0')}</span>
+          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v4.1.0')}</span>
           <span class="badge badge-indigo">DATASUS · SIH/SUS</span>
           <span class="badge badge-teal">Montes Claros/MG · 0–17</span>
+          <span class="badge badge-success">${pg.small_cell_threshold ? (isEn ? 'Child Privacy Shield (<5)' : 'Proteção LGPD/ECA (<5)') : 'LGPD Art. 14'}</span>
           <span class="badge badge-muted">${esc(isEn ? cfg.ownershipEn : cfg.ownershipPt)}</span>
         </div>
         <h1 class="ws-cover-title">${esc(cfg.officialTitle)}</h1>
         <p class="ws-cover-sub">${esc(isEn ? cfg.subtitleEn : cfg.subtitlePt)}</p>
         <p style="margin:10px 0 0; color:var(--muted); max-width:78ch; line-height:1.6;">
           ${isEn
-            ? 'An open, reproducible healthcare data engineering and epidemiological research platform transforming Brazilian public hospitalization microdata (RD*.dbc) across 2015–2025 into an audited SQLite Star Schema, Power BI semantic package, and stage-reconciled bilingual evidence.'
-            : 'Plataforma aberta e reproduzível de engenharia de dados e análise epidemiológica que transforma microdados hospitalares públicos do SUS (RD*.dbc) de 2015–2025 em um Star Schema SQLite auditado, pacote semântico Power BI e evidências bilíngues reconciliadas.'}
+            ? 'Independent public-health data infrastructure converting Brazilian SIH/SUS hospital microdata (2015–2025) into an audited SQLite Star Schema, privacy-shielded epidemiological tables, and interactive workflows.'
+            : 'Infraestrutura independente em ciência de dados que converte microdados hospitalares públicos do SIH/SUS (2015–2025) em Star Schema SQLite auditado, tabelas epidemiológicas protegidas e fluxos reproduzíveis.'}
         </p>
 
         <div class="ws-kpi-grid" style="margin-top:18px;">
@@ -635,22 +828,44 @@
     }
 
     if (key === 'executive-summary' || key === 'objectives' || key === 'context' || key === 'research-scope') {
+      const histRec = m.histRec || {};
+      const histTotal = Number(histRec.final_validated || m.annualAccepted || 0);
       mountEl.innerHTML = `
         <div class="q-card glow">
-          <p class="q-eyebrow">${isEn ? 'Research & Institutional Overview' : 'Visão Geral & Pesquisa'}</p>
-          <h2 style="font-size:19px; margin-bottom:10px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].en : global.WS_ROUTE_INDEX[routeId].pt)}</h2>
-          <p style="line-height:1.65; margin:0 0 14px;">
-            ${isEn
-              ? 'This infrastructure converts raw compressed Brazilian public hospital records (DATASUS SIH/SUS RD*.dbc) into organized, reconciled, and verifiable datasets focused on pediatric and adolescent mental health (ages 0–17) in Montes Claros, MG (2015–2025 scope).'
-              : 'Esta infraestrutura converte registros hospitalares públicos comprimidos do DATASUS (SIH/SUS RD*.dbc) em bases organizadas, reconciliadas e verificáveis sobre saúde mental infantojuvenil (0–17 anos) em Montes Claros, MG (escopo 2015–2025).'}
-          </p>
+          <div class="sec-head">
+            <div>
+              <p class="q-eyebrow">${isEn ? 'Executive Summary · 6-Question Standard' : 'Resumo Executivo · Padrão em 6 Perguntas'}</p>
+              <h2 style="font-size:19px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].en : global.WS_ROUTE_INDEX[routeId].pt)}</h2>
+            </div>
+            <span class="badge badge-success mono">${isEn ? 'VALIDATED 2015–2025' : 'SÉRIE 2015–2025 VALIDADA'}</span>
+          </div>
+
+          ${renderExecutiveSixQSummary(ctx, key)}
+
           <div class="grid-3">
             <div class="kpi-tile accent-cyan"><p class="kpi-lbl">MUNIC_RES</p><p class="kpi-num mono">314330</p><p class="muted">Montes Claros, MG</p></div>
-            <div class="kpi-tile accent-violet"><p class="kpi-lbl">${isEn ? 'Pediatric Scope' : 'População-Alvo'}</p><p class="kpi-num">0–17</p><p class="muted">${isEn ? '5 normalized age strata (COD_IDADE)' : '5 faixas normalizadas (COD_IDADE)'}</p></div>
-            <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Care Setting' : 'Ambiente'}</p><p class="kpi-num">${isEn ? 'Inpatient' : 'Hospitalar'}</p><p class="muted">${isEn ? 'Hospital AIHs only ≠ community prevalence' : 'Apenas AIHs ≠ prevalência populacional'}</p></div>
+            <div class="kpi-tile accent-violet"><p class="kpi-lbl">${isEn ? 'Pediatric Scope' : 'População-Alvo'}</p><p class="kpi-num">0–17</p><p class="muted">${isEn ? `${histTotal.toLocaleString()} validated inpatient AIHs` : `${histTotal.toLocaleString()} AIHs validadas`}</p></div>
+            <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Unit & Privacy Rigor' : 'Rigor & Privacidade'}</p><p class="kpi-num">${isEn ? 'AIH (<5)' : 'AIH (<5)'}</p><p class="muted">${isEn ? 'Inpatient episodes only · Public <5 suppressed' : 'Episódios hospitalares · Células <5 protegidas'}</p></div>
           </div>
+
+          <details class="subcard" style="margin-top:14px; padding:10px 12px;">
+            <summary style="cursor:pointer; font-weight:700; font-size:13px;">${isEn ? 'Progressive Technical Layers (Levels 2–4: Pipeline, Semantics & Privacy)' : 'Camadas Progressivas (Níveis 2–4: Engenharia, Semântica & Privacidade)'}</summary>
+            <div class="grid-2" style="margin-top:10px;">
+              <div>
+                <p class="kpi-lbl">${isEn ? 'Level 2 · Analytical Cohort Separation' : 'Nível 2 · Separação Analítica'}</p>
+                <p class="muted" style="font-size:12px;">${isEn ? `Annual ${m.annualYear} baseline (${m.annualAccepted.toLocaleString()} AIHs) and full 2015–2025 historical series (${histTotal.toLocaleString()} AIHs) share identical COD_IDADE, IDENT, and X60–X84 separation rules.` : `A coorte anual ${m.annualYear} (${m.annualAccepted.toLocaleString()} AIHs) e a série 2015–2025 (${histTotal.toLocaleString()} AIHs) usam idêntica normalização COD_IDADE, IDENT e separação X60–X84.`}</p>
+              </div>
+              <div>
+                <p class="kpi-lbl">${isEn ? 'Level 3–4 · Legal & Audit Compliance' : 'Níveis 3–4 · Conformidade Legal & Auditoria'}</p>
+                <p class="muted" style="font-size:12px;">${isEn ? 'Public GitHub Pages artifacts strip all row-level child identifiers (CNES, NASC, N_AIH) and apply complementary <5 cell suppression (LGPD Art. 14, ECA Digital).' : 'Artefatos públicos removem qualquer campo de linha por menor (CNES, NASC, N_AIH) e suprimem células 1–4 (<5) conforme LGPD Art. 14 e ECA Digital.'}</p>
+              </div>
+            </div>
+          </details>
+
           <div class="btn-row" style="margin-top:14px;">
-            <button type="button" class="btn-primary" data-ws-route="research/charts">${isEn ? 'Explore 2024 Charts & Indicators →' : 'Explorar Gráficos & Indicadores →'}</button>
+            <button type="button" class="btn-primary" data-ws-route="research/icd10">${isEn ? 'ICD-10 Semantic Matrix & F01 Audit →' : 'Matriz Semântica CID-10 & F01 →'}</button>
+            <button type="button" data-ws-route="research/charts">${isEn ? '2015–2025 Charts & Indicators' : 'Gráficos 2015–2025 & Indicadores'}</button>
+            <button type="button" data-ws-route="audit/harness-demo">${isEn ? 'Operational Harness Sandbox' : 'Sandbox Operacional do Harness'}</button>
             <button type="button" data-ws-route="docs/readme">${isEn ? 'Read Complete README' : 'Ler README Completo'}</button>
           </div>
         </div>
@@ -686,7 +901,12 @@
       return;
     }
 
-    if (key === 'icd10-classification' || key === 'annual-cohort' || key === 'charts-indicators' || key === 'age-distribution') {
+    if (key === 'icd10-classification') {
+      mountEl.innerHTML = renderSemanticCid10Html(ctx, m);
+      return;
+    }
+
+    if (key === 'annual-cohort' || key === 'charts-indicators' || key === 'age-distribution') {
       mountEl.innerHTML = renderChartsGalleryHtml(ctx, m);
       return;
     }

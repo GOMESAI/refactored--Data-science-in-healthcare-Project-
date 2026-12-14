@@ -294,10 +294,14 @@ def test_lgpd_sanitization_strips_pii_from_public_payload_and_audit_doc(tmp_path
     sanitized = _sanitize_epidemio_for_public_snapshot(exp)
     dumped = json.dumps(sanitized, ensure_ascii=False)
 
+    # Strict v4.1.0 two-environment isolation: strip N_AIH, NASC, CEP, nascYm, CNES & row arrays from public payload
     assert "9900000000001" not in dumped
     assert "20240515" not in dumped
     assert "39400000" not in dumped
-    assert "2024-05" in dumped  # masked YYYY-MM preserved
+    assert "2024-05" not in dumped
+    assert sanitized["research_explorer_records"] == []
+    assert sanitized["clinical_plausibility"]["flagged_records"] == []
+    assert sanitized["clinical_plausibility"]["flagged_records_count_preserved"] == 3
 
     local_csv = tmp_path / "audit_local.csv"
     public_md = tmp_path / "audit_public.md"
@@ -310,14 +314,16 @@ def test_lgpd_sanitization_strips_pii_from_public_payload_and_audit_doc(tmp_path
     assert "9900000000001" not in md_text
     assert "20240515" not in md_text
     assert "39400000" not in md_text
-    assert 'id="alert-02"' in md_text
+    assert "| `COBRANCA` / `CNES` |" not in md_text
+    assert "<5" in md_text
 
-    # Also verify committed public audit report in docs/ has zero 13-digit N_AIH
+    # Also verify committed public audit report in docs/ has zero 13-digit N_AIH and zero masked birth months
     committed_md = Path("docs/clinical_plausibility_audit_2024.md")
     assert committed_md.exists()
     committed_txt = committed_md.read_text(encoding="utf-8")
     assert re.search(r"\b\d{13}\b", committed_txt) is None
-    assert "202405" not in committed_txt  # masked as 2024-05
+    assert "202405" not in committed_txt
+    assert "| `COBRANCA` / `CNES` |" not in committed_txt
 
 
 def test_cli_audit_plausibility_subcommand(tmp_path: Path) -> None:
