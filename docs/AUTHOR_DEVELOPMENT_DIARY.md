@@ -85,6 +85,18 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Evidências e testes vinculados:** Suíte expandida com `tests/test_diary_consolidation_and_sync.py`, verificação integral `pytest -v`, `audit_public_artifact_privacy`, `security-audit`, `build_auditable_inventory()`, `build-manifest` e inspeção no Edge Headless (`1440×900` e `375×812`) após a última edição.
 * **Próxima ação do autor:** Revisar a branch `v4.1.0-audit-privacy-semantic` localmente e decidir o momento de abrir o Pull Request para `main` e realizar `git push`.
 
+### Entrada 08 — `2026-12-14` (`v4.1.1`) · Publicação em `main`, Projeto Power BI `.pbip` (`DAX <5`) & Encerramento Metodológico de Reinternações
+* **Etapa do desenvolvimento:** Publicação em `main` e resolução rigorosa das duas pendências registradas ao fim da `v4.1.0` (`[Registro técnico verificado]` + `[Registro original do autor]`).
+* **Contexto e decisão:** Após aprovar o merge `--ff-only` para `main` e o `git push origin main` (`5075042`), solicitei resolver de forma definitiva as pendências remanescentes de Power BI e reinternações sem comprometer o rigor científico ou fabricar artefatos falsos.
+* **Investigação e limites verificados:**
+  1. Verificamos no ambiente local que o aplicativo **Microsoft Power BI Desktop (`PBIDesktop.exe`)** não está instalado nesta máquina, e um arquivo `.pbix` binário fechado só pode ser compilado pela interface gráfica do Windows.
+  2. Confirmamos novamente que todas as `46.134` AIHs da série `2015–2025` têm `IDENT = '1'` (`0` `IDENT = '5'`), sem chave longitudinal de paciente nos microdados `RD*.dbc`, impossibilitando taxas individuais sem violar acurácia e proteção infantojuvenil (`LGPD Art. 14` / `ECA Digital`).
+* **Implementação executada:**
+  1. **Power BI Git-Nativo (`.pbip` + DAX `<5`):** Criado o projeto completo [`bi/sihsus_analytics.pbip`](../bi/sihsus_analytics.pbip) (`SemanticModel/model.bim` com 7 tabelas Star Schema, 6 relacionamentos `1:*` e medidas com supressão `<5` + `F01`, e `Report/report.json` em 4 páginas), além da Seção 5 em `bi/dax_measures.dax` e atualização de [`bi/POWERBI_INTEGRATION_GUIDE.md`](../bi/POWERBI_INTEGRATION_GUIDE.md).
+  2. **Fronteira Formal de Reinternações:** Criado [`docs/READMISSION_METHODOLOGICAL_BOUNDARY.md`](./READMISSION_METHODOLOGICAL_BOUNDARY.md) encerrando formalmente taxas individuais como limite estrutural da base `RD`, acompanhado da especificação SQL não executada de prontidão para futuro linkage aprovado em **CEP/CONEP** ([`sql/future_readmission_linkage_spec.sql`](../sql/future_readmission_linkage_spec.sql)).
+* **Evidências e resultado observado:** `pytest -q` validado com **`79 passed in 52.52s`** (`tests/test_bi_pbip_and_readmission_boundary.py`), `audit_public_artifact_privacy == []`, zero caminhos locais expostos, inventário e manifesto SHA-256 atualizados antes do `git push origin main`.
+* **Limitação honesta preservada:** A geração eventual de um arquivo `.pbix` binário continua dependente apenas de abrir `bi/sihsus_analytics.pbip` no Power BI Desktop quando instalado no Windows.
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário

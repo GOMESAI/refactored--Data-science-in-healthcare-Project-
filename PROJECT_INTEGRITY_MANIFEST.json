@@ -2,11 +2,11 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "4.1.0",
-  "release_date": "2026-12-14T04:53:26+00:00",
+  "release_date": "2026-12-14T05:11:34+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "cd2fa3f91bd1eedfd7bad01f61e3bc46c2f6b546",
+  "git_commit": "5075042afdac24230a9d09597032e7b81018d658",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
-  "artifact_count": 108,
+  "artifact_count": 116,
   "artifacts": [
     {
       "path": ".agent/rules/diary-sync-protocol.md",
@@ -106,7 +106,7 @@
     {
       "path": "assets/js/project-profile.js",
       "size_bytes": 6884,
-      "sha256": "f077c8426bbb056583e84fb64bfacacc1e987d8692df244cd20190f67e254035"
+      "sha256": "1fb9ac685cfa213c29e793d72d03efdfd13b4393aae38dd271051aa91ca5dfcf"
     },
     {
       "path": "assets/js/scroll-manager.js",
@@ -130,8 +130,8 @@
     },
     {
       "path": "bi/dax_measures.dax",
-      "size_bytes": 3884,
-      "sha256": "ba87c63b295bf6292578d75f4ef0696b01e11454753498f189f7e287745e1398"
+      "size_bytes": 4893,
+      "sha256": "e94f5f7b86b88b11d4163033c48f0fd61d20910f1f989c8b65dfb6e7c98569fc"
     },
     {
       "path": "bi/power_query_m/load_star_schema.pq",
@@ -140,8 +140,33 @@
     },
     {
       "path": "bi/POWERBI_INTEGRATION_GUIDE.md",
-      "size_bytes": 3278,
-      "sha256": "59b2d9ad69806709360906bd346f66661bf903cc587a2b205475f78ca71d26cc"
+      "size_bytes": 4123,
+      "sha256": "d68cb6ae2f55c725220dd1962007df653dab4170e4643c80913c63394aa1d35f"
+    },
+    {
+      "path": "bi/sihsus_analytics.pbip",
+      "size_bytes": 177,
+      "sha256": "a5f4c5d74f577bb0cbfe9b35f8b2b19f814b829272ff8df77edeeae4420438ea"
+    },
+    {
+      "path": "bi/sihsus_analytics.Report/definition.pbir",
+      "size_bytes": 124,
+      "sha256": "777f91d1830a891ec5ba2858356287c2b2c3b2717bd831c8d4c20a0606f839cf"
+    },
+    {
+      "path": "bi/sihsus_analytics.Report/report.json",
+      "size_bytes": 1013,
+      "sha256": "99529220133f864ab5929a81bda028e891d7478a5be4a9a3694d7599c10f289b"
+    },
+    {
+      "path": "bi/sihsus_analytics.SemanticModel/definition.pbism",
+      "size_bytes": 41,
+      "sha256": "1d6b43c0c6e5ba1635cd6cb89394b2149336ef22dc765e3f8c49a24e3d8c8607"
+    },
+    {
+      "path": "bi/sihsus_analytics.SemanticModel/model.bim",
+      "size_bytes": 8851,
+      "sha256": "1eeb00934186e5265e1f32978904e3b2634b1d07660540c2d90b53a40fdf027d"
     },
     {
       "path": "bi/theme_quantum_sihsus.json",
@@ -175,13 +200,13 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 17501,
-      "sha256": "8a9a3d6d5bcda69b9248b9e0be77f1f7a8d719c965f40f1236e6f933c5a2b783"
+      "size_bytes": 20084,
+      "sha256": "6e74e365a96b384c922e8c236254998bb9e27c80aa92a3e1a3b12f320aeea996"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
       "size_bytes": 12835,
-      "sha256": "ec1a18dd1b016a037804944c5c478f68beb9ba3e5ac3054d739b1cfb0dab6232"
+      "sha256": "cf8b5ffcc7d854de1703d31aeb4a19d1eb85bba2e9334e12739cfe8bd193566f"
     },
     {
       "path": "docs/CID10_SEMANTIC_AND_F01_REPORT.md",
@@ -225,8 +250,8 @@
     },
     {
       "path": "docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md",
-      "size_bytes": 4283,
-      "sha256": "e0f39dbfb1985a9852746f514a03c008e88dd0cc06b7cb09216ab34a036f5d86"
+      "size_bytes": 4481,
+      "sha256": "6dde1c0c068b0d51f8d03ac15b0d8cfe8027ef9d69a3df3db9e7ba42a8de0d11"
     },
     {
       "path": "docs/METHODOLOGY.md",
@@ -247,6 +272,11 @@
       "path": "docs/PROMPT_SECURITY.md",
       "size_bytes": 2583,
       "sha256": "511b8a8e01411ae4ba93a7e9eedbee6eaf5003ad056be671798aa3849549d741"
+    },
+    {
+      "path": "docs/READMISSION_METHODOLOGICAL_BOUNDARY.md",
+      "size_bytes": 3457,
+      "sha256": "93f8b762a91bdbab89df7ae2a425b2de8f603d1637725302c9da90f838da84fe"
     },
     {
       "path": "docs/RELEASE_NOTES_v2.5.0.md",
@@ -331,7 +361,7 @@
     {
       "path": "index.html",
       "size_bytes": 832374,
-      "sha256": "71c05efe052a28592c35c0c50f89e08c27f6a9bbefb1a3b2ea587154df73313c"
+      "sha256": "2125fd5883f358c7c53023ae70d5fdd9db92b4432d19157cd84ec2195dfb1174"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -345,13 +375,13 @@
     },
     {
       "path": "manifests/auditable_files_inventory.json",
-      "size_bytes": 80974,
-      "sha256": "edfddc34ab3fa23616dc85b6443ba1e49e3e94a97c893621140242a74f275d3e"
+      "size_bytes": 87247,
+      "sha256": "9ab3921ef6b844aeb1f4aecc7d96e2ff7890bd536f4b2ecc42e4f0f9c21ea1ca"
     },
     {
       "path": "PROJECT_METADATA.json",
-      "size_bytes": 1825,
-      "sha256": "58a83123021a9a552cab56203e9eb07f944e256477fba9e9430dd662d352f307"
+      "size_bytes": 1955,
+      "sha256": "0ad1ffe894fbbb06ba7cc731a5517ed70ad8bb047e99c1868c60b1bd77c740db"
     },
     {
       "path": "PROJECT_ORIGIN.md",
@@ -365,8 +395,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 42347,
-      "sha256": "50163c3a78b002c889b32bf93e7de79f160447dad66f70946814200f5611b515"
+      "size_bytes": 42499,
+      "sha256": "a82853d2cbfd50ad649f6e7700dcf20ebb24091767395d59dc4828c246513a41"
     },
     {
       "path": "requirements.txt",
@@ -387,6 +417,11 @@
       "path": "sql/epidemiological_queries.sql",
       "size_bytes": 4006,
       "sha256": "c947330450704cf8fc3c99b7d6506a7ea4df2ad342efcaa5cad7bf6804c87df5"
+    },
+    {
+      "path": "sql/future_readmission_linkage_spec.sql",
+      "size_bytes": 2164,
+      "sha256": "956300bd1e8de34e050f3845077d0e10e9d1fe1b7718728356f103d7c2771323"
     },
     {
       "path": "sql/schema.sql",
@@ -467,6 +502,11 @@
       "path": "tests/test_annual_analytics.py",
       "size_bytes": 6582,
       "sha256": "1f563e640920dca5fc3a4c675dc30bdb40400a90989efdb21a18c44102253d78"
+    },
+    {
+      "path": "tests/test_bi_pbip_and_readmission_boundary.py",
+      "size_bytes": 3210,
+      "sha256": "47d59a5a3f57967332ec559a74b5bdc54a05ad2fcba92f80eff097131b42086c"
     },
     {
       "path": "tests/test_cid10_semantic_and_plausibility.py",

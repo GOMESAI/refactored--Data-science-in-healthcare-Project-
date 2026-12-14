@@ -126,3 +126,29 @@ Dynamic Methodological Guardrail Banner =
         "Scope: Montes Claros/MG (MUNIC_RES 314330, ages 0–17) | Period: " & SelYear &
         " | Units: AIH billing events (NOT unique patients). Cap. V=" & RawCnt &
         " (Clinically plausible=" & PlausCnt & "). X60–X84 never equated automatically to suicide attempts."
+
+-- 5. Child Privacy Shield (<5 Suppression · LGPD Art. 14 / ECA Digital) & Semantic Governance
+Chapter V AIHs (Public <5 Safe) =
+    VAR Cnt = [Chapter V Primary AIHs]
+    RETURN IF(Cnt > 0 && Cnt < 5, "<5", FORMAT(COALESCE(Cnt, 0), "#,0"))
+
+Self-Harm X60-X84 (Public <5 Safe) =
+    VAR Cnt = [Self-Harm X60-X84 AIHs (Separate)]
+    RETURN IF(Cnt > 0 && Cnt < 5, "<5", FORMAT(COALESCE(Cnt, 0), "#,0"))
+
+Undetermined Intent Y10-Y34 (Public <5 Safe) =
+    VAR Cnt = [Undetermined Intent Y10-Y34 AIHs]
+    RETURN IF(Cnt > 0 && Cnt < 5, "<5", FORMAT(COALESCE(Cnt, 0), "#,0"))
+
+Drug Poisoning T36-T50 (Public <5 Safe) =
+    VAR Cnt = [Drug Poisoning T36-T50 AIHs]
+    RETURN IF(Cnt > 0 && Cnt < 5, "<5", FORMAT(COALESCE(Cnt, 0), "#,0"))
+
+F01 Vascular Dementia Flagged AIHs =
+    CALCULATE(
+        [Accepted AIHs],
+        LEFT(fact_aih_admissions[diag_princ], 3) = "F01"
+    )
+
+Individual Readmission Rate (Methodological Status) =
+    "BLOCKED: Public SIH/SUS RD lacks persistent patient key (AIH != Patient)"

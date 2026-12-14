@@ -9,8 +9,13 @@ Power BI Desktop connects directly to the **LGPD-sanitized Star Schema** exporte
 python -m acquisition.cli build-warehouse --historical
   └─► data/warehouse/sihsus_analytics.db (SQLite + 7 BI Views)
   └─► data/warehouse/powerbi_export/*.parquet & *.csv
-        └─► Power BI Desktop (bi/power_query_m/load_star_schema.pq + bi/dax_measures.dax + bi/theme_quantum_sihsus.json)
+        └─► Git-Native PBIP Project: bi/sihsus_analytics.pbip
+              ├─► bi/sihsus_analytics.SemanticModel/model.bim (7 Star Schema tables, 6 relationships, <5 DAX)
+              ├─► bi/sihsus_analytics.Report/report.json (4 analytical pages)
+              └─► bi/dax_measures.dax + bi/power_query_m/load_star_schema.pq + bi/theme_quantum_sihsus.json
 ```
+
+> **Environment Note (Binary `.pbix`):** Proprietary binary `.pbix` files can only be compiled/saved inside the **Microsoft Power BI Desktop** Windows application. Because Power BI Desktop is not pre-installed in automated CLI/headless environments, this repository ships the complete **Git-native Microsoft Power BI Project (`bi/sihsus_analytics.pbip`)**. Opening `sihsus_analytics.pbip` in Power BI Desktop (`winget install Microsoft.PowerBI`) immediately loads the Star Schema, `<5`-protected DAX measures, Quantum theme, and 4-page blueprint ready for `Refresh` and `Save As (.pbix)`.
 
 ---
 

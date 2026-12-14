@@ -45,6 +45,9 @@
     "docs/clinical_plausibility_audit_2015_2025.md",
     "docs/historical_2015_2025_report.md",
     "sql/views_powerbi.sql",
-    "bi/POWERBI_INTEGRATION_GUIDE.md"
+    "sql/future_readmission_linkage_spec.sql",
+    "bi/POWERBI_INTEGRATION_GUIDE.md",
+    "bi/sihsus_analytics.pbip",
+    "docs/READMISSION_METHODOLOGICAL_BOUNDARY.md"
   ]
 }

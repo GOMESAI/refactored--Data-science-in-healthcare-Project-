@@ -18,12 +18,12 @@
 | 7 | **Semântica CID-10 (11 Blocos) & `F01`** | `src/cid10_semantic.py` → `epidemiological_analytics.py` | **INTEGRADO (`v4.1`)** | `715` Cap. V, `4` faixas, `17` `F012` (`2024: 9`), SIGTAP cruzado. |
 | 8 | **Proteção de Privacidade Infantil `<5`** | `src/privacy_filter.py` → `dashboard_sync.py` → `index.html` | **INTEGRADO (`v4.1`)** | Zero `N_AIH`/`NASC`/`nascYm`/`CNES` público; supressão primária e complementar `<5`. |
 | 9 | Warehouse SQLite Star Schema | `src/sql_warehouse.py` → `data/warehouse/sihsus_analytics.db` | **INTEGRADO** | `SQL == Python` (`10/10` queries) + `14` exportações LGPD zero-PII. |
-| 10 | Pacote Semântico Power BI | `bi/` (`DAX`, `Power Query M`, `theme`) | **PARCIAL (`SPEC PRONTA`)** | Scripts e guia prontos; montagem visual `.pbix` no Power BI Desktop planejada. |
+| 10 | **Pacote Semântico Power BI (`.pbip` + DAX `<5`)** | `bi/sihsus_analytics.pbip` + `model.bim` + `dax_measures.dax` | **PBIP PRONTO (`.pbix` GUI)** | Projeto Git-nativo `.pbip`, modelo Star Schema, tema e medidas `<5`; compilação `.pbix` requer abrir no Power BI Desktop. |
 | 11 | Interface Local Streamlit | `acquisition/app.py` / `acquisition/ui/local_interface.py` | **INTEGRADO (LOCAL)** | Reutiliza serviços compartilhados; sem duplicação de regra. |
 | 12 | **Workspace Web & Sandbox Operacional 9 Etapas** | `index.html` + `assets/js/*.js` | **INTEGRADO (`v4.1`)** | Painel estático bilíngue; Sandbox rotulado como simulação sintética. |
 | 13 | Inventário Auditável & Segurança | `src/audit_inventory.py` + `security_guard.py` | **INTEGRADO (`v4.1`)** | `manifests/auditable_files_inventory.json` + `security-audit`. |
-| 14 | Reinternação Longitudinal de Pacientes | Bases `RD*.dbc` sem chave de usuário | **BLOQUEADO POR METODOLOGIA** | `IDENT='1'` (`100%`), `unique_patients_identifiable=False`. |
-| 15 | Publicação / Merge Automático em `main` | Branch isolada `v4.1.0-audit-privacy-semantic` | **PENDENTE DE REVISÃO HUMANA** | Nenhuma alteração aplicada em `main`; aguardando aprovação final do autor. |
+| 14 | Reinternação Longitudinal de Pacientes | `docs/READMISSION_METHODOLOGICAL_BOUNDARY.md` + `sql/future_readmission_linkage_spec.sql` | **ENCERRADO (LIMITE METODOLÓGICO)** | `IDENT='1'` (`100%`), `unique_patients_identifiable=False`; prontidão SQL com `LAG()` restrita a futuro CEP/CONEP. |
+| 15 | Publicação Contínua em `main` | Branch `main` (`5075042+`) → GitHub Pages | **INTEGRADO E PUBLICADO** | Merge `--ff-only` validado e publicado com `security-audit` e privacidade `<5` limpos. |
 
 ---
 

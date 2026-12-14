@@ -1,0 +1,187 @@
+{
+  "name": "sihsus_analytics",
+  "compatibilityLevel": 1567,
+  "model": {
+    "culture": "en-US",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "expressions": [
+      {
+        "name": "pWarehouseFolder",
+        "kind": "m",
+        "expression": "\"data\\\\warehouse\\\\powerbi_export\" meta [IsParameterQuery=true, Type=\"Text\", IsParameterQueryRequired=true]"
+      }
+    ],
+    "tables": [
+      {
+        "name": "dim_calendar",
+        "columns": [
+          { "name": "competency", "dataType": "string", "isKey": true },
+          { "name": "year", "dataType": "int64" },
+          { "name": "month", "dataType": "int64" },
+          { "name": "quarter_label", "dataType": "string" },
+          { "name": "semester_label", "dataType": "string" },
+          { "name": "pandemic_phase", "dataType": "string" },
+          { "name": "coverage_status", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "dim_age_stratum",
+        "columns": [
+          { "name": "stratum_id", "dataType": "int64", "isKey": true },
+          { "name": "stratum_en", "dataType": "string" },
+          { "name": "stratum_pt", "dataType": "string" },
+          { "name": "display_order", "dataType": "int64" }
+        ]
+      },
+      {
+        "name": "dim_icd10_group",
+        "columns": [
+          { "name": "group_id", "dataType": "string", "isKey": true },
+          { "name": "group_name_en", "dataType": "string" },
+          { "name": "group_name_pt", "dataType": "string" },
+          { "name": "methodological_note", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "dim_aih_type",
+        "columns": [
+          { "name": "ident_code", "dataType": "string", "isKey": true },
+          { "name": "description_en", "dataType": "string" },
+          { "name": "description_pt", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "dim_clinical_plausibility",
+        "columns": [
+          { "name": "plausibility_flag", "dataType": "string", "isKey": true },
+          { "name": "severity", "dataType": "string" },
+          { "name": "description_en", "dataType": "string" },
+          { "name": "description_pt", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "fact_aih_admissions",
+        "columns": [
+          { "name": "record_pk", "dataType": "string", "isKey": true },
+          { "name": "aih_hash_id", "dataType": "string" },
+          { "name": "competency", "dataType": "string" },
+          { "name": "year", "dataType": "int64" },
+          { "name": "month", "dataType": "int64" },
+          { "name": "quarter_label", "dataType": "string" },
+          { "name": "munic_res", "dataType": "string" },
+          { "name": "munic_mov", "dataType": "string" },
+          { "name": "in_municipality_care", "dataType": "int64" },
+          { "name": "diag_princ", "dataType": "string" },
+          { "name": "diag_princ_cat3", "dataType": "string" },
+          { "name": "icd10_group_id", "dataType": "string" },
+          { "name": "is_chapter_v_primary", "dataType": "int64" },
+          { "name": "is_depressive_f32_f33", "dataType": "int64" },
+          { "name": "sex_code", "dataType": "string" },
+          { "name": "sex_label", "dataType": "string" },
+          { "name": "cod_idade", "dataType": "string" },
+          { "name": "idade_anos", "dataType": "double" },
+          { "name": "age_stratum_id", "dataType": "int64" },
+          { "name": "dt_inter", "dataType": "dateTime" },
+          { "name": "dt_saida", "dataType": "dateTime" },
+          { "name": "admission_year", "dataType": "int64" },
+          { "name": "dias_perm", "dataType": "int64" },
+          { "name": "los_bucket", "dataType": "string" },
+          { "name": "val_tot", "dataType": "double" },
+          { "name": "ident_code", "dataType": "string" },
+          { "name": "care_urgency_code", "dataType": "string" },
+          { "name": "ward_specialty_code", "dataType": "string" },
+          { "name": "cnes_code", "dataType": "string" },
+          { "name": "mortality_flag", "dataType": "int64" },
+          { "name": "plausibility_flag", "dataType": "string" },
+          { "name": "plausibility_rule_id", "dataType": "string" },
+          { "name": "has_any_secondary", "dataType": "int64" },
+          { "name": "has_secondary_cap_v", "dataType": "int64" },
+          { "name": "has_x60_x84", "dataType": "int64" },
+          { "name": "has_y10_y34", "dataType": "int64" },
+          { "name": "is_drug_poisoning_t36_t50", "dataType": "int64" }
+        ]
+      },
+      {
+        "name": "fact_secondary_diagnoses",
+        "columns": [
+          { "name": "sec_id", "dataType": "int64", "isKey": true },
+          { "name": "record_pk", "dataType": "string" },
+          { "name": "aih_hash_id", "dataType": "string" },
+          { "name": "competency", "dataType": "string" },
+          { "name": "diag_position", "dataType": "string" },
+          { "name": "icd10_code", "dataType": "string" },
+          { "name": "tpdisec_code", "dataType": "string" },
+          { "name": "is_chapter_v", "dataType": "int64" },
+          { "name": "is_x60_x84", "dataType": "int64" },
+          { "name": "is_y10_y34", "dataType": "int64" },
+          { "name": "external_cause_group", "dataType": "string" }
+        ]
+      },
+      {
+        "name": "_Measures",
+        "columns": [
+          { "name": "MeasureGroup", "dataType": "string" }
+        ],
+        "measures": [
+          { "name": "Accepted AIHs", "expression": "DISTINCTCOUNT(fact_aih_admissions[aih_hash_id])" },
+          { "name": "Chapter V Primary AIHs", "expression": "CALCULATE([Accepted AIHs], fact_aih_admissions[is_chapter_v_primary] = 1)" },
+          { "name": "Chapter V Plausible AIHs", "expression": "CALCULATE([Chapter V Primary AIHs], fact_aih_admissions[plausibility_flag] <> \"AGE_CLINICAL_ANOMALY\")" },
+          { "name": "Depressive F32-F33 AIHs", "expression": "CALCULATE([Accepted AIHs], fact_aih_admissions[is_depressive_f32_f33] = 1)" },
+          { "name": "Self-Harm X60-X84 AIHs (Separate)", "expression": "CALCULATE([Accepted AIHs], fact_aih_admissions[has_x60_x84] = 1)" },
+          { "name": "Undetermined Intent Y10-Y34 AIHs", "expression": "CALCULATE([Accepted AIHs], fact_aih_admissions[has_y10_y34] = 1)" },
+          { "name": "Drug Poisoning T36-T50 AIHs", "expression": "CALCULATE([Accepted AIHs], fact_aih_admissions[is_drug_poisoning_t36_t50] = 1)" },
+          { "name": "Chapter V AIHs (Public <5 Safe)", "expression": "VAR Cnt = [Chapter V Primary AIHs] RETURN IF(Cnt > 0 && Cnt < 5, \"<5\", FORMAT(COALESCE(Cnt, 0), \"#,0\"))" },
+          { "name": "Self-Harm X60-X84 (Public <5 Safe)", "expression": "VAR Cnt = [Self-Harm X60-X84 AIHs (Separate)] RETURN IF(Cnt > 0 && Cnt < 5, \"<5\", FORMAT(COALESCE(Cnt, 0), \"#,0\"))" },
+          { "name": "Undetermined Intent Y10-Y34 (Public <5 Safe)", "expression": "VAR Cnt = [Undetermined Intent Y10-Y34 AIHs] RETURN IF(Cnt > 0 && Cnt < 5, \"<5\", FORMAT(COALESCE(Cnt, 0), \"#,0\"))" },
+          { "name": "Drug Poisoning T36-T50 (Public <5 Safe)", "expression": "VAR Cnt = [Drug Poisoning T36-T50 AIHs] RETURN IF(Cnt > 0 && Cnt < 5, \"<5\", FORMAT(COALESCE(Cnt, 0), \"#,0\"))" },
+          { "name": "F01 Vascular Dementia Flagged AIHs", "expression": "CALCULATE([Accepted AIHs], LEFT(fact_aih_admissions[diag_princ], 3) = \"F01\")" },
+          { "name": "Individual Readmission Rate (Methodological Status)", "expression": "\"BLOCKED: Public SIH/SUS RD lacks persistent patient key (AIH != Patient)\"" }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "rel_calendar_fact",
+        "fromTable": "fact_aih_admissions",
+        "fromColumn": "competency",
+        "toTable": "dim_calendar",
+        "toColumn": "competency"
+      },
+      {
+        "name": "rel_age_fact",
+        "fromTable": "fact_aih_admissions",
+        "fromColumn": "age_stratum_id",
+        "toTable": "dim_age_stratum",
+        "toColumn": "stratum_id"
+      },
+      {
+        "name": "rel_icd10_fact",
+        "fromTable": "fact_aih_admissions",
+        "fromColumn": "icd10_group_id",
+        "toTable": "dim_icd10_group",
+        "toColumn": "group_id"
+      },
+      {
+        "name": "rel_aihtype_fact",
+        "fromTable": "fact_aih_admissions",
+        "fromColumn": "ident_code",
+        "toTable": "dim_aih_type",
+        "toColumn": "ident_code"
+      },
+      {
+        "name": "rel_plausibility_fact",
+        "fromTable": "fact_aih_admissions",
+        "fromColumn": "plausibility_flag",
+        "toTable": "dim_clinical_plausibility",
+        "toColumn": "plausibility_flag"
+      },
+      {
+        "name": "rel_fact_secondary",
+        "fromTable": "fact_secondary_diagnoses",
+        "fromColumn": "record_pk",
+        "toTable": "fact_aih_admissions",
+        "toColumn": "record_pk"
+      }
+    ]
+  }
+}

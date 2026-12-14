@@ -1,0 +1,76 @@
+"""Automated tests for Git-native Power BI Project (.pbip + <5 DAX) and Readmission Methodological Boundary."""
+
+import json
+from pathlib import Path
+
+from src.privacy_filter import audit_public_artifact_privacy
+
+
+def test_powerbi_pbip_project_structure_and_star_schema_model() -> None:
+    pbip = json.loads(Path("bi/sihsus_analytics.pbip").read_text(encoding="utf-8"))
+    assert pbip["version"] == "1.0"
+    assert pbip["artifacts"][0]["report"]["path"] == "sihsus_analytics.Report"
+
+    pbism = json.loads(Path("bi/sihsus_analytics.SemanticModel/definition.pbism").read_text(encoding="utf-8"))
+    assert pbism["version"] == "1.0"
+
+    pbir = json.loads(Path("bi/sihsus_analytics.Report/definition.pbir").read_text(encoding="utf-8"))
+    assert pbir["datasetReference"]["byPath"]["path"] == "../sihsus_analytics.SemanticModel"
+
+    report = json.loads(Path("bi/sihsus_analytics.Report/report.json").read_text(encoding="utf-8"))
+    assert len(report["sections"]) == 4
+
+    bim = json.loads(Path("bi/sihsus_analytics.SemanticModel/model.bim").read_text(encoding="utf-8"))
+    table_names = {t["name"] for t in bim["model"]["tables"]}
+    expected_tables = {
+        "dim_calendar",
+        "dim_age_stratum",
+        "dim_icd10_group",
+        "dim_aih_type",
+        "dim_clinical_plausibility",
+        "fact_aih_admissions",
+        "fact_secondary_diagnoses",
+        "_Measures",
+    }
+    assert expected_tables.issubset(table_names)
+    assert len(bim["model"]["relationships"]) == 6
+
+    measures_tbl = next(t for t in bim["model"]["tables"] if t["name"] == "_Measures")
+    measure_names = {m["name"] for m in measures_tbl["measures"]}
+    assert "Chapter V AIHs (Public <5 Safe)" in measure_names
+    assert "F01 Vascular Dementia Flagged AIHs" in measure_names
+    assert "Individual Readmission Rate (Methodological Status)" in measure_names
+
+
+def test_dax_library_includes_privacy_suppression_and_f01() -> None:
+    dax = Path("bi/dax_measures.dax").read_text(encoding="utf-8")
+    for token in (
+        "Chapter V AIHs (Public <5 Safe)",
+        "Self-Harm X60-X84 (Public <5 Safe)",
+        "Undetermined Intent Y10-Y34 (Public <5 Safe)",
+        "Drug Poisoning T36-T50 (Public <5 Safe)",
+        "F01 Vascular Dementia Flagged AIHs",
+        "Individual Readmission Rate (Methodological Status)",
+        "AIH != Patient",
+    ):
+        assert token in dax
+
+
+def test_readmission_boundary_doc_and_sql_template_are_privacy_clean() -> None:
+    doc_path = Path("docs/READMISSION_METHODOLOGICAL_BOUNDARY.md")
+    sql_path = Path("sql/future_readmission_linkage_spec.sql")
+    assert doc_path.exists()
+    assert sql_path.exists()
+
+    doc_txt = doc_path.read_text(encoding="utf-8")
+    sql_txt = sql_path.read_text(encoding="utf-8")
+
+    assert "AIH != Patient" in doc_txt
+    assert "CEP/CONEP" in doc_txt
+    assert "46,134" in doc_txt
+    assert "LAG(dt_saida) OVER" in sql_txt
+    assert "TEMPLATE SPECIFICATION ONLY" in sql_txt
+    assert audit_public_artifact_privacy(doc_txt) == []
+    assert audit_public_artifact_privacy(sql_txt) == []
+    assert "C:\\Users\\" not in doc_txt and "c:\\Users\\" not in doc_txt
+    assert "C:\\Users\\" not in sql_txt and "c:\\Users\\" not in sql_txt
