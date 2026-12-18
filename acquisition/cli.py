@@ -188,6 +188,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_gate.add_argument("--reviewer-note", default="Interactive CLI inspection before filtering", help="Reviewer rationale logged in gate history")
     p_gate.add_argument("--output-dir", default="data/studies", help="Base isolated study directory")
+
+    p_srv = sub.add_parser("serve-dashboard", help="Serve the local static dashboard with gzip compression (avoids large-file Windows loopback stalls)")
+    p_srv.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
+    p_srv.add_argument("--port", type=int, default=8766, help="Bind port (default: 8766)")
+    p_srv.add_argument("--directory", default=".", help="Directory to serve (default: repo root)")
     return parser
 
 
@@ -488,7 +493,62 @@ def main() -> int:
                 results.append(decision.to_dict())
         print(json.dumps(results[0] if len(results) == 1 else {"studies": results}, indent=2, ensure_ascii=False))
         return 0
+
+    if args.command == "serve-dashboard":
+        serve_dashboard_http(directory=Path(args.directory), host=args.host, port=args.port)
+        return 0
     return 0
+
+
+def serve_dashboard_http(directory: Path = Path("."), host: str = "127.0.0.1", port: int = 8766) -> None:
+    """Serve static dashboard assets with transparent gzip compression and TCP_NODELAY."""
+    import functools
+    import gzip
+    import http.server
+    import socket
+
+    serve_dir = str(Path(directory).resolve())
+
+    class GzipStaticHandler(http.server.SimpleHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            try:
+                self.connection.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            except OSError:
+                pass
+
+        def do_GET(self):
+            path_fs = Path(self.translate_path(self.path))
+            if path_fs.is_dir():
+                idx = path_fs / "index.html"
+                if idx.exists():
+                    path_fs = idx
+            if path_fs.is_file() and path_fs.suffix.lower() in {".html", ".js", ".css", ".json"} and "gzip" in self.headers.get("Accept-Encoding", ""):
+                raw = path_fs.read_bytes()
+                gz = gzip.compress(raw, compresslevel=9)
+                self.send_response(200)
+                self.send_header("Content-Type", self.guess_type(str(path_fs)))
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Content-Length", str(len(gz)))
+                self.send_header("Vary", "Accept-Encoding")
+                self.send_header("Connection", "close")
+                self.end_headers()
+                mv = memoryview(gz)
+                for idx in range(0, len(mv), 16384):
+                    self.wfile.write(mv[idx : idx + 16384])
+                    self.wfile.flush()
+                return
+            super().do_GET()
+
+    handler = functools.partial(GzipStaticHandler, directory=serve_dir)
+    httpd = http.server.ThreadingHTTPServer((host, port), handler)
+    print(f"Serving {serve_dir} with gzip at http://{host}:{port}/index.html", flush=True)
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
 
 
 if __name__ == "__main__":

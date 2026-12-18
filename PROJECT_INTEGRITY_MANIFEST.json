@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.0.0",
-  "release_date": "2026-12-18T16:39:17+00:00",
+  "release_date": "2026-12-18T17:11:39+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "ace28e78591bb91a7fd070c9023ba90155df40c4",
+  "git_commit": "7e1b7ec8d7c9de99ae8369a936394e44798db5c1",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 134,
   "artifacts": [
@@ -40,8 +40,8 @@
     },
     {
       "path": "acquisition/cli.py",
-      "size_bytes": 23270,
-      "sha256": "442574765d9bb2d99edc7f019b3abcfd986c673da5a0c9999ee09d0b412ba211"
+      "size_bytes": 25933,
+      "sha256": "e80c788b7b70a2585923271c7e6921d81850e87023c62704af1d7b855be348ee"
     },
     {
       "path": "acquisition/services/__init__.py",
