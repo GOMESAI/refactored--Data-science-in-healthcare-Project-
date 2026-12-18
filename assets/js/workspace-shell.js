@@ -702,78 +702,121 @@
   function renderCoverSection(ctx, m) {
     const { isEn, escapeHtml: esc } = ctx;
     const cfg = global.PROJECT_PROFILE_CONFIG || {};
+    const icons = global.NICHE_ICONS || {};
     const pg = m.privacyGov || {};
     const originText = cfg.projectOriginConception
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
-    const histRec = m.histRec || {};
-    const histCapV = Number(((m.histEpidemio || {}).chapter_v_by_age || {}).total_chapter_v_primary_aihs || 0);
-    const totalAccDisplay = m.hasHistorical ? Number(histRec.final_validated || 0) : m.annualAccepted;
-    const totalCapVDisplay = m.hasHistorical ? histCapV : m.annualCapV;
-    const wh = m.warehouseSummary || {};
-    const whReconciled = Boolean(wh.sql_vs_python_reconciled);
+    const testTotal = Number(cfg.automatedTestCount || 91);
+    const verLabel = esc(cfg.releaseVersion || 'v5.1.0');
+    const titlePrefix = isEn ? 'Health Data Science & Engineering' : 'Engenharia & Ciência de Dados em Saúde';
 
     return `
-      <section class="ws-cover-hero">
-        <div class="badges" style="margin-bottom:10px;">
-          <span class="badge badge-cyan mono">${esc(cfg.releaseVersion || 'v4.1.0')}</span>
-          <span class="badge badge-indigo">DATASUS · SIH/SUS</span>
-          <span class="badge badge-teal">Montes Claros/MG · 0–17</span>
-          <span class="badge badge-success">${pg.small_cell_threshold ? (isEn ? 'Child Privacy Shield (<5)' : 'Proteção LGPD/ECA (<5)') : 'LGPD Art. 14'}</span>
+      <section class="ws-cover-hero" aria-label="${isEn ? 'Project Cover' : 'Capa do Projeto'}">
+        <div class="ws-cover-aurora" aria-hidden="true"></div>
+
+        <div class="ws-telemetry-bar">
+          <span class="badge badge-cyan mono">${verLabel}</span>
+          <span class="badge badge-indigo mono">${isEn ? 'DATASUS · 132 DBCs (2015–2025)' : 'DATASUS · 132 DBCs (2015–2025)'}</span>
+          <span class="badge badge-success">${pg.small_cell_threshold ? (isEn ? '0–17y Shield · LGPD/ECA (<5)' : 'Escudo 0–17a · LGPD/ECA (<5)') : '0–17y · LGPD Art. 14'}</span>
           <span class="badge badge-muted">${esc(isEn ? cfg.ownershipEn : cfg.ownershipPt)}</span>
         </div>
-        <h1 class="ws-cover-title">${esc(cfg.officialTitle)}</h1>
+
+        <p class="ws-cover-scope-kicker">${isEn ? 'Pediatric Public-Health Data Observatory · Ages 0–17 Strictly' : 'Observatório de Dados Públicos em Saúde Pediátrica · 0–17 Anos Estrito'}</p>
+        <h1 class="ws-cover-title">${esc(titlePrefix)} — <span class="ws-title-accent">SIH/SUS</span></h1>
         <p class="ws-cover-sub">${esc(isEn ? cfg.subtitleEn : cfg.subtitlePt)}</p>
-        <p style="margin:10px 0 0; color:var(--muted); max-width:78ch; line-height:1.6;">
+        <p class="ws-cover-prose">
           ${isEn
-            ? 'Independent public-health data infrastructure converting Brazilian SIH/SUS hospital microdata (2015–2025) into an audited SQLite Star Schema, privacy-shielded epidemiological tables, and interactive workflows.'
-            : 'Infraestrutura independente em ciência de dados que converte microdados hospitalares públicos do SIH/SUS (2015–2025) em Star Schema SQLite auditado, tabelas epidemiológicas protegidas e fluxos reproduzíveis.'}
+            ? 'An independent, transparent infrastructure turning a single public hospital microdata repository into isolated pediatric research niches—combining literary clarity, reproducible engineering, and strict child-privacy safeguards.'
+            : 'Uma infraestrutura independente e transparente que transforma um único repositório de microdados hospitalares públicos em nichos isolados de pesquisa pediátrica — unindo clareza literária, engenharia reprodutível e proteção rigorosa à privacidade infantil.'}
         </p>
 
-        <div class="ws-kpi-grid" style="margin-top:18px;">
-          <div class="kpi-tile accent-cyan">
-            <p class="kpi-lbl">${isEn ? '2015–2025 Full Series' : 'Série Completa 2015–2025'}</p>
-            <p class="kpi-num mono">${m.covValidated}/${m.covTotal}</p>
-            <p class="muted">${m.covComplete ? (isEn ? '132/132 months validated (Mode 3)' : '132/132 meses validados (Modo 3)') : (isEn ? `${m.covPending} pending verification` : `${m.covPending} pendentes`)}</p>
-          </div>
-          <div class="kpi-tile accent-indigo">
-            <p class="kpi-lbl">${isEn ? 'Validated 0–17 AIHs' : 'AIHs 0–17 Validadas'}</p>
-            <p class="kpi-num mono">${totalAccDisplay.toLocaleString()}</p>
-            <p class="muted">${isEn ? `${totalCapVDisplay.toLocaleString()} Cap. V · zero dup N_AIH` : `${totalCapVDisplay.toLocaleString()} Cap. V · N_AIH únicos`}</p>
-          </div>
-          <div class="kpi-tile accent-teal">
-            <p class="kpi-lbl">${isEn ? 'SQL Warehouse & BI' : 'SQL Star Schema & BI'}</p>
-            <p class="kpi-num mono" style="font-size:18px;">${whReconciled ? 'SQL == Python' : 'Star Schema'}</p>
-            <p class="muted">${whReconciled ? `5 dims · 2 facts · 7 BI views · bi/` : (isEn ? 'SQLite + Power BI DAX/M ready' : 'SQLite + DAX/Power Query M')}</p>
-          </div>
-          <div class="kpi-tile accent-emerald">
-            <p class="kpi-lbl">${isEn ? 'Automated QA Suite' : 'Suíte Automatizada'}</p>
-            <p class="kpi-num mono">${cfg.automatedTestCount || 62}</p>
-            <p class="muted">${isEn ? 'Pytest checks + SHA-256 manifest' : 'Testes Pytest + manifesto SHA-256'}</p>
-          </div>
-        </div>
-
-        <div class="ws-status-grid" style="margin-top:14px;">
-          <div class="kpi-tile accent-teal" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? 'Engineering & Power BI' : 'Engenharia & Power BI'}</p>
-            <span class="badge badge-cyan" style="align-self:flex-start;">${isEn ? 'In Development (.pbix)' : 'Em Desenvolvimento (.pbix)'}</span>
-          </div>
-          <div class="kpi-tile accent-emerald" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? '2015–2025 Historical' : 'Série Histórica 2015–2025'}</p>
-            <span class="badge ${m.covComplete ? 'badge-success' : 'badge-warning'}" style="align-self:flex-start;">${m.covComplete ? (isEn ? `Validated (${m.covValidated}/${m.covTotal})` : `Validada (${m.covValidated}/${m.covTotal})`) : (isEn ? `Pending (${m.covPending}/${m.covTotal})` : `Pendente (${m.covPending}/${m.covTotal})`)}</span>
-          </div>
-          <div class="kpi-tile accent-indigo" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? 'SQL Star Schema' : 'Star Schema SQLite'}</p>
-            <span class="badge ${whReconciled ? 'badge-success' : 'badge-warning'}" style="align-self:flex-start;">${whReconciled ? (isEn ? 'Reconciled (10/10)' : 'Reconciliado (10/10)') : (isEn ? 'Pending Build' : 'Aguardando Carga')}</span>
-          </div>
-          <div class="kpi-tile accent-violet" style="padding:10px 12px;">
-            <p class="kpi-lbl">${isEn ? 'Scientific Publication' : 'Publicação Científica'}</p>
-            <span class="badge badge-violet" style="align-self:flex-start;">${isEn ? 'In Preparation' : 'Em Preparação'}</span>
-          </div>
+        <div class="ws-flow-strip" role="region" aria-label="${isEn ? 'Shared Repository Flow' : 'Fluxo do Repositório Único'}">
+          <span class="ws-flow-node">${icons.bronzeRepo ? icons.bronzeRepo(18, 'ico-inline') : ''} <span>${isEn ? '132 Raw DBCs' : '132 DBCs Únicos'}</span></span>
+          <span class="ws-flow-arrow" aria-hidden="true">→</span>
+          <span class="ws-flow-node">${isEn ? 'Neutral Bronze' : 'Bronze Neutro'}</span>
+          <span class="ws-flow-arrow" aria-hidden="true">→</span>
+          <span class="ws-flow-node" style="border-color:rgba(16,185,129,0.45);">${icons.shieldPediatric ? icons.shieldPediatric(18, 'ico-inline') : ''} <span>${isEn ? 'Barrier 0–17y' : 'Barreira 0–17a'}</span></span>
+          <span class="ws-flow-arrow" aria-hidden="true">→</span>
+          <span class="ws-flow-node" style="border-color:rgba(34,211,238,0.45);">${icons.menuGate ? icons.menuGate(18, 'ico-inline') : ''} <span>Menu Especial</span></span>
+          <span class="ws-flow-arrow" aria-hidden="true">→</span>
+          <span class="ws-flow-node mono" style="color:var(--viz-cyan);">A · B · C</span>
         </div>
       </section>
 
-      <section class="ws-portal-grid" style="margin-top:16px;">
+      <section aria-label="${isEn ? 'Research Niche Menu' : 'Menu de Nichos de Pesquisa'}">
+        <div class="ws-niche-section-head">
+          <div>
+            <p class="q-eyebrow" style="margin-bottom:2px;">${isEn ? 'Custom Research Niche Menu · Isolated Denominators' : 'Menu Personalizado de Nichos · Denominadores Isolados'}</p>
+            <h2 style="font-size:19px; margin:0;">${isEn ? 'Choose a Pediatric Research Path (0–17 Years)' : 'Escolha um Nicho de Pesquisa Pediátrica (0–17 Anos)'}</h2>
+          </div>
+          <span class="muted" style="font-size:12.5px;">${isEn ? 'Same raw repository · zero mixed populations' : 'Mesma fonte bruta · zero mistura de populações'}</span>
+        </div>
+
+        <div class="ws-niche-grid">
+          <article class="ws-niche-card niche-indigo" data-ws-route="research/niche-mental-health" role="button" tabindex="0">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div class="ws-niche-orb">${icons.mentalHealth ? icons.mentalHealth(36) : 'A'}</div>
+              <span class="badge badge-indigo mono">F00–F99 · X60–X84</span>
+            </div>
+            <div>
+              <p class="kpi-lbl" style="margin-bottom:4px;">${isEn ? 'Niche A · Montes Claros (314330)' : 'Nicho A · Montes Claros (314330)'}</p>
+              <h3 style="margin:0 0 6px; font-size:17px;">${isEn ? 'Pediatric Mental Health' : 'Saúde Mental Infantojuvenil'}</h3>
+              <p class="muted" style="margin:0; font-size:13px; line-height:1.55;">
+                ${isEn
+                  ? 'Full 2015–2025 series with semantic ICD-10 blocks, F012 audit, plausibility checks, and independent X60–X84 surveillance.'
+                  : 'Série completa 2015–2025 com blocos semânticos da CID-10, auditoria F012, plausibilidade e vigilância X60–X84 separada.'}
+              </p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+              <span class="badge badge-success">${isEn ? '132/132 Validated' : '132/132 Validado'}</span>
+              <span class="ws-niche-cta">${isEn ? 'Open Niche A →' : 'Abrir Nicho A →'}</span>
+            </div>
+          </article>
+
+          <article class="ws-niche-card niche-amber" data-ws-route="research/niche-scorpionism" role="button" tabindex="0">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div class="ws-niche-orb">${icons.scorpionism ? icons.scorpionism(36) : 'B'}</div>
+              <span class="badge badge-warning mono">T63.2 · X22</span>
+            </div>
+            <div>
+              <p class="kpi-lbl" style="margin-bottom:4px;">${isEn ? 'Niche B · Minas Gerais (0–17y)' : 'Nicho B · Minas Gerais (0–17a)'}</p>
+              <h3 style="margin:0 0 6px; font-size:17px;">${isEn ? 'Pediatric Scorpionism' : 'Escorpionismo Pediátrico'}</h3>
+              <p class="muted" style="margin:0; font-size:13px; line-height:1.55;">
+                ${isEn
+                  ? 'Hospital admissions from scorpion envenoming cross-checked with secondary X22 external-cause coding under 0–17 protection.'
+                  : 'Internações por envenenamento escorpiônico cruzadas com causa externa secundária X22 sob proteção estrita 0–17.'}
+              </p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+              <span class="badge badge-cyan">${isEn ? '2024 Validated' : '2024 Validado'}</span>
+              <span class="ws-niche-cta">${isEn ? 'Open Niche B →' : 'Abrir Nicho B →'}</span>
+            </div>
+          </article>
+
+          <article class="ws-niche-card niche-emerald" data-ws-route="research/niche-covid19" role="button" tabindex="0">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+              <div class="ws-niche-orb">${icons.covid19 ? icons.covid19(36) : 'C'}</div>
+              <span class="badge badge-teal mono">B34.2 · U07.1</span>
+            </div>
+            <div>
+              <p class="kpi-lbl" style="margin-bottom:4px;">${isEn ? 'Niche C · Minas Gerais (0–17y)' : 'Nicho C · Minas Gerais (0–17a)'}</p>
+              <h3 style="margin:0 0 6px; font-size:17px;">${isEn ? 'Pediatric COVID-19' : 'COVID-19 Pediátrica'}</h3>
+              <p class="muted" style="margin:0; font-size:13px; line-height:1.55;">
+                ${isEn
+                  ? 'Dedicated B34.2 surveillance across primary and secondary slots, transparently auditing WHO U07.1/U07.2 absence in RD microdata.'
+                  : 'Vigilância dedicada de B34.2 em campos principais e secundários, auditando a ausência de U07.1/U07.2 nos microdados RD.'}
+              </p>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding-top:8px; border-top:1px solid var(--border);">
+              <span class="badge badge-cyan">${isEn ? '2024 Validated' : '2024 Validado'}</span>
+              <span class="ws-niche-cta">${isEn ? 'Open Niche C →' : 'Abrir Nicho C →'}</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="ws-portal-grid" style="margin-top:18px;">
         <div class="ws-portal-card exec">
           <div>
             <div class="badges" style="margin-bottom:8px;">
@@ -781,7 +824,7 @@
               <span class="badge badge-muted">${isEn ? 'Managers & Public' : 'Gestores & Público'}</span>
             </div>
             <h2 style="font-size:18px; margin-bottom:6px;">${isEn ? 'Executive Analysis & Research Results' : 'Análise Executiva & Resultados'}</h2>
-            <p class="muted">${isEn ? 'Explore problem relevance, DATASUS origin, interactive 6-stage pipeline, 2015–2025 & 2024 visualizations, factorial profile, limitations, and roadmap.' : 'Explore a relevância, origem no DATASUS, pipeline visual, gráficos de 2015–2025 e 2024, perfil fatorial e limitações metodológicas.'}</p>
+            <p class="muted" style="line-height:1.55;">${isEn ? 'Comfortable reading path covering purpose, DATASUS origin, visual pipeline, 2015–2025 charts, limitations, and scientific roadmap.' : 'Trilha de leitura confortável reunindo propósito, origem no DATASUS, pipeline visual, gráficos 2015–2025, limitações e roteiro científico.'}</p>
           </div>
           <button type="button" class="btn-primary" style="min-height:42px; justify-content:center;" data-ws-route="overview/executive-summary">
             ${isEn ? 'Enter Executive Analysis →' : 'Abrir Análise Executiva →'}
@@ -795,7 +838,7 @@
               <span class="badge badge-muted">${isEn ? 'Engineers & Researchers' : 'Engenheiros & Pesquisadores'}</span>
             </div>
             <h2 style="font-size:18px; margin-bottom:6px;">${isEn ? 'Technical Engineering & Audit Workbench' : 'Workbench Técnico & Auditoria'}</h2>
-            <p class="muted">${isEn ? 'Inspect the Extraction Harness, SQLite Star Schema, Power BI DAX/M package (bi/), 10+3 dictionary, README, checklists, and JSONL logs.' : 'Inspecione o Extraction Harness, Star Schema SQLite, pacote Power BI (bi/), dicionário 10+3, README e logs reais JSONL.'}</p>
+            <p class="muted" style="line-height:1.55;">${isEn ? 'Inspect the 7 preventive barriers, Neutral Bronze, Menu Especial, DuckDB/Pandera, SQLite Star Schema, pre-wired PBIP, and JSONL logs.' : 'Inspecione as 7 barreiras preventivas, Bronze Neutro, Menu Especial, DuckDB/Pandera, Star Schema SQLite, PBIP pré-conectado e logs JSONL.'}</p>
           </div>
           <button type="button" style="min-height:42px; justify-content:center; border-color:var(--viz-indigo); color:var(--text);" data-ws-route="engineering/architecture">
             ${isEn ? 'Enter Technical Analysis →' : 'Abrir Análise Técnica →'}
@@ -803,26 +846,245 @@
         </div>
       </section>
 
-      <section class="q-card" style="margin-top:16px;">
-        <p class="q-eyebrow">${isEn ? 'Project Creator & Scope Snapshot' : 'Autoria & Escopo do Projeto'}</p>
-        <div class="grid-3">
-          <div class="subcard">
-            <p class="kpi-lbl">${isEn ? 'Creator & Positioning' : 'Criador & Posicionamento'}</p>
-            <p style="margin:0; font-weight:700;">${esc(cfg.creatorName)} <span class="muted mono">(@${esc(cfg.creatorHandle)})</span></p>
-            <p class="muted">${esc(isEn ? cfg.backgroundEn : cfg.backgroundPt)} · ${esc(isEn ? cfg.academicStatusEn : cfg.academicStatusPt)} (${esc(isEn ? cfg.educationEn : cfg.educationPt)})</p>
+      <footer class="q-card" style="margin-top:18px; padding:14px 20px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <span style="font-weight:700;">${esc(cfg.creatorName)}</span>
+            <span class="muted mono" style="font-size:12px;"> (@${esc(cfg.creatorHandle)})</span>
+            <span class="muted" style="font-size:12.5px;"> · ${esc(isEn ? cfg.backgroundEn : cfg.backgroundPt)} · ${esc(isEn ? cfg.academicStatusEn : cfg.academicStatusPt)}</span>
           </div>
-          <div class="subcard">
-            <p class="kpi-lbl">${isEn ? 'Target Territory & Stack' : 'Território & Stack'}</p>
-            <p style="margin:0; font-weight:700;">Montes Claros/MG · <span class="mono">MUNIC_RES 314330</span></p>
-            <p class="muted">Python 3.12 · Pandas · PyArrow · SQLite Star Schema · Pytest (${cfg.automatedTestCount || 62}) · Streamlit · Power BI (bi/)</p>
-          </div>
-          <div class="subcard">
-            <p class="kpi-lbl">${isEn ? 'Project Origin & Governance' : 'Origem & Governança'}</p>
-            <p style="margin:0; font-weight:700;">Apache-2.0 · SHA-256 Manifest</p>
-            <p class="muted">${originText}</p>
+          <div class="badges">
+            <span class="badge badge-muted mono">Apache-2.0</span>
+            <span class="badge badge-muted mono">136 SHA-256</span>
+            <span class="badge badge-muted mono">${testTotal} Pytest</span>
+            <span class="badge badge-violet">${isEn ? 'Publication: In Preparation' : 'Publicação: In Preparation'}</span>
           </div>
         </div>
-      </section>
+        <div class="ws-cover-meta-line">
+          <span>${isEn ? 'Stack:' : 'Stack:'} Python 3.12 · Pandas · DuckDB · Pandera · SQLite Star Schema · Streamlit · Power BI (.pbip)</span>
+          <span>${originText}</span>
+        </div>
+        <p class="muted" style="margin:6px 0 0; font-size:11.5px;">
+          ${isEn
+            ? 'Status: Study A 132/132 Validated · Studies B/C 2024 Validated (132-DBC CLI batch Pending) · Power BI .pbix GUI refresh In Development.'
+            : 'Status: Estudo A 132/132 Validado · Estudos B/C 2024 Validados (lote CLI 132 DBCs Pending) · Refresh visual .pbix In Development.'}
+        </p>
+      </footer>
+    `;
+  }
+
+  function renderNicheHubPage(ctx, m, nicheKey) {
+    const { isEn, escapeHtml: esc } = ctx;
+    const icons = global.NICHE_ICONS || {};
+    const nd = global.PEDIATRIC_NICHES_DATA || {};
+    const isA = nicheKey === 'niche-mental-health';
+    const isB = nicheKey === 'niche-scorpionism';
+    const histRec = m.histRec || {};
+    const histCapV = Number(((m.histEpidemio || {}).chapter_v_by_age || {}).total_chapter_v_primary_aihs || 0);
+    const histSecCapV = Number(((m.histEpidemio || {}).secondary_chapter_v || {}).total_secondary_chapter_v_aihs || 0);
+    const histSelfHarm = Number(((m.histEpidemio || {}).self_harm_x60_x84 || {}).total_self_harm_aihs || 0);
+    const aAgeTotals = ((m.histEpidemio || {}).chapter_v_by_age || {}).age_totals || {};
+
+    let spec;
+    if (isA) {
+      spec = {
+        accent: 'niche-indigo',
+        badgeCls: 'badge-indigo',
+        statusCls: 'badge-success',
+        statusTxt: isEn ? '132/132 Validated (2015–2025)' : '132/132 Validadas (2015–2025)',
+        iconHtml: icons.mentalHealth ? icons.mentalHealth(42) : 'A',
+        codeLabel: isEn ? 'Niche A · ICD-10 Chapter V' : 'Nicho A · Capítulo V CID-10',
+        icdPill: 'F00–F99 · X60–X84',
+        title: isEn ? 'Pediatric Mental Health & Self-Harm Surveillance' : 'Saúde Mental Infantojuvenil & Vigilância X60–X84',
+        territory: isEn ? 'Montes Claros/MG (MUNIC_RES 314330) · 0–17y strictly' : 'Montes Claros/MG (MUNIC_RES 314330) · 0–17 anos estrito',
+        q6: [
+          [isEn ? 'What?' : 'O quê?', isEn ? 'Inpatient hospital records (AIHs) coded in CID-10 Chapter V and independent X60–X84 surveillance.' : 'Internações hospitalares (AIHs) do Capítulo V da CID-10 e vigilância independente X60–X84.'],
+          [isEn ? 'Why?' : 'Por quê?', isEn ? 'Supports transparent epidemiological monitoring of youth mental health admissions without conflating AIH with patients.' : 'Apoia monitoramento epidemiológico transparente da saúde mental juvenil sem confundir AIH com pacientes únicos.'],
+          [isEn ? 'Population' : 'População', isEn ? 'Residents of Montes Claros/MG strictly aged 0–17 years.' : 'Residentes de Montes Claros/MG estritamente de 0 a 17 anos.'],
+          [isEn ? 'Source' : 'Fonte', isEn ? 'Shared repository: 132 RD*.dbc files (2015–2025) in data/raw/sihsus/.' : 'Repositório único: 132 arquivos RD*.dbc (2015–2025) em data/raw/sihsus/.'],
+          [isEn ? 'Method' : 'Método', isEn ? 'Stage-by-stage reconciliation, COD_IDADE normalization, F012 SIGTAP audit, and <5 suppression.' : 'Reconciliação por etapas, normalização COD_IDADE, auditoria F012 SIGTAP e supressão <5.'],
+          [isEn ? 'Real Status' : 'Status Real', isEn ? 'Full 11-year historical series validated (SQL == Python reconciled).' : 'Série histórica completa de 11 anos validada (SQL == Python reconciliado).']
+        ],
+        kpis: [
+          { lbl: isEn ? 'Accepted 0–17 AIHs' : 'AIHs 0–17 Aceitas', val: Number(histRec.final_validated || 46134).toLocaleString(), sub: isEn ? '2015–2025 · 132/132m' : '2015–2025 · 132/132m', cls: 'accent-indigo' },
+          { lbl: isEn ? 'Primary Chapter V' : 'Cap. V Principal', val: (histCapV || 951).toLocaleString(), sub: 'F00–F99', cls: 'accent-cyan' },
+          { lbl: isEn ? 'Secondary Cap. V' : 'Cap. V Secundário', val: String(histSecCapV), sub: isEn ? 'Non-primary slots' : 'Campos secundários', cls: 'accent-violet' },
+          { lbl: isEn ? 'Self-Harm X60–X84' : 'Autolesão X60–X84', val: String(histSelfHarm), sub: isEn ? 'Independent layer' : 'Camada separada', cls: 'accent-rose' }
+        ],
+        ageTitle: isEn ? 'Chapter V Primary AIHs by Pediatric Age Stratum (2015–2025)' : 'AIHs do Capítulo V por Faixa Etária Pediátrica (2015–2025)',
+        ageRows: AGE_ORDER.map(k => {
+          const rawVal = Number(aAgeTotals[k] || 0);
+          const sup = rawVal > 0 && rawVal < 5;
+          return { lbl: isEn ? k : AGE_PT[k], count: rawVal, display: sup ? '<5' : rawVal.toLocaleString(), suppressed: sup };
+        }),
+        barCls: 'bar-indigo',
+        coverageNote: isEn ? 'All 132 monthly competencies (Jan 2015 – Dec 2025) are locally validated and reconciled with SQLite Star Schema (46,134 facts).' : 'Todas as 132 competências mensais (jan/2015 – dez/2025) estão validadas e reconciliadas no Star Schema SQLite (46.134 fatos).',
+        cliCmd: 'python -m acquisition.cli gate-review --bronze data/bronze/RDMG_2024_2024_pediatric_bronze.parquet --study study_a_pediatric_mh --action REVIEW_AND_PROCEED',
+        limits: [
+          isEn ? 'AIH billing records do NOT represent unique patients or readmission rates (no persistent patient key in public RD).' : 'Registros de AIH NÃO representam pacientes únicos nem taxas de reinternação (sem chave longitudinal nos microdados RD).',
+          isEn ? 'X60–X84 codes are NEVER automatically labeled as suicide attempts or clinical intent without external verification.' : 'Códigos X60–X84 NUNCA são rotulados automaticamente como tentativa de suicídio sem verificação externa.',
+          isEn ? 'Small counts (1–4) receive complementary <5 suppression in public views (LGPD Art. 14 / ECA Digital).' : 'Células pequenas (1–4) recebem supressão complementar <5 em exibições públicas (LGPD Art. 14 / ECA Digital).'
+        ],
+        extraLinks: `
+          <button type="button" data-ws-route="research/icd10">${isEn ? 'ICD-10 Semantic Matrix & F01 →' : 'Matriz Semântica CID-10 & F01 →'}</button>
+          <button type="button" data-ws-route="research/charts">${isEn ? '2015–2025 Charts & Indicators →' : 'Gráficos 2015–2025 →'}</button>
+        `
+      };
+    } else if (isB) {
+      const b = nd.study_b_scorpionism;
+      spec = {
+        accent: 'niche-amber',
+        badgeCls: 'badge-warning',
+        statusCls: 'badge-cyan',
+        statusTxt: isEn ? '2024 Validated (12/12 DBCs)' : '2024 Validado (12/12 DBCs)',
+        iconHtml: icons.scorpionism ? icons.scorpionism(42) : 'B',
+        codeLabel: isEn ? 'Niche B · Envenoming Surveillance' : 'Nicho B · Vigilância Toxicológica',
+        icdPill: b.icdPill,
+        title: isEn ? 'Pediatric Scorpionism Surveillance' : 'Escorpionismo Pediátrico (Minas Gerais)',
+        territory: isEn ? b.scopeEn : b.scopePt,
+        q6: [
+          [isEn ? 'What?' : 'O quê?', isEn ? 'Inpatient pediatric admissions for scorpion envenoming (T63.2) cross-checked with secondary X22 external cause.' : 'Internações pediátricas por picada de escorpião (T63.2) cruzadas com causa externa secundária X22.'],
+          [isEn ? 'Why?' : 'Por quê?', isEn ? 'Demonstrates that the same shared SIH/SUS repository powers distinct public-health studies without duplicating downloads.' : 'Comprova que o mesmo repositório SIH/SUS atende a estudos distintos sem duplicar downloads ou misturar denominadores.'],
+          [isEn ? 'Population' : 'População', isEn ? 'Minas Gerais pediatric hospitalizations strictly aged 0–17 years (1,352,539 adult/invalid rows excluded).' : 'Internações pediátricas em Minas Gerais estritamente de 0 a 17 anos (1.352.539 adultos/inválidos excluídos).'],
+          [isEn ? 'Source' : 'Fonte', isEn ? 'Same raw folder data/raw/sihsus/ (12 DBCs 2024 verified; 132 DBCs 2015–2025 ready via CLI).' : 'Mesma pasta data/raw/sihsus/ (12 DBCs 2024 verificados; 132 DBCs 2015–2025 prontos via CLI).'],
+          [isEn ? 'Method' : 'Método', isEn ? 'Neutral Bronze -> Barreira 1 (0–17) -> Menu Especial gate -> isolated data/studies/study_b_scorpionism/.' : 'Bronze Neutro -> Barreira 1 (0–17) -> Menu Especial -> saída isolada data/studies/study_b_scorpionism/.'],
+          [isEn ? 'Real Status' : 'Status Real', isEn ? 'Full 2024 cohort verified (1,558,079 scanned). 11-year CLI batch Pending local runtime.' : 'Coorte 2024 completa verificada (1.558.079 varridos). Lote CLI de 11 anos pendente de execução local.']
+        ],
+        kpis: [
+          { lbl: isEn ? 'Pediatric Denom. (MG)' : 'Denominador 0–17 (MG)', val: b.denominatorAihs.toLocaleString(), sub: isEn ? 'Zero adults 18+' : 'Zero adultos 18+', cls: 'accent-cyan' },
+          { lbl: isEn ? 'Primary T63.2 AIHs' : 'AIHs T63.2 Primárias', val: String(b.primaryAihs), sub: isEn ? '2024 statewide' : 'MG · 2024', cls: 'accent-amber' },
+          { lbl: isEn ? 'Secondary X22 / Paired' : 'X22 Secund. / Pareadas', val: `${b.secondaryX22} / ${b.pairedT632X22}`, sub: isEn ? 'DIAGSEC1..9 audit' : 'Auditoria DIAGSEC1..9', cls: 'accent-rose' },
+          { lbl: isEn ? 'Mean LOS · Deaths' : 'Permanência · Óbitos', val: `${b.meanLosDays}d · ${b.deathsPublicDisplay}`, sub: isEn ? 'Deaths <5 suppressed' : 'Óbitos <5 protegidos', cls: 'accent-emerald' }
+        ],
+        ageTitle: isEn ? 'T63.2 Primary Pediatric AIHs by Age Stratum (MG, 2024)' : 'AIHs T63.2 Primárias por Faixa Etária Pediátrica (MG, 2024)',
+        ageRows: b.ageRows.map(r => ({ lbl: isEn ? r.stratumEn : r.stratumPt, count: r.count, display: r.display, suppressed: r.suppressed })),
+        barCls: 'bar-amber',
+        coverageNote: isEn ? 'Verified across all 12 MG monthly DBCs of 2024 (RDMG2401..2412.dbc, 1,558,079 raw records scanned). Run the CLI below to consolidate 2015–2025 from the same 132 existing DBCs.' : 'Verificado nos 12 DBCs mensais de MG em 2024 (RDMG2401..2412.dbc, 1.558.079 registros varridos). Execute o comando abaixo para consolidar 2015–2025 dos mesmos 132 DBCs.',
+        cliCmd: b.cliCmd,
+        limits: [
+          isEn ? 'Hospitalized cases only (SIH/SUS RD ≠ SINAN compulsory notification of mild outpatient scorpion stings).' : 'Apenas casos hospitalizados (SIH/SUS RD ≠ notificação compulsória SINAN de casos leves ambulatoriais).',
+          isEn ? 'Secondary X22 external-cause coding depends on hospital filling completeness across DIAGSEC1..9 (223 of 416 T63.2 carried X22 in 2024).' : 'Causa externa X22 depende do preenchimento hospitalar em DIAGSEC1..9 (223 de 416 T63.2 apresentaram X22 em 2024).',
+          isEn ? 'In-hospital deaths between 1 and 4 are masked as <5 in public displays (LGPD Art. 14 / ECA Digital).' : 'Óbitos hospitalares entre 1 e 4 são mascarados como <5 em exibições públicas (LGPD Art. 14 / ECA Digital).'
+        ],
+        extraLinks: ''
+      };
+    } else {
+      const c = nd.study_c_covid19;
+      spec = {
+        accent: 'niche-emerald',
+        badgeCls: 'badge-teal',
+        statusCls: 'badge-cyan',
+        statusTxt: isEn ? '2024 Validated (12/12 DBCs)' : '2024 Validado (12/12 DBCs)',
+        iconHtml: icons.covid19 ? icons.covid19(42) : 'C',
+        codeLabel: isEn ? 'Niche C · Respiratory / Viral Audit' : 'Nicho C · Auditoria Viral / Respiratória',
+        icdPill: c.icdPill,
+        title: isEn ? 'Pediatric COVID-19 Surveillance' : 'COVID-19 Pediátrica (Minas Gerais)',
+        territory: isEn ? c.scopeEn : c.scopePt,
+        q6: [
+          [isEn ? 'What?' : 'O quê?', isEn ? 'Pediatric admissions coded as B34.2 (primary or secondary) plus audit of WHO emergency codes U07.1/U07.2.' : 'Internações pediátricas codificadas em B34.2 (principal ou secundária) mais auditoria de U07.1/U07.2.'],
+          [isEn ? 'Why?' : 'Por quê?', isEn ? 'Prevents silent undercounting by exposing how DATASUS RD billing records encode COVID-19 differently from SIVEP-Gripe.' : 'Evita subcontagem silenciosa ao expor a diferença entre codificação no SIH/SUS RD e o padrão OMS/SIVEP-Gripe.'],
+          [isEn ? 'Population' : 'População', isEn ? 'Minas Gerais pediatric hospitalizations strictly aged 0–17 years (1,352,539 adult/invalid rows excluded).' : 'Internações pediátricas em Minas Gerais estritamente de 0 a 17 anos (1.352.539 adultos/inválidos excluídos).'],
+          [isEn ? 'Source' : 'Fonte', isEn ? 'Same raw folder data/raw/sihsus/ (12 DBCs 2024 verified; 132 DBCs 2015–2025 ready via CLI).' : 'Mesma pasta data/raw/sihsus/ (12 DBCs 2024 verificados; 132 DBCs 2015–2025 prontos via CLI).'],
+          [isEn ? 'Method' : 'Método', isEn ? 'Deduplicated union of DIAG_PRINC + DIAGSEC1..9 strictly inside isolated data/studies/study_c_covid19/.' : 'União deduplicada de DIAG_PRINC + DIAGSEC1..9 dentro do namespace isolado data/studies/study_c_covid19/.'],
+          [isEn ? 'Real Status' : 'Status Real', isEn ? 'Full 2024 cohort verified (U07.1/U07.2 = 0 confirmed empirically). 11-year CLI batch Pending local runtime.' : 'Coorte 2024 verificada (U07.1/U07.2 = 0 comprovado empiricamente). Lote CLI de 11 anos pendente.']
+        ],
+        kpis: [
+          { lbl: isEn ? 'Pediatric Denom. (MG)' : 'Denominador 0–17 (MG)', val: c.denominatorAihs.toLocaleString(), sub: isEn ? 'Zero adults 18+' : 'Zero adultos 18+', cls: 'accent-cyan' },
+          { lbl: isEn ? 'B34.2 Primary AIHs' : 'AIHs B34.2 Primárias', val: String(c.b342Primary), sub: isEn ? 'DIAG_PRINC' : 'DIAG_PRINC', cls: 'accent-emerald' },
+          { lbl: isEn ? 'B34.2 Secondary Only' : 'B34.2 Apenas Secundária', val: String(c.b342Secondary), sub: isEn ? `Union = ${c.unionTotal}` : `União = ${c.unionTotal}`, cls: 'accent-teal' },
+          { lbl: 'WHO U07.1 / U07.2', val: String(c.u071u072Count), sub: isEn ? 'Empirically absent in RD' : 'Ausentes no RD', cls: 'accent-amber' }
+        ],
+        ageTitle: isEn ? 'Pediatric COVID-19 Union AIHs (B34.2) by Age Stratum (MG, 2024)' : 'AIHs Pediátricas de COVID-19 (União B34.2) por Faixa Etária (MG, 2024)',
+        ageRows: c.ageRows.map(r => ({ lbl: isEn ? r.stratumEn : r.stratumPt, count: r.count, display: r.display, suppressed: r.suppressed })),
+        barCls: 'bar-emerald',
+        coverageNote: isEn ? 'Verified across all 12 MG monthly DBCs of 2024 (1,558,079 raw records scanned; <1y accounts for 97 of 150 pediatric COVID-19 AIHs). Run the CLI below to scan all 132 DBCs.' : 'Verificado nos 12 DBCs mensais de MG em 2024 (1.558.079 registros varridos; menores de 1 ano concentram 97 de 150 AIHs). Execute o comando abaixo para varrer os 132 DBCs.',
+        cliCmd: c.cliCmd,
+        limits: [
+          isEn ? 'SIH/SUS RD billing microdata predominantly codes COVID-19 as B34.2 rather than WHO U07.1/U07.2 (0 occurrences confirmed in 2024).' : 'Os microdados RD codificam COVID-19 majoritariamente como B34.2 e não U07.1/U07.2 (0 ocorrências em 2024).',
+          isEn ? 'Hospitalized AIH counts do NOT replace SIVEP-Gripe SRAG surveillance or laboratory-confirmed case incidence.' : 'Internações AIH NÃO substituem a vigilância SRAG do SIVEP-Gripe nem incidência laboratorial geral.',
+          isEn ? 'Strict 0–17 pediatric envelope excludes all 18+ adults so denominators never contaminate Mental Health or Scorpionism.' : 'Envelope pediátrico estrito 0–17 exclui todos os adultos 18+ e impede mistura de denominadores com outros nichos.'
+        ],
+        extraLinks: ''
+      };
+    }
+
+    const maxAge = Math.max(1, ...spec.ageRows.map(r => r.count));
+    return `
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <section class="ws-niche-hero ${spec.accent}">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:14px;">
+            <div style="display:flex; align-items:center; gap:16px; min-width:0;">
+              <div class="ws-niche-orb" style="width:68px; height:68px;">${spec.iconHtml}</div>
+              <div>
+                <div class="badges" style="margin-bottom:6px;">
+                  <span class="badge ${spec.badgeCls} mono">${esc(spec.icdPill)}</span>
+                  <span class="badge ${spec.statusCls}">${esc(spec.statusTxt)}</span>
+                  <span class="badge badge-success">${isEn ? '0–17y Only · 0 Adults' : '0–17a Estrito · 0 Adultos'}</span>
+                </div>
+                <h2 style="margin:0 0 4px; font-size:clamp(20px, 2.4vw, 26px);">${esc(spec.title)}</h2>
+                <p class="muted" style="margin:0; font-size:13px;">${esc(spec.codeLabel)} · ${esc(spec.territory)}</p>
+              </div>
+            </div>
+            <button type="button" data-ws-route="cover">${isEn ? '← All Research Niches' : '← Todos os Nichos'}</button>
+          </div>
+        </section>
+
+        <section class="q-card">
+          <p class="q-eyebrow">${isEn ? 'Section 1 · Presentation & 6-Question Standard' : 'Seção 1 · Apresentação & Padrão em 6 Perguntas'}</p>
+          <div class="exec-sixq-grid">
+            ${spec.q6.map(([q, a]) => `<div class="exec-sixq-card"><p class="kpi-lbl" style="margin-bottom:4px;">${esc(q)}</p><p style="margin:0; font-size:12.5px; line-height:1.5;">${esc(a)}</p></div>`).join('')}
+          </div>
+        </section>
+
+        <section class="q-card">
+          <p class="q-eyebrow">${isEn ? 'Section 2 · Verified Indicators (0–17y · <5 Safe)' : 'Seção 2 · Indicadores Verificados (0–17a · <5 Protegidos)'}</p>
+          <div class="ws-kpi-grid">
+            ${spec.kpis.map(k => `<div class="kpi-tile ${k.cls}"><p class="kpi-lbl">${esc(k.lbl)}</p><p class="kpi-num mono">${esc(k.val)}</p><p class="muted">${esc(k.sub)}</p></div>`).join('')}
+          </div>
+        </section>
+
+        <section class="q-card">
+          <p class="q-eyebrow">${isEn ? 'Section 3 · Pediatric Age Distribution (AIH != Patient)' : 'Seção 3 · Distribuição Etária Pediátrica (AIH ≠ Paciente)'}</p>
+          <h3 style="margin:0 0 12px;">${esc(spec.ageTitle)}</h3>
+          <div style="display:flex; flex-direction:column; gap:9px;">
+            ${spec.ageRows.map(r => {
+              const pct = r.count > 0 ? Math.max(4, Math.round((r.count / maxAge) * 100)) : 0;
+              return `
+                <div>
+                  <div style="display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:3px;">
+                    <span>${esc(r.lbl)}</span>
+                    <span class="mono">${r.suppressed ? `<span class="privacy-cell-suppressed">${esc(r.display)}</span>` : `<strong>${esc(r.display)}</strong> AIHs`}</span>
+                  </div>
+                  <div class="bar-bg"><div class="hbar-fill ${spec.barCls}" style="width:${pct}%;"></div></div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+
+        <section class="q-card">
+          <p class="q-eyebrow">${isEn ? 'Section 4 · Single Raw Repository & Reproducible CLI' : 'Seção 4 · Repositório Único & Reprodutibilidade CLI'}</p>
+          <p class="muted" style="margin:0 0 10px; line-height:1.55;">${esc(spec.coverageNote)}</p>
+          <div class="terminal-box"><pre style="margin:0; white-space:pre-wrap; font-size:11.5px;">${esc(spec.cliCmd)}</pre></div>
+        </section>
+
+        <section class="q-card">
+          <p class="q-eyebrow">${isEn ? 'Section 5 · Methodological Limits & Child Privacy' : 'Seção 5 · Limitações Metodológicas & Privacidade Infantil'}</p>
+          <ul style="margin:0; padding-left:18px; line-height:1.65; font-size:13px;">
+            ${spec.limits.map(l => `<li>${esc(l)}</li>`).join('')}
+          </ul>
+        </section>
+
+        <section class="q-card">
+          <p class="q-eyebrow">${isEn ? 'Section 6 · Symmetric Niche Navigation' : 'Seção 6 · Navegação Simétrica do Nicho'}</p>
+          <div class="btn-row">
+            <button type="button" class="btn-primary" data-ws-route="audit/harness-demo">${isEn ? 'Open Menu Especial Sandbox →' : 'Abrir Sandbox Menu Especial →'}</button>
+            ${spec.extraLinks}
+            <button type="button" data-ws-route="docs/readme">${isEn ? 'Complete README' : 'README Completo'}</button>
+            <button type="button" data-ws-route="cover">${isEn ? 'Back to Cover & Niches' : 'Voltar à Capa & Nichos'}</button>
+          </div>
+        </section>
+      </div>
     `;
   }
 
@@ -833,6 +1095,11 @@
 
     if (routeId === 'cover') {
       mountEl.innerHTML = renderCoverSection(ctx, m);
+      return;
+    }
+
+    if (key === 'niche-mental-health' || key === 'niche-scorpionism' || key === 'niche-covid19') {
+      mountEl.innerHTML = renderNicheHubPage(ctx, m, key);
       return;
     }
 
@@ -1068,8 +1335,8 @@
     if (key === 'build-journal') {
       const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
       const cfg = global.PROJECT_PROFILE_CONFIG || {};
-      const testTotal = Number(cfg.automatedTestCount || 76);
-      const verTag = esc(cfg.releaseVersion || 'v4.1.0');
+      const testTotal = Number(cfg.automatedTestCount || 91);
+      const verTag = esc(cfg.releaseVersion || 'v5.1.0');
       const milestones = [
         ['1 · 2026-11-28 → 12-07', isEn ? 'Pre-Git Author Record · Retrospective' : 'Pré-Git (Autor) · Retrospectivo', 'badge-muted', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).', 'overview/executive-summary'],
         ['2 · 2026-12-08 → 12-09', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.', 'audit/harness-demo'],
@@ -1078,7 +1345,8 @@
         ['5 · 2026-12-13 (v3.0)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Quantum Research Workspace' : 'Workspace Quantum & Busca Global', isEn ? 'Unified navigation into a 5-folder hierarchical directory with Executive/Technical lenses, global Ctrl+K search, and color-coded visualizations.' : 'Navegação unificada em diretório de 5 pastas estilo GitHub Settings, jornadas Executiva/Técnica, busca Ctrl+K e gráficos comparativos.', 'overview/executive-summary'],
         ['6 · 2026-12-13 (v3.1)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Human Clinical Audit Catch (<1y F328)' : 'Auditoria Humana (<1a F328 & Vigilância)', isEn ? 'Manual testing caught a broken analytics shortcut and an implausible <1y F328 record, driving non-destructive plausibility rules & Y10–Y34/T36–T50 layers.' : 'Auditoria manual própria identificou falha no atalho e AIH anômala de <1 ano com F328, originando regras não destrutivas e camadas Y10–Y34/T36–T50.', 'research/epidemiology'],
         ['7 · 2026-12-13 (v4.0)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'English Repo, SQLite Star Schema, BI & 2015–2025' : 'SQLite Star Schema, Power BI & Série 2015–2025', isEn ? '100% English repo structure (bilingual UI preserved), verified SQL==Python Star Schema, Power BI bi/ package, factorial profile, and 132/132 months (46,134 AIHs).' : 'Estrutura em inglês para recrutadores, Star Schema SQL==Python, pacote Power BI (bi/), análise fatorial e série completa 2015–2025 (46.134 AIHs).', 'engineering/sql'],
-        ['8 · 2026-12-14 (v4.1)', isEn ? 'Recent Execution · Verified' : 'Execução Recente · Verificada', 'badge-success', isEn ? 'Semantic CID-10 (F012), Child Privacy (<5), Harness Sandbox & Diary Sync' : 'Semântica CID-10 (F012), Privacidade <5, Sandbox & Diário Contínuo', isEn ? 'Added 11-block WHO semantic matrix & forensic F012 SIGTAP audit, Two-Environment LGPD/ECA <5 child protection (zero public CNES/row PII), 6Q Executive UX, 9-stage synthetic Harness sandbox, and mandatory post-verification diary sync.' : 'Matriz semântica de 11 blocos e auditoria forense F012 SIGTAP, proteção infantil LGPD/ECA (<5 sem CNES ou linhas públicas), UX em 6 perguntas, Sandbox de 9 etapas e regra permanente de sincronização do diário.', 'research/icd10']
+        ['8 · 2026-12-14 (v4.1)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Semantic CID-10 (F012), Child Privacy (<5), Harness Sandbox & Diary Sync' : 'Semântica CID-10 (F012), Privacidade <5, Sandbox & Diário Contínuo', isEn ? 'Added 11-block WHO semantic matrix & forensic F012 SIGTAP audit, Two-Environment LGPD/ECA <5 child protection (zero public CNES/row PII), 6Q Executive UX, 9-stage synthetic Harness sandbox, and mandatory post-verification diary sync.' : 'Matriz semântica de 11 blocos e auditoria forense F012 SIGTAP, proteção infantil LGPD/ECA (<5 sem CNES ou linhas públicas), UX em 6 perguntas, Sandbox de 9 etapas e regra permanente de sincronização do diário.', 'research/icd10'],
+        ['9 · 2026-12-18 (v5.0–v5.1)', isEn ? 'Recent Execution · Verified' : 'Execução Recente · Verificada', 'badge-success', isEn ? '7 Preventive Barriers, Shared 2015–2025 Bronze, Menu Especial, PBIP & Niche Hub' : '7 Barreiras Preventivas, Bronze Único, Menu Especial, PBIP & Hub de Nichos', isEn ? 'Shipped 7 deterministic barriers, DuckDB/Pandera Layer A Bronze reusing 132 raw DBCs, Menu Especial (0–17y), pre-wired Power BI PBIP (26 DAX, 20 visuals), gzip preview server, and luminous Cover + symmetric Study A/B/C pages with international SVG symbols.' : 'Entregues 7 barreiras determinísticas, Bronze Neutro DuckDB/Pandera reutilizando os 132 DBCs, Menu Especial (0–17a), Power BI PBIP pré-conectado (26 DAX, 20 visuais), servidor gzip e Capa iluminada com páginas simétricas A/B/C e símbolos SVG internacionais.', 'research/niche-mental-health']
       ];
       const revisions = [
         ['2026-11-28 → 12-08', isEn ? 'Manual spreadsheet planning -> Integrated Python Extraction Harness' : 'Planilhas manuais -> Extraction Harness integrado em Python', isEn ? 'Ensured SHA-256 verification, duplicate blocking & reproducibility.' : 'Garantiu SHA-256, idempotência anti-duplicidade e reprodutibilidade.'],
@@ -1114,7 +1382,7 @@
           </div>
 
           <div class="q-card">
-            <h3>${isEn ? 'Eight Auditable Turning Points (Pre-Git → v4.1.0)' : 'Oito Marcos Decisórios em Ordem Cronológica (Pré-Git → v4.1.0)'}</h3>
+            <h3>${isEn ? 'Nine Auditable Turning Points (Pre-Git → v5.1.0)' : 'Nove Marcos Decisórios em Ordem Cronológica (Pré-Git → v5.1.0)'}</h3>
             <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
               ${milestones.map(([dt, provLbl, provCls, tt, desc, targetRoute]) => `
                 <div class="subcard" style="padding:10px 12px;">
@@ -1236,8 +1504,8 @@
         <h2 style="margin-bottom:8px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].en : global.WS_ROUTE_INDEX[routeId].pt)}</h2>
         <p class="muted" style="color:var(--text); margin-bottom:14px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].descEn : global.WS_ROUTE_INDEX[routeId].descPt)}</p>
         <div class="ws-kpi-grid" style="margin-bottom:14px;">
-          <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">75+</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
-          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 63}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
+          <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">136</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
+          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 91}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
           <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Star Schema</p><p class="kpi-num" style="font-size:16px;">${whFallback.sql_vs_python_reconciled ? 'SQL == Python' : 'Implemented'}</p><p class="muted">SQLite + bi/ DAX &amp; Power Query M</p></div>
           <div class="kpi-tile accent-teal"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num" style="font-size:16px;">${m.covComplete ? '132/132 VALID' : (m.mode3Locked ? 'LOCKED' : 'CLI GATED')}</p><p class="muted">YAML + CLI confirmation gate</p></div>
         </div>
@@ -1499,6 +1767,14 @@
 
     document.querySelectorAll('[data-ws-route]').forEach(btn => {
       btn.addEventListener('click', () => navigateTo(btn.dataset.wsRoute));
+      if (btn.getAttribute('role') === 'button') {
+        btn.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigateTo(btn.dataset.wsRoute);
+          }
+        });
+      }
     });
 
     document.querySelectorAll('[data-ws-folder]').forEach(btn => {

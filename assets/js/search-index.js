@@ -178,6 +178,27 @@
         text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK Outlier AI OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote prompt engineering ICMJE CRediT author diary diario retrospectiva revisoes sync protocol 13 triggers F012 LGPD ECA <5'
       });
       docs.push({
+        routeId: 'research/niche-mental-health',
+        catId: 'cat-research',
+        catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
+        title: isEn ? 'Study A · Pediatric Mental Health (F00–F99, 0–17y)' : 'Estudo A · Saúde Mental Infantojuvenil (F00–F99, 0–17a)',
+        text: 'study a saude mental mental health f00-f99 f32 x60-x84 314330 montes claros 46134 951 132/132 niche nicho'
+      });
+      docs.push({
+        routeId: 'research/niche-scorpionism',
+        catId: 'cat-research',
+        catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
+        title: isEn ? 'Study B · Pediatric Scorpionism (T63.2 · X22, 0–17y)' : 'Estudo B · Escorpionismo Pediátrico (T63.2 · X22, 0–17a)',
+        text: 'study b escorpionismo scorpionism t63.2 x22 minas gerais 416 248 223 1.88 2024 niche nicho'
+      });
+      docs.push({
+        routeId: 'research/niche-covid19',
+        catId: 'cat-research',
+        catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
+        title: isEn ? 'Study C · Pediatric COVID-19 (B34.2 · U07.1/U07.2, 0–17y)' : 'Estudo C · COVID-19 Pediátrica (B34.2 · U07.1/U07.2, 0–17a)',
+        text: 'study c covid covid-19 b34.2 u07.1 u07.2 coronavirus 150 123 27 0 minas gerais 2024 niche nicho'
+      });
+      docs.push({
         routeId: 'audit/harness-demo',
         catId: 'cat-audit',
         catLabel: isEn ? '05. Execution & Audit' : '05. Execução & Auditoria',
