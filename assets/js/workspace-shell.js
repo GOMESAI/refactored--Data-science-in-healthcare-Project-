@@ -214,7 +214,7 @@
             unit: 'AIHs (unique N_AIH)',
             denominator: customMonthlyMetric === 'accepted_aihs' ? `${m.annualAccepted.toLocaleString()} AIHs` : `${m.annualCapV} Cap. V AIHs`
           })}
-          <div class="month-chart-mini">
+          <div class="month-chart-mini" role="img" aria-label="${isEn ? 'Monthly pediatric 2024 cohort chart' : 'Gráfico mensal da coorte pediátrica 2024'}">
             ${series.map(row => {
               const v = Number(row[customMonthlyMetric] || 0);
               const h = row.status === 'VALIDATED' ? Math.max(8, Math.round((v / maxM) * 100)) : 6;

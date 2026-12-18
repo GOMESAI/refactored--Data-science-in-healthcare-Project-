@@ -177,6 +177,13 @@
         title: isEn ? 'Build Journal, Consolidated Diary & Continuous Sync Protocol' : 'Diário de Construção, Trajetória em 1ª Pessoa & Sincronização Contínua',
         text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK Outlier AI OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote prompt engineering ICMJE CRediT author diary diario retrospectiva revisoes sync protocol 13 triggers F012 LGPD ECA <5'
       });
+      docs.push({
+        routeId: 'audit/harness-demo',
+        catId: 'cat-audit',
+        catLabel: isEn ? '05. Execution & Audit' : '05. Execução & Auditoria',
+        title: isEn ? 'Menu Especial (Revisar e Prosseguir), Shared 2015–2025 Bronze & 0–17 Studies' : 'Menu Especial (Revisar e Prosseguir), Bronze Único 2015–2025 & Estudos 0–17',
+        text: 'menu especial revisar e prosseguir shared repository 2015-2025 bronze duckdb pandera pediatric 0-17 barrier barreira study a mental health study b scorpionism escorpionismo T63.2 X22 study c covid-19 B34.2 U07.1 REVIEW_AND_PROCEED ABORT_AFTER_REVIEW'
+      });
     }
 
     return docs;

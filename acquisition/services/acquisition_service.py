@@ -495,8 +495,15 @@ def run_pilot_extraction(
             "errors": list(val_report.errors),
             "warnings": warnings,
         }
+        if report_path is not None:
+            resolved_report_path = Path(report_path)
+        elif mode != MODE_FULL_EXTRACTION and str(competency) == "2024-01":
+            resolved_report_path = Path("docs/pilot_extraction_report.md")
+        else:
+            # DOC_TRUTH_BARRIER: preserve homologated 2024-01 pilot report untouched during Mode 3 / other months
+            resolved_report_path = Path("docs/reports/latest_extraction_report.md")
         generated_report = _write_pilot_report(
-            Path(report_path) if report_path else Path("docs/pilot_extraction_report.md"),
+            resolved_report_path,
             event,
             audit,
             val_report.to_dict(),

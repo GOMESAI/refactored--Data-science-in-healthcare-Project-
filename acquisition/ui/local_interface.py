@@ -31,6 +31,9 @@ from src.annual_analytics import load_annual_analytics_from_disk
 from src.epidemiological_analytics import build_epidemiological_analytics, export_plausibility_audit_artifacts
 from src.extract_pilot import load_config
 from src.sql_warehouse import build_sql_warehouse
+from core.bronze import ingest_dbc_to_neutral_bronze, ingest_repository_series_to_bronze
+from core.protocol_gate import execute_menu_especial_gate, prepare_menu_especial_preview, read_gate_history
+from studies.registry import STUDY_REGISTRY, get_study_runner, get_study_spec
 
 CONFIG_PATH = Path("config/project_config.yaml")
 
@@ -170,9 +173,10 @@ def render_app() -> None:
             f"- **Mode 3 (Full 2015–2025):** `{'ENABLED' if acq_cfg.get('full_extraction_enabled') else 'LOCKED'}`"
         )
 
-    tab_annual, tab_pilot, tab_manual, tab_download, tab_coverage, tab_full, tab_history = st.tabs(
+    tab_annual, tab_menu_especial, tab_pilot, tab_manual, tab_download, tab_coverage, tab_full, tab_history = st.tabs(
         [
             "📆 Annual 12-Month Cohort & Chart (2024)",
+            "🧭 Menu Especial (Revisar e Prosseguir · 0–17y)",
             "🚀 Pilot Extraction & Validation",
             "📥 Mode 1 · Manual DBC Import",
             "🌐 Mode 2 · Controlled Pilot Download",
@@ -181,6 +185,105 @@ def render_app() -> None:
             "📜 Execution History & Report",
         ]
     )
+
+    with tab_menu_especial:
+        st.subheader("🧭 Menu Especial — Neutral Bronze Gate & Isolated 0–17 Studies")
+        st.caption(
+            "Barreira 1 (PEDIATRIC_ENVELOPE_0_17) & Barreira 5 (MENU_ESPECIAL_GATE_BARRIER): "
+            "Reuse the SAME 2015–2025 raw DBC repository (`data/raw/sihsus/`) across Mental Health, "
+            "Scorpionism, and COVID-19 (0–17 years strictly) without duplicate files."
+        )
+        raw_dbcs_me = list_raw_dbc_files(raw_dir)
+        me_scope = st.radio(
+            "Step 1 · Raw Repository Filter Scope (same raw_dir, zero duplicate downloads)",
+            [
+                "Single DBC file (Pilot)",
+                "Reference Year (12 months from raw_dir)",
+                f"Full 2015–2025 Repository ({len(raw_dbcs_me)} DBCs in raw_dir)",
+            ],
+            horizontal=True,
+            key="me_repo_scope",
+        )
+        me_col1, me_col2 = st.columns([2, 2])
+        selected_dbc_me = me_col1.selectbox(
+            "Source DBC (when using Single DBC scope)",
+            [p.as_posix() for p in raw_dbcs_me] if raw_dbcs_me else ["(no .dbc found in raw_dir)"],
+            key="me_dbc",
+        )
+        selected_study_me = me_col2.selectbox(
+            "Isolated Study Path (0–17 years strictly)",
+            list(STUDY_REGISTRY.keys()),
+            format_func=lambda sid: get_study_spec(sid).title_en,
+            key="me_study",
+        )
+        if me_scope.startswith("Single"):
+            bronze_pq_default = Path("data/bronze") / f"{Path(selected_dbc_me).stem.upper()}_bronze.parquet"
+        elif me_scope.startswith("Reference"):
+            yr_me = int(acq_cfg.get("annual_pilot_year", 2024))
+            bronze_pq_default = Path("data/bronze") / f"RD{acq_cfg.get('default_uf', 'MG')}_{yr_me}_{yr_me}_pediatric_bronze.parquet"
+        else:
+            bronze_pq_default = Path("data/bronze") / f"RD{acq_cfg.get('default_uf', 'MG')}_2015_2025_pediatric_bronze.parquet"
+
+        if st.button("1️⃣ Filter Shared Raw Repository -> Neutral Pediatric Bronze + DuckDB", key="btn_me_bronze"):
+            with st.spinner("Scanning shared raw DBC repository with Barreira 1 (0–17 only)..."):
+                if me_scope.startswith("Single"):
+                    if Path(selected_dbc_me).exists():
+                        receipt_b = ingest_dbc_to_neutral_bronze(Path(selected_dbc_me), bronze_dir=Path("data/bronze"))
+                        st.session_state["me_bronze_pq"] = receipt_b.bronze_parquet_path
+                        st.success(f"Neutral Bronze ready ({receipt_b.raw_row_count:,} raw rows, SHA-256 verified).")
+                    else:
+                        st.warning("Select a valid local .dbc file first.")
+                elif me_scope.startswith("Reference"):
+                    yr_me = int(acq_cfg.get("annual_pilot_year", 2024))
+                    receipt_b = ingest_repository_series_to_bronze(
+                        raw_dir=raw_dir, uf=str(acq_cfg.get("default_uf", "MG")),
+                        start_year=yr_me, end_year=yr_me, bronze_dir=Path("data/bronze"),
+                    )
+                    st.session_state["me_bronze_pq"] = receipt_b.bronze_parquet_path
+                    st.success(f"Reused 12 DBCs from raw_dir -> {receipt_b.raw_row_count:,} pediatric 0–17 rows.")
+                else:
+                    receipt_b = ingest_repository_series_to_bronze(
+                        raw_dir=raw_dir, uf=str(acq_cfg.get("default_uf", "MG")),
+                        start_year=2015, end_year=2025, bronze_dir=Path("data/bronze"),
+                    )
+                    st.session_state["me_bronze_pq"] = receipt_b.bronze_parquet_path
+                    st.success(f"Reused 132 DBCs from raw_dir -> {receipt_b.raw_row_count:,} pediatric 0–17 rows (2015–2025).")
+        active_bronze_pq = Path(st.session_state.get("me_bronze_pq", bronze_pq_default))
+        if active_bronze_pq.exists():
+            spec_me = get_study_spec(selected_study_me)
+            preview_me = prepare_menu_especial_preview(active_bronze_pq, spec_me)
+            st.json(preview_me)
+            reviewer_note_me = st.text_input(
+                "Mandatory Reviewer Justification (logged in logs/menu_especial_gate_history.jsonl)",
+                value=f"Reviewed Neutral Bronze -> {selected_study_me} (0–17 only)",
+                key="me_note",
+            )
+            mc1, mc2 = st.columns(2)
+            if mc1.button("✅ Revisar e Prosseguir (Execute Study)", type="primary", key="btn_me_proceed"):
+                dec = execute_menu_especial_gate(
+                    active_bronze_pq,
+                    spec=spec_me,
+                    action="REVIEW_AND_PROCEED",
+                    reviewer_note=reviewer_note_me,
+                    runner=get_study_runner(selected_study_me),
+                    logs_dir=logs_dir,
+                )
+                st.success(f"Executed {selected_study_me} cleanly into {dec.output_namespace}")
+                st.json(dec.to_dict())
+            if mc2.button("🛑 Abortar Após Revisão (Abort Cleanly)", key="btn_me_abort"):
+                dec = execute_menu_especial_gate(
+                    active_bronze_pq,
+                    spec=spec_me,
+                    action="ABORT_AFTER_REVIEW",
+                    reviewer_note=reviewer_note_me,
+                    logs_dir=logs_dir,
+                )
+                st.warning("Aborted cleanly at Menu Especial before clinical filtering (0 study writes).")
+                st.json(dec.to_dict())
+        gate_hist = read_gate_history(logs_dir)
+        if gate_hist:
+            st.markdown("#### Menu Especial Gate History")
+            st.dataframe(pd.DataFrame(gate_hist), use_container_width=True)
 
     with tab_annual:
         st.subheader("12-Month Reference Cohort — Month-by-Month Chart & Annual Highlights")

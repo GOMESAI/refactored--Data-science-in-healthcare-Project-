@@ -374,3 +374,40 @@ def test_dashboard_shortcuts_filter_modal_and_chart6_present() -> None:
     assert 'id="epiPlausibilityCard"' in html
     assert 'id="epiAuditModal"' in html
     assert "Secondary Surveillance, DIAGSEC Completeness & Plausibility" in ws_js
+
+
+def test_cli_utf8_io_barrier_without_pythonioencoding(tmp_path: Path) -> None:
+    """UTF8_IO_BARRIER: CLI stdout/stderr must emit UTF-8 (en-dashes, arrows) without PYTHONIOENCODING."""
+    import os
+
+    df = _sample_cohort_df()
+    val_dir = tmp_path / "validated"
+    val_dir.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(val_dir / "RDMG2024_annual_validated.parquet", index=False)
+
+    cfg = tmp_path / "cfg_utf8.yaml"
+    cfg.write_text(
+        f"acquisition:\n  validated_dir: '{val_dir.as_posix()}'\n  raw_dir: '{(tmp_path / 'raw').as_posix()}'\n  logs_dir: '{(tmp_path / 'logs').as_posix()}'\n",
+        encoding="utf-8",
+    )
+
+    clean_env = {k: v for k, v in os.environ.items() if k.upper() != "PYTHONIOENCODING"}
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "acquisition.cli",
+            "--config",
+            str(cfg),
+            "audit-plausibility",
+            "--year",
+            "2024",
+            "--uf",
+            "MG",
+        ],
+        capture_output=True,
+        env=clean_env,
+        check=True,
+    )
+    out = json.loads(proc.stdout.decode("utf-8"))
+    assert len(out["flagged_records"]) >= 1

@@ -15,7 +15,7 @@ python -m acquisition.cli build-warehouse --historical
               └─► bi/dax_measures.dax + bi/power_query_m/load_star_schema.pq + bi/theme_quantum_sihsus.json
 ```
 
-> **Environment Note (Binary `.pbix`):** Proprietary binary `.pbix` files can only be compiled/saved inside the **Microsoft Power BI Desktop** Windows application. Because Power BI Desktop is not pre-installed in automated CLI/headless environments, this repository ships the complete **Git-native Microsoft Power BI Project (`bi/sihsus_analytics.pbip`)**. Opening `sihsus_analytics.pbip` in Power BI Desktop (`winget install Microsoft.PowerBI`) immediately loads the Star Schema, `<5`-protected DAX measures, Quantum theme, and 4-page blueprint ready for `Refresh` and `Save As (.pbix)`.
+> **Opening in Microsoft Power BI Desktop (`bi/sihsus_analytics.pbip`):** The Git-native **Microsoft Power BI Project (`bi/sihsus_analytics.pbip`)** ships **pre-wired** with Power Query M `partitions` across all 8 tables (`dim_*`, `fact_*`, `_Measures`), all **26 DAX measures** (`<5` suppression + F01 + AIH boundary banner), the Quantum palette (`theme_quantum_sihsus.json`), and **20 starter visuals** across all 4 analytical pages (`visualContainers`). After running `build-warehouse --historical`, open `bi/sihsus_analytics.pbip` in **Power BI Desktop**, update parameter `pWarehouseFolder` (`Transform Data → Edit Parameters`) to `<your-local-repo>\data\warehouse\powerbi_export`, click **Refresh**, and optionally **Save As (`.pbix`)** locally.
 
 ---
 

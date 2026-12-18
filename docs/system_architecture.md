@@ -13,7 +13,7 @@ The **Health Data Acquisition Manager** operates directly inside the existing re
     acquisition/services/
     ├── integrity_checker.py   (extension, size, SHA-256, DBC decompression probe)
     ├── file_manager.py        (manual import, original preservation, JSONL/log history)
-    ├── acquisition_service.py (Mode 1 Manual, Mode 2 Pilot / 12-Month Cohort, Mode 3 Locked)
+    ├── acquisition_service.py (Mode 1 Manual, Mode 2 Pilot / 12-Month Cohort, Mode 3 CLI Gated)
     ├── coverage_checker.py    (2015–2025 132-month coverage matrix audit)
     ├── dashboard_sync.py      (reconciled snapshot & annual sync into HTML UI)
     └── security_guard.py      (prompt-injection, secret & SHA-256 manifest audit)
@@ -44,7 +44,7 @@ The **Health Data Acquisition Manager** operates directly inside the existing re
 | --- | --- | --- |
 | **Mode 1 (`MANUAL`)** | Import an official local `.dbc` file | Validates `.dbc` integrity, detects SHA-256 duplicates, preserves original |
 | **Mode 2 (`PILOT_DOWNLOAD`)** | Download one selected UF + competency from `ftp.datasus.gov.br` | Verifies availability and byte size before promoting `.part` to `.dbc` |
-| **Mode 3 (`FULL_EXTRACTION`)** | Future 2015–2025 historical series | **LOCKED / DISABLED** until pilot validation and explicit user approval |
+| **Mode 3 (`FULL_EXTRACTION`)** | `2015–2025` historical series (`132/132` MG) | **CLI GATED (`ENABLE + --confirm AUTHORIZE_FULL_2015_2025`)** requiring explicit confirmation phrase |
 
 ## 3. Shared Execution & Audit Trail
 
