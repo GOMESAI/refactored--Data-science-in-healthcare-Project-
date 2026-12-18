@@ -7,10 +7,11 @@
 
   const PROJECT_PROFILE_CONFIG = {
     officialTitle: 'Health Data Science & Engineering — SIH/SUS',
+    officialTitlePt: 'Engenharia & Ciência de Dados em Saúde — SIH/SUS',
     subtitleEn: 'Healthcare Data Engineering and Epidemiological Analysis Using Brazilian Public Hospital Data.',
     subtitlePt: 'Engenharia de Dados em Saúde e Análise Epidemiológica com Dados Hospitalares Públicos do Brasil.',
-    releaseVersion: 'v5.0.0',
-    automatedTestCount: 91,
+    releaseVersion: 'v5.1.0',
+    automatedTestCount: 94,
     creatorName: 'Gabriel Gomes da Silva',
     creatorHandle: 'GOMESAI',
     ownershipEn: 'Independent Research & Development',
