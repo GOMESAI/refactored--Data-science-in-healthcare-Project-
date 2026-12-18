@@ -19,6 +19,11 @@ data/processed/*.csv
 data/processed/*.parquet
 data/validated/*.csv
 data/validated/*.parquet
+data/bronze/*.parquet
+data/bronze/*.meta.json
+data/studies/**/*.parquet
+data/studies/**/*.csv
+data/studies/**/*.json
 data/warehouse/
 *.sqlite
 *.db
@@ -27,6 +32,7 @@ data/warehouse/
 logs/*.log
 logs/*.jsonl
 logs/*.json
+logs/*.csv
 logs/manifests/
 .env
 .env.*

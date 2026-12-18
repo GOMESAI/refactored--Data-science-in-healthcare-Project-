@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-VERSION = "4.1.0"
+VERSION = "5.0.0"
 
 TRACKED_PREFIXES = (
     "README.md",
@@ -28,6 +28,8 @@ TRACKED_PREFIXES = (
     ".agent/",
     "config/",
     "acquisition/",
+    "core/",
+    "studies/",
     "src/",
     "sql/",
     "bi/",
@@ -56,6 +58,26 @@ def _classify_item(rel: str) -> Dict[str, Any]:
             "dependencies": ["config/project_config.yaml", "src/"],
             "publishable": True,
         }
+    if rel.startswith("core/"):
+        return {
+            "type": "Layer A Shared Core",
+            "purpose": "Neutral Bronze ingestion, Pandera contracts, PEDIATRIC_ENVELOPE_0_17, DuckDB OLAP & Menu Especial gate",
+            "status": "Aprovado",
+            "evidence": "pytest AST boundary + DuckDB + Menu Especial gate suite",
+            "origin": "core module",
+            "dependencies": ["duckdb", "pandera", "src/transform_clean.py"],
+            "publishable": True,
+        }
+    if rel.startswith("studies/"):
+        return {
+            "type": "Layer B Isolated Studies (0–17y)",
+            "purpose": "Isolated pediatric research protocols (A: Mental Health, B: Scorpionism, C: COVID-19) on shared Bronze",
+            "status": "Aprovado",
+            "evidence": "Zero adults 18+ barrier + isolated study namespace proofs",
+            "origin": "studies module",
+            "dependencies": ["core/", "src/privacy_filter.py"],
+            "publishable": True,
+        }
     if rel.startswith("src/"):
         return {
             "type": "Python ETL & Analytics",
@@ -78,10 +100,10 @@ def _classify_item(rel: str) -> Dict[str, Any]:
         }
     if rel.startswith("bi/"):
         return {
-            "type": "Power BI Semantic Package",
-            "purpose": "DAX measures, Power Query M ingestion, Quantum theme & integration guide (.pbix pending GUI authoring)",
-            "status": "Aprovado com ressalvas",
-            "evidence": "Schema/JSON validated; live .pbix authoring pending Power BI Desktop",
+            "type": "Power BI Semantic Package (.pbip)",
+            "purpose": "Pre-wired PBIP project: 8 M-partitioned tables, 26 DAX measures, 20 visuals (4 pages) & Quantum theme",
+            "status": "Aprovado",
+            "evidence": "All 8 tables partitioned, 26 DAX measures synchronized, 20 starter visuals schema-validated",
             "origin": "bi module",
             "dependencies": ["data/warehouse/powerbi_export/"],
             "publishable": True,
@@ -173,7 +195,7 @@ def build_auditable_inventory(
             "sha256": "PER_FILE_IN_LOCAL_EXECUTION_MANIFESTS",
             "audit_date": now_iso,
             "status": "Restrito",
-            "evidence": "132/132 SHA-256 verified against DATASUS FTP",
+            "evidence": "132/132 local .dbc files from DATASUS FTP verified via SHA-256 (offline coverage audit)",
             "origin": "ftp.datasus.gov.br",
             "dependencies": [],
             "publishable": False,

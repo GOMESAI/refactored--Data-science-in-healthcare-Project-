@@ -127,16 +127,30 @@ FROM fact_aih_admissions;
 
 DROP VIEW IF EXISTS vw_bi_diagsec_completeness;
 CREATE VIEW vw_bi_diagsec_completeness AS
+WITH sec_agg AS (
+    SELECT
+        record_pk,
+        MAX(CASE WHEN diag_position = 'DIAGSEC1' THEN 1 ELSE 0 END) AS has_ds1,
+        MAX(
+            CASE
+                WHEN diag_position IN ('DIAGSEC2','DIAGSEC3','DIAGSEC4','DIAGSEC5','DIAGSEC6','DIAGSEC7','DIAGSEC8','DIAGSEC9')
+                THEN 1
+                ELSE 0
+            END
+        ) AS has_ds2_9
+    FROM fact_secondary_diagnoses
+    GROUP BY record_pk
+)
 SELECT
     COUNT(*) AS total_accepted_aihs,
-    COUNT(DISTINCT CASE WHEN s.diag_position = 'DIAGSEC1' THEN f.record_pk END) AS diagsec1_filled_aihs,
-    COUNT(DISTINCT CASE WHEN s.diag_position IN ('DIAGSEC2','DIAGSEC3','DIAGSEC4','DIAGSEC5','DIAGSEC6','DIAGSEC7','DIAGSEC8','DIAGSEC9') THEN f.record_pk END) AS diagsec2_to_9_filled_aihs,
+    COALESCE(SUM(COALESCE(sa.has_ds1, 0)), 0) AS diagsec1_filled_aihs,
+    COALESCE(SUM(COALESCE(sa.has_ds2_9, 0)), 0) AS diagsec2_to_9_filled_aihs,
     SUM(CASE WHEN (f.diag_princ LIKE 'S%' OR f.diag_princ LIKE 'T%') THEN 1 ELSE 0 END) AS st_primary_total,
     SUM(CASE WHEN (f.diag_princ LIKE 'S%' OR f.diag_princ LIKE 'T%') AND f.has_any_secondary = 1 THEN 1 ELSE 0 END) AS st_primary_with_secondary,
     SUM(f.is_chapter_v_primary) AS capv_primary_total,
     SUM(CASE WHEN f.is_chapter_v_primary = 1 AND f.has_any_secondary = 1 THEN 1 ELSE 0 END) AS capv_primary_with_secondary
 FROM fact_aih_admissions f
-LEFT JOIN fact_secondary_diagnoses s ON f.record_pk = s.record_pk;
+LEFT JOIN sec_agg sa ON f.record_pk = sa.record_pk;
 
 DROP VIEW IF EXISTS vw_bi_factorial_profile;
 CREATE VIEW vw_bi_factorial_profile AS

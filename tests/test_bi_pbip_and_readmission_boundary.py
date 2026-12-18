@@ -17,10 +17,23 @@ def test_powerbi_pbip_project_structure_and_star_schema_model() -> None:
     pbir = json.loads(Path("bi/sihsus_analytics.Report/definition.pbir").read_text(encoding="utf-8"))
     assert pbir["datasetReference"]["byPath"]["path"] == "../sihsus_analytics.SemanticModel"
 
-    report = json.loads(Path("bi/sihsus_analytics.Report/report.json").read_text(encoding="utf-8"))
+    report_txt = Path("bi/sihsus_analytics.Report/report.json").read_text(encoding="utf-8")
+    report = json.loads(report_txt)
     assert len(report["sections"]) == 4
+    total_visuals = 0
+    for sec in report["sections"]:
+        vlist = sec.get("visualContainers", [])
+        assert len(vlist) >= 5, f"Missing starter visualContainers in {sec.get('name')}"
+        for vc in vlist:
+            parsed_cfg = json.loads(vc["config"])
+            assert "singleVisual" in parsed_cfg
+            total_visuals += 1
+    assert total_visuals == 20
+    assert "C:\\Users\\" not in report_txt and "c:\\Users\\" not in report_txt
 
-    bim = json.loads(Path("bi/sihsus_analytics.SemanticModel/model.bim").read_text(encoding="utf-8"))
+    bim_txt = Path("bi/sihsus_analytics.SemanticModel/model.bim").read_text(encoding="utf-8")
+    assert "C:\\Users\\" not in bim_txt and "c:\\Users\\" not in bim_txt
+    bim = json.loads(bim_txt)
     table_names = {t["name"] for t in bim["model"]["tables"]}
     expected_tables = {
         "dim_calendar",
@@ -33,9 +46,14 @@ def test_powerbi_pbip_project_structure_and_star_schema_model() -> None:
         "_Measures",
     }
     assert expected_tables.issubset(table_names)
+    for tbl in bim["model"]["tables"]:
+        parts = tbl.get("partitions", [])
+        assert len(parts) >= 1, f"Missing Power Query M partition on table {tbl['name']}"
+        assert parts[0]["source"]["type"] == "m"
     assert len(bim["model"]["relationships"]) == 6
 
     measures_tbl = next(t for t in bim["model"]["tables"] if t["name"] == "_Measures")
+    assert len(measures_tbl["measures"]) == 26
     measure_names = {m["name"] for m in measures_tbl["measures"]}
     assert "Chapter V AIHs (Public <5 Safe)" in measure_names
     assert "F01 Vascular Dementia Flagged AIHs" in measure_names

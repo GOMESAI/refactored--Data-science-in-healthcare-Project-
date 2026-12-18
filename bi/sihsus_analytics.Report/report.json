@@ -7,28 +7,196 @@
       "displayName": "1. Executive Overview & 2015-2025",
       "width": 1280,
       "height": 720,
-      "ordinal": 0
+      "ordinal": 0,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p1v1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":1000,\"width\":290,\"height\":130,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Accepted AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Accepted AIHs\"},\"Name\":\"_Measures.Accepted AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Accepted AIHs (0-17y)'\"}}}}}]}}}"
+        },
+        {
+          "x": 330,
+          "y": 20,
+          "z": 2000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p1v2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":330,\"y\":20,\"z\":2000,\"width\":290,\"height\":130,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Chapter V Primary AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Primary AIHs\"},\"Name\":\"_Measures.Chapter V Primary AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Chapter V Primary AIHs'\"}}}}}]}}}"
+        },
+        {
+          "x": 640,
+          "y": 20,
+          "z": 3000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p1v3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":640,\"y\":20,\"z\":3000,\"width\":290,\"height\":130,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Series Coverage 2015-2025 %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Series Coverage 2015-2025 %\"},\"Name\":\"_Measures.Series Coverage 2015-2025 %\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'2015-2025 Coverage %'\"}}}}}]}}}"
+        },
+        {
+          "x": 950,
+          "y": 20,
+          "z": 4000,
+          "width": 310,
+          "height": 130,
+          "config": "{\"name\":\"p1v4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":950,\"y\":20,\"z\":4000,\"width\":310,\"height\":130,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Depressive F32-F33 AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Depressive F32-F33 AIHs\"},\"Name\":\"_Measures.Depressive F32-F33 AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Depressive F32-F33 AIHs'\"}}}}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 170,
+          "z": 5000,
+          "width": 1240,
+          "height": 520,
+          "config": "{\"name\":\"p1v5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":170,\"z\":5000,\"width\":1240,\"height\":520,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"lineClusteredColumnComboChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_calendar.year\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Accepted AIHs\"},{\"queryRef\":\"_Measures.Chapter V Primary AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"dim_calendar\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"year\"},\"Name\":\"dim_calendar.year\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Accepted AIHs\"},\"Name\":\"_Measures.Accepted AIHs\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Primary AIHs\"},\"Name\":\"_Measures.Chapter V Primary AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Annual Pediatric AIHs & Chapter V Trend (2015-2025)'\"}}}}}]}}}"
+        }
+      ]
     },
     {
       "name": "Page2_ChapterV_Age_Sex",
       "displayName": "2. Chapter V x Age & Sex Inversion",
       "width": 1280,
       "height": 720,
-      "ordinal": 1
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 390,
+          "height": 130,
+          "config": "{\"name\":\"p2v1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":1000,\"width\":390,\"height\":130,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Depressive Share within Cap V %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Depressive Share within Cap V %\"},\"Name\":\"_Measures.Depressive Share within Cap V %\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Depressive Share in Cap. V %'\"}}}}}]}}}"
+        },
+        {
+          "x": 435,
+          "y": 20,
+          "z": 2000,
+          "width": 390,
+          "height": 130,
+          "config": "{\"name\":\"p2v2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":435,\"y\":20,\"z\":2000,\"width\":390,\"height\":130,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Chapter V Female Share %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Female Share %\"},\"Name\":\"_Measures.Chapter V Female Share %\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Chapter V Female Share %'\"}}}}}]}}}"
+        },
+        {
+          "x": 850,
+          "y": 20,
+          "z": 3000,
+          "width": 410,
+          "height": 130,
+          "config": "{\"name\":\"p2v3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":850,\"y\":20,\"z\":3000,\"width\":410,\"height\":130,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Chapter V Urgency Share %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Urgency Share %\"},\"Name\":\"_Measures.Chapter V Urgency Share %\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Chapter V Urgency Share %'\"}}}}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 170,
+          "z": 4000,
+          "width": 610,
+          "height": 520,
+          "config": "{\"name\":\"p2v4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":170,\"z\":4000,\"width\":610,\"height\":520,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_age_stratum.stratum_en\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Chapter V Primary AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"dim_age_stratum\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"stratum_en\"},\"Name\":\"dim_age_stratum.stratum_en\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Primary AIHs\"},\"Name\":\"_Measures.Chapter V Primary AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Chapter V Primary AIHs by Age Stratum (0-17y)'\"}}}}}]}}}"
+        },
+        {
+          "x": 650,
+          "y": 170,
+          "z": 5000,
+          "width": 610,
+          "height": 520,
+          "config": "{\"name\":\"p2v5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":650,\"y\":170,\"z\":5000,\"width\":610,\"height\":520,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_icd10_group.group_name_en\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Chapter V Primary AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"dim_icd10_group\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"group_name_en\"},\"Name\":\"dim_icd10_group.group_name_en\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Primary AIHs\"},\"Name\":\"_Measures.Chapter V Primary AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Chapter V Primary AIHs by ICD-10 Group'\"}}}}}]}}}"
+        }
+      ]
     },
     {
       "name": "Page3_Surveillance_Plausibility",
       "displayName": "3. Surveillance (X60-X84/Y10/T36) & F01",
       "width": 1280,
       "height": 720,
-      "ordinal": 2
+      "ordinal": 2,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p3v1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":1000,\"width\":290,\"height\":130,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Self-Harm X60-X84 (Public <5 Safe)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Self-Harm X60-X84 (Public <5 Safe)\"},\"Name\":\"_Measures.Self-Harm X60-X84 (Public <5 Safe)\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Self-Harm X60-X84 (<5 Safe)'\"}}}}}]}}}"
+        },
+        {
+          "x": 330,
+          "y": 20,
+          "z": 2000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p3v2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":330,\"y\":20,\"z\":2000,\"width\":290,\"height\":130,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Undetermined Intent Y10-Y34 (Public <5 Safe)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Undetermined Intent Y10-Y34 (Public <5 Safe)\"},\"Name\":\"_Measures.Undetermined Intent Y10-Y34 (Public <5 Safe)\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Undetermined Y10-Y34 (<5 Safe)'\"}}}}}]}}}"
+        },
+        {
+          "x": 640,
+          "y": 20,
+          "z": 3000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p3v3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":640,\"y\":20,\"z\":3000,\"width\":290,\"height\":130,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Drug Poisoning T36-T50 (Public <5 Safe)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Drug Poisoning T36-T50 (Public <5 Safe)\"},\"Name\":\"_Measures.Drug Poisoning T36-T50 (Public <5 Safe)\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Drug Poisoning T36-T50 (<5 Safe)'\"}}}}}]}}}"
+        },
+        {
+          "x": 950,
+          "y": 20,
+          "z": 4000,
+          "width": 310,
+          "height": 130,
+          "config": "{\"name\":\"p3v4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":950,\"y\":20,\"z\":4000,\"width\":310,\"height\":130,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.F01 Vascular Dementia Flagged AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"F01 Vascular Dementia Flagged AIHs\"},\"Name\":\"_Measures.F01 Vascular Dementia Flagged AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'F01 Vascular Dementia Flagged'\"}}}}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 170,
+          "z": 5000,
+          "width": 1240,
+          "height": 520,
+          "config": "{\"name\":\"p3v5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":170,\"z\":5000,\"width\":1240,\"height\":520,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_clinical_plausibility.plausibility_flag\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Chapter V Primary AIHs\"},{\"queryRef\":\"_Measures.Accepted AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"dim_clinical_plausibility\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"plausibility_flag\"},\"Name\":\"dim_clinical_plausibility.plausibility_flag\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Primary AIHs\"},\"Name\":\"_Measures.Chapter V Primary AIHs\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Accepted AIHs\"},\"Name\":\"_Measures.Accepted AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Admissions by Clinical-Age Plausibility Flag'\"}}}}}]}}}"
+        }
+      ]
     },
     {
       "name": "Page4_LOS_CareFlow_Governance",
       "displayName": "4. Length of Stay, Flow & Method Limits",
       "width": 1280,
       "height": 720,
-      "ordinal": 3
+      "ordinal": 3,
+      "visualContainers": [
+        {
+          "x": 20,
+          "y": 20,
+          "z": 1000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p4v1\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":1000,\"width\":290,\"height\":130,\"tabOrder\":1000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Mean LOS Chapter V (Days)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Mean LOS Chapter V (Days)\"},\"Name\":\"_Measures.Mean LOS Chapter V (Days)\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Mean LOS Cap. V (Days)'\"}}}}}]}}}"
+        },
+        {
+          "x": 330,
+          "y": 20,
+          "z": 2000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p4v2\",\"layouts\":[{\"id\":0,\"position\":{\"x\":330,\"y\":20,\"z\":2000,\"width\":290,\"height\":130,\"tabOrder\":2000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Median LOS Chapter V (Days)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Median LOS Chapter V (Days)\"},\"Name\":\"_Measures.Median LOS Chapter V (Days)\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Median LOS Cap. V (Days)'\"}}}}}]}}}"
+        },
+        {
+          "x": 640,
+          "y": 20,
+          "z": 3000,
+          "width": 290,
+          "height": 130,
+          "config": "{\"name\":\"p4v3\",\"layouts\":[{\"id\":0,\"position\":{\"x\":640,\"y\":20,\"z\":3000,\"width\":290,\"height\":130,\"tabOrder\":3000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Local Care Retention %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Local Care Retention %\"},\"Name\":\"_Measures.Local Care Retention %\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Local Care Retention %'\"}}}}}]}}}"
+        },
+        {
+          "x": 950,
+          "y": 20,
+          "z": 4000,
+          "width": 310,
+          "height": 130,
+          "config": "{\"name\":\"p4v4\",\"layouts\":[{\"id\":0,\"position\":{\"x\":950,\"y\":20,\"z\":4000,\"width\":310,\"height\":130,\"tabOrder\":4000}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"_Measures.Individual Readmission Rate (Methodological Status)\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Individual Readmission Rate (Methodological Status)\"},\"Name\":\"_Measures.Individual Readmission Rate (Methodological Status)\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Readmission Boundary'\"}}}}}]}}}"
+        },
+        {
+          "x": 20,
+          "y": 170,
+          "z": 5000,
+          "width": 1240,
+          "height": 520,
+          "config": "{\"name\":\"p4v5\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":170,\"z\":5000,\"width\":1240,\"height\":520,\"tabOrder\":5000}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"dim_aih_type.description_en\",\"active\":true}],\"Y\":[{\"queryRef\":\"_Measures.Accepted AIHs\"},{\"queryRef\":\"_Measures.Chapter V Primary AIHs\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"c\",\"Entity\":\"dim_aih_type\",\"Type\":0},{\"Name\":\"m\",\"Entity\":\"_Measures\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"description_en\"},\"Name\":\"dim_aih_type.description_en\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Accepted AIHs\"},\"Name\":\"_Measures.Accepted AIHs\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"m\"}},\"Property\":\"Chapter V Primary AIHs\"},\"Name\":\"_Measures.Chapter V Primary AIHs\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Admissions by AIH Type (IDENT)'\"}}}}}]}}}"
+        }
+      ]
     }
   ]
 }

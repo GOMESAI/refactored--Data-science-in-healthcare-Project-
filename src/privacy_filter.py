@@ -313,3 +313,37 @@ def audit_public_artifact_privacy(text: str) -> List[Dict[str, str]]:
     if re.search(r"\|\s*`COBRANCA`\s*/\s*`CNES`\s*\|", text):
         findings.append({"code": "PRIV_MD_CNES_ROW", "detail": "Individual COBRANCA/CNES record table detected in public Markdown."})
     return findings
+
+
+def enforce_anti_quasi_id_gate(
+    public_text_or_payload: Any,
+    df_candidate: Any = None,
+    quasi_cols: Sequence[str] = ("competency", "dt_inter", "dt_saida", "idade_anos", "sex_code", "diag_princ", "cnes_code"),
+    threshold: int = SMALL_CELL_THRESHOLD,
+) -> Dict[str, Any]:
+    """PRIVACY_SHIELD_BARRIER: Fail closed if public artifact leaks quasi-IDs or k<5 row-level classes."""
+    import json
+
+    text = (
+        public_text_or_payload
+        if isinstance(public_text_or_payload, str)
+        else json.dumps(public_text_or_payload, ensure_ascii=False)
+    )
+    findings = audit_public_artifact_privacy(text)
+    if findings:
+        raise PermissionError(f"PRIVACY_SHIELD_BARRIER blocked public artifact: {findings}")
+
+    k_stats: Dict[str, Any] = {"checked_dataframe": False, "min_k": None, "lt_threshold_rows": 0}
+    if df_candidate is not None and len(df_candidate) > 0:
+        avail = [c for c in quasi_cols if c in df_candidate.columns]
+        if avail:
+            sizes = df_candidate.groupby(avail, dropna=False).size()
+            lt_rows = int(sizes[sizes < threshold].sum())
+            min_k = int(sizes.min())
+            k_stats = {"checked_dataframe": True, "min_k": min_k, "lt_threshold_rows": lt_rows, "quasi_cols": avail}
+            if lt_rows > 0:
+                raise PermissionError(
+                    f"PRIVACY_SHIELD_BARRIER blocked public row-level table export: "
+                    f"{lt_rows} rows fall in equivalence classes with k < {threshold} (min_k={min_k})."
+                )
+    return {"passed": True, "findings": [], "k_anonymity": k_stats}

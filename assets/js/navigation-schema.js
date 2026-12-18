@@ -50,7 +50,7 @@
           descPt: 'Status granular honesto da engenharia, coorte 2024, expansão 2015–2025 e publicação.',
           lens: 'both',
           renderer: { type: 'custom', key: 'project-status' },
-          keywords: 'status roadmap pending locked validated 12/132 mode 3'
+          keywords: 'status roadmap validated 132/132 mode 3 cli-gated menu-especial barriers'
         },
         {
           id: 'overview/stack',
@@ -182,8 +182,8 @@
           id: 'engineering/acquisition',
           en: 'Data Acquisition & Modes',
           pt: 'Aquisição de Dados & Modos',
-          descEn: 'Controlled acquisition rules: Mode 1 Manual, Mode 2 Pilot/Year, and locked Mode 3.',
-          descPt: 'Regras de coleta controlada: Modo 1 Manual, Modo 2 Piloto/Anual e Modo 3 bloqueado.',
+          descEn: 'Controlled acquisition rules: Mode 1 Manual, Mode 2 Pilot/Year, and CLI-gated Mode 3 (132/132 validated).',
+          descPt: 'Regras de coleta controlada: Modo 1 Manual, Modo 2 Piloto/Anual e Modo 3 controlado por CLI (132/132 validadas).',
           lens: 'technical',
           renderer: { type: 'custom', key: 'data-acquisition' },
           keywords: 'acquisition ftp datasus dbc manual import mode 1 2 3'
@@ -410,7 +410,7 @@
           descPt: 'Simulador interativo do Harness, importador de logs reais e gráficos completos.',
           lens: 'technical',
           renderer: { type: 'tab', tab: 'harness' },
-          keywords: 'harness demo sandbox simulator import log'
+          keywords: 'harness demo sandbox simulator import log menu especial scorpionism covid-19 bronze duckdb barriers'
         },
         {
           id: 'audit/logs',
@@ -426,11 +426,11 @@
           id: 'audit/modes',
           en: 'Acquisition Modes (1–3)',
           pt: 'Modos de Aquisição (1–3)',
-          descEn: 'Governance gates separating Manual Import, Controlled Pilot/Annual, and Locked Mode 3.',
-          descPt: 'Controles que separam Modo 1 Manual, Modo 2 Controlado e Modo 3 bloqueado.',
+          descEn: 'Governance gates separating Manual Import, Controlled Pilot/Annual, and CLI-Gated Mode 3 (--confirm).',
+          descPt: 'Controles que separam Modo 1 Manual, Modo 2 Controlado e Modo 3 protegido por --confirm no CLI.',
           lens: 'both',
           renderer: { type: 'custom', key: 'acquisition-modes' },
-          keywords: 'modes mode 1 mode 2 mode 3 locked governance'
+          keywords: 'modes mode 1 mode 2 mode 3 cli-gated governance confirm'
         },
         {
           id: 'audit/validation-reports',
@@ -440,7 +440,7 @@
           descPt: 'Matriz de cobertura 2015–2025 (132/132 validadas, 0 pendentes) e checagem temporal.',
           lens: 'technical',
           renderer: { type: 'custom', key: 'validation-reports' },
-          keywords: 'coverage matrix 132 12/132 120/132 validation reports'
+          keywords: 'coverage matrix 132 132/132 2015-2025 validation reports'
         },
         {
           id: 'audit/snapshots',

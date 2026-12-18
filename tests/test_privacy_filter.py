@@ -9,6 +9,7 @@ from src.privacy_filter import (
     apply_complementary_suppression_row,
     apply_public_privacy_filter,
     audit_public_artifact_privacy,
+    enforce_anti_quasi_id_gate,
     make_cell,
 )
 
@@ -95,3 +96,24 @@ def test_public_html_and_markdown_reports_pass_privacy_audit() -> None:
     ):
         txt = Path(rel).read_text(encoding="utf-8")
         assert audit_public_artifact_privacy(txt) == [], f"Privacy finding in {rel}"
+
+
+def test_privacy_shield_barrier_blocks_quasi_id_k_lt_5() -> None:
+    """PRIVACY_SHIELD_BARRIER fails closed on k < 5 quasi-identifier classes or leaked public patterns."""
+    import pandas as pd
+    import pytest
+
+    unsafe_df = pd.DataFrame(
+        [
+            {"competency": "2024-01", "dt_inter": "2024-01-05", "dt_saida": "2024-01-07", "idade_anos": 14.0, "sex_code": "1", "diag_princ": "F329", "cnes_code": "2149999"},
+            {"competency": "2024-01", "dt_inter": "2024-01-05", "dt_saida": "2024-01-07", "idade_anos": 14.0, "sex_code": "1", "diag_princ": "F329", "cnes_code": "2149999"},
+        ]
+    )
+    with pytest.raises(PermissionError, match="PRIVACY_SHIELD_BARRIER"):
+        enforce_anti_quasi_id_gate({"safe": True}, df_candidate=unsafe_df)
+
+    with pytest.raises(PermissionError, match="PRIVACY_SHIELD_BARRIER"):
+        enforce_anti_quasi_id_gate('{"nascYm": "2010-05"}')
+
+    res = enforce_anti_quasi_id_gate({"aggregated_total": 407, "suppressed": "<5"})
+    assert res["passed"] is True

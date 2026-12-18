@@ -8,7 +8,10 @@ between SQL queries and Python `compute_epidemiological_expansion`.
 
 from datetime import datetime, timezone
 import hashlib
+import hmac
+import os
 from pathlib import Path
+import secrets
 import sqlite3
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
@@ -48,10 +51,30 @@ STAR_SCHEMA_TABLES: Tuple[str, ...] = (
 )
 
 
-def pseudonymize_aih(n_aih_value: object) -> str:
-    """Return deterministic 16-char SHA-256 pseudonymized AIH key (zero raw 13-digit N_AIH)."""
+DEFAULT_LOCAL_HMAC_KEY_PATH = Path("logs/.local_hmac_secret.key")
+
+
+def _load_or_create_local_hmac_key(key_path: Path = DEFAULT_LOCAL_HMAC_KEY_PATH) -> bytes:
+    """Resolve an unversioned local HMAC secret key (env SIHSUS_HMAC_KEY or .gitignore'd .key file)."""
+    env_key = os.environ.get("SIHSUS_HMAC_KEY", "").strip()
+    if env_key:
+        return env_key.encode("utf-8")
+    target = Path(key_path)
+    if target.exists():
+        raw_txt = target.read_text(encoding="utf-8").strip()
+        if raw_txt:
+            return bytes.fromhex(raw_txt) if len(raw_txt) == 64 else raw_txt.encode("utf-8")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    generated = secrets.token_bytes(32)
+    target.write_text(generated.hex(), encoding="utf-8")
+    return generated
+
+
+def pseudonymize_aih(n_aih_value: object, secret_key: Optional[bytes] = None) -> str:
+    """Return deterministic 24-char HMAC-SHA256 pseudonymized AIH key using local non-versioned secret."""
     raw = str(n_aih_value or "").strip()
-    return hashlib.sha256(f"SIHSUS_MOC_AIH::{raw}".encode("utf-8")).hexdigest()[:16]
+    key = secret_key if secret_key is not None else _load_or_create_local_hmac_key()
+    return hmac.new(key, raw.encode("utf-8"), hashlib.sha256).hexdigest()[:24]
 
 
 def _pandemic_phase(year: int) -> str:
@@ -434,7 +457,11 @@ def build_sql_warehouse(
         sql_t = int(surv_row[5] or 0)
 
         comp_row = conn.execute("SELECT * FROM vw_bi_diagsec_completeness").fetchone()
+        sql_comp_total = int(comp_row[0] or 0)
         sql_ds1 = int(comp_row[1] or 0)
+        vw_fact_cnt, vw_fact_distinct = conn.execute(
+            "SELECT COUNT(*), COUNT(DISTINCT record_pk) FROM vw_bi_fact_aih"
+        ).fetchone()
         sql_mean_los_row = conn.execute(
             "SELECT AVG(dias_perm) FROM fact_aih_admissions WHERE is_chapter_v_primary = 1 AND dias_perm IS NOT NULL"
         ).fetchone()[0]
@@ -442,6 +469,8 @@ def build_sql_warehouse(
 
         reconciliation_checks = [
             {"metric": "accepted_aihs", "sql": sql_tot, "python": int(py_rec["total_accepted_aihs"]), "match": sql_tot == int(py_rec["total_accepted_aihs"])},
+            {"metric": "sql_cardinality_gate_diagsec_view", "sql": sql_comp_total, "python": int(py_rec["total_accepted_aihs"]), "match": sql_comp_total == int(py_rec["total_accepted_aihs"])},
+            {"metric": "sql_cardinality_gate_fact_view", "sql": int(vw_fact_cnt), "python": int(vw_fact_distinct), "match": int(vw_fact_cnt) == int(vw_fact_distinct) == sql_tot},
             {"metric": "chapter_v_primary", "sql": sql_capv, "python": int(py_rec["principal_chapter_v_aihs"]), "match": sql_capv == int(py_rec["principal_chapter_v_aihs"])},
             {"metric": "depressive_f32_f33", "sql": sql_dep, "python": int(py_dep_cnt), "match": sql_dep == int(py_dep_cnt)},
             {"metric": "chapter_v_plausible", "sql": sql_plaus_capv, "python": int(py_sens["chapter_v_plausible_only"]), "match": sql_plaus_capv == int(py_sens["chapter_v_plausible_only"])},

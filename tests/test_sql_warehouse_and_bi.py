@@ -11,7 +11,7 @@ import pytest
 from acquisition.cli import main as cli_main
 from acquisition.services.acquisition_service import FULL_EXTRACTION_CONFIRM_PHRASE, run_full_extraction
 from src.epidemiological_analytics import analyze_factorial_profile
-from src.sql_warehouse import STAR_SCHEMA_TABLES, build_sql_warehouse
+from src.sql_warehouse import STAR_SCHEMA_TABLES, build_sql_warehouse, pseudonymize_aih
 
 
 def _make_synthetic_validated_df() -> pd.DataFrame:
@@ -313,3 +313,40 @@ def test_build_journal_and_ai_disclosure_integrated() -> None:
     assert "docs/build-journal" in nav_js
     assert "key === 'build-journal'" in shell_js
     assert "AUTHORIZE_FULL_2015_2025" not in shell_js
+
+
+def test_sql_cardinality_gate_prevents_diagsec_fanout_and_uses_hmac(tmp_path: Path) -> None:
+    """SQL_CARDINALITY_GATE & non-public HMAC salt regression test."""
+    import hashlib
+
+    df = _make_synthetic_validated_df().copy()
+    # Force one AIH to carry two DIAGSEC slots (triggers 1:N join fan-out if unaggregated)
+    df.loc[0, "DIAGSEC1"] = "X600"
+    df.loc[0, "DIAGSEC2"] = "F411"
+
+    db_path = tmp_path / "wh_fanout.db"
+    export_dir = tmp_path / "pbi_fanout"
+    summary = build_sql_warehouse(
+        df,
+        db_path=db_path,
+        export_dir=export_dir,
+        validated_competencies=["2024-01", "2024-05", "2024-09", "2024-11"],
+    )
+    assert summary["sql_vs_python_reconciled"] is True
+    checks = {c["metric"]: c for c in summary["reconciliation_checks"]}
+    assert checks["sql_cardinality_gate_diagsec_view"]["match"] is True
+    assert checks["sql_cardinality_gate_fact_view"]["match"] is True
+
+    conn = sqlite3.connect(db_path)
+    try:
+        tot_diagsec = conn.execute("SELECT SUM(total_accepted_aihs) FROM vw_bi_diagsec_completeness").fetchone()[0]
+        assert int(tot_diagsec) == len(df)
+        tot_fact = conn.execute("SELECT COUNT(*) FROM vw_bi_fact_aih").fetchone()[0]
+        assert int(tot_fact) == len(df)
+    finally:
+        conn.close()
+
+    # Verify HMAC pseudonymization does NOT equal legacy fixed public salt SHA-256
+    legacy_hash = hashlib.sha256(b"SIHSUS_MOC_AIH::3124100000001").hexdigest()[:24]
+    assert pseudonymize_aih("3124100000001") != legacy_hash
+    assert len(pseudonymize_aih("3124100000001")) == 24

@@ -12,6 +12,7 @@ Examples:
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 from acquisition.services.acquisition_service import (
@@ -158,10 +159,50 @@ def build_parser() -> argparse.ArgumentParser:
     p_full.add_argument("--no-warehouse", action="store_true", help="Skip building SQLite/Power BI warehouse")
     p_full.add_argument("--no-sync-dashboard", action="store_true", help="Skip HTML dashboard sync")
     p_full.add_argument("--confirm", default="", help="Explicit confirmation phrase (AUTHORIZE_FULL_2015_2025)")
+
+    p_bronze = sub.add_parser("bronze-ingest", help="Layer A: Ingest single .dbc OR reuse existing 2015–2025 raw repository into Neutral Bronze")
+    p_bronze.add_argument("--dbc", default=None, help="Path to single source .dbc file")
+    p_bronze.add_argument("--raw-dir", default=None, help="Existing raw DBC repository folder (reused without copying)")
+    p_bronze.add_argument("--scope", default="single", choices=["single", "year", "historical"], help="Repository reuse scope")
+    p_bronze.add_argument("--uf", default="MG", help="2-letter UF code (default: MG)")
+    p_bronze.add_argument("--year", type=int, default=2024, help="Reference year for --scope year")
+    p_bronze.add_argument("--start-year", type=int, default=2015, help="Start year for --scope historical")
+    p_bronze.add_argument("--end-year", type=int, default=2025, help="End year for --scope historical")
+    p_bronze.add_argument("--bronze-dir", default="data/bronze", help="Output Neutral Bronze directory")
+    p_bronze.add_argument("--competency", default=None, help="Optional YYYY-MM override")
+    p_bronze.add_argument("--overwrite", action="store_true", help="Overwrite existing Bronze Parquet")
+
+    p_gate = sub.add_parser("gate-review", help="Barreira 5: Menu Especial ('Revisar e Prosseguir') multi-study gate (0–17)")
+    p_gate.add_argument("--bronze", required=True, help="Path to Neutral Bronze Parquet")
+    p_gate.add_argument(
+        "--study",
+        required=True,
+        choices=["study_a_pediatric_mh", "study_b_scorpionism", "study_c_covid19", "all"],
+        help="Target isolated 0–17 study path (or 'all' to run each study in its isolated namespace)",
+    )
+    p_gate.add_argument(
+        "--action",
+        default="PREVIEW_ONLY",
+        choices=["PREVIEW_ONLY", "REVIEW_AND_PROCEED", "ABORT_AFTER_REVIEW"],
+        help="Menu Especial human gate decision",
+    )
+    p_gate.add_argument("--reviewer-note", default="Interactive CLI inspection before filtering", help="Reviewer rationale logged in gate history")
+    p_gate.add_argument("--output-dir", default="data/studies", help="Base isolated study directory")
     return parser
 
 
+def _configure_utf8_stdio() -> None:
+    """UTF8_IO_BARRIER: ensure Windows console/pipe subprocesses emit UTF-8 without cp1252 failures."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
 def main() -> int:
+    _configure_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args()
     cfg = load_config(Path(args.config))
@@ -395,6 +436,58 @@ def main() -> int:
         except (PermissionError, NotImplementedError) as exc:
             print(f"[LOCKED] {exc}")
             return 2
+
+    if args.command == "bronze-ingest":
+        from core.bronze import ingest_dbc_to_neutral_bronze, ingest_repository_series_to_bronze
+        from core.duckdb_engine import summarize_bronze_parquet
+
+        if args.scope in {"year", "historical"} or not args.dbc:
+            repo_dir = Path(args.raw_dir) if args.raw_dir else raw_dir
+            sy = args.year if args.scope == "year" else args.start_year
+            ey = args.year if args.scope == "year" else args.end_year
+            receipt = ingest_repository_series_to_bronze(
+                raw_dir=repo_dir,
+                uf=args.uf,
+                start_year=sy,
+                end_year=ey,
+                bronze_dir=Path(args.bronze_dir),
+                overwrite=args.overwrite,
+            )
+        else:
+            receipt = ingest_dbc_to_neutral_bronze(
+                args.dbc,
+                bronze_dir=Path(args.bronze_dir),
+                competency=args.competency,
+                overwrite=args.overwrite,
+            )
+        duck_sum = summarize_bronze_parquet(receipt.bronze_parquet_path)
+        print(json.dumps({"receipt": receipt.to_dict(), "duckdb_summary": duck_sum}, indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "gate-review":
+        from core.protocol_gate import execute_menu_especial_gate, prepare_menu_especial_preview
+        from studies.registry import STUDY_REGISTRY, get_study_runner, get_study_spec
+
+        target_studies = list(STUDY_REGISTRY.keys()) if args.study == "all" else [args.study]
+        results = []
+        for sid in target_studies:
+            spec = get_study_spec(sid)
+            if args.action == "PREVIEW_ONLY":
+                results.append(prepare_menu_especial_preview(args.bronze, spec, output_base_dir=Path(args.output_dir)))
+            else:
+                runner = get_study_runner(sid) if args.action == "REVIEW_AND_PROCEED" else None
+                decision = execute_menu_especial_gate(
+                    args.bronze,
+                    spec=spec,
+                    action=args.action,
+                    reviewer_note=args.reviewer_note,
+                    runner=runner,
+                    logs_dir=logs_dir,
+                    output_base_dir=Path(args.output_dir),
+                )
+                results.append(decision.to_dict())
+        print(json.dumps(results[0] if len(results) == 1 else {"studies": results}, indent=2, ensure_ascii=False))
+        return 0
     return 0
 
 
