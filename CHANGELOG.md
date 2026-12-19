@@ -2,6 +2,14 @@
 
 All notable changes to **Health Data Science & Engineering — SIH/SUS** are documented in this single chronological log. Detailed first-person provenance lives in [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md).
 
+## [5.4.0] — 2026-12-19 *(branch `feat/v5.4-p1-ibge-exec-public`)*
+### Added (P1 Scientific Revalidation, Government Brief & Public Plain-Language Layer)
+- **Official IBGE Censo 2022 Pediatric Denominators (`config/ibge_censo_2022_pediatric.json`):** Montes Claros `97,905` (`0–17y`) & Minas Gerais `4,517,400` (`0–17y`) retrieved from official SIDRA API (`t/9514` & `t/6579`).
+- **Exact Garwood Poisson 95% CI Rate Engine (`src/population_rates.py`):** Zero external scientific dependencies, strict `<5` suppression of both counts and rates/CIs (`11.75/10k` MOC Cap. V, `43.67/10k` `15–17y`, `9.21/100k` MG Scorpionism, `3.32/100k` MG COVID-19).
+- **Bronze `RACA_COR` Equity Support (`core/bronze.py`) & Scientific Report (`docs/SCIENTIFIC_REVALIDATION_P1.md`):** Year-by-year completeness (`RACA_COR` `72.5% → 100.0%`; `DIAGSEC1` `8.5%–12.7%`), nominal `VAL_TOT` (`R$ 133.84` vs `R$ 1,545.13`), residence vs occurrence (`99.58%` Cap. V), external validation plan (`SINAN`/`SIVEP-Gripe`/`SIM`), `ICSAP/CSAP` separation, and CEP waiver basis.
+- **Two New Bilingual Pages:** `overview/government-brief` (`<60s`, 8 decision questions, 5-min briefing script, printable A4) and `overview/public-plain` (zero-jargon family guide + free public help lines `CVV 188`, `CAPS`, `UBS`, `SAMU 192`).
+- **Tests:** `tests/test_p1_ibge_rates_and_pages.py` (`102` total `pytest` checks).
+
 ## [5.3.0] — 2026-12-19 *(branch `feat/v5.3-p0-credibility-privacy`)*
 ### Fixed (P0 Credibility, Privacy & Mobile UX)
 - **Strict `<5` Small-Cell Suppression:** Masked March 2024 Cap. V (`4 → <5` in bar + tooltip), 2024 `<1y` and `1–4y` Cap. V age counts (removing back-calculable `%`), `X60–X84` (`3 → <5` in Chart 4 prose/bar and Sandbox funnel/JSON receipt), and Chart 6 small counts.

@@ -716,8 +716,8 @@
     const originText = cfg.projectOriginConception
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
-    const testTotal = Number(cfg.automatedTestCount || 99);
-    const verLabel = esc(cfg.releaseVersion || 'v5.3.0');
+    const testTotal = Number(cfg.automatedTestCount || 102);
+    const verLabel = esc(cfg.releaseVersion || 'v5.4.0');
     const titlePrefix = isEn ? 'Health Data Science & Engineering' : 'Engenharia & Ciência de Dados em Saúde';
 
     return `
@@ -855,6 +855,10 @@
           <button type="button" class="btn-primary" style="min-height:40px; justify-content:center;" data-ws-route="overview/executive-summary">
             ${isEn ? 'Open Executive Summary →' : 'Abrir Resumo Executivo →'}
           </button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:2px;">
+            <button type="button" style="flex:1; min-width:140px; font-size:12px;" data-ws-route="overview/government-brief">${isEn ? '🏛 For Government (<60s)' : '🏛 Para Governo (<60s)'}</button>
+            <button type="button" style="flex:1; min-width:140px; font-size:12px;" data-ws-route="overview/public-plain">${isEn ? '🤝 Plain Language' : '🤝 Para Famílias'}</button>
+          </div>
         </div>
 
         <div class="ws-portal-card tech">
@@ -1177,6 +1181,118 @@
       return;
     }
 
+    if (key === 'government-brief') {
+      const q8 = [
+        [isEn ? '1. What is the problem?' : '1. Qual é o problema?', isEn ? 'Pediatric SUS hospitalization data are public yet hard to verify, reconcile, and translate safely into planning signals.' : 'Dados de internações pediátricas do SUS são públicos, mas difíceis de conferir, reconciliar e traduzir com segurança para gestão.'],
+        [isEn ? '2. Where & who?' : '2. Onde e em quem?', isEn ? 'Residents aged 0–17 strictly: Montes Claros/MG (Niche A, mental health) and Minas Gerais statewide (Niches B & C, scorpionism & COVID-19).' : 'Exclusivamente 0–17 anos: Montes Claros/MG (Nicho A, saúde mental) e Minas Gerais estadual (Nichos B e C, escorpionismo e COVID-19).'],
+        [isEn ? '3. Magnitude & uncertainty (IBGE 2022)?' : '3. Magnitude e incerteza (IBGE 2022)?', isEn ? '2024 rates (fixed Censo 2022 pop., Garwood Poisson 95% CI): Cap. V MOC = 11.75/10k (9.70–14.10); 15–17y = 43.67/10k (34.29–54.82); Scorpionism MG = 9.21/100k (8.35–10.14); COVID-19 MG = 3.32/100k (2.81–3.90).' : 'Taxas 2024 (pop. fixa Censo 2022, IC 95% Poisson): Cap. V MOC = 11,75/10 mil (9,70–14,10); 15–17a = 43,67/10 mil (34,29–54,82); Escorpionismo MG = 9,21/100 mil (8,35–10,14); COVID-19 MG = 3,32/100 mil (2,81–3,90).'],
+        [isEn ? '4. What changed over time?' : '4. O que mudou no tempo?', isEn ? 'MOC Cap. V AIHs rose from 42 (2015) and 14 (2017) to 115 (2024) and 125 (2025). RACA_COR completeness reached 100% in 2024–2025; DIAGSEC1 remains low (8.8%–9.6%).' : 'AIHs Cap. V em MOC passaram de 42 (2015) e 14 (2017) para 115 (2024) e 125 (2025). Completude de RACA_COR atingiu 100% em 2024–2025; DIAGSEC1 segue baixa (8,8%–9,6%).'],
+        [isEn ? '5. What does this NOT prove?' : '5. O que isso NÃO prova?', isEn ? 'Does NOT measure unique children, community prevalence, readmissions, outpatient CAPS care, private hospitals, real hospital cost (VAL_TOT is nominal billing), or policy impact.' : 'NÃO mede crianças únicas, prevalência comunitária, reinternações, atendimento em CAPS, rede privada, custo hospitalar real (VAL_TOT é valor faturado nominal) nem causalidade.'],
+        [isEn ? '6. What should management do now?' : '6. O que a gestão deve fazer agora?', isEn ? 'Audit F012/F32–F33 coding with the local hospital network, cross-check MG scorpionism with SINAN, and monitor DIAGSEC1 completeness & prolonged youth stays.' : 'Revisar a codificação F012/F32–F33 junto à rede hospitalar, cruzar escorpionismo com SINAN e monitorar preenchimento de DIAGSEC1 e permanência em saúde mental.'],
+        [isEn ? '7. Who acts, timeline & indicator?' : '7. Quem age, prazo e indicador?', isEn ? 'Municipal Surveillance / CAPS / Hospital Audit (90–180 days): % DIAGSEC1 filled in S/T admissions; F012 audit review; monthly SINAN vs SIH ratio.' : 'Vigilância Municipal / RAPS-CAPS / Auditoria Hospitalar (90–180 dias): % DIAGSEC1 em S/T; revisão técnica de F012; razão mensal SINAN vs. SIH.'],
+        [isEn ? '8. How to audit everything?' : '8. Como auditar fonte, método e código?', isEn ? 'Every metric traces to official DATASUS DBCs, IBGE SIDRA API, reproducible Python/SQLite/DuckDB code, 99 pytest checks, SHA-256 manifest, and 20+ diary entries.' : 'Cada número é rastreável aos DBCs oficiais DATASUS, API SIDRA IBGE, código Python/SQLite/DuckDB, 99 testes pytest, manifesto SHA-256 e diário em 1ª pessoa.']
+      ];
+      mountEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="q-card glow">
+            <div class="sec-head">
+              <div>
+                <p class="q-eyebrow">${isEn ? 'Government & Decision Makers · <60-Second Read' : 'Gestão Pública & Decisão · Leitura em <60 Segundos'}</p>
+                <h2>${isEn ? 'Pediatric SIH/SUS Observatory — Executive Brief' : 'Observatório Pediátrico SIH/SUS — Resumo Executivo para Governo'}</h2>
+                <p class="muted">${isEn ? 'Reproducible pediatric SUS hospitalization observatory turning public SIH data into auditable planning signals—with explicit limits and open code.' : 'Observatório reproduzível de internações pediátricas do SUS que transforma dados públicos do SIH em sinais auditáveis para gestão municipal e estadual, com limites explícitos e código aberto.'}</p>
+              </div>
+              <button type="button" class="btn-primary" id="govPrintBtn">${isEn ? '🖨 Print / PDF (A4)' : '🖨 Imprimir / PDF (A4)'}</button>
+            </div>
+            <div class="ws-kpi-grid" style="margin-top:10px;">
+              <div class="kpi-tile accent-indigo"><p class="kpi-lbl">${isEn ? 'Finding 1 · Mental Health (MOC 2024)' : 'Achado 1 · Saúde Mental (MOC 2024)'}</p><p class="kpi-num mono">11.75 / 10k</p><p class="muted">${isEn ? 'CI95: 9.70–14.10 · 15–17y: 43.67/10k' : 'IC95: 9,70–14,10 · 15–17a: 43,67/10 mil'}</p></div>
+              <div class="kpi-tile accent-amber"><p class="kpi-lbl">${isEn ? 'Finding 2 · Scorpionism (MG 2024)' : 'Achado 2 · Escorpionismo (MG 2024)'}</p><p class="kpi-num mono">9.21 / 100k</p><p class="muted">${isEn ? 'CI95: 8.35–10.14 · 1–4y: 22.93/100k' : 'IC95: 8,35–10,14 · 1–4a: 22,93/100 mil'}</p></div>
+              <div class="kpi-tile accent-emerald"><p class="kpi-lbl">${isEn ? 'Finding 3 · COVID-19 (MG 2024)' : 'Achado 3 · COVID-19 (MG 2024)'}</p><p class="kpi-num mono">3.32 / 100k</p><p class="muted">${isEn ? 'CI95: 2.81–3.90 · <1y: 43.42/100k' : 'IC95: 2,81–3,90 · <1a: 43,42/100 mil'}</p></div>
+              <div class="kpi-tile accent-cyan"><p class="kpi-lbl">${isEn ? 'Denominator Source' : 'Fonte do Denominador'}</p><p class="kpi-num mono" style="font-size:16px;">IBGE 2022</p><p class="muted">${isEn ? 'MOC 97,905 · MG 4,517,400 (0–17y)' : 'MOC 97.905 · MG 4.517.400 (0–17a)'}</p></div>
+            </div>
+          </div>
+          <div class="q-card">
+            <h3>${isEn ? 'Eight Decision Questions in One Screen' : 'Oito Perguntas de Decisão em Uma Tela'}</h3>
+            <div class="exec-sixq-grid" style="margin-top:10px;">
+              ${q8.map(([q, a]) => `<div class="exec-sixq-card"><p class="kpi-lbl" style="margin-bottom:4px;">${esc(q)}</p><p style="margin:0; font-size:12.5px; line-height:1.55;">${esc(a)}</p></div>`).join('')}
+            </div>
+          </div>
+          <div class="q-card">
+            <h3>${isEn ? '5-Minute Briefing Script & Audit Trail' : 'Roteiro de Apresentação de 5 Minutos & Auditoria'}</h3>
+            <ol style="margin:8px 0 12px; padding-left:20px; line-height:1.65; font-size:13px;">
+              <li><strong>0:00–1:00 · ${isEn ? 'Human problem & scope' : 'Problema humano e escopo'}:</strong> ${isEn ? 'Public pediatric hospital data (0–17y only, LGPD/ECA <5 shield).' : 'Internações pediátricas do SUS (0–17 anos estrito, proteção LGPD/ECA <5).'}</li>
+              <li><strong>1:00–2:30 · ${isEn ? 'Three verified signals' : 'Três sinais verificados'}:</strong> ${isEn ? '15–17y youth mental health (43.67/10k), 1–4y scorpionism (22.93/100k), <1y COVID-19 coded B34.2 (43.42/100k).' : 'Saúde mental 15–17a (43,67/10 mil), escorpionismo 1–4a (22,93/100 mil) e COVID-19 <1a codificada como B34.2 (43,42/100 mil).'}</li>
+              <li><strong>2:30–4:00 · ${isEn ? 'What data cannot claim' : 'O que os dados não afirmam'}:</strong> ${isEn ? 'Fixed Censo 2022 denominator, AIH != patient, VAL_TOT != real cost, DIAGSEC1 ~9% filled.' : 'Censo 2022 fixo, AIH ≠ paciente, VAL_TOT ≠ custo real, DIAGSEC1 ~9% preenchido.'}</li>
+              <li><strong>4:00–5:00 · ${isEn ? 'Actionable next steps' : 'Próximos passos acionáveis'}:</strong> ${isEn ? 'Cross-check SINAN/SIVEP/CAPS and improve hospital coding quality.' : 'Cruzar SINAN/SIVEP/CAPS e qualificar preenchimento hospitalar.'}</li>
+            </ol>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" data-ws-route="research/niche-mental-health">${isEn ? 'Niche A · Mental Health' : 'Nicho A · Saúde Mental'}</button>
+              <button type="button" data-ws-route="docs/build-journal">${isEn ? '1st-Person Diary & Provenance' : 'Diário em 1ª Pessoa & Proveniência'}</button>
+              <button type="button" data-ws-route="overview/public-plain">${isEn ? 'Plain-Language Public View' : 'Versão em Português Simples'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const govPrintEl = mountEl.querySelector('#govPrintBtn');
+      if (govPrintEl) govPrintEl.addEventListener('click', () => window.print());
+      return;
+    }
+
+    if (key === 'public-plain') {
+      mountEl.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div class="q-card glow">
+            <p class="q-eyebrow">${isEn ? 'Plain Language · For Families, Teachers & Citizens' : 'Linguagem Simples · Para Famílias, Educadores e Comunidade'}</p>
+            <h2>${isEn ? 'Understanding Hospital Care for Children and Teenagers' : 'Entendendo as Internações de Crianças e Adolescentes no SUS'}</h2>
+            <p style="font-size:14px; line-height:1.65; margin:6px 0 0;">
+              ${isEn
+                ? 'We organized open public records from Brazil’s public health system (SUS) to understand how often children and teenagers (ages 0 to 17) needed hospital stays—without ever naming or identifying any person.'
+                : 'Organizamos registros públicos abertos do SUS para compreender quando crianças e adolescentes (de 0 a 17 anos) precisaram de internação hospitalar — sem jamais mostrar nome, endereço ou qualquer dado que identifique uma pessoa.'}
+            </p>
+          </div>
+          <div class="grid-2">
+            <div class="q-card">
+              <h3>${isEn ? 'What we found' : 'O que encontramos'}</h3>
+              <ul style="margin:6px 0 0; padding-left:18px; line-height:1.65; font-size:13px;">
+                <li>${isEn ? 'In Montes Claros (MG) in 2024, 115 public hospital admissions of children and teenagers had mental or behavioral health as the main reason—mostly among ages 15 to 17.' : 'Em Montes Claros (MG), em 2024, 115 internações de crianças e adolescentes pelo SUS tiveram saúde mental ou comportamento como motivo principal — a maioria entre 15 e 17 anos.'}</li>
+                <li>${isEn ? 'Across Minas Gerais in 2024, there were 416 pediatric hospitalizations from scorpion stings—most frequent in children aged 1 to 4.' : 'Em todo o estado de Minas Gerais, em 2024, foram 416 internações infantis por picada de escorpião — mais frequentes entre 1 e 4 anos.'}</li>
+                <li>${isEn ? 'Also in Minas Gerais in 2024, 150 pediatric hospital stays involved COVID-19—mostly babies under 1 year old.' : 'Também em Minas Gerais, em 2024, 150 internações pediátricas tiveram registro de COVID-19 — principalmente em bebês menores de 1 ano.'}</li>
+              </ul>
+            </div>
+            <div class="q-card">
+              <h3>${isEn ? 'What these numbers do NOT mean' : 'O que estes números NÃO significam'}</h3>
+              <ul style="margin:6px 0 0; padding-left:18px; line-height:1.65; font-size:13px;">
+                <li>${isEn ? 'They do not count outpatient clinic visits, health posts, emergency rooms without admission, or private hospitals.' : 'Não contam atendimentos em postos de saúde, ambulatórios, pronto-socorro sem internação nem hospitais particulares.'}</li>
+                <li>${isEn ? 'One child can have more than one hospital stay, so 115 stays do not necessarily mean 115 different children.' : 'Uma mesma criança pode precisar de mais de uma internação; portanto, 115 internações não significam necessariamente 115 crianças diferentes.'}</li>
+                <li>${isEn ? 'Very small numbers (1 to 4) are hidden as "<5" to protect families and children.' : 'Números muito pequenos (de 1 a 4) aparecem como "<5" para proteger a privacidade das famílias e das crianças.'}</li>
+              </ul>
+            </div>
+          </div>
+          <div class="q-card">
+            <h3>${isEn ? 'Why this matters & Where to seek help' : 'Por que isso importa e onde buscar ajuda'}</h3>
+            <p style="font-size:13px; line-height:1.6; margin:0 0 10px;">
+              ${isEn
+                ? 'Clear public information helps families prevent accidents at home, helps schools and communities talk responsibly about youth well-being, and helps public services plan care before crises escalate.'
+                : 'Informação pública clara ajuda famílias a prevenir acidentes domésticos, apoia escolas no cuidado responsável com o bem-estar juvenil e contribui para que o poder público planeje atendimento antes que situações se agravem.'}
+            </p>
+            <div class="callout info">
+              <p class="callout-title">${isEn ? 'Need support or urgent care? (Brazil — Free Public Services)' : 'Precisa de apoio ou atendimento? (Serviços Públicos Gratuitos)'}</p>
+              <p style="margin:0; font-size:13px; line-height:1.6;">
+                ${isEn
+                  ? '• Emotional support (24h, free & confidential): call <strong>188 (CVV)</strong> or visit cvv.org.br<br>• Ongoing youth mental-health care: seek your nearest <strong>UBS</strong> or <strong>CAPS / CAPSi</strong><br>• Medical emergency (including scorpion stings or breathing difficulty): call <strong>192 (SAMU)</strong> or go to the nearest emergency unit (UPA/hospital).'
+                  : '• Apoio emocional (24h, gratuito e sigiloso): ligue <strong>188 (CVV)</strong> ou acesse cvv.org.br<br>• Acompanhamento contínuo em saúde mental: procure a <strong>UBS</strong> ou o <strong>CAPS / CAPSi</strong> mais próximo<br>• Urgência médica (incluindo picada de escorpião ou falta de ar): ligue <strong>192 (SAMU)</strong> ou procure uma UPA/hospital imediatamente.'}
+              </p>
+            </div>
+            <div class="btn-row" style="margin-top:10px;">
+              <button type="button" data-ws-route="overview/government-brief">${isEn ? 'View Government Brief' : 'Ver Resumo para Governo'}</button>
+              <button type="button" data-ws-route="docs/sources">${isEn ? 'Check Official Sources' : 'Conferir Fontes Oficiais'}</button>
+              <button type="button" data-ws-route="cover">${isEn ? 'Back to Cover' : 'Voltar à Capa'}</button>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     if (key === 'executive-summary' || key === 'objectives' || key === 'context' || key === 'research-scope') {
       const histRec = m.histRec || {};
       const histTotal = Number(histRec.final_validated || m.annualAccepted || 0);
@@ -1409,8 +1525,8 @@
     if (key === 'build-journal') {
       const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
       const cfg = global.PROJECT_PROFILE_CONFIG || {};
-      const testTotal = Number(cfg.automatedTestCount || 99);
-      const verTag = esc(cfg.releaseVersion || 'v5.3.0');
+      const testTotal = Number(cfg.automatedTestCount || 102);
+      const verTag = esc(cfg.releaseVersion || 'v5.4.0');
       const milestones = [
         ['1 · 2026-11-28 → 12-07', isEn ? 'Pre-Git Author Record · Retrospective' : 'Pré-Git (Autor) · Retrospectivo', 'badge-muted', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).', 'overview/executive-summary'],
         ['2 · 2026-12-08 → 12-09', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.', 'audit/harness-demo'],
@@ -1582,7 +1698,7 @@
         <p class="muted" style="color:var(--text); margin-bottom:14px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].descEn : global.WS_ROUTE_INDEX[routeId].descPt)}</p>
         <div class="ws-kpi-grid" style="margin-bottom:14px;">
           <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">136</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
-          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 99}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
+          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 102}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
           <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Star Schema</p><p class="kpi-num" style="font-size:16px;">${whFallback.sql_vs_python_reconciled ? 'SQL == Python' : 'Implemented'}</p><p class="muted">SQLite + bi/ DAX &amp; Power Query M</p></div>
           <div class="kpi-tile accent-teal"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num" style="font-size:16px;">${m.covComplete ? '132/132 VALID' : (m.mode3Locked ? 'LOCKED' : 'CLI GATED')}</p><p class="muted">YAML + CLI confirmation gate</p></div>
         </div>

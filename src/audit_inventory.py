@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-VERSION = "5.3.0"
+VERSION = "5.4.0"
 
 TRACKED_PREFIXES = (
     "README.md",
