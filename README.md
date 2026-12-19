@@ -1,6 +1,6 @@
 # Health Data Science & Engineering — SIH/SUS
 
-**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v4.1.0`  
+**Author / Project Owner:** Gabriel Gomes da Silva (`GOMESAI`) · **Release:** `v5.2.0`  
 
 [![Live Interactive Panel](https://img.shields.io/badge/Live_Panel-GitHub_Pages-2563eb?style=for-the-badge&logo=github)](https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-0ea5e9?style=for-the-badge)](./LICENSE)
@@ -16,7 +16,7 @@
 | Evaluation Area | Concrete Repository Evidence |
 | :--- | :--- |
 | **Domain & Public Health Scope** | Pediatric & adolescent mental-health inpatient admissions (`0–17` yrs, Montes Claros/MG, `MUNIC_RES = 314330`) across **`2015–2025` (`132/132` months)** from Brazilian SUS public microdata (`DATASUS / SIH-SUS`). |
-| **Engineering, SQL & BI Stack** | Modular **Python 3.12** (`acquisition/`, `src/`), **Pandas / PyArrow**, verified **SQLite Star Schema** (`sql/`, **`SQL == Python`** across `10` queries & `7` BI views), **Power BI `.pbip` + `<5` DAX package** (`bi/sihsus_analytics.pbip`), **`81` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Quantum Workspace). |
+| **Engineering, SQL & BI Stack** | Modular **Python 3.12** (`acquisition/`, `core/`, `studies/`, `src/`), **Pandas / PyArrow / DuckDB 1.5.6 / Pandera 0.37.1**, verified **SQLite Star Schema** (`sql/`, **`SQL == Python`** across `10` queries & `7` BI views), **Power BI `.pbip`** (`8` M partitions, `26` DAX measures, `20` `visualContainers`), **`96` automated `pytest` checks**, local **Streamlit** UI, and **GitHub Pages** (`EN`/`PT-BR` Observatory Cover + symmetric `A/B/C` Niche Hub + per-niche Sandbox). |
 | **Full Series & Factorial Findings** | **`14,308,588`** raw MG rows → **`295,933`** MOC (`314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month repeats) → **`715`** Chapter V principal (`709` plausible); female share reaches **`63.1%`** in Cap. V (`80.9%` in `F32–F33` vs. `46.5%` all `0–17`), **`93.8%`** urgency (`CAR_INT=02`), **`99.6%`** local hospital retention (`MUNIC_MOV=314330`). |
 | **Methodological Guardrails & Child Privacy** | Strict separation of **AIH billing records ≠ hospital episodes ≠ unique patients** (`IDENT='1'`, readmissions formally closed in [READMISSION_METHODOLOGICAL_BOUNDARY.md](./docs/READMISSION_METHODOLOGICAL_BOUNDARY.md)); **`X60–X84` never equated to suicide attempts**; **11-block ICD-10 semantics & forensic `F01` SIGTAP audit** ([CID10_SEMANTIC_AND_F01_REPORT.md](./docs/CID10_SEMANTIC_AND_F01_REPORT.md)); **LGPD Art. 14 / ECA Digital `<5` suppression & zero row-level child PII in public artifacts** ([PRIVACY_POLICY_AND_NORMATIVE_MATRIX.md](./docs/PRIVACY_POLICY_AND_NORMATIVE_MATRIX.md)). |
 | **Security, Licensing & Provenance** | **Apache-2.0** ([LICENSE](./LICENSE)) · SHA-256 integrity manifest ([PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)) · LGPD zero-PII SQLite/Power BI exports · Defensive scanner ([SECURITY.md](./SECURITY.md)) · PR checklist ([.github/pull_request_template.md](./.github/pull_request_template.md)). |
@@ -41,7 +41,7 @@ This project applies **Data Engineering, Data Science, and controlled automation
 
 Rather than building isolated scripts or ad-hoc spreadsheets, the repository integrates a controlled **Extraction Harness (`acquisition/`)**, modular **Python + Pandas ETL & data validation (`src/`)**, automated **Pytest quality suites (`tests/`)**, verified **SQLite Star Schema & analytical views (`sql/`, `src/sql_warehouse.py`)**, a **Power BI semantic package (`bi/`)**, documented methodological safeguards (`docs/`), and a bilingual static interactive dashboard (`index.html`).
 
-- **Current Real State (`v4.1.0`):** Starting from the homologated pilot (`RDMG2401.dbc`, `407` AIHs) and controlled `2024` 12-month cohort (`5,281` `0–17` AIHs), **Mode 3 (`run_full_extraction`)** was executed under explicit operator authorization across all **`132/132` monthly competencies (`MG / 2015-01..2025-12`)**: **`14,308,588`** raw MG AIHs → **`295,933`** Montes Claros (`MUNIC_RES = 314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month duplicates) → **`715`** Chapter V (`F00–F99`) principal AIHs across all **11 WHO blocks** (`0` invalid F-codes; forensic **`F01`** audit confirming `17` `F012` cases in `14–17y` inside 1 establishment with psychiatric SIGTAP codes `0303170131`/`0303170140`). In `v4.1.0`, `src/privacy_filter.py` enforces **Two-Environment Isolation** (`<5` primary + complementary suppression, stripping all row-level child quasi-identifiers from GitHub Pages & public Markdown), while `src/sql_warehouse.py` reconciles **`10/10` queries (`SQL == Python`)** for Power BI (`bi/`). See [docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md](./docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md), [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md), [docs/DIARY_SYNC_PROTOCOL.md](./docs/DIARY_SYNC_PROTOCOL.md), and [docs/BUILD_JOURNAL.md](./docs/BUILD_JOURNAL.md).
+- **Current Real State (`v5.2.0`):** Starting from the homologated pilot (`RDMG2401.dbc`, `407` AIHs) and controlled `2024` 12-month cohort (`5,281` `0–17` AIHs), **Mode 3 (`run_full_extraction`)** was executed under explicit operator authorization across all **`132/132` monthly competencies (`MG / 2015-01..2025-12`)**: **`14,308,588`** raw MG AIHs → **`295,933`** Montes Claros (`MUNIC_RES = 314330`) → **`46,134`** accepted `0–17` AIHs (`46,134` unique `N_AIH`, `0` cross-month duplicates) → **`715`** Chapter V (`F00–F99`) principal AIHs across all **11 WHO blocks** (`0` invalid F-codes; forensic **`F01`** audit confirming `17` `F012` cases in `14–17y` inside 1 establishment with psychiatric SIGTAP codes `0303170131`/`0303170140`). Since **`v5.0.0–v5.2.0`**, the repository also enforces **7 deterministic preventive barriers** (`PEDIATRIC_ENVELOPE_0_17`, `SQL_CARDINALITY_GATE`, `UTF8_IO_BARRIER`, `PRIVACY_SHIELD_BARRIER`, `MENU_ESPECIAL_GATE_BARRIER`, `DOC_TRUTH_BARRIER`, `ADAPTER_&_CODE_PROBE_BARRIER`), a shared **`core/` Neutral Bronze layer (`DuckDB 1.5.6` + `Pandera 0.37.1`)** reusing the single `132`-DBC repository for **3 isolated `0–17y` studies** (`A`: Mental Health `314330`; `B`: Scorpionism `T63.2 + X22` — `416` primary in 2024; `C`: COVID-19 `B34.2` — `150` union / `0` `U07.1/U07.2` in 2024), a pre-wired **`.pbip` Power BI project** (`8` M partitions, `26` DAX measures, `20` visuals), and an observatory-lit bilingual dashboard featuring a **lens switcher (`Executive / Technical`) above the 3 Niche Cards**, plain executive prose with upfront methodological callouts, a **per-niche interactive Sandbox**, and `?v=5.2.0` mobile cache-busting. See [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md), [docs/DIARY_SYNC_PROTOCOL.md](./docs/DIARY_SYNC_PROTOCOL.md), [docs/BUILD_JOURNAL.md](./docs/BUILD_JOURNAL.md), and [docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md](./docs/INTEGRATION_AND_AUDIT_REPORT_v4.1.md).
 
 ---
 
@@ -170,7 +170,9 @@ Acquisition (Mode 1/2) → Automation & Integrity → Processing (ETL) → Valid
 - **`src/`** — ETL, validation, epidemiological & factorial analytics (`epidemiological_analytics.py`), annual/historical consolidators (`annual_analytics.py`, `historical_analytics.py`), and Stage 2 warehouse builder (`sql_warehouse.py`).
 - **`sql/`** — Relational English Star Schema (`schema.sql`), 7 BI analytical views (`views_powerbi.sql`), and 10 AIH-unit SQL verification queries (`epidemiological_queries.sql`).
 - **`bi/`** — Stage 3 Power BI semantic package (`dax_measures.dax`, `power_query_m/load_star_schema.pq`, `theme_quantum_sihsus.json`, `POWERBI_INTEGRATION_GUIDE.md`).
-- **`assets/`** — Modular Quantum Design System CSS (`assets/css/`) and JS (`assets/js/project-profile.js`, `navigation-schema.js`, `scroll-manager.js`, `search-index.js`, `workspace-shell.js`) for offline `file://` & GitHub Pages compatibility.
+- **`core/`** — Layer A shared infrastructure (`dbc_adapter.py`, `contracts.py` with `PEDIATRIC_ENVELOPE_0_17` & `Pandera 0.37.1`, `bronze.py` neutral ingestion reusing the single `132`-DBC repository, `duckdb_engine.py`, and `protocol_gate.py` for the **Menu Especial** checkpoint).
+- **`studies/`** — Layer B isolated pediatric (`0–17y`) research protocols sharing the Bronze source without mixing denominators: **`study_a_pediatric_mh`** (`314330`), **`study_b_scorpionism`** (`T63.2 + X22`), and **`study_c_covid19`** (`B34.2` & `U07.1/U07.2`).
+- **`assets/`** — Modular Quantum Design System CSS (`assets/css/`) and JS (`assets/js/project-profile.js`, `navigation-schema.js`, `scroll-manager.js`, `search-index.js`, `niche-icons.js`, `workspace-shell.js`) with `?v=5.2.0` cache-busting and CSP-safe inline SVGs for offline `file://` & GitHub Pages compatibility.
 - **`tests/`** — Automated unit, warehouse, BI, epidemiological, security, and UI architecture checks (`tests/`).
 - **`docs/` & `docs/study_plan/`** — Technical reports ([docs/historical_2015_2025_report.md](./docs/historical_2015_2025_report.md)), release notes ([docs/RELEASE_NOTES_v4.0.0.md](./docs/RELEASE_NOTES_v4.0.0.md)), clinical plausibility audit ([docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)), data dictionary, security audit, and English-standardized study docs ([docs/study_plan/](./docs/study_plan/README.md) with `notes/week-01..04.md`, `schedule.md`, `resources.md`).
 - **`index.html`** — Single root bilingual (`EN` / `PT-BR`) Quantum Research Workspace (GitHub Pages entry point & local CLI/Streamlit sync target).
@@ -196,7 +198,7 @@ Think of `src/` as the data-processing engine and **`acquisition/`** as its **op
 | Streamlit Local Interface (`acquisition/app.py`) | **IMPLEMENTED, IMPORT-TESTED** | Python module & syntax verified; includes SQL Warehouse & Mode 3 tabs for local use |
 | Python ETL, Factorial & Historical Engine (`src/`) | **IMPLEMENTED AND TESTED** | Stage 1–4 reconciliation, factorial profiling & `historical_analytics.py` verified on `132/132` months (`46,134` `0–17` AIHs, `715` Cap. V, `0` invalid dates) |
 | SQLite Star Schema & Views (`sql/`, `src/sql_warehouse.py`) | **IMPLEMENTED & SQLITE-VERIFIED (`SQL == Python`)** | `5` dims + `2` facts (`46,134` AIHs, `4,794` secondary rows), `7` BI views, `10/10` reconciled queries, `14` Parquet/CSV exports |
-| Power BI Semantic Package (`bi/`) | **PACKAGE READY (`.pbix` AUTHORING IN PROGRESS)** | `bi/dax_measures.dax`, `bi/power_query_m/load_star_schema.pq`, `bi/theme_quantum_sihsus.json`, `bi/POWERBI_INTEGRATION_GUIDE.md` |
+| Power BI `.pbip` Project (`bi/`) | **PRE-WIRED (`.pbix` DESKTOP REFRESH PENDING)** | `bi/sihsus_analytics.pbip`: `8` M partitions (`pWarehouseFolder`), `26` DAX measures (`<5` safe), `20` `visualContainers` across `4` pages, Quantum theme |
 | Bilingual Static Dashboard (`index.html` + `assets/`) | **IMPLEMENTED AND TESTED** | Headless Edge (`375×812`..`1440×900`, `0px` overflow) + Charts 1–8 + `2015–2025`/`2024`/`2024-01` scope switcher + SQL/BI showcase |
 | Full Historical Extraction 2015–2025 (`Mode 3`) | **VALIDATED (`132/132` · CLI GATED)** | Completed with `0` errors & balanced reconciliation; CLI confirmation phrase guardrail retained |
 
@@ -241,7 +243,7 @@ Generated directly from local raw files, integrity checks, and `logs/execution_h
 5. **Security & integrity governance:** [SECURITY.md](./SECURITY.md) · [docs/SECURITY_AUDIT.md](./docs/SECURITY_AUDIT.md) · [docs/PROMPT_SECURITY.md](./docs/PROMPT_SECURITY.md) · [PROJECT_INTEGRITY_MANIFEST.json](./PROJECT_INTEGRITY_MANIFEST.json)  
 6. **Authorship & IP provenance:** [AUTHORS.md](./AUTHORS.md) · [COPYRIGHT.md](./COPYRIGHT.md) · [PROJECT_ORIGIN.md](./PROJECT_ORIGIN.md) · [INTELLECTUAL_PROPERTY.md](./INTELLECTUAL_PROPERTY.md) · [CREATOR_GLOSSARY.md](./CREATOR_GLOSSARY.md)  
 7. **Pinned dependencies:** [requirements.txt](./requirements.txt)  
-8. **Automated test suite (`63` tests):** [tests/](./tests/) · **Release Notes:** [docs/RELEASE_NOTES_v4.0.0.md](./docs/RELEASE_NOTES_v4.0.0.md) · **Build Journal & AI Disclosure:** [docs/BUILD_JOURNAL.md](./docs/BUILD_JOURNAL.md) · [docs/AI_DISCLOSURE_AND_PROVENANCE.md](./docs/AI_DISCLOSURE_AND_PROVENANCE.md) · **Plausibility Audits:** [docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md) · [docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)
+8. **Automated test suite (`96` tests):** [tests/](./tests/) · **First-Person Diary & Build Journal:** [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md) · [docs/BUILD_JOURNAL.md](./docs/BUILD_JOURNAL.md) · [docs/DIARY_SYNC_PROTOCOL.md](./docs/DIARY_SYNC_PROTOCOL.md) · [docs/AI_DISCLOSURE_AND_PROVENANCE.md](./docs/AI_DISCLOSURE_AND_PROVENANCE.md) · **Plausibility Audits:** [docs/clinical_plausibility_audit_2024.md](./docs/clinical_plausibility_audit_2024.md) · [docs/clinical_plausibility_audit_2015_2025.md](./docs/clinical_plausibility_audit_2015_2025.md)
 
 ---
 
@@ -358,14 +360,20 @@ python -m acquisition.cli security-audit
 python -m acquisition.cli build-manifest
 python -m acquisition.cli history
 
-# 5. Synchronize static dashboard snapshot with latest execution logs & warehouse summary
+# 5. Shared Neutral Bronze, Menu Especial gate & local gzip preview server
+python -m acquisition.cli bronze-ingest --scope annual2024 --uf MG
+python -m acquisition.cli gate-review --study study_c_covid19 --decision REVIEW_AND_PROCEED
+python -m acquisition.cli serve-dashboard --port 8080
+
+# 6. Synchronize static dashboard snapshot with latest execution logs & warehouse summary
 python -m acquisition.cli sync-dashboard
 
-# 6. Publish updates to GitHub / GitHub Pages (repository admin can push to main directly or via PR)
-git add README.md index.html assets/ bi/ docs/ acquisition/ src/ config/ sql/ tests/ .gitignore .gitattributes .github/ PROJECT_METADATA.json PROJECT_ORIGIN.md PROJECT_INTEGRITY_MANIFEST.json AUTHORS.md COPYRIGHT.md INTELLECTUAL_PROPERTY.md
+# 7. Publish updates via isolated branch + Pull Request (main enforces PR ruleset)
+git checkout -b feat/v5.2-lens-niche-sandbox
+git add README.md index.html assets/ bi/ core/ studies/ docs/ acquisition/ src/ config/ sql/ tests/ manifests/ PROJECT_METADATA.json PROJECT_INTEGRITY_MANIFEST.json
 git status --short
-git commit -m "v4.0.0: English repo standardization, SQLite Star Schema, Power BI package, factorial analytics, and 2015-2025 full series"
-git push origin main
+git commit -m "v5.2.0: lens portal, clean exec prose, per-niche sandbox & synced docs/diary"
+git push -u origin feat/v5.2-lens-niche-sandbox
 ```
 
 ---

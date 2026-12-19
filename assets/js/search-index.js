@@ -182,7 +182,7 @@
         catId: 'cat-research',
         catLabel: isEn ? '02. Research & Epidemiology' : '02. Pesquisa & Epidemiologia',
         title: isEn ? 'Study A · Pediatric Mental Health (F00–F99, 0–17y)' : 'Estudo A · Saúde Mental Infantojuvenil (F00–F99, 0–17a)',
-        text: 'study a saude mental mental health f00-f99 f32 x60-x84 314330 montes claros 46134 951 132/132 niche nicho'
+        text: 'study a saude mental mental health f00-f99 f32 x60-x84 314330 montes claros 46134 715 132/132 niche nicho'
       });
       docs.push({
         routeId: 'research/niche-scorpionism',
