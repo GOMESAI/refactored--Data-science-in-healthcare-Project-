@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.4.0",
-  "release_date": "2026-12-19T14:55:37+00:00",
+  "release_date": "2026-12-19T14:57:16+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "6ac16295b63df92548abba4b2a32e48f937ba98c",
+  "git_commit": "d5dced80948ab306e58f06895d4a7498b9952280",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 144,
   "artifacts": [
@@ -375,18 +375,18 @@
     },
     {
       "path": "docs/study_plan/notes/week-01.md",
-      "size_bytes": 4537,
-      "sha256": "c6f23708de93d602af0be629aac5d4b695e584bb5dee09a67b89ba99b2ac45cc"
+      "size_bytes": 4413,
+      "sha256": "9fa053b4d4c73a231aa3dbb17cb003f8011fd9e4587aef1c2b240023e7131b51"
     },
     {
       "path": "docs/study_plan/notes/week-02.md",
-      "size_bytes": 4356,
-      "sha256": "5d62470b51787a3099f25fc018969e26a7aeca5f76a823c47c7dfbf55acd50b2"
+      "size_bytes": 4240,
+      "sha256": "a9d140f5fb748b411bb2f0837687c00ba1fd9dbefd24bcd11814e34dc5f9fbd4"
     },
     {
       "path": "docs/study_plan/notes/week-03.md",
-      "size_bytes": 3838,
-      "sha256": "ddf5f8a4bc390584ba46143492ab881d4fbd646e88b6b4d4a87f0a3cf2e10301"
+      "size_bytes": 3738,
+      "sha256": "6bd2640b8bd1d8b000630eec6cc43a3baada23b59a9ad54a59473e85dafa0ed7"
     },
     {
       "path": "docs/study_plan/notes/week-04.md",
@@ -395,18 +395,18 @@
     },
     {
       "path": "docs/study_plan/README.md",
-      "size_bytes": 1496,
-      "sha256": "869ce6a4bce2d8c30a305c47e526f189d0c386e011e8724d0ca0a4d6c29f3826"
+      "size_bytes": 1471,
+      "sha256": "35a5f62f331474a78deb4ed955e7a992ddd2db0c246ca4f6dbf6fc2d33a87963"
     },
     {
       "path": "docs/study_plan/resources.md",
-      "size_bytes": 3655,
-      "sha256": "063477fffe9633fa9484d13068e1a0f948ea63eed835ce4e9d51e47b094bf83b"
+      "size_bytes": 3599,
+      "sha256": "82ea81d9f55c21fe92cc12326c6f22f7f2af45d7be3e1a43d77fed3583f2b0b5"
     },
     {
       "path": "docs/study_plan/schedule.md",
-      "size_bytes": 5747,
-      "sha256": "fef58a131dea9492bac5360ec228699c0756a2a804602ac68714e23a3af5a0df"
+      "size_bytes": 5682,
+      "sha256": "f68c8d93ec19dd4ddede0158a2a49748ab97166833ed1fa9abf128f2c832e54a"
     },
     {
       "path": "docs/system_architecture.md",
@@ -440,8 +440,8 @@
     },
     {
       "path": "manifests/auditable_files_inventory.json",
-      "size_bytes": 108836,
-      "sha256": "ba6e8acc5f58e76a77c8bdc73d0531eb03aade5299d5397c34bf5c4955a27af6"
+      "size_bytes": 106206,
+      "sha256": "bbe83834d19786304f26bcaf3652beee64e3babeeb022dfeaa0f3c1fc4c69c97"
     },
     {
       "path": "PROJECT_METADATA.json",
