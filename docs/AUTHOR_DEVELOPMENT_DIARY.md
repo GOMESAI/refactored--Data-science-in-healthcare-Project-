@@ -1,4 +1,4 @@
-# Diário de Desenvolvimento — Trajetória Cronológica em 1ª Pessoa (`2026-11-28` → `v5.2.0`)
+# Diário de Desenvolvimento — Trajetória Cronológica em 1ª Pessoa (`2026-11-28` → `v5.3.0`)
 
 **Autor:** Gabriel Gomes da Silva (`GOMESAI`)  
 **Contexto do Autor:** Técnico em Enfermagem servidor público (`HUCF/Unimontes`, 8+ anos no SUS) · Estudante de Análise e Desenvolvimento de Sistemas (`Afya`, ingresso `Dez/2026`) · Avaliador de Modelos de IA (`Outlier AI` & `OneForma`) · Aluno `Bootcamp Itaú + DIO — Java com IA` (`22%`) · Inglês `A2` em curso remoto.  
@@ -9,6 +9,8 @@
 > - **`[Registro técnico verificado]`** — evidência objetiva extraída de commits Git, scripts Python, bancos SQLite, testes `pytest` ou inspeção em navegador;
 > - **`[Reconstrução retrospectiva]`** — contextualização organizada posteriormente com base em histórico técnico verificável;
 > - **`[Limitação documental]`** — ponto em que não existem registros automáticos suficientes para precisar horário ou evidência primária.
+
+> **Errata Aditiva (`2026-12-19`):** Registros históricos anteriores citando `Outlier AI` são preservados intactos por integridade documental (refletem o contexto real de `2026-11` a `2026-12-18`). A plataforma foi definitivamente desativada e removida da apresentação ativa na `v5.3.0`.
 
 ---
 
@@ -249,6 +251,21 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Verificações executadas:** Matriz `Edge CDP` validando **`12` combinações de nicho** (`A/B/C × EN/PT-BR × Executivo/Técnico`), **`9/9` combinações de Sandbox** (`A/B/C × pilot/annual2024/series2015_2025` com `0` falhas, `EXECUTIVE MODE` preservado, SQL recolhido, `adults_included: 0` e legado isolado), **`7/7` checagens mobile `375×812`** (`0` overflows, `0` erros de console), `pytest` (`96` testes), `security-audit` (`0` achados) e manifesto SHA-256 (`136/136`). `[Registro técnico verificado]`
 * **Limitações mantidas honestamente:** Totais de `11` anos (`2015–2025`, `132` DBCs) para Escorpionismo e COVID-19 seguem aguardando execução local de `bronze-ingest --scope historical`; o `.pbix` compilado depende de *Refresh* no Power BI Desktop `2.161.732.0`; a branch `feat/v5.2-lens-niche-sandbox` aguarda PR/merge para aparecer em `main` e no GitHub Pages. `[Limitação documental]`
 * **Próximos passos:** Subir este commit à branch `feat/v5.2-lens-niche-sandbox` e abrir o PR para integrar `v5.2.0` (`19` entradas no diário) em `main`. `[Registro original do autor]`
+
+### Entrada 20 — `2026-12-19` (`v5.3.0`, branch isolada `feat/v5.3-p0-credibility-privacy`) · Correções P0 de Credibilidade, Privacidade `<5`, Mobile PT-BR, Bancada vs. Publicação, CI & Governança
+
+* **Data e identificação da etapa:** `2026-12-19` (`v5.3.0`, branch isolada `feat/v5.3-p0-credibility-privacy` a partir de `3df6817`) · Execução dos portões **A2 (P0)** e **A3 (CI/governança)** aprovados após auditoria somente leitura.
+* **Contexto e objetivo:** Após a auditoria integral de `2026-12-19`, priorizei zerar toda falha P0 de credibilidade, privacidade `<5` e usabilidade mobile antes de qualquer mudança de nome público, perfil GitHub ou merge em `main`. `[Registro original do autor]` + `[Registro técnico verificado]`
+* **Fontes e método verificados:** `data/validated/RDMG_2015_2025_validated.parquet` (`46.134` linhas), `data/bronze/RDMG_2024_2024_pediatric_bronze.parquet` (`205.540` linhas), `index.html`, `assets/js/`, `assets/css/workspace.css`, API pública `GOMESAI` e Microsoft Edge CDP (`1280×900` e `375×812`).
+* **Alterações implementadas (`feat/v5.3-p0-credibility-privacy`):**
+  1. **Supressão `<5` sem exceção:** Mascarados março/`2024` (`4 → <5` em barra e tooltip), faixas `<1a` e `1–4a` de `2024` Cap. V (removendo `%` retrocalculável), `X60–X84` (`3 → <5` na prosa/barra do Gráfico 4 e no funil/JSON `self_harm_x60_x84_public: '<5'` do Sandbox) e contagens pequenas no Gráfico 6 (`assets/js/workspace-shell.js`, `index.html`).
+  2. **Fonte única de verdade (`v5.3.0` / `99` testes):** Removidas todas as menções residuais a `37 testes` em `index.html`; versão `5.3.0` e `?v=5.3.0` sincronizados em `PROJECT_METADATA.json`, `project-profile.js`, `security_guard.py`, `src/audit_inventory.py`, `README.md`, `CITATION.cff` e testes (`tests/test_p0_ssot_and_privacy.py`).
+  3. **Errata `Outlier` & limpeza ativa:** Histórico do diário preservado integralmente com **Errata Aditiva (`2026-12-19`)**; referências ativas removidas de `workspace-shell.js`, `navigation-schema.js` e `search-index.js`.
+  4. **Mobile PT-BR, bancada vs. publicação, raiz limpa e busca:** Corrigido transbordamento de `16px` do botão `⚙ Ferramentas ▾` em `375×812` e opacidade da topbar fixa (`assets/css/workspace.css`); avisos explícitos de `localStorage` em checklists/entregáveis e links oficiais clicáveis (`DATASUS`, `IBGE`, `OMS CID-10`, `LGPD`, `ECA`, `SVSA/MS`); raiz sem `#hash` abre sempre a Capa (`startRoute = hashRoute || 'cover'`); busca interna deixou de concatenar EN+PT; `"Seis gráficos"` corrigido para **`"Oito gráficos"`**; estado vazio da tabela agora explica omissão por privacidade infantil em vez de `"No records"`.
+  5. **CI & governança open source:** Adicionados `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, `.github/dependabot.yml`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff` e `CHANGELOG.md`. `[Registro técnico verificado]`
+* **Validações executadas:** Verificações pós-edição (`pytest` default/UTF-8, `security-audit`, `audit_public_artifact_privacy`, `PROJECT_INTEGRITY_MANIFEST.json`, `auditable_files_inventory.json` e `Edge CDP` em `375×812` PT/EN e `1280×900`) registradas na entrega final.
+* **Limitações e pendências abertas:** Nenhuma mudança foi feita em `main`, GitHub Pages, bio/README do perfil `GOMESAI` ou nome do repositório (**A1/A5/A6** aguardam autorização explícita); denominadores populacionais **IBGE**, `RACA_COR` no Bronze `2024`, validação externa (`SINAN`/`SIVEP-Gripe`/`SIM`), lote `2015–2025` B/C (**A4**), página executiva para governo (`<60s`) e página pública em português simples permanecem para a etapa **P1**. `[Limitação documental]`
+* **Próximos passos:** Submeter a branch `feat/v5.3-p0-credibility-privacy` à revisão humana; mediante aprovação explícita, avançar para **P1** (IBGE, `RACA_COR`, camada executiva e camada pública simples) e/ou autorizar **A1/A5/A6**. `[Registro original do autor]`
 
 ---
 

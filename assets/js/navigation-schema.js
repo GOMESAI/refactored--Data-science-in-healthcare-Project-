@@ -154,8 +154,8 @@
           id: 'research/charts',
           en: 'Charts and Indicators',
           pt: 'Gráficos e Indicadores',
-          descEn: 'Six color-coded analytical charts with explicit Population, Period, Unit & Denominator metadata.',
-          descPt: 'Seis gráficos analíticos coloridos com População, Período, Unidade e Denominador explícitos.',
+          descEn: 'Eight color-coded analytical charts with explicit Population, Period, Unit & Denominator metadata.',
+          descPt: 'Oito gráficos analíticos coloridos com População, Período, Unidade e Denominador explícitos.',
           lens: 'executive',
           renderer: { type: 'custom', key: 'charts-indicators' },
           keywords: 'charts bars length of stay secondary diagnosis x60 x84 indicators'
@@ -324,7 +324,7 @@
           descPt: 'Diário factual em 1ª pessoa (planilha -> Harness -> SQL/BI 2015-2025), certificações DIO/SUS e declaração científica ICMJE/CRediT.',
           lens: 'both',
           renderer: { type: 'custom', key: 'build-journal' },
-          keywords: 'build journal provenance dio itau prompt engineering human in the loop icmje credit outlier oneforma fiocruz a2'
+          keywords: 'build journal provenance dio itau prompt engineering human in the loop icmje credit oneforma fiocruz a2'
         },
         {
           id: 'docs/diary',

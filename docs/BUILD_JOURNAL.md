@@ -1,7 +1,7 @@
 # Build Journal — How I Built Health Data Science & Engineering (SIH/SUS)
 
 **Author:** Gabriel Gomes da Silva (`GOMESAI`)  
-**Timeline:** `2026-11-28` (Smartphone Draft) → `2026-12-03` (Desktop Migration) → `2026-12-07` to `2026-12-18` (`v1.0` → `v5.2.0`, `19` Diary Entries)  
+**Timeline:** `2026-11-28` (Smartphone Draft) → `2026-12-03` (Desktop Migration) → `2026-12-07` to `2026-12-19` (`v1.0` → `v5.3.0`, `20` Diary Entries)  
 **Background:** Public Healthcare Nursing Technician (8+ yrs, HUCF/SUS) · Systems Analysis & Development (ADS) Student (`Unigranrio | Afya`) · AI Evaluator (`Outlier AI` & `OneForma`) · `Itaú + DIO — Java com IA` Bootcamp (`22%`)  
 **Languages:** Portuguese (Native) · English (`Elementary A2` — remote course in progress)
 
@@ -11,6 +11,8 @@
 > I am an entry-level Systems Analysis & Development student transitioning from 8+ years of frontline Brazilian public healthcare into Data Engineering, Python/AI automation, and software development for **international and Brazilian technology companies (including global teams with operations in Brazil)**. Below is the transparent, factual account—in first person—of how I designed, directed via prompt engineering, audited, and validated this system from a smartphone spreadsheet to a `132`-month DATASUS pipeline, SQLite Star Schema, and Power BI semantic package.
 
 ---
+
+> **Additive Errata (`2026-12-19`):** Historical mentions of `Outlier AI` below document the project's state when originally written (`2026-11` to `2026-12-18`) and are preserved for provenance integrity. `Outlier AI` is permanently deactivated and has been removed from active UI bios and metadata (`v5.3.0`).
 
 ## 1. Where This Project Came From (And Why I Chose Real Public Health Data)
 

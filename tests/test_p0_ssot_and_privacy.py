@@ -1,0 +1,83 @@
+"""P0 regression tests: Single Source of Truth, <5 small-cell masking, Outlier removal, and safe root routing."""
+
+import json
+from pathlib import Path
+import re
+
+from acquisition.services.security_guard import PIPELINE_RELEASE_VERSION
+from src.audit_inventory import VERSION as INVENTORY_VERSION
+
+
+def test_single_source_of_truth_version_across_all_active_files() -> None:
+    meta = json.loads(Path("PROJECT_METADATA.json").read_text(encoding="utf-8"))
+    ver = meta["version"]
+    assert ver == "5.3.0"
+    assert PIPELINE_RELEASE_VERSION == ver
+    assert INVENTORY_VERSION == ver
+
+    profile_js = Path("assets/js/project-profile.js").read_text(encoding="utf-8")
+    assert f"releaseVersion: 'v{ver}'" in profile_js
+
+    cff = Path("CITATION.cff").read_text(encoding="utf-8")
+    assert f"version: {ver}" in cff
+
+    html = Path("index.html").read_text(encoding="utf-8")
+    refs = re.findall(r'(?:href|src)="(assets/[^"]+)"', html)
+    assert len(refs) >= 8
+    for r in refs:
+        assert r.endswith(f"?v={ver}"), f"Out-of-sync cache-busting query string: {r}"
+
+
+def test_no_stale_37_test_claims_and_no_active_outlier_references() -> None:
+    html = Path("index.html").read_text(encoding="utf-8")
+    assert re.search(r"\b37\s+(?:pytest|tests?|testes?|verifica)", html, re.I) is None
+
+    for rel in (
+        "assets/js/workspace-shell.js",
+        "assets/js/navigation-schema.js",
+        "assets/js/search-index.js",
+    ):
+        txt = Path(rel).read_text(encoding="utf-8")
+        assert "outlier" not in txt.lower(), f"Outdated Outlier mention remained in active UI file: {rel}"
+
+
+def test_p0_small_cell_masking_and_honest_empty_state_and_safe_root() -> None:
+    html = Path("index.html").read_text(encoding="utf-8")
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+    nav_js = Path("assets/js/navigation-schema.js").read_text(encoding="utf-8")
+    search_js = Path("assets/js/search-index.js").read_text(encoding="utf-8")
+
+    # Sandbox Study A 2024 JSON must never print raw 3 for X60-X84
+    assert "self_harm_x60_x84_aihs: 3" not in html
+    assert "self_harm_x60_x84_public: '<5'" in html
+
+    # Workspace charts must mask <5 instead of printing "Three pediatric AIHs" or raw small bar labels
+    assert "Three pediatric AIHs carried secondary X60–X84" not in shell_js
+    assert "Fewer than 5 pediatric AIHs (<5" in shell_js
+    assert "const isSup = v > 0 && v < 5;" in shell_js
+
+    # Honest privacy empty state in explorer table
+    assert "Individual child records are withheld in the public version for privacy protection" in html
+
+    # Root URL without hash always opens Cover
+    assert "const startRoute = hashRoute || 'cover';" in shell_js
+
+    # Chart count matches 8 (not 6)
+    assert "Six color-coded analytical charts" not in nav_js
+    assert "Seis gráficos analíticos coloridos" not in nav_js
+    assert "Oito gráficos analíticos coloridos" in nav_js
+
+    # Search excerpt uses active language only (no EN+PT title concat)
+    assert "text: isEn ? `${r.descEn || ''} ${r.keywords || ''}` : `${r.descPt || ''} ${r.keywords || ''}`" in search_js
+
+    # CI workflows and governance files exist
+    for p in (
+        ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml",
+        ".github/dependabot.yml",
+        "CONTRIBUTING.md",
+        "CODE_OF_CONDUCT.md",
+        "CITATION.cff",
+        "CHANGELOG.md",
+    ):
+        assert Path(p).exists(), f"Missing CI/governance file: {p}"

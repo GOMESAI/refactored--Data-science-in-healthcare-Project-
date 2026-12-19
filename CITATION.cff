@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Health Data Science & Engineering — SIH/SUS (Pediatric Observatory, 0–17y)"
+message: "If you use this software or methodology, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Gomes da Silva
+    given-names: Gabriel
+    alias: GOMESAI
+repository-code: "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-"
+url: "https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/"
+license: Apache-2.0
+version: 5.3.0
+date-released: "2026-12-19"
+keywords:
+  - SIH-SUS
+  - DATASUS
+  - pediatric-health
+  - data-engineering
+  - epidemiology
+  - LGPD
+  - reproducible-research

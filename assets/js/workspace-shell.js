@@ -219,11 +219,13 @@
           <div class="month-chart-mini" role="img" aria-label="${isEn ? 'Monthly pediatric 2024 cohort chart' : 'Gráfico mensal da coorte pediátrica 2024'}">
             ${series.map(row => {
               const v = Number(row[customMonthlyMetric] || 0);
+              const isSup = v > 0 && v < 5;
+              const vDisp = isSup ? '<5' : String(v);
               const h = row.status === 'VALIDATED' ? Math.max(8, Math.round((v / maxM) * 100)) : 6;
               const isPeak = row.status === 'VALIDATED' && v === maxM;
               return `
-                <div class="month-mini-col" title="${esc(row.competency)}: ${v} AIHs">
-                  <span class="mono" style="font-size:10.5px; font-weight:700; color:${isPeak ? 'var(--viz-emerald)' : 'var(--text)'};">${v}</span>
+                <div class="month-mini-col" title="${esc(row.competency)}: ${vDisp} AIHs">
+                  <span class="mono" style="font-size:10.5px; font-weight:700; color:${isPeak ? 'var(--viz-emerald)' : 'var(--text)'};">${isSup ? '&lt;5' : v}</span>
                   <div class="month-mini-track"><div class="month-mini-bar ${isPeak ? 'peak' : ''}" style="height:${h}%"></div></div>
                   <span class="month-mini-lbl mono">${esc(isEn ? row.shortEn : row.shortPt)}</span>
                 </div>
@@ -246,11 +248,12 @@
               ${AGE_ORDER.map((a, idx) => {
                 const allC = m.annualAgeTotalsAll[a] || 0;
                 const cvC = Number((m.annualAgeTotalsCapV || {})[a] || 0);
+                const cvSup = cvC > 0 && cvC < 5;
                 return `
                   <div>
                     <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:3px;">
                       <strong>${esc(isEn ? a : AGE_PT[a])}</strong>
-                      <span class="mono">${allC.toLocaleString()} · Cap.V: <strong>${cvC}</strong> (${((cvC / Math.max(1, m.annualCapV)) * 100).toFixed(1)}%)</span>
+                      <span class="mono">${allC.toLocaleString()} · Cap.V: ${cvSup ? `<span class="privacy-cell-suppressed">&lt;5</span>` : `<strong>${cvC}</strong> (${((cvC / Math.max(1, m.annualCapV)) * 100).toFixed(1)}%)`}</span>
                     </div>
                     <div class="bar-bg sm" style="margin-bottom:3px;"><div class="hbar-fill ${AGE_COLORS[idx]}" style="width:${Math.round((allC / maxAllAge) * 100)}%; opacity:0.55;"></div></div>
                     <div class="bar-bg sm"><div class="hbar-fill ${AGE_COLORS[idx]}" style="width:${Math.round((cvC / maxCapVAge) * 100)}%;"></div></div>
@@ -295,7 +298,7 @@
         <div class="grid-2">
           <div class="q-card">
             <h3>${isEn ? '4. Secondary Cap. V & Independent X60–X84' : '4. Cap. V Secundário & Dimensão X60–X84'}</h3>
-            <p class="muted">${isEn ? 'Zero non-psychiatric AIHs carried secondary Chapter V across DIAGSEC1..9. Three pediatric AIHs carried secondary X60–X84 (Group B, never equated to suicide attempt).' : 'Zero AIHs não psiquiátricas tiveram Cap. V secundário. Três AIHs tiveram X60–X84 secundário (Grupo B, nunca equiparado a tentativa de suicídio).'}</p>
+            <p class="muted">${isEn ? 'Zero non-psychiatric AIHs carried secondary Chapter V across DIAGSEC1..9. Fewer than 5 pediatric AIHs (<5, suppressed for child privacy) carried secondary X60–X84 (Group B, never equated to suicide attempt).' : 'Zero AIHs não psiquiátricas tiveram Cap. V secundário. Menos de 5 AIHs (<5, suprimidas para proteção infantil) tiveram X60–X84 secundário (Grupo B, nunca equiparado a tentativa de suicídio).'}</p>
             ${chartMetaBarHtml(esc, isEn, {
               population: 'Non-Cap.V & All 0–17',
               period: '2024',
@@ -312,7 +315,7 @@
                 <div class="bar-bg sm"><div class="hbar-fill bar-teal" style="width:${Math.round((Number(sec.secondary_non_chapter_v_count || 0) / secNonPrin) * 100)}%;"></div></div>
               </div>
               <div>
-                <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Independent X60–X84 (Group B)' : 'X60–X84 Separado (Grupo B)'}</span><strong class="mono" style="color:var(--viz-rose);">${Number(xh.total_self_harm_aihs || 0)}</strong></div>
+                <div style="display:flex; justify-content:space-between; font-size:12px;"><span>${isEn ? 'Independent X60–X84 (Group B)' : 'X60–X84 Separado (Grupo B)'}</span>${(() => { const xN = Number(xh.total_self_harm_aihs || 0); return (xN > 0 && xN < 5) ? '<span class="privacy-cell-suppressed">&lt;5</span>' : `<strong class="mono" style="color:var(--viz-rose);">${xN}</strong>`; })()}</div>
                 <div class="bar-bg sm"><div class="hbar-fill bar-rose" style="width:6%;"></div></div>
               </div>
             </div>
@@ -366,19 +369,19 @@
             },
             {
               lbl: isEn ? `Drug Poisonings T36–T50 (excl. ${t63Excl} T63 venom)` : `Intoxicações Medicamentosas T36–T50 (excl. ${t63Excl} T63 peçonha)`,
-              valTxt: `${dpT} AIHs`,
+              valTxt: (dpT > 0 && dpT < 5) ? '<5 AIHs' : `${dpT} AIHs`,
               pct: Math.min(100, Math.max(8, Math.round((dpT / 20) * 100))),
               cls: 'bar-indigo'
             },
             {
               lbl: isEn ? 'Undetermined Intent Y10–Y34' : 'Intenção Indeterminada Y10–Y34',
-              valTxt: `${uiY} AIHs`,
+              valTxt: (uiY > 0 && uiY < 5) ? '<5 AIHs' : `${uiY} AIHs`,
               pct: Math.min(100, Math.max(6, Math.round((uiY / 20) * 100))),
               cls: 'bar-violet'
             },
             {
               lbl: isEn ? 'Clinical-Age Plausibility Alerts' : 'Alertas de Plausibilidade Clínico-Etária',
-              valTxt: `${flaggedN} (${anomN} HIGH · ${revN} REV)`,
+              valTxt: `${(flaggedN > 0 && flaggedN < 5) ? '<5' : flaggedN} (${(anomN > 0 && anomN < 5) ? '<5' : anomN} HIGH · ${(revN > 0 && revN < 5) ? '<5' : revN} REV)`,
               pct: Math.min(100, Math.max(6, Math.round((flaggedN / 20) * 100))),
               cls: 'bar-amber'
             }
@@ -443,11 +446,13 @@
                 <div class="month-chart-wrap" style="grid-template-columns:repeat(11,minmax(24px,1fr)); gap:4px;">
                   ${histYears.map(yr => {
                     const v = Number(yr.chapter_v_aihs || 0);
+                    const vSup = v > 0 && v < 5;
+                    const vTxt = vSup ? '<5' : String(v);
                     const hPct = Math.max(8, Math.round((v / maxYearCapV) * 100));
                     const isPeak = v === maxYearCapV;
                     return `
-                      <div class="month-col" title="${yr.year}: ${v} Cap. V (${yr.accepted_aihs} 0–17)">
-                        <span class="month-val mono" style="font-size:10px; color:${isPeak ? 'var(--viz-emerald)' : 'var(--text)'};">${v}</span>
+                      <div class="month-col" title="${yr.year}: ${vTxt} Cap. V (${yr.accepted_aihs} 0–17)">
+                        <span class="month-val mono" style="font-size:10px; color:${isPeak ? 'var(--viz-emerald)' : 'var(--text)'};">${vSup ? '&lt;5' : v}</span>
                         <div class="month-bar-area"><div class="month-bar ${isPeak ? 'peak' : ''}" style="height:${hPct}%"></div></div>
                         <span class="month-lbl mono" style="font-size:10px;">${String(yr.year).slice(-2)}</span>
                       </div>
@@ -459,7 +464,7 @@
                     ${pandList.map(p => `
                       <div class="subcard" style="padding:8px 10px;">
                         <p class="kpi-lbl" style="font-size:10.5px;">${esc(isEn ? p.labelEn : p.labelPt)}</p>
-                        <p class="mono" style="margin:2px 0; font-weight:700; font-size:14px;">${Number(p.chapter_v_aihs || 0)} AIHs</p>
+                        <p class="mono" style="margin:2px 0; font-weight:700; font-size:14px;">${(() => { const n = Number(p.chapter_v_aihs || 0); return (n > 0 && n < 5) ? '<span class="privacy-cell-suppressed">&lt;5</span>' : `${n} AIHs`; })()}</p>
                         <p class="muted mono" style="font-size:11px;">${Number(p.mean_annual_cap_v || 0)}/yr · ${Number(p.chapter_v_share_pct || 0)}%</p>
                       </div>
                     `).join('')}
@@ -711,8 +716,8 @@
     const originText = cfg.projectOriginConception
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
-    const testTotal = Number(cfg.automatedTestCount || 96);
-    const verLabel = esc(cfg.releaseVersion || 'v5.2.0');
+    const testTotal = Number(cfg.automatedTestCount || 99);
+    const verLabel = esc(cfg.releaseVersion || 'v5.3.0');
     const titlePrefix = isEn ? 'Health Data Science & Engineering' : 'Engenharia & Ciência de Dados em Saúde';
 
     return `
@@ -1404,8 +1409,8 @@
     if (key === 'build-journal') {
       const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
       const cfg = global.PROJECT_PROFILE_CONFIG || {};
-      const testTotal = Number(cfg.automatedTestCount || 96);
-      const verTag = esc(cfg.releaseVersion || 'v5.2.0');
+      const testTotal = Number(cfg.automatedTestCount || 99);
+      const verTag = esc(cfg.releaseVersion || 'v5.3.0');
       const milestones = [
         ['1 · 2026-11-28 → 12-07', isEn ? 'Pre-Git Author Record · Retrospective' : 'Pré-Git (Autor) · Retrospectivo', 'badge-muted', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).', 'overview/executive-summary'],
         ['2 · 2026-12-08 → 12-09', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.', 'audit/harness-demo'],
@@ -1433,7 +1438,7 @@
               <div>
                 <p class="q-eyebrow">${isEn ? '1st-Person Narrative · Honest Transition Portfolio' : 'Relato em 1ª Pessoa · Transição de Carreira Honesta'}</p>
                 <h2>${isEn ? 'Build Journal, Consolidated History & ICMJE/CRediT Provenance' : 'Diário de Construção, Memória Histórica & Proveniência Científica'}</h2>
-                <p class="muted">${isEn ? 'How I—a public healthcare Nursing Technician (8+ yrs, HUCF/SUS), freshman ADS student, AI evaluator (Outlier/OneForma), and DIO/Itaú student (English A2 in remote course)—built and audited this system with AI coding assistance.' : 'Como eu — Técnico em Enfermagem servidor público (8+ anos, HUCF/SUS), graduando recém-ingresso em ADS, avaliador de IA (Outlier/OneForma) e aluno DIO/Itaú (Inglês A2 em curso remoto) — projetei, dirigi e auditei este sistema.'}</p>
+                <p class="muted">${isEn ? 'How I—a public healthcare Nursing Technician (8+ yrs, HUCF/SUS), freshman ADS student, AI evaluator (OneForma), and DIO/Itaú student (English A2 in remote course)—built and audited this system with AI coding assistance.' : 'Como eu — Técnico em Enfermagem servidor público (8+ anos, HUCF/SUS), graduando recém-ingresso em ADS, avaliador de IA (OneForma) e aluno DIO/Itaú (Inglês A2 em curso remoto) — projetei, dirigi e auditei este sistema.'}</p>
               </div>
               <span class="badge badge-cyan mono">2026-11-28 → ${verTag}</span>
             </div>
@@ -1497,7 +1502,7 @@
 
           <div class="q-card">
             <h3>${isEn ? 'Verified Certifications & Authoritative Diary Files' : 'Certificações Verificadas & Documentos Completos do Diário'}</h3>
-            <p class="muted">${isEn ? '7 DIO certificates (AI Foundations, Prompt Engineering, DIO Agent, Module 1 — 8h), Fiocruz Mental Health (xtYnZWyVqN), Outlier AI (Aether Generalist), and OneForma Project Echo (93.52% / 93.33%).' : '7 certificados DIO (IA Moderna, Engenharia de Prompt, DIO Agent, Módulo 1 — 8h), Fiocruz Saúde Mental (xtYnZWyVqN), Outlier AI (Aether Generalist) e OneForma Project Echo (93,52% / 93,33%).'}</p>
+            <p class="muted">${isEn ? '7 DIO certificates (AI Foundations, Prompt Engineering, DIO Agent, Module 1 — 8h), Fiocruz Mental Health (xtYnZWyVqN), and OneForma Project Echo (93.52% / 93.33%).' : '7 certificados DIO (IA Moderna, Engenharia de Prompt, DIO Agent, Módulo 1 — 8h), Fiocruz Saúde Mental (xtYnZWyVqN) e OneForma Project Echo (93,52% / 93,33%).'}</p>
             <div class="btn-row" style="margin-top:10px;">
               <a class="btn-primary" style="text-decoration:none; padding:7px 12px; border-radius:8px;" href="${repoBlob}/docs/AUTHOR_DEVELOPMENT_DIARY.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read docs/AUTHOR_DEVELOPMENT_DIARY.md (Consolidated) ↗' : 'Ler docs/AUTHOR_DEVELOPMENT_DIARY.md (Diário Completo) ↗'}</a>
               <a style="text-decoration:none; padding:7px 12px; border-radius:8px; border:1px solid var(--border-strong); color:var(--text);" href="${repoBlob}/docs/BUILD_JOURNAL.md" target="_blank" rel="noopener noreferrer">${isEn ? 'Read docs/BUILD_JOURNAL.md ↗' : 'Ler docs/BUILD_JOURNAL.md ↗'}</a>
@@ -1577,7 +1582,7 @@
         <p class="muted" style="color:var(--text); margin-bottom:14px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].descEn : global.WS_ROUTE_INDEX[routeId].descPt)}</p>
         <div class="ws-kpi-grid" style="margin-bottom:14px;">
           <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">136</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
-          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 96}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
+          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 99}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
           <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Star Schema</p><p class="kpi-num" style="font-size:16px;">${whFallback.sql_vs_python_reconciled ? 'SQL == Python' : 'Implemented'}</p><p class="muted">SQLite + bi/ DAX &amp; Power Query M</p></div>
           <div class="kpi-tile accent-teal"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num" style="font-size:16px;">${m.covComplete ? '132/132 VALID' : (m.mode3Locked ? 'LOCKED' : 'CLI GATED')}</p><p class="muted">YAML + CLI confirmation gate</p></div>
         </div>
@@ -2104,8 +2109,8 @@
     if (!ctx) return;
     const nav = getNavState(ctx.state);
     const hashRoute = global.WS_NAV_HELPERS.parseHashRoute();
-    // Respect directly requested URL hash; otherwise restore persisted safe destination
-    const startRoute = hashRoute || global.WS_NAV_HELPERS.resolveRoute(nav.activeRoute, 'cover');
+    // Root URL without explicit #hash always opens official Cover (shared links never hijack visitors)
+    const startRoute = hashRoute || 'cover';
     navigateTo(startRoute, { skipHashUpdate: !hashRoute });
   }
 
