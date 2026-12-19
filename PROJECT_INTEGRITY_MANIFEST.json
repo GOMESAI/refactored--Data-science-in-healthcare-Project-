@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.2.0",
-  "release_date": "2026-12-19T04:40:25+00:00",
+  "release_date": "2026-12-19T10:12:26+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "ce5865bc624c85662be65055e875a257b4b1a633",
+  "git_commit": "38bd1020998f955060a23be6628a76d8b8e8f94e",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 136,
   "artifacts": [
@@ -125,8 +125,8 @@
     },
     {
       "path": "assets/js/workspace-shell.js",
-      "size_bytes": 162349,
-      "sha256": "3ba312364ff30097380b2da5ed76546272d08eba8a73fcc4a712e12a84c0657e"
+      "size_bytes": 164214,
+      "sha256": "db7f7fafbe2faa96cbfa6f45d11a9e309322dc492248b5d5198a101c4b92579d"
     },
     {
       "path": "AUTHORS.md",
@@ -235,13 +235,13 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 61582,
-      "sha256": "e86564bcdf6bdb55279971c4e6ead1da8d472ea59e8fdd412b00f34bdf4ba1c1"
+      "size_bytes": 66366,
+      "sha256": "fe4abeaf6243a4477aaad43bcd3b269c72ef167a629aec08829048af94e88fe8"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
-      "size_bytes": 12835,
-      "sha256": "b54f8ad49a118af5517bd9f1f68df104360918863565a719bf90a29e43314ece"
+      "size_bytes": 15027,
+      "sha256": "5d6b5f2a6243d7af57bd59e1803451191241113aaeb50856cc180712797048c4"
     },
     {
       "path": "docs/CID10_SEMANTIC_AND_F01_REPORT.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 849051,
-      "sha256": "76c503fb3e9f953d0a2e97569e690bc7daef36cee8be9d3b49137db92d849cb8"
+      "size_bytes": 849047,
+      "sha256": "92684cda7868c778a46ab473e57b9c4499ff0e76d43a0e202476c678d4705819"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -415,8 +415,8 @@
     },
     {
       "path": "manifests/auditable_files_inventory.json",
-      "size_bytes": 87247,
-      "sha256": "3acf657411f1373363abdc05dc46ff8eb3a4bcab6a0b16c6002105d37b83d20c"
+      "size_bytes": 103010,
+      "sha256": "f545f73446279945d1824fe213c670ac120e38bbd9ca64541c72bc8c401b61a0"
     },
     {
       "path": "PROJECT_METADATA.json",
@@ -435,8 +435,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 42499,
-      "sha256": "c946386718464fe12a1b1af441ae681beb752cb754788b1f4d01e599f0c73d3f"
+      "size_bytes": 44183,
+      "sha256": "ae9cacb6e10403a89d3344907b44120fb79d1f673a2246b223bda4c5bcc82704"
     },
     {
       "path": "requirements.txt",

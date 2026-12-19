@@ -1227,12 +1227,12 @@
         sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
-          { title: 'Python + Pandas, DuckDB & Security (Stages 1 & 4)', desc: 'Config-driven ETL, Neutral Bronze, Menu Especial & analytical pipeline (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 94 automated <span class="mono">pytest</span> checks.' },
+          { title: 'Python + Pandas, DuckDB & Security (Stages 1 & 4)', desc: 'Config-driven ETL, Neutral Bronze, Menu Especial & analytical pipeline (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 95 automated <span class="mono">pytest</span> checks.' },
           { title: 'SQLite Star Schema & Power BI (Stage 2 & Stage 3)', desc: 'Verified SQLite Star Schema (<span class="mono">src/sql_warehouse.py</span>, <span class="mono">sql/schema.sql</span>, <span class="mono">sql/views_powerbi.sql</span>, <span class="mono">SQL == Python</span>) and Power BI semantic package (<span class="mono">bi/dax_measures.dax</span>, <span class="mono">bi/power_query_m/load_star_schema.pq</span>).' }
         ],
         cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Integrity',
         cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
-        cheatBody: `# Setup, Security Audit & Reproducibility Tests (81 tests)
+        cheatBody: `# Setup, Security Audit & Reproducibility Tests (95 tests)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -1574,12 +1574,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
-          { title: 'Python + Pandas, DuckDB & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL, Camada Bronze neutra, Menu Especial e expansão analítica (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 94 testes automatizados (<span class="mono">pytest</span>).' },
+          { title: 'Python + Pandas, DuckDB & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL, Camada Bronze neutra, Menu Especial e expansão analítica (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 95 testes automatizados (<span class="mono">pytest</span>).' },
           { title: 'SQLite Star Schema & Power BI (Etapa 2 e Etapa 3)', desc: 'Star Schema SQLite verificado (<span class="mono">src/sql_warehouse.py</span>, <span class="mono">sql/schema.sql</span>, <span class="mono">sql/views_powerbi.sql</span>, <span class="mono">SQL == Python</span>) e pacote semântico Power BI (<span class="mono">bi/dax_measures.dax</span>, <span class="mono">bi/power_query_m/load_star_schema.pq</span>).' }
         ],
         cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Integridade',
         cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
-        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (81 testes)
+        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (95 testes)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -16795,7 +16795,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               <div class="subcard" style="margin-bottom:12px;">
                 <div class="btn-row" style="margin-bottom:8px;">
                   <button type="button" id="meSimStepBtn" class="btn-primary">${isEn ? '▶ Simulate Stage +1' : '▶ Simular Etapa +1'}</button>
-                  <button type="button" id="meProceedBtn" style="border-color:var(--success); color:var(--success);">${isEn ? '✅ Revisar e Prosseguir' : '✅ Revisar e Prosseguir'}</button>
+                  <button type="button" id="meProceedBtn" style="border-color:var(--success); color:var(--success);">${isEn ? '✅ Review & Proceed' : '✅ Revisar e Prosseguir'}</button>
                   <button type="button" id="meAbortBtn">${isEn ? '🛑 Abort After Review' : '🛑 Abortar Após Revisão'}</button>
                   <button type="button" id="meResetGateBtn">${isEn ? '↺ Reset' : '↺ Zerar'}</button>
                 </div>

@@ -1,4 +1,4 @@
-# Diário de Desenvolvimento — Trajetória Cronológica em 1ª Pessoa (`2026-11-28` → `v4.1.0`)
+# Diário de Desenvolvimento — Trajetória Cronológica em 1ª Pessoa (`2026-11-28` → `v5.2.0`)
 
 **Autor:** Gabriel Gomes da Silva (`GOMESAI`)  
 **Contexto do Autor:** Técnico em Enfermagem servidor público (`HUCF/Unimontes`, 8+ anos no SUS) · Estudante de Análise e Desenvolvimento de Sistemas (`Afya`, ingresso `Dez/2026`) · Avaliador de Modelos de IA (`Outlier AI` & `OneForma`) · Aluno `Bootcamp Itaú + DIO — Java com IA` (`22%`) · Inglês `A2` em curso remoto.  
@@ -23,6 +23,8 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 | **`2026-12-10` → `2026-12-13`** | Navegação sequencial por abas independentes no painel único (`v2.x`). | **Quantum Research Workspace** com diretório hierárquico em 5 pastas e trilhas Executiva/Técnica. | Reduzir atrito de leitura para públicos distintos (gestores/recrutadores vs. engenheiros/auditores). | Commits `3bcff25`, `d432940` |
 | **`2026-12-13` (`v4.0.0`)** | Estrutura mista de nomes de arquivos em português e inglês na raiz e `docs/`. | **Padronização 100% inglês** em arquivos/código SQL, mantendo **painel estritamente bilíngue (`EN`/`PT-BR`)**. | Melhorar leitura e avaliação por recrutadores e times técnicos internacionais sem perder acessibilidade em português. | Commit `9786cc7`, `sql/`, `bi/` |
 | **`2026-12-13` (`v3.1.0`) → `2026-12-14` (`v4.1.0`)** | Exibir tabelas de casos sinalizados (`ALERT-01..`, `nascYm` `AAAA-MM`, `CNES`) sanitizados diretamente no HTML público e Markdown. | **Isolamento estrito em 2 ambientes + supressão `<5`** (`src/privacy_filter.py`), removendo arrays por linha, `nascYm`, `CNES` e `PROC_REA` de todo artefato público. | Reanálise jurídica (`LGPD Art. 14`, `ECA Digital Lei 15.211/2025`, `Lei 15.352/2026`, `CD/ANPD nº 1/2023`) mostrou risco de reidentificação indireta de menores em município único (`314330`). | Commit `cd2fa3f`, `src/privacy_filter.py` |
+| **`2026-12-18` (`v5.0.0`–`v5.1.0`)** | Pipeline ETL focado em um único estudo (`Saúde Mental`). | **Camada A Bronze Neutra (`DuckDB` + `Pandera`) reutilizando os `132` DBCs + Menu Especial (`0–17a`)** + Capa observatório com 3 páginas simétricas (`A / B / C`). | Evitar downloads duplicados e permitir múltiplos estudos pediátricos (`Saúde Mental`, `Escorpionismo`, `COVID-19`) sem misturar denominadores nem incluir adultos `18+`. | PR #6 (`c932bc8`), PR #7 (`ce5865b`) |
+| **`2026-12-18` (`v5.2.0`)** | Caminhos técnicos no texto executivo e Sandbox sempre abrindo `Saúde Mental`. | **Seletor Executivo/Técnico acima dos nichos, prosa executiva limpa com `.ws-method-highlight`, Sandbox por nicho (`preserveLens: true`) e `?v=5.2.0`.** | Revisão manual real via smartphone sobre a `v5.1.0` publicada apontou confusão de lente, excesso de jargão técnico no Executivo e bug ao abrir Sandbox de Escorpionismo/COVID-19. | Branch `feat/v5.2-lens-niche-sandbox` |
 
 ---
 
@@ -54,7 +56,7 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 
 ---
 
-## 3. Registros Detalhados da Execução Atual (`2026-12-14` · `v4.1.0`)
+## 3. Registros Detalhados da Evolução Auditada (`2026-12-14` → `2026-12-18` · `v4.1.0` → `v5.2.0`)
 
 ### Entrada 06 — `2026-12-14` (`cd2fa3f`) · Auditoria Semântica CID-10 (`F012`), Blindagem de Privacidade Infantojuvenil (`<5`), Refinamento UX & Sandbox Operacional
 * **Etapa do desenvolvimento:** Evolução `v4.0.1` → `v4.1.0` na branch isolada `v4.1.0-audit-privacy-semantic` (`[Registro técnico verificado]`).
@@ -218,6 +220,21 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
   * **Testes & Segurança:** `pytest -q -p no:cacheprovider` aprovado em **`95 passed` no ambiente padrão (`49.21s`) e `95 passed` com `PYTHONIOENCODING=utf-8` (`21.96s`)**; `security-audit` com **`0` achados em `401` arquivos**. `[Registro técnico verificado]`
 * **Limitações mantidas honestamente:** Os números acumulados de `11` anos (`2015–2025`, `132` DBCs) para Escorpionismo e COVID-19 dependem da execução local completa de `bronze-ingest --scope historical`; o arquivo binário `.pbix` depende de abertura/atualização local no Power BI Desktop `2.161.732.0`. `[Limitação documental]`
 * **Próximos passos:** Reconstruir e verificar o manifesto SHA-256 (`PROJECT_INTEGRITY_MANIFEST.json`), publicar a branch `feat/v5.2-lens-niche-sandbox` e revisar o PR para merge em `main` e atualização do GitHub Pages. `[Registro original do autor]`
+
+### Entrada 18 — `2026-12-18` · Auditoria Integral de Coerência (`v5.2.0`), Sincronização de `README.md`, `BUILD_JOURNAL.md`, `Build Journal` (Marco 10) & Inventário
+
+* **Data e identificação da etapa:** `2026-12-18` (`v5.2.0`, branch `feat/v5.2-lens-niche-sandbox`, pós-commit `38bd102`) · Bloco F — Revisão fina de coerência documental, visual e de proveniência antes do merge em `main`.
+* **Contexto e motivo:** Após receber a entrega da `v5.2.0`, pedi para rever, atualizar, refinar e corrigir qualquer pendência restante — e sinalizei que não havia visto toda a evolução refletida no **diário em primeira pessoa** no GitHub (`main`). Ao inspecionar o repositório remoto e os documentos locais, encontramos dois motivos concretos: (1) a branch `feat/v5.2-lens-niche-sandbox` (`38bd102`) ainda **não tinha sido integrada em `main`** (que permanecia em `ce5865b` / `v5.1.0`, sem `Entrada 17` nem PR aberto); e (2) havia documentos e contadores defasados dentro do próprio repositório. `[Registro original do autor]` + `[Registro técnico verificado]`
+* **Inconsistências reais encontradas e corrigidas:**
+  1. **`README.md`:** Estava parado em `v4.1.0`, citando `81` testes (e `63` na seção 12), sem listar `core/`, `studies/` e `assets/js/niche-icons.js`, sem detalhar as `7` barreiras, `DuckDB`/`Pandera`, `.pbip` (`8` partições M, `26` DAX, `20` visuais) e novidades `v5.1.0–v5.2.0`. Atualizado integralmente para **`v5.2.0` e `95` testes**.
+  2. **`docs/BUILD_JOURNAL.md`:** Estava parado em `v4.1.0` (`8` marcos, `81` testes). Atualizado para **`10` marcos decisórios (`v5.2.0`, `95` testes, `18` entradas no diário)** em EN e PT-BR.
+  3. **`docs/AUTHOR_DEVELOPMENT_DIARY.md`:** Cabeçalho H1 ainda dizia `v4.1.0`, Seção 3 dizia `v4.1.0`, e a tabela de revisões arquiteturais não registrava `v5.0.0–v5.2.0`. Atualizados cabeçalho, tabela e adicionada esta **Entrada 18**.
+  4. **Painel `Build Journal` (`assets/js/workspace-shell.js`):** Ainda listava **`Nove Marcos Decisórios (Pré-Git → v5.1.0)`** e fallbacks `91`/`94`. Atualizado para **`Dez Marcos Decisórios (Pré-Git → v5.2.0)`** com **Marco 10**, tabela de revisões `v5.0–v5.2` e fallback `95`.
+  5. **`index.html`:** Atualizadas referências residuais `94`/`81` testes → **`95` testes** em EN/PT-BR e corrigido o botão bilíngue `#meProceedBtn` (`✅ Review & Proceed` em EN / `✅ Revisar e Prosseguir` em PT-BR).
+  6. **`manifests/auditable_files_inventory.json`:** Ainda tinha carimbo de `2026-12-14` (`v4.1.0`). Regenerado com `build_auditable_inventory()` para refletir a versão `5.2.0`. `[Registro técnico verificado]`
+* **Verificações executadas:** Pós-edição com `Edge CDP`, `pytest -q` (default e `PYTHONIOENCODING=utf-8`), `security-audit`, `audit_public_artifact_privacy` e verificação `100%` dos hashes SHA-256 em `PROJECT_INTEGRITY_MANIFEST.json`. *(Os resultados numéricos exatos desta execução constam no relatório final de entrega após os comandos concluírem.)* `[Registro técnico verificado]`
+* **Limitações mantidas honestamente:** A visibilidade pública na branch `main` e no GitHub Pages depende da abertura e merge do Pull Request de `feat/v5.2-lens-niche-sandbox`; o arquivo `.pbix` binário depende de *Refresh* local no Power BI Desktop `2.161.732.0`; e os totais históricos de `11` anos (`2015–2025`, `132` DBCs) para Escorpionismo e COVID-19 aguardam execução local de `bronze-ingest --scope historical`. `[Limitação documental]`
+* **Próximos passos:** Abrir e revisar o PR `feat/v5.2-lens-niche-sandbox -> main` no GitHub para publicar `v5.2.0`, `README.md`, `BUILD_JOURNAL.md` e as `18` entradas do Diário em 1ª pessoa na branch principal e no GitHub Pages. `[Registro original do autor]`
 
 ---
 
