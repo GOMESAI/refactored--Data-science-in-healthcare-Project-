@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.4.0",
-  "release_date": "2026-12-19T15:18:19+00:00",
+  "release_date": "2026-12-19T16:28:17+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "c5a0d96f2c7edac7cede7161d253c8125b35786f",
+  "git_commit": "7aee785d9a32f8cf10ce5b6aee29d5174fab7371",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 144,
   "artifacts": [
@@ -20,8 +20,8 @@
     },
     {
       "path": ".github/dependabot.yml",
-      "size_bytes": 502,
-      "sha256": "ae4810c79e52147bd58287a6669c62872afeab3d48e09676882df6e42b405e7b"
+      "size_bytes": 882,
+      "sha256": "5b2d39d590d51752a7fc44086d09309daa7069e727f255951283fa9b7a6d908a"
     },
     {
       "path": ".github/pull_request_template.md",
@@ -250,8 +250,8 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 85672,
-      "sha256": "99809aa0c2c63a9ff6b1d3ce021c15ebf00c1e41689078736c017b36c381852f"
+      "size_bytes": 88041,
+      "sha256": "68615659628cfb4f67e1cabd320ff04e31b2a8ee60720a65a339ad2af218590a"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
@@ -360,8 +360,8 @@
     },
     {
       "path": "docs/RISK_REGISTER_AND_MITIGATIONS.md",
-      "size_bytes": 4509,
-      "sha256": "b339c13e7d8a83a89f1edd05ae669f8499c99e152c032e5a546a8f3f0fbd8981"
+      "size_bytes": 4927,
+      "sha256": "ef5fd793943ba64e1f1a0944f41941bc4ad851166f640faff15cf7c28b3e909b"
     },
     {
       "path": "docs/SCIENTIFIC_REVALIDATION_P1.md",
@@ -466,7 +466,7 @@
     {
       "path": "requirements.txt",
       "size_bytes": 162,
-      "sha256": "79dc39c347a026824753f131b1f6b08156e54a788a9a8ec9a4a68940b90c7426"
+      "sha256": "35f1474b8bc6eecaa2de80cd8ce621933bb982ff3765ac9975a6e1dad27244fd"
     },
     {
       "path": "SECURITY.md",
