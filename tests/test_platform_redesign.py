@@ -24,13 +24,13 @@ def test_html_parity_classic_scripts_and_csp() -> None:
 
     for expected in (
         'http-equiv="Content-Security-Policy"',
-        'href="assets/css/design-system.css?v=5.4.0"',
-        'href="assets/css/workspace.css?v=5.4.0"',
-        'src="assets/js/project-profile.js?v=5.4.0"',
-        'src="assets/js/navigation-schema.js?v=5.4.0"',
-        'src="assets/js/scroll-manager.js?v=5.4.0"',
-        'src="assets/js/search-index.js?v=5.4.0"',
-        'src="assets/js/workspace-shell.js?v=5.4.0"',
+        'href="assets/css/design-system.css?v=5.5.0"',
+        'href="assets/css/workspace.css?v=5.5.0"',
+        'src="assets/js/project-profile.js?v=5.5.0"',
+        'src="assets/js/navigation-schema.js?v=5.5.0"',
+        'src="assets/js/scroll-manager.js?v=5.5.0"',
+        'src="assets/js/search-index.js?v=5.5.0"',
+        'src="assets/js/workspace-shell.js?v=5.5.0"',
         'id="wsAppShell"',
         'id="wsTopbar"',
         'id="wsSidebar"',
@@ -91,7 +91,7 @@ def test_project_profile_preserves_unverified_optional_fields() -> None:
     assert "Public Healthcare Professional | Nursing Technician" in profile_js
     assert "Systems Analysis and Development Student" in profile_js
     assert "Undergraduate Technologist Program" in profile_js
-    assert "Health Data Science & Engineering" in profile_js
+    assert "SIH/SUS Pediatric Hospitalization Observatory" in profile_js
 
 
 def test_workspace_shell_preserves_static_safety_boundaries() -> None:

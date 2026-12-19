@@ -328,6 +328,22 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Limitações honestas mantidas:** `duckdb 2.x` continua travado fora da produção até avaliação isolada; alertas de segurança (CVEs) futuros exigem revisão manual, atualização de `requirements.lock` e execução de `build-manifest` antes do merge. `[Limitação documental]`
 * **Próximos passos:** Integrar em `main`, encerrar o **PR #20**, confirmar `Open 0` em `/pulls`, revalidar paridade `local == GitHub == Pages` e escolher o novo nome científico/executivo do projeto entre as 5 opções apresentadas. `[Registro original do autor]`
 
+### Entrada 26 — `2026-12-19` (`feat/v5.5.0-sihsus-pediatric-observatory`) · Renomeação Científica para `sihsus-pediatric-observatory` (`v5.5.0`), Hotfix `95eb3ce` e Consolidação Externa
+
+* **Data e identificação da etapa:** `2026-12-19` (branch `feat/v5.5.0-sihsus-pediatric-observatory` a partir de `main` `95eb3ce`, após resolução do incidente PR #20/#21).
+* **Contexto e decisão:** Ao encerrar a rodada anterior (`PR #20` mesclado antes do `PR #21`), `main` teve divergência pontual no hash de `requirements.txt` (`duckdb>=2.0.1,<3.0.0`), corrigida de imediato no hotfix `95eb3ce` (restaurando `duckdb>=1.4.4,<2.0.0` e deixando os 4 workflows do GitHub Actions verdes e `/pulls` em `Open 0`). Na sequência, escolhi a **Opção #1** entre as 5 alternativas científicas apresentadas para eliminar o prefixo informal `refactored--` e alinhar o nome ao rigor exigido por gestores, recrutadores e revistas científicas. `[Registro original do autor]`
+* **Identidade oficial adotada (`v5.5.0`):**
+  - **Slug do repositório:** **`sihsus-pediatric-observatory`** *(substituindo `refactored--Data-science-in-healthcare-Project-`, mantendo redirecionamento nativo do GitHub para links legados)*.
+  - **Título EN:** *SIH/SUS Pediatric Hospitalization Observatory (0–17y, 2015–2025)*.
+  - **Título PT-BR:** *Observatório Pediátrico de Internações SIH/SUS (0–17 anos, 2015–2025)*.
+  - **Subtítulo científico:** explicita unidade (`hospitalization records/internações`, nunca prevalência), faixa etária (`0–17`), período (`2015–2025`), ingestão Bronze neutra, denominadores **IBGE 2022** com `IC 95%` exato de Garwood e supressão `<5` (`LGPD/ECA`). `[Registro técnico verificado]`
+* **Alterações realizadas no repositório:**
+  1. Atualizados `PROJECT_METADATA.json` (registrando `former_name` para rastreabilidade histórica), `CITATION.cff`, `README.md`, `CHANGELOG.md`, `index.html` (`?v=5.5.0`), `assets/js/project-profile.js`, `assets/js/workspace-shell.js`, `acquisition/services/security_guard.py`, `src/audit_inventory.py`, `src/epidemiological_analytics.py`, `AUTHORS.md`, `COPYRIGHT.md`, `docs/SECURITY_AUDIT.md` e os testes de contrato SSOT (`test_p0_ssot_and_privacy.py`, `test_operational_truth_sync.py`, `test_platform_redesign.py`, `test_niche_hub_and_symbols.py`).
+  2. Entradas anteriores (`01–25`) deste diário foram preservadas integralmente sem reescrita histórica.
+  3. Reconstruído `PROJECT_INTEGRITY_MANIFEST.json` em `LF` e validado em `verify_release_gates.py` (`6/6 PASS`) e `pytest` (`102` testes). `[Registro técnico verificado]`
+* **Limitações honestas mantidas:** A renomeação altera a URL oficial do GitHub Pages para `https://gomesai.github.io/sihsus-pediatric-observatory/`; referências antigas em documentos congelados históricos (`RELEASE_NOTES_v*.md`, entradas passadas do diário e `manifests/auditable_files_inventory.json`) foram preservadas como proveniência legítima da época. `[Limitação documental]`
+* **Próximos passos:** Renomear o repositório remotamente no GitHub, atualizar `About`/Website, perfil `GOMESAI/GOMESAI`, links do `resume`, adicionar `LICENSE` nos 3 repositórios secundários e validar paridade final `local == GitHub == Pages` para revisão local. `[Registro original do autor]`
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário

@@ -1,6 +1,6 @@
 # Security Audit Report — SIH/SUS Health Data Engineering & Science (v2.3.0)
 
-- **Audited Repository:** `refactored--Data-science-in-healthcare-Project-`
+- **Audited Repository:** `sihsus-pediatric-observatory` *(formerly `refactored--Data-science-in-healthcare-Project-`)*
 - **Project Owner / Author:** Gabriel Gomes da Silva (`GOMESAI`)
 - **Audit Date:** 2026-12-12
 - **Scope:** Public GitHub repository, static GitHub Pages bundle (`index.html` / `PAINEL_ESTUDOS.html`), Python acquisition harness (`acquisition/`), ETL & epidemiological analytics (`src/`), YAML configuration (`config/`), Git commit history, logs, and dependencies (`requirements.txt`).

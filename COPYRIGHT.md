@@ -2,7 +2,7 @@
 
 **Copyright © 2026 Gabriel Gomes da Silva. All original source code, documentation, architectural design, and bilingual dashboard interfaces reserved under applicable copyright law.**
 
-- **Repository:** https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-
+- **Repository:** https://github.com/GOMESAI/sihsus-pediatric-observatory
 - **Project:** Health Data Science & Engineering — SIH/SUS (`DATASUS`)
 
 ## Scope Clarification

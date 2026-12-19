@@ -720,8 +720,10 @@
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
     const testTotal = Number(cfg.automatedTestCount || 102);
-    const verLabel = esc(cfg.releaseVersion || 'v5.4.0');
-    const titlePrefix = isEn ? 'Health Data Science & Engineering' : 'Engenharia & Ciência de Dados em Saúde';
+    const verLabel = esc(cfg.releaseVersion || 'v5.5.0');
+    const titleHtml = isEn
+      ? '<span class="ws-title-accent">SIH/SUS</span> Pediatric Hospitalization Observatory'
+      : 'Observatório Pediátrico de Internações <span class="ws-title-accent">SIH/SUS</span>';
 
     return `
       <section class="ws-cover-hero" aria-label="${isEn ? 'Project Cover' : 'Capa do Projeto'}">
@@ -735,7 +737,7 @@
         </div>
 
         <p class="ws-cover-scope-kicker">${isEn ? 'Pediatric Public-Health Data Observatory · Ages 0–17 Strictly' : 'Observatório de Dados Públicos em Saúde Pediátrica · 0–17 Anos Estrito'}</p>
-        <h1 class="ws-cover-title">${esc(titlePrefix)} — <span class="ws-title-accent">SIH/SUS</span></h1>
+        <h1 class="ws-cover-title">${titleHtml}</h1>
         <p class="ws-cover-sub">${esc(isEn ? cfg.subtitleEn : cfg.subtitlePt)}</p>
         <p class="ws-cover-prose">
           ${isEn
@@ -1455,7 +1457,7 @@
       const wh = m.warehouseSummary || {};
       const checks = Array.isArray(wh.reconciliation_checks) ? wh.reconciliation_checks : [];
       const tblCounts = wh.table_counts || {};
-      const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
+      const repoBlob = 'https://github.com/GOMESAI/sihsus-pediatric-observatory/blob/main';
       const starTables = [
         ['dim_calendar', isEn ? 'Monthly/quarterly calendar (2015–2025) & pandemic phase' : 'Calendário mensal/trimestral e fase pandêmica', tblCounts.dim_calendar],
         ['dim_age_stratum', isEn ? '5 normalized pediatric age strata (COD_IDADE)' : '5 faixas etárias pediátricas normalizadas', tblCounts.dim_age_stratum],
@@ -1526,10 +1528,10 @@
     }
 
     if (key === 'build-journal') {
-      const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
+      const repoBlob = 'https://github.com/GOMESAI/sihsus-pediatric-observatory/blob/main';
       const cfg = global.PROJECT_PROFILE_CONFIG || {};
       const testTotal = Number(cfg.automatedTestCount || 102);
-      const verTag = esc(cfg.releaseVersion || 'v5.4.0');
+      const verTag = esc(cfg.releaseVersion || 'v5.5.0');
       const milestones = [
         ['1 · 2026-11-28 → 12-07', isEn ? 'Pre-Git Author Record · Retrospective' : 'Pré-Git (Autor) · Retrospectivo', 'badge-muted', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).', 'overview/executive-summary'],
         ['2 · 2026-12-08 → 12-09', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Extraction Harness & 407-AIH Pilot' : 'Extraction Harness & Piloto (407 AIHs)', isEn ? 'Replaced manual Excel workflow with modular Python ETL + controlled DATASUS FTP pilot (RDMG2401.dbc: 122,143 -> 407 AIHs) and human review.' : 'Substituição de planilhas por pipeline Python modular + coleta controlada do piloto (RDMG2401.dbc: 122.143 -> 407 AIHs) com homologação humana.', 'audit/harness-demo'],
