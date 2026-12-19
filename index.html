@@ -6,8 +6,8 @@
   <meta name="author" content="Gabriel Gomes da Silva" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <title>Health Data Science &amp; Engineering — SIH/SUS (0–17y Observatory)</title>
-  <link rel="stylesheet" href="assets/css/design-system.css" />
-  <link rel="stylesheet" href="assets/css/workspace.css" />
+  <link rel="stylesheet" href="assets/css/design-system.css?v=5.2.0" />
+  <link rel="stylesheet" href="assets/css/workspace.css?v=5.2.0" />
   <style>
     :root {
       --bg: #0b1020;
@@ -2157,6 +2157,16 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
     let menuEspecialRepoScope = 'annual2024';
     let menuEspecialStudy = 'study_a_pediatric_mh';
     let menuEspecialDecision = 'AWAITING_PROTOCOL_REVIEW';
+    let menuEspecialSimStep = 6;
+    window.__openNicheSandbox = function (studyId) {
+      menuEspecialStudy = studyId || 'study_a_pediatric_mh';
+      menuEspecialRepoScope = 'annual2024';
+      menuEspecialDecision = 'AWAITING_PROTOCOL_REVIEW';
+      menuEspecialSimStep = 6;
+      if (window.WS_NAV && typeof window.WS_NAV.navigateTo === 'function') {
+        window.WS_NAV.navigateTo('audit/harness-demo', { focusAnchor: 'harnessMenuEspecialCard', preserveLens: true });
+      }
+    };
 
     function t() { return I18N[state.lang] || I18N.en; }
 
@@ -16683,6 +16693,166 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
       const showResults = isRealLog || harnessDemoStep >= steps.length;
 
       container.innerHTML = `
+        <div class="card" id="harnessMenuEspecialCard" role="region" aria-label="${isEn ? 'Menu Especial Multi-Study Pediatric Harness' : 'Harness Pediátrico Multi-Estudo Menu Especial'}">
+          ${(() => {
+            const meIcons = window.NICHE_ICONS || {};
+            const meData = window.PEDIATRIC_NICHES_DATA || {};
+            const isExecLens = Boolean(state.nav && state.nav.lens === 'executive');
+            const isStudyA = menuEspecialStudy === 'study_a_pediatric_mh';
+            const isStudyB = menuEspecialStudy === 'study_b_scorpionism';
+            const curCfg = isStudyA ? {
+              id: 'study_a_pediatric_mh', accent: 'niche-indigo', barCls: 'bar-indigo', badgeCls: 'badge-indigo',
+              lblEn: 'A · Mental Health (0–17y)', lblPt: 'A · Saúde Mental (0–17a)',
+              iconHtml: meIcons.mentalHealth ? meIcons.mentalHealth(30) : 'A',
+              territory: isEn ? 'Montes Claros/MG (314330)' : 'Montes Claros/MG (314330)',
+              icdRule: 'F00–F99 · X60–X84',
+              stages: menuEspecialRepoScope === 'pilot'
+                ? [['0. Raw MG (RDMG2401)', 122143], ['1. Barrier 0–17y (MG)', 14684], ['2. Territory 314330', 407], ['3. Cap. V Primary (F00–F99)', 10], ['4. Self-Harm X60–X84', 0]]
+                : [['0. Raw MG (2024 · 12 DBCs)', 1558079], ['1. Barrier 0–17y (MG)', 205540], ['2. Territory 314330 (MOC)', 5281], ['3. Cap. V Primary (F00–F99)', 115], ['4. Self-Harm X60–X84', 3]],
+              ageRows: menuEspecialRepoScope === 'pilot'
+                ? [['<1y', 0, '0'], ['1–4y', 0, '0'], ['5–9y', 2, '<5'], ['10–14y', 2, '<5'], ['15–17y', 6, '6']]
+                : [['<1y', 1, '<5'], ['1–4y', 1, '<5'], ['5–9y', 5, '5'], ['10–14y', 34, '34'], ['15–17y', 74, '74']],
+              sql: `SELECT FAIXA_ETARIA, COUNT(DISTINCT N_AIH) AS aihs\nFROM read_parquet('data/bronze/RDMG_2024_2024_pediatric_bronze.parquet')\nWHERE TRIM(MUNIC_RES) = '314330' AND IDADE_ANOS BETWEEN 0 AND 17\n  AND LEFT(UPPER(TRIM(DIAG_PRINC)), 1) = 'F'\nGROUP BY FAIXA_ETARIA ORDER BY FAIXA_ETARIA;`,
+              resultJson: menuEspecialRepoScope === 'pilot'
+                ? { accepted_pediatric_aihs: 407, principal_chapter_v_aihs: 10, self_harm_x60_x84_aihs: 0, adults_included: 0 }
+                : (menuEspecialRepoScope === 'series2015_2025'
+                  ? { accepted_pediatric_aihs: 46134, principal_chapter_v_aihs: 951, status: 'VALIDATED (132/132)', adults_included: 0 }
+                  : { accepted_pediatric_aihs: 5281, principal_chapter_v_aihs: 115, self_harm_x60_x84_aihs: 3, adults_included: 0 })
+            } : (isStudyB ? {
+              id: 'study_b_scorpionism', accent: 'niche-amber', barCls: 'bar-amber', badgeCls: 'badge-warning',
+              lblEn: 'B · Scorpionism (0–17y)', lblPt: 'B · Escorpionismo (0–17a)',
+              iconHtml: meIcons.scorpionism ? meIcons.scorpionism(30) : 'B',
+              territory: isEn ? 'Minas Gerais (statewide)' : 'Minas Gerais (estadual)',
+              icdRule: 'T63.2 · X22',
+              stages: menuEspecialRepoScope === 'pilot'
+                ? [['0. Raw MG (RDMG2401)', 122143], ['1. Barrier 0–17y (MG)', 14684], ['2. Primary T63.2', 36], ['3. Secondary X22', 27], ['4. Paired T63.2 + X22', 24]]
+                : [['0. Raw MG (2024 · 12 DBCs)', 1558079], ['1. Barrier 0–17y (MG)', 205540], ['2. Primary T63.2', 416], ['3. Secondary X22', 248], ['4. Paired T63.2 + X22', 223]],
+              ageRows: (meData.study_b_scorpionism ? meData.study_b_scorpionism.ageRows : []).map(r => [isEn ? r.stratumEn : r.stratumPt, r.count, r.display]),
+              sql: `SELECT FAIXA_ETARIA, COUNT(DISTINCT N_AIH) AS t632_aihs,\n       SUM(CASE WHEN DIAGSEC1 LIKE 'X22%' THEN 1 ELSE 0 END) AS x22_paired\nFROM read_parquet('data/bronze/RDMG_2024_2024_pediatric_bronze.parquet')\nWHERE IDADE_ANOS BETWEEN 0 AND 17 AND UPPER(TRIM(DIAG_PRINC)) LIKE 'T632%'\nGROUP BY FAIXA_ETARIA ORDER BY FAIXA_ETARIA;`,
+              resultJson: menuEspecialRepoScope === 'pilot'
+                ? { pediatric_denominator_aihs: 14684, t632_primary_pediatric_aihs: 36, x22_secondary: 27, deaths: 0, adults_included: 0 }
+                : (menuEspecialRepoScope === 'series2015_2025'
+                  ? { source_repo: 'data/raw/sihsus/ (same 132 DBCs)', run_via: 'bronze-ingest --scope historical && gate-review --study study_b_scorpionism', adults_included: 0 }
+                  : { pediatric_denominator_aihs: 205540, t632_primary_pediatric_aihs: 416, x22_secondary: 248, t632_with_x22_confirmed: 223, mean_los_days: 1.88, deaths_public: '<5', adults_included: 0 })
+            } : {
+              id: 'study_c_covid19', accent: 'niche-emerald', barCls: 'bar-emerald', badgeCls: 'badge-teal',
+              lblEn: 'C · COVID-19 (0–17y)', lblPt: 'C · COVID-19 (0–17a)',
+              iconHtml: meIcons.covid19 ? meIcons.covid19(30) : 'C',
+              territory: isEn ? 'Minas Gerais (statewide)' : 'Minas Gerais (estadual)',
+              icdRule: 'B34.2 · U07.1/U07.2',
+              stages: menuEspecialRepoScope === 'pilot'
+                ? [['0. Raw MG (RDMG2401)', 122143], ['1. Barrier 0–17y (MG)', 14684], ['2. Primary B34.2', 11], ['3. Secondary B34.2', 0], ['4. WHO U07.1 / U07.2', 0]]
+                : [['0. Raw MG (2024 · 12 DBCs)', 1558079], ['1. Barrier 0–17y (MG)', 205540], ['2. Primary B34.2', 123], ['3. Secondary B34.2', 27], ['4. WHO U07.1 / U07.2', 0]],
+              ageRows: (meData.study_c_covid19 ? meData.study_c_covid19.ageRows : []).map(r => [isEn ? r.stratumEn : r.stratumPt, r.count, r.display]),
+              sql: `SELECT FAIXA_ETARIA, COUNT(DISTINCT N_AIH) AS covid_union_aihs,\n       SUM(CASE WHEN DIAG_PRINC LIKE 'B342%' THEN 1 ELSE 0 END) AS b342_primary,\n       SUM(CASE WHEN DIAG_PRINC LIKE 'U07%' THEN 1 ELSE 0 END) AS who_u07\nFROM read_parquet('data/bronze/RDMG_2024_2024_pediatric_bronze.parquet')\nWHERE IDADE_ANOS BETWEEN 0 AND 17 AND (DIAG_PRINC LIKE 'B342%' OR DIAGSEC1 LIKE 'B342%')\nGROUP BY FAIXA_ETARIA ORDER BY FAIXA_ETARIA;`,
+              resultJson: menuEspecialRepoScope === 'pilot'
+                ? { pediatric_denominator_aihs: 14684, b342_primary_pediatric_aihs: 11, u071_u072_aihs: 0, adults_included: 0 }
+                : (menuEspecialRepoScope === 'series2015_2025'
+                  ? { source_repo: 'data/raw/sihsus/ (same 132 DBCs)', run_via: 'bronze-ingest --scope historical && gate-review --study study_c_covid19', adults_included: 0 }
+                  : { pediatric_denominator_aihs: 205540, b342_primary_pediatric_aihs: 123, b342_secondary: 27, total_covid_union: 150, u071_u072_aihs: 0, adults_included: 0 })
+            });
+            const repoScopes = {
+              pilot: { lblEn: 'Pilot 2024-01 (1 DBC)', lblPt: 'Piloto 2024-01 (1 DBC)' },
+              annual2024: { lblEn: 'Full 2024 (12 DBCs · MG)', lblPt: 'Ano 2024 (12 DBCs · MG)' },
+              series2015_2025: { lblEn: 'Series 2015–2025 (132 DBCs)', lblPt: 'Série 2015–2025 (132 DBCs)' }
+            };
+            const maxAgeMe = Math.max(1, ...curCfg.ageRows.map(r => Number(r[1] || 0)));
+            const stageRawMax = Math.max(1, Number((curCfg.stages[0] || [0, 1])[1]));
+            const simActiveCount = Math.min(curCfg.stages.length, Math.max(0, menuEspecialSimStep));
+            const gatePayload = {
+              study_id: curCfg.id,
+              scope: menuEspecialRepoScope,
+              territory: curCfg.territory,
+              gate_action: menuEspecialDecision,
+              adults_included: 0,
+              result: menuEspecialDecision === 'REVIEW_AND_PROCEED' ? curCfg.resultJson : (menuEspecialDecision === 'ABORT_AFTER_REVIEW' ? { status: 'ABORTED_CLEANLY', writes_performed: 0 } : { status: 'AWAITING_HUMAN_REVIEW' })
+            };
+            return `
+              <div class="sec-head">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div class="ws-niche-orb" style="width:48px; height:48px;">${curCfg.iconHtml}</div>
+                  <div>
+                    <div class="badges" style="margin-bottom:4px;">
+                      <span class="badge ${isExecLens ? 'badge-cyan' : 'badge-indigo'}">${isExecLens ? (isEn ? 'EXECUTIVE MODE' : 'MODO EXECUTIVO') : (isEn ? 'TECHNICAL MODE' : 'MODO TÉCNICO')}</span>
+                      <span class="badge ${curCfg.badgeCls} mono">${escapeHtml(curCfg.icdRule)}</span>
+                    </div>
+                    <h2 style="margin:0;">${isEn ? 'Menu Especial — Per-Niche Extraction Harness' : 'Menu Especial — Harness Específico do Nicho'}</h2>
+                    <p class="muted" style="margin:2px 0 0; font-size:12.5px;">${escapeHtml(curCfg.territory)} · ${isEn ? 'Same single source · zero mixed denominators' : 'Mesma base oficial · zero mistura de denominadores'}</p>
+                  </div>
+                </div>
+                <span class="badge ${menuEspecialDecision === 'REVIEW_AND_PROCEED' ? 'badge-success' : menuEspecialDecision === 'ABORT_AFTER_REVIEW' ? 'badge-rose' : 'badge-cyan'} mono">${escapeHtml(menuEspecialDecision)}</span>
+              </div>
+
+              <div class="btn-row" style="margin-bottom:8px;">
+                <button type="button" class="filter-btn ${isStudyA ? 'active' : ''}" data-me-study="study_a_pediatric_mh">${isEn ? 'A · Mental Health' : 'A · Saúde Mental'}</button>
+                <button type="button" class="filter-btn ${isStudyB ? 'active' : ''}" data-me-study="study_b_scorpionism">${isEn ? 'B · Scorpionism' : 'B · Escorpionismo'}</button>
+                <button type="button" class="filter-btn ${!isStudyA && !isStudyB ? 'active' : ''}" data-me-study="study_c_covid19">${isEn ? 'C · COVID-19' : 'C · COVID-19'}</button>
+              </div>
+              <div class="btn-row" style="margin-bottom:12px;">
+                ${Object.entries(repoScopes).map(([rk, rinfo]) => `<button type="button" class="filter-btn ${menuEspecialRepoScope === rk ? 'active' : ''}" data-me-repo="${rk}">${escapeHtml(isEn ? rinfo.lblEn : rinfo.lblPt)}</button>`).join('')}
+              </div>
+
+              <div class="subcard" style="margin-bottom:12px;">
+                <div class="btn-row" style="margin-bottom:8px;">
+                  <button type="button" id="meSimStepBtn" class="btn-primary">${isEn ? '▶ Simulate Stage +1' : '▶ Simular Etapa +1'}</button>
+                  <button type="button" id="meProceedBtn" style="border-color:var(--success); color:var(--success);">${isEn ? '✅ Revisar e Prosseguir' : '✅ Revisar e Prosseguir'}</button>
+                  <button type="button" id="meAbortBtn">${isEn ? '🛑 Abort After Review' : '🛑 Abortar Após Revisão'}</button>
+                  <button type="button" id="meResetGateBtn">${isEn ? '↺ Reset' : '↺ Zerar'}</button>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:6px;">
+                  ${curCfg.stages.map(([stLbl, stVal], idx) => {
+                    const active = idx < simActiveCount;
+                    const barW = active ? Math.max(stVal > 0 ? 4 : 0, Math.round((Math.log10(stVal + 1) / Math.log10(stageRawMax + 1)) * 100)) : 0;
+                    return `
+                      <div style="opacity:${active ? '1' : '0.4'};">
+                        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
+                          <span>${escapeHtml(stLbl)}</span>
+                          <span class="mono"><strong>${Number(stVal).toLocaleString()}</strong> AIHs</span>
+                        </div>
+                        <div class="bar-bg"><div class="hbar-fill ${curCfg.barCls}" style="width:${barW}%;"></div></div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:12px;">
+                <div class="subcard">
+                  <p class="kpi-lbl" style="margin-bottom:8px;">${isEn ? 'Pediatric Age Chart (0–17y · <5 Safe)' : 'Gráfico Etário Pediátrico (0–17a · <5 Protegido)'}</p>
+                  <div style="display:flex; flex-direction:column; gap:6px;">
+                    ${curCfg.ageRows.map(([al, av, ad]) => `
+                      <div>
+                        <div style="display:flex; justify-content:space-between; font-size:11.5px;"><span>${escapeHtml(al)}</span><span class="mono">${ad === '<5' ? `<span class="privacy-cell-suppressed">&lt;5</span>` : `<strong>${escapeHtml(ad)}</strong>`}</span></div>
+                        <div class="bar-bg"><div class="hbar-fill ${curCfg.barCls}" style="width:${av > 0 ? Math.max(5, Math.round((av / maxAgeMe) * 100)) : 0}%;"></div></div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="subcard">
+                  <p class="kpi-lbl" style="margin-bottom:6px;">${isEn ? 'Gate Audit Receipt (Zero Adults 18+)' : 'Recibo de Auditoria (Zero Adultos 18+)'}</p>
+                  <pre class="mono" style="font-size:11px; max-height:190px; overflow:auto; margin:0;">${escapeHtml(JSON.stringify(gatePayload, null, 2))}</pre>
+                </div>
+              </div>
+
+              <details class="subcard" ${isExecLens ? '' : 'open'}>
+                <summary style="cursor:pointer; font-weight:700; font-size:12.5px;">${isEn ? 'Equivalent DuckDB / SQL Query (Audit)' : 'Consulta DuckDB / SQL Equivalente (Auditoria)'}</summary>
+                <div class="terminal-box" style="margin-top:8px;"><pre style="margin:0; white-space:pre-wrap; font-size:11px;">${escapeHtml(curCfg.sql)}</pre></div>
+              </details>
+            `;
+          })()}
+        </div>
+
+        ${menuEspecialStudy !== 'study_a_pediatric_mh' ? `
+          <div class="card">
+            <div class="callout info" style="padding:12px 14px;">
+              <p style="margin:0; font-size:13px;">
+                ${isEn
+                  ? 'Detailed depressive-episode and 2015–2025 monthly charts below belong exclusively to <strong>Study A (Pediatric Mental Health)</strong> so denominators never mix. Click <strong>A · Mental Health</strong> above to inspect them.'
+                  : 'Os gráficos detalhados de episódios depressivos e a série mensal pertencem exclusivamente ao <strong>Estudo A (Saúde Mental)</strong> para não misturar denominadores. Clique em <strong>A · Saúde Mental</strong> acima para abri-los.'}
+              </p>
+            </div>
+          </div>
+        ` : `
         <div class="card">
           <div class="callout ${isRealLog ? '' : 'info'}" style="padding:14px 16px;">
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:12px;">
@@ -17092,105 +17262,7 @@ python -m acquisition.cli sync-dashboard</pre>
             `;
           })()}
         </div>
-
-        <div class="card" id="harnessMenuEspecialCard" role="region" aria-label="${isEn ? 'Menu Especial Multi-Study Pediatric Gate' : 'Portão Multi-Estudo Pediátrico Menu Especial'}">
-          <div class="sec-head">
-            <div>
-              <p class="q-eyebrow">${isEn ? 'Barreira 1 (0–17y) + Barreira 5 (Menu Especial Gate)' : 'Barreira 1 (0–17a) + Barreira 5 (Portão Menu Especial)'}</p>
-              <h2>${isEn ? '4. Menu Especial — Revisar e Prosseguir (0–17 Multi-Study Gate)' : '4. Menu Especial — Revisar e Prosseguir (Portão Multi-Estudo 0–17a)'}</h2>
-              <p class="muted">${isEn ? 'Reuses the SAME local raw DBC repository (data/raw/sihsus/ · 132 files, 0 extra downloads) through Layer A Bronze + Barreira 1 (0–17y only) before branching into isolated study directories.' : 'Reutiliza o MESMO repositório único de DBCs locais (data/raw/sihsus/ · 132 arquivos, 0 downloads extras) pela Camada A Bronze + Barreira 1 (apenas 0–17a) antes de seguir para pastas isoladas de estudo.'}</p>
-            </div>
-            <span class="badge ${menuEspecialDecision === 'REVIEW_AND_PROCEED' ? 'badge-success' : menuEspecialDecision === 'ABORT_AFTER_REVIEW' ? 'badge-rose' : 'badge-cyan'} mono">
-              ${escapeHtml(menuEspecialDecision)}
-            </span>
-          </div>
-          ${(() => {
-            const repoScopes = {
-              pilot: {
-                lblEn: 'Pilot (RDMG2401.dbc · 1 file)',
-                lblPt: 'Piloto (RDMG2401.dbc · 1 arquivo)',
-                bronzeLabel: 'RDMG2401_bronze.parquet (122,143 rows · 1 DBC)',
-                envelope: { eligible_0_17: 14684, rejected_18_plus: 107459, adults_included: 0 },
-                metrics: {
-                  study_a_pediatric_mh: { accepted_pediatric_aihs: 407, principal_chapter_v_aihs: 10, secondary_chapter_v_aihs: 0, adults_included: 0 },
-                  study_b_scorpionism: { pediatric_denominator_aihs: 14684, t632_primary_pediatric_aihs: 36, x22_secondary: 27, deaths: 0, adults_included: 0 },
-                  study_c_covid19: { pediatric_denominator_aihs: 14684, b342_primary_pediatric_aihs: 11, u071_u072_aihs: 0, adults_included: 0 }
-                }
-              },
-              annual2024: {
-                lblEn: 'Annual 2024 (12 DBCs · Shared Repo)',
-                lblPt: 'Ano 2024 (12 DBCs · Mesmo Repo)',
-                bronzeLabel: 'RDMG_2024_2024_pediatric_bronze.parquet (1,558,079 scanned · 12 DBCs)',
-                envelope: { eligible_0_17: 205540, rejected_18_plus: 1352539, adults_included: 0 },
-                metrics: {
-                  study_a_pediatric_mh: { accepted_pediatric_aihs: 5281, principal_chapter_v_aihs: 115, self_harm_x60_x84_aihs: 3, adults_included: 0 },
-                  study_b_scorpionism: { pediatric_denominator_aihs: 205540, t632_primary_pediatric_aihs: 416, x22_secondary: 248, t632_with_x22_confirmed: 223, mean_los_days: 1.88, deaths_public: '<5', adults_included: 0 },
-                  study_c_covid19: { pediatric_denominator_aihs: 205540, b342_primary_pediatric_aihs: 123, b342_secondary: 27, total_covid_union: 150, u071_u072_aihs: 0, adults_included: 0 }
-                }
-              },
-              series2015_2025: {
-                lblEn: 'Full 2015–2025 Repo (132 DBCs · Zero Copies)',
-                lblPt: 'Repositório 2015–2025 (132 DBCs · 0 Cópias)',
-                bronzeLabel: 'data/raw/sihsus/RDMG1501..2512.dbc (132 DBCs · 1,070 MB reused)',
-                envelope: { cli_command: 'python -m acquisition.cli bronze-ingest --scope historical --uf MG --start-year 2015 --end-year 2025', adults_included: 0 },
-                metrics: {
-                  study_a_pediatric_mh: { accepted_pediatric_aihs: 46134, principal_chapter_v_aihs: 951, status: 'VALIDATED (132/132)', adults_included: 0 },
-                  study_b_scorpionism: { source_repo: 'data/raw/sihsus/ (same 132 DBCs)', run_via: 'gate-review --bronze RDMG_2015_2025_pediatric_bronze.parquet --study study_b_scorpionism --action REVIEW_AND_PROCEED', adults_included: 0 },
-                  study_c_covid19: { source_repo: 'data/raw/sihsus/ (same 132 DBCs)', run_via: 'gate-review --bronze RDMG_2015_2025_pediatric_bronze.parquet --study study_c_covid19 --action REVIEW_AND_PROCEED', adults_included: 0 }
-                }
-              }
-            };
-            const curRepo = repoScopes[menuEspecialRepoScope] || repoScopes.annual2024;
-            const meStudies = {
-              study_a_pediatric_mh: {
-                lblEn: 'Study A · Pediatric MH (0–17)',
-                lblPt: 'Estudo A · Saúde Mental (0–17)',
-                scope: 'MUNIC_RES = 314330 · F00–F99 / X60–X84',
-                namespace: 'data/studies/study_a_pediatric_mh/'
-              },
-              study_b_scorpionism: {
-                lblEn: 'Study B · Scorpionism (0–17)',
-                lblPt: 'Estudo B · Escorpionismo (0–17)',
-                scope: 'MG 0–17y strictly · T63.2 + X22',
-                namespace: 'data/studies/study_b_scorpionism/'
-              },
-              study_c_covid19: {
-                lblEn: 'Study C · COVID-19 (0–17)',
-                lblPt: 'Estudo C · COVID-19 (0–17)',
-                scope: 'MG 0–17y strictly · B34.2 & U07.1/U07.2',
-                namespace: 'data/studies/study_c_covid19/'
-              }
-            };
-            const curStudy = meStudies[menuEspecialStudy] || meStudies.study_a_pediatric_mh;
-            const gatePayload = {
-              shared_raw_repository: 'data/raw/sihsus/ (zero extra downloads or duplicate DBC copies)',
-              selected_repo_scope: menuEspecialRepoScope,
-              bronze_input: curRepo.bronzeLabel,
-              barreira_1_pediatric_0_17: curRepo.envelope,
-              selected_study: menuEspecialStudy,
-              isolated_namespace: curStudy.namespace,
-              gate_action: menuEspecialDecision,
-              study_result: menuEspecialDecision === 'REVIEW_AND_PROCEED' ? (curRepo.metrics[menuEspecialStudy] || {}) : (menuEspecialDecision === 'ABORT_AFTER_REVIEW' ? { status: 'ABORTED_CLEANLY', writes_performed: 0 } : { status: 'AWAITING_HUMAN_REVIEW' })
-            };
-            return `
-              <div class="btn-row" style="margin-bottom:8px;">
-                ${Object.entries(repoScopes).map(([rk, rinfo]) => `<button type="button" class="filter-btn ${menuEspecialRepoScope === rk ? 'active' : ''}" data-me-repo="${rk}">${escapeHtml(isEn ? rinfo.lblEn : rinfo.lblPt)}</button>`).join('')}
-              </div>
-              <div class="btn-row" style="margin-bottom:10px;">
-                ${Object.entries(meStudies).map(([sid, info]) => `<button type="button" class="filter-btn ${menuEspecialStudy === sid ? 'active' : ''}" data-me-study="${sid}">${escapeHtml(isEn ? info.lblEn : info.lblPt)}</button>`).join('')}
-              </div>
-              <div class="subcard" style="margin-bottom:12px;">
-                <p class="mono" style="margin:0 0 8px; font-size:12px;"><strong>Scope:</strong> ${escapeHtml(curStudy.scope)} · <strong>Namespace:</strong> ${escapeHtml(curStudy.namespace)}</p>
-                <div class="btn-row">
-                  <button type="button" id="meProceedBtn" class="btn-primary">${isEn ? '✅ Revisar e Prosseguir (Execute Study)' : '✅ Revisar e Prosseguir (Executar Estudo)'}</button>
-                  <button type="button" id="meAbortBtn">${isEn ? '🛑 Abort After Review' : '🛑 Abortar Após Revisão'}</button>
-                  <button type="button" id="meResetGateBtn">${isEn ? '↺ Reset Gate' : '↺ Zerar Portão'}</button>
-                </div>
-              </div>
-              <pre class="mono" style="font-size:11.5px; max-height:240px; overflow:auto; margin:0;">${escapeHtml(JSON.stringify(gatePayload, null, 2))}</pre>
-            `;
-          })()}
-        </div>
+        `}
       `;
 
       container.querySelectorAll('[data-hmode]').forEach(btn => {
@@ -17293,12 +17365,14 @@ python -m acquisition.cli sync-dashboard</pre>
           renderHarness();
         });
       });
+      const meSim = document.getElementById('meSimStepBtn');
+      if (meSim) meSim.addEventListener('click', () => { menuEspecialSimStep = menuEspecialSimStep >= 5 ? 0 : menuEspecialSimStep + 1; renderHarness(); });
       const meProc = document.getElementById('meProceedBtn');
-      if (meProc) meProc.addEventListener('click', () => { menuEspecialDecision = 'REVIEW_AND_PROCEED'; renderHarness(); });
+      if (meProc) meProc.addEventListener('click', () => { menuEspecialDecision = 'REVIEW_AND_PROCEED'; menuEspecialSimStep = 5; renderHarness(); });
       const meAbt = document.getElementById('meAbortBtn');
       if (meAbt) meAbt.addEventListener('click', () => { menuEspecialDecision = 'ABORT_AFTER_REVIEW'; renderHarness(); });
       const meRst = document.getElementById('meResetGateBtn');
-      if (meRst) meRst.addEventListener('click', () => { menuEspecialDecision = 'AWAITING_PROTOCOL_REVIEW'; renderHarness(); });
+      if (meRst) meRst.addEventListener('click', () => { menuEspecialDecision = 'AWAITING_PROTOCOL_REVIEW'; menuEspecialSimStep = 0; renderHarness(); });
 
       [document.getElementById('harnessOpenAnalyticsBtn'), document.getElementById('harnessOpenAnalyticsTopBtn')].forEach(openAnBtn => {
         if (openAnBtn) {
@@ -18633,12 +18707,12 @@ python -m acquisition.cli sync-dashboard</pre>
     });
 
   </script>
-  <script src="assets/js/project-profile.js"></script>
-  <script src="assets/js/navigation-schema.js"></script>
-  <script src="assets/js/scroll-manager.js"></script>
-  <script src="assets/js/search-index.js"></script>
-  <script src="assets/js/niche-icons.js"></script>
-  <script src="assets/js/workspace-shell.js"></script>
+  <script src="assets/js/project-profile.js?v=5.2.0"></script>
+  <script src="assets/js/navigation-schema.js?v=5.2.0"></script>
+  <script src="assets/js/scroll-manager.js?v=5.2.0"></script>
+  <script src="assets/js/search-index.js?v=5.2.0"></script>
+  <script src="assets/js/niche-icons.js?v=5.2.0"></script>
+  <script src="assets/js/workspace-shell.js?v=5.2.0"></script>
   <script>
     renderAll();
     if (window.__initWorkspace) window.__initWorkspace();

@@ -1,10 +1,10 @@
 {
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
-  "version": "5.1.0",
-  "release_date": "2026-12-18T23:00:11+00:00",
+  "version": "5.2.0",
+  "release_date": "2026-12-19T04:40:25+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "c932bc88d9a137fa15e7afc4f69fb11d39d3f768",
+  "git_commit": "ce5865bc624c85662be65055e875a257b4b1a633",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 136,
   "artifacts": [
@@ -76,7 +76,7 @@
     {
       "path": "acquisition/services/security_guard.py",
       "size_bytes": 10421,
-      "sha256": "c53d6b8d89e3be220b6265c70a9d9e838419b5c65ffa2f95a3ff4d1f7e48ddc9"
+      "sha256": "fdd1b804fce96bddbc1617a5bfd1bb300f4811fda313ba540b5d2ca8a28159b7"
     },
     {
       "path": "acquisition/ui/__init__.py",
@@ -95,8 +95,8 @@
     },
     {
       "path": "assets/css/workspace.css",
-      "size_bytes": 25122,
-      "sha256": "fcc040146fd0a374efd7e22e931f7e40fb3e507091ca73e5a92be572127e40e6"
+      "size_bytes": 27065,
+      "sha256": "c092052ba08599af08ac2735841aaca28d44bca01087dc288e59802d1d1aa77d"
     },
     {
       "path": "assets/js/navigation-schema.js",
@@ -111,7 +111,7 @@
     {
       "path": "assets/js/project-profile.js",
       "size_bytes": 6961,
-      "sha256": "b6c985daa65e86730d741679ceada991f9dae31b4fdb560d0924f90e7d66bc21"
+      "sha256": "f07cf936851e99326fc234c8eb3a29864612cdf24ad6740df4555f7d1b53d844"
     },
     {
       "path": "assets/js/scroll-manager.js",
@@ -125,8 +125,8 @@
     },
     {
       "path": "assets/js/workspace-shell.js",
-      "size_bytes": 147772,
-      "sha256": "2d0018609d74d4d7940ea1100eb30d1f7a0400a9d16645da8dbd5ca8dd7908b4"
+      "size_bytes": 162349,
+      "sha256": "3ba312364ff30097380b2da5ed76546272d08eba8a73fcc4a712e12a84c0657e"
     },
     {
       "path": "AUTHORS.md",
@@ -235,8 +235,8 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 55889,
-      "sha256": "0d1908ae5456cd06b774baca513e86ca849463ff20fa68e18379dec79d3c635b"
+      "size_bytes": 61582,
+      "sha256": "e86564bcdf6bdb55279971c4e6ead1da8d472ea59e8fdd412b00f34bdf4ba1c1"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "index.html",
-      "size_bytes": 841541,
-      "sha256": "2b84693e415781c794f2280a2abfd54ba2df4256de16c04245ac428dfb656e2e"
+      "size_bytes": 849051,
+      "sha256": "76c503fb3e9f953d0a2e97569e690bc7daef36cee8be9d3b49137db92d849cb8"
     },
     {
       "path": "INTELLECTUAL_PROPERTY.md",
@@ -421,7 +421,7 @@
     {
       "path": "PROJECT_METADATA.json",
       "size_bytes": 1955,
-      "sha256": "31f0ae6304357e482b24f921c7acc5792e3b2e203cdf55032ac07167293148ca"
+      "sha256": "08f7aea7bd1f410fb0cc3e5889c86fecc172a7c7d8589260171f6616ddca9ade"
     },
     {
       "path": "PROJECT_ORIGIN.md",
@@ -486,7 +486,7 @@
     {
       "path": "src/audit_inventory.py",
       "size_bytes": 9855,
-      "sha256": "755202123796f8f3d9e6b08e93793187b30c77927dcdf0fda75b303098e29365"
+      "sha256": "fc47a6116f831725691b0af7cc2d4b340e52eedca0b743269d982dbf8abf7d76"
     },
     {
       "path": "src/cid10_semantic.py",
@@ -640,18 +640,18 @@
     },
     {
       "path": "tests/test_niche_hub_and_symbols.py",
-      "size_bytes": 2760,
-      "sha256": "320c3ac83f9666d316ea72fbbbac7f829cae6bb72f2085b66f1dc10e20893f9d"
+      "size_bytes": 4231,
+      "sha256": "e12c755c92ce76b366387e2cd7cdc2971940e15b65621395c3bb32cf138b1841"
     },
     {
       "path": "tests/test_operational_truth_sync.py",
       "size_bytes": 1523,
-      "sha256": "684076850eac8cf1ac70c1d061a5e75ea45e14c3aa5d577872d0e7c31c69ac95"
+      "sha256": "3c8717e9ea6d8442a9aeb06bb8d65353095f33ed4e7a2f4e69551291c8d929db"
     },
     {
       "path": "tests/test_platform_redesign.py",
-      "size_bytes": 4746,
-      "sha256": "64c8d4dafeab2ab6750a4aaeec17f5f506d4e62c30481749f6e96988c55439b9"
+      "size_bytes": 4802,
+      "sha256": "a5a70f62ee8478df1ad9a339b2c968772e727829cd053aa6bf8dbf3b886f1cf9"
     },
     {
       "path": "tests/test_plausibility_and_surveillance.py",

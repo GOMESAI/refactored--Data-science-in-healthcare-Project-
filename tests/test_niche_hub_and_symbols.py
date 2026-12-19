@@ -39,7 +39,7 @@ def test_three_symmetric_niche_routes_and_zero_stale_fallbacks() -> None:
     shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
     html = Path("index.html").read_text(encoding="utf-8")
 
-    assert 'src="assets/js/niche-icons.js"' in html
+    assert 'src="assets/js/niche-icons.js?v=5.2.0"' in html
     assert "img-src 'self' data:;" in html
 
     for rid in ("research/niche-mental-health", "research/niche-scorpionism", "research/niche-covid19"):
@@ -51,3 +51,31 @@ def test_three_symmetric_niche_routes_and_zero_stale_fallbacks() -> None:
 
     for marker in ("ws-cover-aurora", "ws-flow-strip", "ws-niche-grid", "renderNicheHubPage"):
         assert marker in shell_js
+
+
+def test_v520_cache_busting_lens_portal_and_per_niche_sandbox_order() -> None:
+    html = Path("index.html").read_text(encoding="utf-8")
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+    css = Path("assets/css/workspace.css").read_text(encoding="utf-8")
+
+    asset_refs = re.findall(r'(?:href|src)="(assets/[^"]+)"', html)
+    assert len(asset_refs) >= 8
+    for ref in asset_refs:
+        assert ref.endswith("?v=5.2.0"), f"Asset missing v5.2.0 cache-busting query string: {ref}"
+
+    for marker in ("data-cover-lens", "data-niche-lens-toggle", "ws-method-highlight", "data-open-niche-sandbox"):
+        assert marker in shell_js, f"Missing v5.2.0 UX marker in workspace-shell.js: {marker}"
+
+    for css_marker in (".ws-lens-portal-bar", ".ws-lens-portal-btn", ".ws-method-highlight", ".ws-lens-inline-toggle"):
+        assert css_marker in css, f"Missing v5.2.0 CSS rule: {css_marker}"
+
+    assert "window.__openNicheSandbox" in html
+    assert "preserveLens: true" in html
+    assert "opts.preserveLens" in shell_js
+    pos_render_h = html.find("function renderHarness(")
+    pos_me = html.find('id="harnessMenuEspecialCard"')
+    pos_legacy = html.find('id="harnessOpenAnalyticsTopBtn"')
+    assert 0 <= pos_render_h < pos_me < pos_legacy, (
+        f"Expected #harnessMenuEspecialCard before legacy Mental Health card inside renderHarness() "
+        f"(got render={pos_render_h}, me={pos_me}, legacy={pos_legacy})"
+    )
