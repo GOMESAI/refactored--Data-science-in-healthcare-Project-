@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.4.0",
-  "release_date": "2026-12-19T14:57:16+00:00",
+  "release_date": "2026-12-19T15:00:55+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "d5dced80948ab306e58f06895d4a7498b9952280",
+  "git_commit": "59a877370e564a43facb3a8b828ec3e647426202",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 144,
   "artifacts": [
@@ -105,8 +105,8 @@
     },
     {
       "path": "assets/css/workspace.css",
-      "size_bytes": 27438,
-      "sha256": "8471acef92eaf4d5ca3890bc2b50de94dc2e4a75184b65c836bfc0cb0d5f9fde"
+      "size_bytes": 29229,
+      "sha256": "cc48bb95d6a30bc02ffee5382e4e1edb673529e329706a6c9e105d82b2a41dcb"
     },
     {
       "path": "assets/js/navigation-schema.js",
@@ -135,8 +135,8 @@
     },
     {
       "path": "assets/js/workspace-shell.js",
-      "size_bytes": 180016,
-      "sha256": "b8be27118817b5ea558ddf447fd84f7042c2388fe0003f90fe9216cfb4637efd"
+      "size_bytes": 179944,
+      "sha256": "4d943c0ef0640fb2ea0888709224c7c77771e5fadf41a2c5dcf4bedb108a5c1a"
     },
     {
       "path": "AUTHORS.md",
@@ -250,8 +250,8 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 81319,
-      "sha256": "71fe01f281e9a5148bf64be08f7653803f54a736da6bbee27b8c7cf7a8f6bb75"
+      "size_bytes": 83674,
+      "sha256": "da952e9ed82fd03c26172020745ff2c98ac271690bdebb75e3ac255137e5f611"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",

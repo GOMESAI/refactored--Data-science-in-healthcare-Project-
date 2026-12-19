@@ -530,16 +530,19 @@
       [isEn ? 'What it is for' : 'Para que serve', isEn ? 'Support public health researchers, students, and managers exploring pediatric mental health hospital admissions (ages 0–17) in Montes Claros, MG.' : 'Apoiar pesquisadores, estudantes e gestores na leitura transparente de internações por saúde mental infantojuvenil (0–17 anos) em Montes Claros, MG.'],
       [isEn ? 'Why it exists' : 'Por que existe', isEn ? 'Raw DATASUS DBC files lack direct statistical readiness, mix territorial/age encodings, and risk re-identification without child privacy controls.' : 'Arquivos DBC brutos do DATASUS exigem engenharia prévia (COD_IDADE, MUNIC_RES, SQLite) e blindagem rigorosa de privacidade infantojuvenil antes da leitura.'],
       [isEn ? 'Who executes' : 'Quem executa', isEn ? 'Independent project engineered by Gabriel Gomes da Silva (Healthcare Technician & Systems Analysis Student) via Python, SQL, and Pytest.' : 'Projeto independente desenvolvido por Gabriel Gomes da Silva (Técnico em Enfermagem & graduando em ADS) via Python, SQL e suíte Pytest.'],
-      [isEn ? 'How it works' : 'Como funciona', isEn ? 'Controlled 9-stage Extraction Harness validates SHA-256, filters Montes Claros 0–17 AIHs, loads SQLite Star Schema, and runs semantic + privacy filters.' : 'Extraction Harness em 9 etapas valida SHA-256, filtra AIHs de Montes Claros 0–17, alimenta o Star Schema SQLite e aplica filtros semânticos e de privacidade.'],
+      [isEn ? 'How it works' : 'Como funciona', isEn ? 'Controlled Extraction Harness validates SHA-256, filters Montes Claros 0–17 AIHs, loads SQLite Star Schema, and runs semantic + privacy filters.' : 'Extraction Harness valida SHA-256, filtra AIHs de Montes Claros 0–17, alimenta o Star Schema SQLite e aplica filtros semânticos e de privacidade.'],
       [isEn ? 'Output produced' : 'Produto gerado', isEn ? 'Verified 2015–2025 series (46,134 AIHs), privacy-shielded public dashboard, Power BI semantic specs (bi/), and SHA-256 integrity manifests.' : 'Série verificada 2015–2025 (46.134 AIHs), painel público anonimizado com supressão <5, pacote semântico Power BI (bi/) e manifestos SHA-256.']
     ];
     return `
       <div class="exec-sixq-grid" style="margin:14px 0;">
-        ${cards.map(([lbl, body]) => `
-          <div class="exec-sixq-item">
-            <span class="exec-sixq-label">${esc(lbl)}</span>
+        ${cards.map(([lbl, body], i) => `
+          <article class="exec-sixq-item">
+            <div class="ws-num-head">
+              <span class="ws-num-badge">${String(i + 1).padStart(2, '0')}</span>
+              <span class="exec-sixq-label">${esc(lbl)}</span>
+            </div>
             <p class="exec-sixq-body">${esc(body)}</p>
-          </div>
+          </article>
         `).join('')}
       </div>
     `;
@@ -587,7 +590,7 @@
       <div class="q-card glow">
         <div class="sec-head">
           <div>
-            <p class="q-eyebrow">${isEn ? 'Axis I & II · Clinical Semantics & Child Privacy' : 'Eixos I & II · Semântica Clínica & Privacidade Infantojuvenil'}</p>
+            <p class="q-eyebrow">${isEn ? 'Clinical Semantics & Child Privacy' : 'Semântica Clínica & Privacidade Infantil'}</p>
             <h2 style="font-size:19px;">${isEn ? 'ICD-10 Chapter V (F00–F99) Semantic Matrix & F01 Forensic Audit' : 'Matriz Semântica CID-10 Cap. V (F00–F99) & Auditoria Forense F01'}</h2>
             <p class="muted">${isEn ? `Scope: ${esc(scopeLabel)} · ${totalCapV.toLocaleString()} Cap. V AIHs analyzed · Invalid F-codes: ${invalidCount}` : `Escopo: ${esc(scopeLabel)} · ${totalCapV.toLocaleString()} AIHs Cap. V analisadas · Códigos F inválidos: ${invalidCount}`}</p>
           </div>
@@ -1106,21 +1109,21 @@
         </section>
 
         <section class="q-card">
-          <p class="q-eyebrow">${isEn ? 'Section 1 · Presentation & 6-Question Standard' : 'Seção 1 · Apresentação & Padrão em 6 Perguntas'}</p>
+          <p class="q-eyebrow">${isEn ? 'Overview · Scope & Evidence' : 'Visão Geral · Escopo & Evidência'}</p>
           <div class="exec-sixq-grid">
-            ${spec.q6.map(([q, a]) => `<div class="exec-sixq-card"><p class="kpi-lbl" style="margin-bottom:4px;">${esc(q)}</p><p style="margin:0; font-size:12.5px; line-height:1.55;">${esc(a)}</p></div>`).join('')}
+            ${spec.q6.map(([q, a], i) => `<article class="exec-sixq-card"><div class="ws-num-head"><span class="ws-num-badge">${String(i + 1).padStart(2, '0')}</span><span class="exec-sixq-label">${esc(q)}</span></div><p class="exec-sixq-body">${esc(a)}</p></article>`).join('')}
           </div>
         </section>
 
         <section class="q-card">
-          <p class="q-eyebrow">${isEn ? 'Section 2 · Verified Indicators (0–17y · <5 Safe)' : 'Seção 2 · Indicadores Verificados (0–17a · <5 Protegidos)'}</p>
+          <p class="q-eyebrow">${isEn ? 'Verified Indicators · 0–17y (<5 Safe)' : 'Indicadores Verificados · 0–17a (<5 Protegidos)'}</p>
           <div class="ws-kpi-grid">
             ${spec.kpis.map(k => `<div class="kpi-tile ${k.cls}"><p class="kpi-lbl">${esc(k.lbl)}</p><p class="kpi-num mono">${esc(k.val)}</p><p class="muted">${esc(k.sub)}</p></div>`).join('')}
           </div>
         </section>
 
         <section class="q-card">
-          <p class="q-eyebrow">${isEn ? 'Section 3 · Pediatric Age Distribution (AIH != Patient)' : 'Seção 3 · Distribuição Etária Pediátrica (AIH ≠ Paciente)'}</p>
+          <p class="q-eyebrow">${isEn ? 'Age Distribution · AIH ≠ Patient' : 'Distribuição Etária · AIH ≠ Paciente'}</p>
           <h3 style="margin:0 0 12px;">${esc(spec.ageTitle)}</h3>
           <div style="display:flex; flex-direction:column; gap:9px;">
             ${spec.ageRows.map(r => {
@@ -1139,7 +1142,7 @@
         </section>
 
         <section class="q-card">
-          <p class="q-eyebrow">${isTech ? (isEn ? 'Section 4 · Single Raw Repository & Reproducible CLI' : 'Seção 4 · Repositório Único & Reprodutibilidade CLI') : (isEn ? 'Section 4 · Data Source & Time Coverage' : 'Seção 4 · Origem dos Dados & Cobertura Temporal')}</p>
+          <p class="q-eyebrow">${isTech ? (isEn ? 'Single Raw Repository & CLI' : 'Repositório Único & CLI') : (isEn ? 'Data Source & Time Coverage' : 'Origem dos Dados & Cobertura')}</p>
           <p class="muted" style="margin:0 0 ${isTech ? '10px' : '0'}; line-height:1.6;">${esc(isTech ? spec.coverageTech : spec.coverageExec)}</p>
           ${isTech
             ? `<div class="terminal-box"><pre style="margin:0; white-space:pre-wrap; font-size:11.5px;">${esc(spec.cliCmd)}</pre></div>`
@@ -1147,14 +1150,14 @@
         </section>
 
         <section class="q-card">
-          <p class="q-eyebrow">${isEn ? 'Section 5 · Methodological Limits & Child Privacy' : 'Seção 5 · Limitações Metodológicas & Privacidade Infantil'}</p>
+          <p class="q-eyebrow">${isEn ? 'Limits & Child Privacy' : 'Limites & Privacidade Infantil'}</p>
           <ul style="margin:0; padding-left:18px; line-height:1.65; font-size:13px;">
             ${spec.limits.map(l => `<li>${esc(l)}</li>`).join('')}
           </ul>
         </section>
 
         <section class="q-card">
-          <p class="q-eyebrow">${isEn ? 'Section 6 · Symmetric Niche Navigation' : 'Seção 6 · Navegação Simétrica do Nicho'}</p>
+          <p class="q-eyebrow">${isEn ? 'Explore & Verify' : 'Explorar & Auditar'}</p>
           <div class="btn-row">
             <button type="button" class="btn-primary" data-open-niche-sandbox="${esc(studyId)}">${isEn ? `Simulate ${isA ? 'Mental Health' : (isB ? 'Scorpionism' : 'COVID-19')} Harness →` : `Simular Harness de ${isA ? 'Saúde Mental' : (isB ? 'Escorpionismo' : 'COVID-19')} →`}</button>
             ${spec.extraLinks}
@@ -1213,7 +1216,7 @@
           <div class="q-card">
             <h3>${isEn ? 'Eight Decision Questions in One Screen' : 'Oito Perguntas de Decisão em Uma Tela'}</h3>
             <div class="exec-sixq-grid" style="margin-top:10px;">
-              ${q8.map(([q, a]) => `<div class="exec-sixq-card"><p class="kpi-lbl" style="margin-bottom:4px;">${esc(q)}</p><p style="margin:0; font-size:12.5px; line-height:1.55;">${esc(a)}</p></div>`).join('')}
+              ${q8.map(([q, a], i) => `<article class="exec-sixq-card"><div class="ws-num-head"><span class="ws-num-badge">${String(i + 1).padStart(2, '0')}</span><span class="exec-sixq-label">${esc(q.replace(/^\d+\.\s*/, ''))}</span></div><p class="exec-sixq-body">${esc(a)}</p></article>`).join('')}
             </div>
           </div>
           <div class="q-card">
@@ -1300,7 +1303,7 @@
         <div class="q-card glow">
           <div class="sec-head">
             <div>
-              <p class="q-eyebrow">${isEn ? 'Executive Summary · 6-Question Standard' : 'Resumo Executivo · Padrão em 6 Perguntas'}</p>
+              <p class="q-eyebrow">${isEn ? 'Executive Summary · Pediatric Observatory' : 'Resumo Executivo · Observatório Pediátrico'}</p>
               <h2 style="font-size:19px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].en : global.WS_ROUTE_INDEX[routeId].pt)}</h2>
             </div>
             <span class="badge badge-success mono">${isEn ? 'VALIDATED 2015–2025' : 'SÉRIE 2015–2025 VALIDADA'}</span>
@@ -1459,7 +1462,7 @@
         ['dim_icd10_group', isEn ? 'Mutually exclusive Chapter V subgroups & X60–X84' : 'Subgrupos Cap. V mutuamente exclusivos e X60–X84', tblCounts.dim_icd10_group],
         ['dim_aih_type', isEn ? 'Administrative IDENT domain (1 = Normal, 5 = Long-Stay)' : 'Domínio IDENT oficial (1 = Normal, 5 = Longa Perm.)', tblCounts.dim_aih_type],
         ['dim_clinical_plausibility', isEn ? 'Plausibility flags (PLAUSIBLE, ANOMALY, REVIEW)' : 'Sinalizadores clínico-etários sem deleção bruta', tblCounts.dim_clinical_plausibility],
-        ['fact_aih_admissions', isEn ? 'LGPD-pseudonymized AIH grain (SHA-256 hash ID, zero PII)' : 'Tabela fato AIH pseudonimizada via SHA-256 (zero PII)', tblCounts.fact_aih_admissions],
+        ['fact_aih_admissions', isEn ? 'LGPD-pseudonymized AIH grain (HMAC-SHA256 key, zero PII)' : 'Tabela fato AIH pseudonimizada (HMAC-SHA256 local, zero PII)', tblCounts.fact_aih_admissions],
         ['fact_secondary_diagnoses', isEn ? 'Normalized DIAGSEC1..9 & TPDISEC positions' : 'Diagnósticos secundários DIAGSEC1..9 e TPDISEC', tblCounts.fact_secondary_diagnoses]
       ];
       mountEl.innerHTML = `
@@ -1467,7 +1470,7 @@
           <div class="q-card glow">
             <div class="sec-head">
               <div>
-                <p class="q-eyebrow">${isEn ? 'Stage 2 & Stage 3 Integration' : 'Integração Etapas 2 e 3'}</p>
+                <p class="q-eyebrow">${isEn ? 'Data Warehouse & BI Layer' : 'Armazenamento Analítico & BI'}</p>
                 <h2>${isEn ? 'SQLite Star Schema & Power BI Semantic Package' : 'Star Schema SQLite & Pacote Semântico Power BI'}</h2>
                 <p class="muted">${isEn ? 'Built directly by Python ETL via src/sql_warehouse.py with LGPD-pseudonymized keys (no raw 13-digit N_AIH, full NASC, CEP, or CPF_AUT) and 14 Parquet/CSV exports for Power BI.' : 'Construído pelo Python via src/sql_warehouse.py com chaves pseudonimizadas LGPD (zero N_AIH, NASC, CEP ou CPF_AUT) e 14 arquivos Parquet/CSV para Power BI.'}</p>
               </div>
@@ -1552,7 +1555,7 @@
           <div class="q-card glow">
             <div class="sec-head">
               <div>
-                <p class="q-eyebrow">${isEn ? '1st-Person Narrative · Honest Transition Portfolio' : 'Relato em 1ª Pessoa · Transição de Carreira Honesta'}</p>
+                <p class="q-eyebrow">${isEn ? 'Project Origins · First-Person Journal' : 'Origem do Projeto · Diário em 1ª Pessoa'}</p>
                 <h2>${isEn ? 'Build Journal, Consolidated History & ICMJE/CRediT Provenance' : 'Diário de Construção, Memória Histórica & Proveniência Científica'}</h2>
                 <p class="muted">${isEn ? 'How I—a public healthcare Nursing Technician (8+ yrs, HUCF/SUS), freshman ADS student, AI evaluator (OneForma), and DIO/Itaú student (English A2 in remote course)—built and audited this system with AI coding assistance.' : 'Como eu — Técnico em Enfermagem servidor público (8+ anos, HUCF/SUS), graduando recém-ingresso em ADS, avaliador de IA (OneForma) e aluno DIO/Itaú (Inglês A2 em curso remoto) — projetei, dirigi e auditei este sistema.'}</p>
               </div>

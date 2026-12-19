@@ -293,6 +293,18 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Limitações honestas mantidas:** Nenhum sistema real zera 100% do risco; permanecem sob acompanhamento o risco interpretativo humano, a dependência do Censo 2022 fixo até projeções anuais/validação externa (`SINAN`/`SIVEP-Gripe`/`SIM`), a decisão sobre `LICENSE` nos 3 repositórios secundários (**R9**) e backup externo `3-2-1` dos DBCs/chave HMAC locais (**R10**). `[Limitação documental]`
 * **Próximos passos:** Submeter `feat/v5.4.1-risk-hardening` para push/PR em `main`, deixando **Actions** totalmente verde em `main` e nos PRs do Dependabot. `[Registro original do autor]`
 
+### Entrada 23 — `2026-12-19` (`feat/v5.4.1-risk-hardening`) · Refinamento Editorial da Capa/Executivo (Cards Numerados `01–06` / `01–08`), Limpeza de Rótulos Internos no Painel Técnico & Correção `HMAC-SHA256`
+
+* **Data e identificação da etapa:** `2026-12-19` (branch `feat/v5.4.1-risk-hardening`, pós-`59a8773`).
+* **Contexto e decisão:** Ao revisar a página ao vivo, notei que o cabeçalho do Resumo Executivo exibia o rótulo interno **`"Resumo Executivo · Padrão em 6 Perguntas"`** — desnecessário para visitantes, gestores e recrutadores — e sugeri substituí-lo por cards numerados mais elegantes e legíveis, além de revisar títulos/subtítulos técnicos com o mesmo cuidado de baixo KB. `[Registro original do autor]`
+* **Alterações realizadas:**
+  1. **Cards numerados refinados (CSS puro, zero libs extras, ~1 KB):** `assets/css/workspace.css` ganhou `.ws-num-head` e `.ws-num-badge` com filete superior semântico por card (`cyan`, `indigo`, `teal`, `emerald`, `amber`, `violet`), hover sutil e adaptação automática Dark/Light em **Resumo Executivo (`01–06`)**, **Visão Geral dos 3 Nichos (`01–06`)** e **Resumo para Governo (`01–08`)**.
+  2. **Limpeza de jargão interno no Executivo & Técnico (`assets/js/workspace-shell.js`):** Removidos `"6-Question Standard"` / `"Padrão em 6 Perguntas"`, `"Axis I & II"` / `"Eixos I & II"`, `"Section 1..6"` verboso, `"Symmetric Niche Navigation"`, `"Stage 2 & Stage 3 Integration"` e `"9-stage Extraction Harness"`, substituídos por microcopy editorial curta.
+  3. **Correção factual no painel técnico (`SQL Star Schema`):** Atualizada descrição de `fact_aih_admissions` de `SHA-256 hash ID` para **`HMAC-SHA256` local** (alinhado ao código implementado em `v5.0.0`).
+  4. **Trava automática no portão CI (`scripts/verify_release_gates.py`):** Impede retorno de `"6-Question Standard"`, `"Padrão em 6 Perguntas"`, `"Axis I & II"` e `"Symmetric Niche Navigation"`. `[Registro técnico verificado]`
+* **Validação:** `Edge CDP` (`1280×900` e `375×812`), `pytest` (`102` testes), `scripts/verify_release_gates.py` (`6/6 PASS`) e manifesto `SHA-256` reconstruído.
+* **Próximos passos:** Submeter `feat/v5.4.1-risk-hardening` (reunindo CI verde + Lockfile + Risk Register + refinamento editorial) para push/PR em `main`. `[Registro original do autor]`
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário

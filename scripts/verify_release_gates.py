@@ -64,6 +64,9 @@ def check_active_ui_hygiene(root: Path) -> list[str]:
     ws = (root / "assets/js/workspace-shell.js").read_text(encoding="utf-8")
     if "Three pediatric AIHs carried secondary X60" in ws:
         errs.append("workspace-shell.js contains unmasked prose count 'Three' for X60-X84")
+    for stale_label in ("6-Question Standard", "Padrão em 6 Perguntas", "Axis I & II", "Symmetric Niche Navigation"):
+        if stale_label in ws:
+            errs.append(f"workspace-shell.js contains internal meta-label: {stale_label}")
     return errs
 
 
