@@ -1,0 +1,70 @@
+{
+  "source": "IBGE SIDRA API — Censo Demográfico 2022 (Tabela 9514, Variável 93) & Estimativas Populacionais (Tabela 6579, Variável 9324)",
+  "retrieved_at_utc": "2026-12-19",
+  "methodological_note": "Rates computed against fixed IBGE Censo 2022 resident population denominators (0–17y). Age-specific intercensal projections for 2015–2025 are not yet available via Tabela 6579; therefore rates represent exploratory AIH hospitalization rates per 10,000 or 100,000 residents (never unique-patient incidence or community prevalence).",
+  "montes_claros": {
+    "ibge_code_7": "3143302",
+    "datasus_code_6": "314330",
+    "uf": "MG",
+    "source_url": "https://apisidra.ibge.gov.br/values/t/9514/n6/3143302/v/93/p/2022/c287/100362,6557,6558,6559,6560,6561,93084,93085,6572,6573,6574",
+    "total_all_ages_2022": 414240,
+    "total_0_17_2022": 97905,
+    "pct_0_17_2022": 23.63,
+    "strata_2022": {
+      "< 1 year": 5038,
+      "1 to 4 years": 22378,
+      "5 to 9 years": 27234,
+      "10 to 14 years": 26309,
+      "15 to 17 years": 16946
+    },
+    "single_years_15_17_2022": {
+      "15": 5658,
+      "16": 5599,
+      "17": 5689
+    },
+    "estimates_all_ages": {
+      "2015": 394350,
+      "2016": 398288,
+      "2017": 402027,
+      "2018": 404804,
+      "2019": 409341,
+      "2020": 413487,
+      "2021": 417478,
+      "2024": 434321,
+      "2025": 437601,
+      "2026": 440700
+    }
+  },
+  "minas_gerais": {
+    "ibge_code_2": "31",
+    "uf": "MG",
+    "source_url": "https://apisidra.ibge.gov.br/values/t/9514/n3/31/v/93/p/2022/c287/100362,6557,6558,6559,6560,6561,93084,93085,6572,6573,6574",
+    "total_all_ages_2022": 20539989,
+    "total_0_17_2022": 4517400,
+    "pct_0_17_2022": 21.99,
+    "strata_2022": {
+      "< 1 year": 223402,
+      "1 to 4 years": 963622,
+      "5 to 9 years": 1257588,
+      "10 to 14 years": 1263307,
+      "15 to 17 years": 809481
+    },
+    "single_years_15_17_2022": {
+      "15": 263354,
+      "16": 271112,
+      "17": 275015
+    },
+    "estimates_all_ages": {
+      "2015": 20869101,
+      "2016": 20997560,
+      "2017": 21119536,
+      "2018": 21040662,
+      "2019": 21168791,
+      "2020": 21292666,
+      "2021": 21411923,
+      "2024": 21322691,
+      "2025": 21393441,
+      "2026": 21460311
+    }
+  }
+}

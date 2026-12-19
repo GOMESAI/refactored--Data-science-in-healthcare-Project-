@@ -1,0 +1,37 @@
+# Changelog
+
+All notable changes to **Health Data Science & Engineering — SIH/SUS** are documented in this single chronological log. Detailed first-person provenance lives in [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md).
+
+## [5.4.0] — 2026-12-19 *(branch `feat/v5.4-p1-ibge-exec-public`)*
+### Added (P1 Scientific Revalidation, Government Brief & Public Plain-Language Layer)
+- **Official IBGE Censo 2022 Pediatric Denominators (`config/ibge_censo_2022_pediatric.json`):** Montes Claros `97,905` (`0–17y`) & Minas Gerais `4,517,400` (`0–17y`) retrieved from official SIDRA API (`t/9514` & `t/6579`).
+- **Exact Garwood Poisson 95% CI Rate Engine (`src/population_rates.py`):** Zero external scientific dependencies, strict `<5` suppression of both counts and rates/CIs (`11.75/10k` MOC Cap. V, `43.67/10k` `15–17y`, `9.21/100k` MG Scorpionism, `3.32/100k` MG COVID-19).
+- **Bronze `RACA_COR` Equity Support (`core/bronze.py`) & Scientific Report (`docs/SCIENTIFIC_REVALIDATION_P1.md`):** Year-by-year completeness (`RACA_COR` `72.5% → 100.0%`; `DIAGSEC1` `8.5%–12.7%`), nominal `VAL_TOT` (`R$ 133.84` vs `R$ 1,545.13`), residence vs occurrence (`99.58%` Cap. V), external validation plan (`SINAN`/`SIVEP-Gripe`/`SIM`), `ICSAP/CSAP` separation, and CEP waiver basis.
+- **Two New Bilingual Pages:** `overview/government-brief` (`<60s`, 8 decision questions, 5-min briefing script, printable A4) and `overview/public-plain` (zero-jargon family guide + free public help lines `CVV 188`, `CAPS`, `UBS`, `SAMU 192`).
+- **Tests:** `tests/test_p1_ibge_rates_and_pages.py` (`102` total `pytest` checks).
+
+## [5.3.0] — 2026-12-19 *(branch `feat/v5.3-p0-credibility-privacy`)*
+### Fixed (P0 Credibility, Privacy & Mobile UX)
+- **Strict `<5` Small-Cell Suppression:** Masked March 2024 Cap. V (`4 → <5` in bar + tooltip), 2024 `<1y` and `1–4y` Cap. V age counts (removing back-calculable `%`), `X60–X84` (`3 → <5` in Chart 4 prose/bar and Sandbox funnel/JSON receipt), and Chart 6 small counts.
+- **Single Source of Truth:** Removed stale `37 tests` references from `index.html`, bumped all active files + `?v=5.3.0` cache-busting to `5.3.0`, and added `tests/test_p0_ssot_and_privacy.py`.
+- **Outlier Errata & Cleanup:** Removed outdated `Outlier` from active UI bio/cards, search keywords, and navigation metadata; preserved historical diary entries intact with an additive Errata (`2026-12-19`).
+- **Mobile PT-BR Topbar Fix:** Fixed `16px` horizontal overflow (`⚙ Ferramentas ▾`) at `375×812` and increased sticky topbar opacity so text does not bleed through.
+- **Workbench vs. Publication:** Added clear `localStorage`-only Internal Workbench banners to checklists/deliverables and read-only official clickable links (`DATASUS`, `IBGE`, `WHO ICD-10`, `LGPD`, `ECA`, `SVSA/MS`) in Sources.
+- **Navigation, Search & Chart Count:** Root URL without `#hash` always opens the official Cover (shared links unaffected by `localStorage`), fixed EN+PT duplication in search excerpts, updated `"Six/Seis"` → `"Eight/Oito"` analytical charts, and replaced generic `"No records"` with an honest child-privacy explanation when row-level records are withheld.
+### Added (CI & Governance)
+- Added `.github/workflows/ci.yml` (`pytest`, `security-audit`, privacy check), `.github/workflows/codeql.yml`, `.github/dependabot.yml`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `CITATION.cff`, and this unified `CHANGELOG.md`.
+
+## [5.2.0] — 2026-12-18 *(branch `feat/v5.2-lens-niche-sandbox`)*
+- Lens switcher (`Executive / Technical`) above the 3 Niche Cards, clean Executive prose with `.ws-method-highlight`, per-niche Menu Especial Sandbox (`preserveLens: true`), `?v=5.2.0` cache-busting, `951 → 715` fix, Study A pilot age fix (`5–9y: 1, 10–14y: 3`), honest B/C `PENDING_LOCAL_BATCH_132_DBCS` notices, and Diary Entries 17–19.
+
+## [5.1.0] — 2026-12-18 *(merged PR #7, `ce5865b`)*
+- Luminous observatory Cover, CSP-safe international SVG symbols (`assets/js/niche-icons.js`), and symmetric 6-section Study A/B/C hub routes.
+
+## [5.0.0] — 2026-12-18 *(merged PR #6, `c932bc8`)*
+- 7 deterministic preventive barriers, shared `core/` Neutral Bronze (`DuckDB 1.5.6`, `Pandera 0.37.1`), `studies/` A/B/C (`0–17y` strictly), Menu Especial checkpoint, pre-wired `bi/sihsus_analytics.pbip` (`8` M partitions, `26` DAX, `20` visuals), and gzip local preview server.
+
+## [4.1.0 – 4.1.2] — 2026-12-14
+- 11-block ICD-10 semantics & forensic `F012` SIGTAP audit, Two-Environment child privacy (`<5`), `AUTHOR_DEVELOPMENT_DIARY.md` + permanent 13-trigger sync protocol, Git-native `.pbip`, formal readmission boundary, and Executive↔Harness↔Audit navigation fix.
+
+## [4.0.0 – 4.0.1] — 2026-12-13
+- 100% English repo structure (bilingual UI intact), SQLite Star Schema (`SQL == Python`, `10/10`), factorial profile, full `2015–2025` (`132/132` months, `46,134` AIHs, `715` Cap. V), and `BUILD_JOURNAL.md`.

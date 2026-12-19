@@ -25,6 +25,7 @@ BRONZE_SERIES_COLUMNS: tuple[str, ...] = (
     "IDADE_ANOS",
     "FAIXA_ETARIA",
     "SEXO",
+    "RACA_COR",
     "DT_INTER",
     "DT_SAIDA",
     "DIAG_PRINC",

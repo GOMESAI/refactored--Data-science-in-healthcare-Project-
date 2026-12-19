@@ -31,7 +31,7 @@
         catId: r.catId,
         catLabel: isEn ? r.catEn : r.catPt,
         title: isEn ? r.en : r.pt,
-        text: `${r.en} ${r.pt} ${r.descEn || ''} ${r.descPt || ''} ${r.keywords || ''}`
+        text: isEn ? `${r.descEn || ''} ${r.keywords || ''}` : `${r.descPt || ''} ${r.keywords || ''}`
       });
     });
 
@@ -175,7 +175,7 @@
         catId: 'cat-docs',
         catLabel: isEn ? '04. Project Documentation' : '04. Documentação do Projeto',
         title: isEn ? 'Build Journal, Consolidated Diary & Continuous Sync Protocol' : 'Diário de Construção, Trajetória em 1ª Pessoa & Sincronização Contínua',
-        text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK Outlier AI OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote prompt engineering ICMJE CRediT author diary diario retrospectiva revisoes sync protocol 13 triggers F012 LGPD ECA <5'
+        text: '28/11 smartphone 03/12 desktop DIO Itau Java com IA 22% Python Trello agent Google ADK OneForma Project Echo Fiocruz xtYnZWyVqN English A2 remote prompt engineering ICMJE CRediT author diary diario retrospectiva revisoes sync protocol 13 triggers F012 LGPD ECA <5'
       });
       docs.push({
         routeId: 'research/niche-mental-health',

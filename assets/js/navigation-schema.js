@@ -23,6 +23,26 @@
           keywords: 'overview summary introduction project problem health research'
         },
         {
+          id: 'overview/government-brief',
+          en: 'Executive Brief for Government (<60s)',
+          pt: 'Resumo Executivo para Governo (<60s)',
+          descEn: '8 decision questions, IBGE Censo 2022 rates (95% CI), 5-min presentation, and printable A4 view.',
+          descPt: '8 perguntas de decisão, taxas IBGE Censo 2022 (IC 95%), guia de 5 min e versão imprimível A4.',
+          lens: 'executive',
+          renderer: { type: 'custom', key: 'government-brief' },
+          keywords: 'government governo executive policy decision ibge rate 95 ci print pdf 5 minutes'
+        },
+        {
+          id: 'overview/public-plain',
+          en: 'For Families & Public (Plain Language)',
+          pt: 'Para Famílias e Público (Linguagem Simples)',
+          descEn: 'Jargon-free explanation of findings, limits, and responsible help resources (CVV 188, CAPS, UBS).',
+          descPt: 'Explicação sem jargão técnico, limites claros e onde buscar ajuda responsável (CVV 188, CAPS, UBS).',
+          lens: 'executive',
+          renderer: { type: 'custom', key: 'public-plain' },
+          keywords: 'families public familias linguagem simples plain language help ajuda cvv 188 caps ubs'
+        },
+        {
           id: 'overview/objectives',
           en: 'Project Objectives',
           pt: 'Objetivos do Projeto',
@@ -154,8 +174,8 @@
           id: 'research/charts',
           en: 'Charts and Indicators',
           pt: 'Gráficos e Indicadores',
-          descEn: 'Six color-coded analytical charts with explicit Population, Period, Unit & Denominator metadata.',
-          descPt: 'Seis gráficos analíticos coloridos com População, Período, Unidade e Denominador explícitos.',
+          descEn: 'Eight color-coded analytical charts with explicit Population, Period, Unit & Denominator metadata.',
+          descPt: 'Oito gráficos analíticos coloridos com População, Período, Unidade e Denominador explícitos.',
           lens: 'executive',
           renderer: { type: 'custom', key: 'charts-indicators' },
           keywords: 'charts bars length of stay secondary diagnosis x60 x84 indicators'
@@ -324,7 +344,7 @@
           descPt: 'Diário factual em 1ª pessoa (planilha -> Harness -> SQL/BI 2015-2025), certificações DIO/SUS e declaração científica ICMJE/CRediT.',
           lens: 'both',
           renderer: { type: 'custom', key: 'build-journal' },
-          keywords: 'build journal provenance dio itau prompt engineering human in the loop icmje credit outlier oneforma fiocruz a2'
+          keywords: 'build journal provenance dio itau prompt engineering human in the loop icmje credit oneforma fiocruz a2'
         },
         {
           id: 'docs/diary',
