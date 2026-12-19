@@ -70,11 +70,13 @@ def test_p0_small_cell_masking_and_honest_empty_state_and_safe_root() -> None:
     # Search excerpt uses active language only (no EN+PT title concat)
     assert "text: isEn ? `${r.descEn || ''} ${r.keywords || ''}` : `${r.descPt || ''} ${r.keywords || ''}`" in search_js
 
-    # CI workflows and governance files exist
+    # CI workflows and governance files exist (CodeQL uses GitHub Default Setup to avoid duplicate SARIF uploads)
     for p in (
         ".github/workflows/ci.yml",
-        ".github/workflows/codeql.yml",
         ".github/dependabot.yml",
+        "requirements.lock",
+        "scripts/verify_release_gates.py",
+        "docs/RISK_REGISTER_AND_MITIGATIONS.md",
         "CONTRIBUTING.md",
         "CODE_OF_CONDUCT.md",
         "CITATION.cff",
