@@ -305,6 +305,17 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Validação:** `Edge CDP` (`1280×900` e `375×812`), `pytest` (`102` testes), `scripts/verify_release_gates.py` (`6/6 PASS`) e manifesto `SHA-256` reconstruído.
 * **Próximos passos:** Submeter `feat/v5.4.1-risk-hardening` (reunindo CI verde + Lockfile + Risk Register + refinamento editorial) para push/PR em `main`. `[Registro original do autor]`
 
+### Entrada 24 — `2026-12-19` (`fix/v5.4.2-sync-deps-and-manifest`) · Sincronização Definitiva de Dependências, Dependabot Agrupado & Alinhamento Local ↔ GitHub
+
+* **Data e identificação da etapa:** `2026-12-19` (branch `fix/v5.4.2-sync-deps-and-manifest` a partir de `main` `d4126f5`, após merge do **PR #18** e do **PR #17**).
+* **Contexto e causa-raiz encontrada:** Após o merge automático do **PR #17 (`pandera>=0.36.0`)** alterar `requirements.txt` sem atualizar o manifesto SHA-256, `verify_release_gates.py` acusou `SHA-256 mismatch: requirements.txt` em `main` (`d4126f5`) — e os 6 PRs restantes do Dependabot (`#11–#16`) estavam todos antigos/vermelhos por terem partido de antes do **PR #18** ou por não atualizarem o manifesto. `[Registro técnico verificado]`
+* **Solução definitiva implementada:**
+  1. Atualizado `requirements.txt` com os limites inferiores seguros já testados no ambiente local (`pandas>=3.1.2`, `pytest>=9.2.0`, `streamlit>=1.68.0`, `pyarrow>=26.0.1`, `requests>=2.34.2`, `pyyaml>=6.0.4`, `pandera>=0.36.0`), mantendo **`duckdb>=1.4.4,<2.0.0`** travado na série `1.x` até teste isolado da major `2.x`.
+  2. Reconfigurado `.github/dependabot.yml` para **atualizações mensais agrupadas** (`python-deps` e `actions-deps`), ignorando major `duckdb 2.x` automático — eliminando ruído de dezenas de PRs individuais quebrando o hash SHA-256.
+  3. Reconstruído `PROJECT_INTEGRITY_MANIFEST.json` (garantindo `6/6 PASS` em `main` e em clone limpo). `[Registro técnico verificado]`
+* **Limitações honestas mantidas:** `duckdb 2.x` permanece intencionalmente fora do merge automático até validação isolada de compatibilidade; os 6 PRs antigos do Dependabot (`#11–#16`) serão fechados com justificativa após o merge desta correção. `[Limitação documental]`
+* **Próximos passos:** Integrar em `main`, encerrar `#11–#16`, sincronizar `main` local e validar paridade total `local == GitHub == Pages`. `[Registro original do autor]`
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário
