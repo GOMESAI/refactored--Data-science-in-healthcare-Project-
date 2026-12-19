@@ -2,7 +2,9 @@
 
 All notable changes to **Health Data Science & Engineering — SIH/SUS** are documented in this single chronological log. Detailed first-person provenance lives in [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md).
 
-## [5.4.0] — 2026-12-19 *(branch `feat/v5.4-p1-ibge-exec-public`)*
+## [5.4.0] — 2026-12-19 *(merged PR #8, `6ac1629`; hardened in `feat/v5.4.1-risk-hardening`)*
+### Added (Risk Hardening — `feat/v5.4.1-risk-hardening`)
+- Fixed CI clean-clone failure in `tests/test_coverage.py` (`has_local_raw` guard), removed duplicate `.github/workflows/codeql.yml` (keeping GitHub Default CodeQL Setup), added `requirements.lock`, `scripts/verify_release_gates.py`, and `docs/RISK_REGISTER_AND_MITIGATIONS.md` (`R1–R10`).
 ### Added (P1 Scientific Revalidation, Government Brief & Public Plain-Language Layer)
 - **Official IBGE Censo 2022 Pediatric Denominators (`config/ibge_censo_2022_pediatric.json`):** Montes Claros `97,905` (`0–17y`) & Minas Gerais `4,517,400` (`0–17y`) retrieved from official SIDRA API (`t/9514` & `t/6579`).
 - **Exact Garwood Poisson 95% CI Rate Engine (`src/population_rates.py`):** Zero external scientific dependencies, strict `<5` suppression of both counts and rates/CIs (`11.75/10k` MOC Cap. V, `43.67/10k` `15–17y`, `9.21/100k` MG Scorpionism, `3.32/100k` MG COVID-19).

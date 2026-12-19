@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.4.0",
-  "release_date": "2026-12-19T14:22:30+00:00",
+  "release_date": "2026-12-19T14:55:37+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "fdfe9f90221be373dedf801de301d3f8a19a02f8",
+  "git_commit": "6ac16295b63df92548abba4b2a32e48f937ba98c",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 144,
   "artifacts": [
@@ -30,13 +30,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "size_bytes": 1497,
-      "sha256": "9874459a0f455bde8fb82a2b7f9856705f3f21929baae5421ae5edeeb0329aa5"
-    },
-    {
-      "path": ".github/workflows/codeql.yml",
-      "size_bytes": 660,
-      "sha256": "c60ba6305debd45e72cc9212cfa7cfaae54f2c975f2ab4d364be64f703c61ee4"
+      "size_bytes": 765,
+      "sha256": "843111c802e4c0778ba5ee6f2247b54103dec035fdfe962e8d7e8e6beea45d95"
     },
     {
       "path": ".gitignore",
@@ -255,8 +250,8 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 78636,
-      "sha256": "edb6bb23f1fb55ce09ca4d6b88b88907b8a7a2089cb3610ef767231c902e5bab"
+      "size_bytes": 81319,
+      "sha256": "71fe01f281e9a5148bf64be08f7653803f54a736da6bbee27b8c7cf7a8f6bb75"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
@@ -364,6 +359,11 @@
       "sha256": "a3fc0c9f37375d18d0db331e89655e36f15f3da769360a095c438b0d44aa4ed5"
     },
     {
+      "path": "docs/RISK_REGISTER_AND_MITIGATIONS.md",
+      "size_bytes": 4509,
+      "sha256": "b339c13e7d8a83a89f1edd05ae669f8499c99e152c032e5a546a8f3f0fbd8981"
+    },
+    {
       "path": "docs/SCIENTIFIC_REVALIDATION_P1.md",
       "size_bytes": 7287,
       "sha256": "d79242861c2f3d09f8298eac8b917a4785ab0fea3f3f533f03a622078636f353"
@@ -440,8 +440,8 @@
     },
     {
       "path": "manifests/auditable_files_inventory.json",
-      "size_bytes": 108746,
-      "sha256": "8cc3392573a65b7fe41c3f04016fd786ea5f77d204c859d1aaf1303e08784645"
+      "size_bytes": 108836,
+      "sha256": "ba6e8acc5f58e76a77c8bdc73d0531eb03aade5299d5397c34bf5c4955a27af6"
     },
     {
       "path": "PROJECT_METADATA.json",
@@ -630,8 +630,8 @@
     },
     {
       "path": "tests/test_coverage.py",
-      "size_bytes": 4284,
-      "sha256": "747de0408095cd1bfbd05fe530218766168be2d3298c4592a588c5ce88fc42c2"
+      "size_bytes": 4554,
+      "sha256": "69c07d78a537ab7d84270e112f287e5e3f876b39ec8d36fa44d9e0b1cd19549b"
     },
     {
       "path": "tests/test_dashboard_sync.py",
@@ -680,8 +680,8 @@
     },
     {
       "path": "tests/test_p0_ssot_and_privacy.py",
-      "size_bytes": 3477,
-      "sha256": "a85713ebf02d249e52dde35ea491cf3c3ee111fbb3b0d28a5fbe35ef7428169f"
+      "size_bytes": 3626,
+      "sha256": "8c8dccbbc8d65c93a163cbd275ba6e8be3827ac2c49fa3e3345be61577823809"
     },
     {
       "path": "tests/test_p1_ibge_rates_and_pages.py",

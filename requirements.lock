@@ -1,0 +1,12 @@
+# Exact pinned runtime versions verified on Python 3.12 (Windows & CI reference)
+# Regenerate deliberately after upgrading and passing pytest + verify_release_gates.py
+pandas==3.1.2
+pyyaml==6.0.4
+pytest==9.2.0
+pyarrow==26.0.1
+pyreaddbc==2.0.4
+dbfread==2.0.7
+streamlit==1.68.0
+requests==2.34.2
+duckdb==1.5.6
+pandera==0.37.1
