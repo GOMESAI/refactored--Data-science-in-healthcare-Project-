@@ -79,3 +79,28 @@ def test_v520_cache_busting_lens_portal_and_per_niche_sandbox_order() -> None:
         f"Expected #harnessMenuEspecialCard before legacy Mental Health card inside renderHarness() "
         f"(got render={pos_render_h}, me={pos_me}, legacy={pos_legacy})"
     )
+
+
+def test_all_three_niches_authoritative_numbers_and_scope_honesty() -> None:
+    html = Path("index.html").read_text(encoding="utf-8")
+    shell_js = Path("assets/js/workspace-shell.js").read_text(encoding="utf-8")
+    search_js = Path("assets/js/search-index.js").read_text(encoding="utf-8")
+
+    # Study A 2015-2025 authoritative primary Chapter V count is 715 (never stale 951)
+    assert "principal_chapter_v_aihs: 951" not in html
+    assert "951 Cap. V" not in shell_js
+    assert "histCapV || 951" not in shell_js
+    assert "46134 951 132/132" not in search_js
+    assert "principal_chapter_v_aihs: 715" in html
+    assert "715 Cap. V" in shell_js
+    assert "histCapV || 715" in shell_js
+    assert "46134 715 132/132" in search_js
+
+    # Study A pilot 2024-01 age counts match docs/EPIDEMIOLOGICAL_EXPANSION.md (0, 0, 1, 3, 6)
+    assert "['5–9y', 2, '<5']" not in html
+    assert "['10–14y', 2, '<5']" not in html
+    assert "[isEn ? '5 to 9 years' : '5 a 9 anos', 1, '<5']" in html
+    assert "[isEn ? '10 to 14 years' : '10 a 14 anos', 3, '<5']" in html
+
+    # Study B and C never masquerade 2024 preview counts as full 2015-2025 results
+    assert html.count("PENDING_LOCAL_BATCH_132_DBCS") >= 2

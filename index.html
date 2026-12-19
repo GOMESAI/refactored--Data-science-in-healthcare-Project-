@@ -1227,12 +1227,12 @@
         sourcesTitle: '📚 Official Sources & Technical Stack',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Official ICD-10 Tables', desc: 'Hospital Morbidity module (TabNet & File Transfer <span class="mono">RD</span> microdata) and WHO/DATASUS ICD-10 tables to validate the 10 fields and 2025 coverage.' },
-          { title: 'Python + Pandas, DuckDB & Security (Stages 1 & 4)', desc: 'Config-driven ETL, Neutral Bronze, Menu Especial & analytical pipeline (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 95 automated <span class="mono">pytest</span> checks.' },
+          { title: 'Python + Pandas, DuckDB & Security (Stages 1 & 4)', desc: 'Config-driven ETL, Neutral Bronze, Menu Especial & analytical pipeline (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) and 96 automated <span class="mono">pytest</span> checks.' },
           { title: 'SQLite Star Schema & Power BI (Stage 2 & Stage 3)', desc: 'Verified SQLite Star Schema (<span class="mono">src/sql_warehouse.py</span>, <span class="mono">sql/schema.sql</span>, <span class="mono">sql/views_powerbi.sql</span>, <span class="mono">SQL == Python</span>) and Power BI semantic package (<span class="mono">bi/dax_measures.dax</span>, <span class="mono">bi/power_query_m/load_star_schema.pq</span>).' }
         ],
         cheatTitle: '⚡ Quick Reference · Python, SQL, Pytest & Integrity',
         cheatSub: 'Practical commands and guardrails across Stages 1 to 4:',
-        cheatBody: `# Setup, Security Audit & Reproducibility Tests (95 tests)
+        cheatBody: `# Setup, Security Audit & Reproducibility Tests (96 tests)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -1574,12 +1574,12 @@ Metric Label: "Hospitalizations / Recorded AIHs" (never "unique patients")`,
         sourcesTitle: '📚 Fontes Oficiais & Stack Técnica',
         sourcesList: [
           { title: 'DATASUS / SIH/SUS & Tabela Oficial CID-10', desc: 'Módulo de Morbidade Hospitalar (TabNet & Transferência de Arquivos <span class="mono">RD</span>) e tabelas CID-10 (DATASUS/OMS) para validar os 10 campos e cobertura de 2025.' },
-          { title: 'Python + Pandas, DuckDB & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL, Camada Bronze neutra, Menu Especial e expansão analítica (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 95 testes automatizados (<span class="mono">pytest</span>).' },
+          { title: 'Python + Pandas, DuckDB & Segurança (Etapas 1 e 4)', desc: 'Pipeline ETL, Camada Bronze neutra, Menu Especial e expansão analítica (<span class="mono">core/</span>, <span class="mono">studies/</span>, <span class="mono">src/sql_warehouse.py</span>, <span class="mono">acquisition/services/security_guard.py</span>) e 96 testes automatizados (<span class="mono">pytest</span>).' },
           { title: 'SQLite Star Schema & Power BI (Etapa 2 e Etapa 3)', desc: 'Star Schema SQLite verificado (<span class="mono">src/sql_warehouse.py</span>, <span class="mono">sql/schema.sql</span>, <span class="mono">sql/views_powerbi.sql</span>, <span class="mono">SQL == Python</span>) e pacote semântico Power BI (<span class="mono">bi/dax_measures.dax</span>, <span class="mono">bi/power_query_m/load_star_schema.pq</span>).' }
         ],
         cheatTitle: '⚡ Cola Rápida · Python, SQL, Pytest & Integridade',
         cheatSub: 'Comandos práticos e regras de ouro das Etapas 1 a 4:',
-        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (95 testes)
+        cheatBody: `# Ambiente, Auditoria & Testes de Reprodutibilidade (96 testes)
 pip install -r requirements.txt
 pytest -v
 python -m acquisition.cli security-audit
@@ -16697,6 +16697,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
           ${(() => {
             const meIcons = window.NICHE_ICONS || {};
             const meData = window.PEDIATRIC_NICHES_DATA || {};
+            const fmtNum = n => Number(n).toLocaleString(isEn ? 'en-US' : 'pt-BR');
             const isExecLens = Boolean(state.nav && state.nav.lens === 'executive');
             const isStudyA = menuEspecialStudy === 'study_a_pediatric_mh';
             const isStudyB = menuEspecialStudy === 'study_b_scorpionism';
@@ -16706,17 +16707,27 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               iconHtml: meIcons.mentalHealth ? meIcons.mentalHealth(30) : 'A',
               territory: isEn ? 'Montes Claros/MG (314330)' : 'Montes Claros/MG (314330)',
               icdRule: 'F00–F99 · X60–X84',
+              scopeNote: '',
+              ageChartLabel: menuEspecialRepoScope === 'pilot'
+                ? (isEn ? 'Pilot 2024-01 (10 Cap. V)' : 'Piloto 2024-01 (10 Cap. V)')
+                : (menuEspecialRepoScope === 'series2015_2025'
+                  ? (isEn ? 'Series 2015–2025 (715 Cap. V)' : 'Série 2015–2025 (715 Cap. V)')
+                  : (isEn ? 'Annual 2024 (115 Cap. V)' : 'Ano 2024 (115 Cap. V)')),
               stages: menuEspecialRepoScope === 'pilot'
-                ? [['0. Raw MG (RDMG2401)', 122143], ['1. Barrier 0–17y (MG)', 14684], ['2. Territory 314330', 407], ['3. Cap. V Primary (F00–F99)', 10], ['4. Self-Harm X60–X84', 0]]
-                : [['0. Raw MG (2024 · 12 DBCs)', 1558079], ['1. Barrier 0–17y (MG)', 205540], ['2. Territory 314330 (MOC)', 5281], ['3. Cap. V Primary (F00–F99)', 115], ['4. Self-Harm X60–X84', 3]],
+                ? [[isEn ? '0. Raw MG (RDMG2401)' : '0. Brutos MG (RDMG2401)', 122143], [isEn ? '1. Barrier 0–17y (MG)' : '1. Barreira 0–17a (MG)', 14684], [isEn ? '2. Territory 314330 (MOC)' : '2. Território 314330 (MOC)', 407], [isEn ? '3. Cap. V Primary (F00–F99)' : '3. Cap. V Principal (F00–F99)', 10], [isEn ? '4. Self-Harm X60–X84' : '4. Autolesão X60–X84', 0]]
+                : (menuEspecialRepoScope === 'series2015_2025'
+                  ? [[isEn ? '0. Raw MG (132 DBCs)' : '0. Brutos MG (132 DBCs)', 14308588], [isEn ? '1. Territory 314330 (MOC)' : '1. Território 314330 (MOC)', 295933], [isEn ? '2. Barrier 0–17y (MOC)' : '2. Barreira 0–17a (MOC)', 46134], [isEn ? '3. Cap. V Primary (F00–F99)' : '3. Cap. V Principal (F00–F99)', 715], [isEn ? '4. Self-Harm X60–X84' : '4. Autolesão X60–X84', 28]]
+                  : [[isEn ? '0. Raw MG (2024 · 12 DBCs)' : '0. Brutos MG (2024 · 12 DBCs)', 1558079], [isEn ? '1. Barrier 0–17y (MG)' : '1. Barreira 0–17a (MG)', 205540], [isEn ? '2. Territory 314330 (MOC)' : '2. Território 314330 (MOC)', 5281], [isEn ? '3. Cap. V Primary (F00–F99)' : '3. Cap. V Principal (F00–F99)', 115], [isEn ? '4. Self-Harm X60–X84' : '4. Autolesão X60–X84', 3]]),
               ageRows: menuEspecialRepoScope === 'pilot'
-                ? [['<1y', 0, '0'], ['1–4y', 0, '0'], ['5–9y', 2, '<5'], ['10–14y', 2, '<5'], ['15–17y', 6, '6']]
-                : [['<1y', 1, '<5'], ['1–4y', 1, '<5'], ['5–9y', 5, '5'], ['10–14y', 34, '34'], ['15–17y', 74, '74']],
+                ? [[isEn ? '< 1 year' : 'Menores de 1 ano', 0, '0'], [isEn ? '1 to 4 years' : '1 a 4 anos', 0, '0'], [isEn ? '5 to 9 years' : '5 a 9 anos', 1, '<5'], [isEn ? '10 to 14 years' : '10 a 14 anos', 3, '<5'], [isEn ? '15 to 17 years' : '15 a 17 anos', 6, '6']]
+                : (menuEspecialRepoScope === 'series2015_2025'
+                  ? [[isEn ? '< 1 year' : 'Menores de 1 ano', 5, '5'], [isEn ? '1 to 4 years' : '1 a 4 anos', 14, '14'], [isEn ? '5 to 9 years' : '5 a 9 anos', 29, '29'], [isEn ? '10 to 14 years' : '10 a 14 anos', 227, '227'], [isEn ? '15 to 17 years' : '15 a 17 anos', 440, '440']]
+                  : [[isEn ? '< 1 year' : 'Menores de 1 ano', 1, '<5'], [isEn ? '1 to 4 years' : '1 a 4 anos', 1, '<5'], [isEn ? '5 to 9 years' : '5 a 9 anos', 5, '5'], [isEn ? '10 to 14 years' : '10 a 14 anos', 34, '34'], [isEn ? '15 to 17 years' : '15 a 17 anos', 74, '74']]),
               sql: `SELECT FAIXA_ETARIA, COUNT(DISTINCT N_AIH) AS aihs\nFROM read_parquet('data/bronze/RDMG_2024_2024_pediatric_bronze.parquet')\nWHERE TRIM(MUNIC_RES) = '314330' AND IDADE_ANOS BETWEEN 0 AND 17\n  AND LEFT(UPPER(TRIM(DIAG_PRINC)), 1) = 'F'\nGROUP BY FAIXA_ETARIA ORDER BY FAIXA_ETARIA;`,
               resultJson: menuEspecialRepoScope === 'pilot'
                 ? { accepted_pediatric_aihs: 407, principal_chapter_v_aihs: 10, self_harm_x60_x84_aihs: 0, adults_included: 0 }
                 : (menuEspecialRepoScope === 'series2015_2025'
-                  ? { accepted_pediatric_aihs: 46134, principal_chapter_v_aihs: 951, status: 'VALIDATED (132/132)', adults_included: 0 }
+                  ? { accepted_pediatric_aihs: 46134, principal_chapter_v_aihs: 715, self_harm_x60_x84_aihs: 28, status: 'VALIDATED (132/132)', adults_included: 0 }
                   : { accepted_pediatric_aihs: 5281, principal_chapter_v_aihs: 115, self_harm_x60_x84_aihs: 3, adults_included: 0 })
             } : (isStudyB ? {
               id: 'study_b_scorpionism', accent: 'niche-amber', barCls: 'bar-amber', badgeCls: 'badge-warning',
@@ -16724,15 +16735,21 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               iconHtml: meIcons.scorpionism ? meIcons.scorpionism(30) : 'B',
               territory: isEn ? 'Minas Gerais (statewide)' : 'Minas Gerais (estadual)',
               icdRule: 'T63.2 · X22',
+              scopeNote: menuEspecialRepoScope === 'series2015_2025'
+                ? (isEn ? 'Preview notice: 2024 verified counts (12 DBCs) are displayed below. The full 2015–2025 Study B aggregation (132 DBCs) runs locally and is pending batch execution.' : 'Aviso de escopo: abaixo estão os dados verificados de 2024 (12 DBCs). O consolidado 2015–2025 do Estudo B (132 DBCs) roda localmente e aguarda execução do lote.')
+                : (menuEspecialRepoScope === 'pilot'
+                  ? (isEn ? 'Funnel & receipt reflect the 2024-01 pilot (36 T63.2); the age chart below shows the verified full-year 2024 cohort (416 T63.2).' : 'Funil e recibo refletem o piloto 2024-01 (36 T63.2); o gráfico etário abaixo exibe a coorte anual verificada de 2024 (416 T63.2).')
+                  : ''),
+              ageChartLabel: isEn ? 'MG 2024 Cohort (416 T63.2)' : 'Coorte MG 2024 (416 T63.2)',
               stages: menuEspecialRepoScope === 'pilot'
-                ? [['0. Raw MG (RDMG2401)', 122143], ['1. Barrier 0–17y (MG)', 14684], ['2. Primary T63.2', 36], ['3. Secondary X22', 27], ['4. Paired T63.2 + X22', 24]]
-                : [['0. Raw MG (2024 · 12 DBCs)', 1558079], ['1. Barrier 0–17y (MG)', 205540], ['2. Primary T63.2', 416], ['3. Secondary X22', 248], ['4. Paired T63.2 + X22', 223]],
+                ? [[isEn ? '0. Raw MG (RDMG2401)' : '0. Brutos MG (RDMG2401)', 122143], [isEn ? '1. Barrier 0–17y (MG)' : '1. Barreira 0–17a (MG)', 14684], [isEn ? '2. Primary T63.2' : '2. Principal T63.2', 36], [isEn ? '3. Secondary X22' : '3. Secundário X22', 27], [isEn ? '4. Paired T63.2 + X22' : '4. Pareadas T63.2 + X22', 24]]
+                : [[isEn ? '0. Raw MG (2024 · 12 DBCs)' : '0. Brutos MG (2024 · 12 DBCs)', 1558079], [isEn ? '1. Barrier 0–17y (MG)' : '1. Barreira 0–17a (MG)', 205540], [isEn ? '2. Primary T63.2' : '2. Principal T63.2', 416], [isEn ? '3. Secondary X22' : '3. Secundário X22', 248], [isEn ? '4. Paired T63.2 + X22' : '4. Pareadas T63.2 + X22', 223]],
               ageRows: (meData.study_b_scorpionism ? meData.study_b_scorpionism.ageRows : []).map(r => [isEn ? r.stratumEn : r.stratumPt, r.count, r.display]),
               sql: `SELECT FAIXA_ETARIA, COUNT(DISTINCT N_AIH) AS t632_aihs,\n       SUM(CASE WHEN DIAGSEC1 LIKE 'X22%' THEN 1 ELSE 0 END) AS x22_paired\nFROM read_parquet('data/bronze/RDMG_2024_2024_pediatric_bronze.parquet')\nWHERE IDADE_ANOS BETWEEN 0 AND 17 AND UPPER(TRIM(DIAG_PRINC)) LIKE 'T632%'\nGROUP BY FAIXA_ETARIA ORDER BY FAIXA_ETARIA;`,
               resultJson: menuEspecialRepoScope === 'pilot'
                 ? { pediatric_denominator_aihs: 14684, t632_primary_pediatric_aihs: 36, x22_secondary: 27, deaths: 0, adults_included: 0 }
                 : (menuEspecialRepoScope === 'series2015_2025'
-                  ? { source_repo: 'data/raw/sihsus/ (same 132 DBCs)', run_via: 'bronze-ingest --scope historical && gate-review --study study_b_scorpionism', adults_included: 0 }
+                  ? { status: 'PENDING_LOCAL_BATCH_132_DBCS', preview_shown: '2024_verified_12_dbcs', adults_included: 0 }
                   : { pediatric_denominator_aihs: 205540, t632_primary_pediatric_aihs: 416, x22_secondary: 248, t632_with_x22_confirmed: 223, mean_los_days: 1.88, deaths_public: '<5', adults_included: 0 })
             } : {
               id: 'study_c_covid19', accent: 'niche-emerald', barCls: 'bar-emerald', badgeCls: 'badge-teal',
@@ -16740,15 +16757,21 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
               iconHtml: meIcons.covid19 ? meIcons.covid19(30) : 'C',
               territory: isEn ? 'Minas Gerais (statewide)' : 'Minas Gerais (estadual)',
               icdRule: 'B34.2 · U07.1/U07.2',
+              scopeNote: menuEspecialRepoScope === 'series2015_2025'
+                ? (isEn ? 'Preview notice: 2024 verified counts (12 DBCs) are displayed below. The full 2015–2025 Study C aggregation (132 DBCs) runs locally and is pending batch execution.' : 'Aviso de escopo: abaixo estão os dados verificados de 2024 (12 DBCs). O consolidado 2015–2025 do Estudo C (132 DBCs) roda localmente e aguarda execução do lote.')
+                : (menuEspecialRepoScope === 'pilot'
+                  ? (isEn ? 'Funnel & receipt reflect the 2024-01 pilot (11 B34.2); the age chart below shows the verified full-year 2024 cohort (150 union).' : 'Funil e recibo refletem o piloto 2024-01 (11 B34.2); o gráfico etário abaixo exibe a coorte anual verificada de 2024 (150 união).')
+                  : ''),
+              ageChartLabel: isEn ? 'MG 2024 Cohort (150 union)' : 'Coorte MG 2024 (150 união)',
               stages: menuEspecialRepoScope === 'pilot'
-                ? [['0. Raw MG (RDMG2401)', 122143], ['1. Barrier 0–17y (MG)', 14684], ['2. Primary B34.2', 11], ['3. Secondary B34.2', 0], ['4. WHO U07.1 / U07.2', 0]]
-                : [['0. Raw MG (2024 · 12 DBCs)', 1558079], ['1. Barrier 0–17y (MG)', 205540], ['2. Primary B34.2', 123], ['3. Secondary B34.2', 27], ['4. WHO U07.1 / U07.2', 0]],
+                ? [[isEn ? '0. Raw MG (RDMG2401)' : '0. Brutos MG (RDMG2401)', 122143], [isEn ? '1. Barrier 0–17y (MG)' : '1. Barreira 0–17a (MG)', 14684], [isEn ? '2. Primary B34.2' : '2. Principal B34.2', 11], [isEn ? '3. Secondary B34.2' : '3. Secundário B34.2', 0], [isEn ? '4. WHO U07.1 / U07.2' : '4. OMS U07.1 / U07.2', 0]]
+                : [[isEn ? '0. Raw MG (2024 · 12 DBCs)' : '0. Brutos MG (2024 · 12 DBCs)', 1558079], [isEn ? '1. Barrier 0–17y (MG)' : '1. Barreira 0–17a (MG)', 205540], [isEn ? '2. Primary B34.2' : '2. Principal B34.2', 123], [isEn ? '3. Secondary B34.2' : '3. Secundário B34.2', 27], [isEn ? '4. WHO U07.1 / U07.2' : '4. OMS U07.1 / U07.2', 0]],
               ageRows: (meData.study_c_covid19 ? meData.study_c_covid19.ageRows : []).map(r => [isEn ? r.stratumEn : r.stratumPt, r.count, r.display]),
               sql: `SELECT FAIXA_ETARIA, COUNT(DISTINCT N_AIH) AS covid_union_aihs,\n       SUM(CASE WHEN DIAG_PRINC LIKE 'B342%' THEN 1 ELSE 0 END) AS b342_primary,\n       SUM(CASE WHEN DIAG_PRINC LIKE 'U07%' THEN 1 ELSE 0 END) AS who_u07\nFROM read_parquet('data/bronze/RDMG_2024_2024_pediatric_bronze.parquet')\nWHERE IDADE_ANOS BETWEEN 0 AND 17 AND (DIAG_PRINC LIKE 'B342%' OR DIAGSEC1 LIKE 'B342%')\nGROUP BY FAIXA_ETARIA ORDER BY FAIXA_ETARIA;`,
               resultJson: menuEspecialRepoScope === 'pilot'
                 ? { pediatric_denominator_aihs: 14684, b342_primary_pediatric_aihs: 11, u071_u072_aihs: 0, adults_included: 0 }
                 : (menuEspecialRepoScope === 'series2015_2025'
-                  ? { source_repo: 'data/raw/sihsus/ (same 132 DBCs)', run_via: 'bronze-ingest --scope historical && gate-review --study study_c_covid19', adults_included: 0 }
+                  ? { status: 'PENDING_LOCAL_BATCH_132_DBCS', preview_shown: '2024_verified_12_dbcs', adults_included: 0 }
                   : { pediatric_denominator_aihs: 205540, b342_primary_pediatric_aihs: 123, b342_secondary: 27, total_covid_union: 150, u071_u072_aihs: 0, adults_included: 0 })
             });
             const repoScopes = {
@@ -16792,6 +16815,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                 ${Object.entries(repoScopes).map(([rk, rinfo]) => `<button type="button" class="filter-btn ${menuEspecialRepoScope === rk ? 'active' : ''}" data-me-repo="${rk}">${escapeHtml(isEn ? rinfo.lblEn : rinfo.lblPt)}</button>`).join('')}
               </div>
 
+              ${curCfg.scopeNote ? `<div class="callout info" style="padding:10px 12px; margin-bottom:10px;"><p style="margin:0; font-size:12px;">${escapeHtml(curCfg.scopeNote)}</p></div>` : ''}
               <div class="subcard" style="margin-bottom:12px;">
                 <div class="btn-row" style="margin-bottom:8px;">
                   <button type="button" id="meSimStepBtn" class="btn-primary">${isEn ? '▶ Simulate Stage +1' : '▶ Simular Etapa +1'}</button>
@@ -16807,7 +16831,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
                       <div style="opacity:${active ? '1' : '0.4'};">
                         <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:2px;">
                           <span>${escapeHtml(stLbl)}</span>
-                          <span class="mono"><strong>${Number(stVal).toLocaleString()}</strong> AIHs</span>
+                          <span class="mono"><strong>${fmtNum(stVal)}</strong> AIHs</span>
                         </div>
                         <div class="bar-bg"><div class="hbar-fill ${curCfg.barCls}" style="width:${barW}%;"></div></div>
                       </div>
@@ -16818,7 +16842,7 @@ Rótulo: "Internações / AIHs registradas" (nunca "pacientes únicos")`,
 
               <div class="grid-2" style="margin-bottom:12px;">
                 <div class="subcard">
-                  <p class="kpi-lbl" style="margin-bottom:8px;">${isEn ? 'Pediatric Age Chart (0–17y · <5 Safe)' : 'Gráfico Etário Pediátrico (0–17a · <5 Protegido)'}</p>
+                  <p class="kpi-lbl" style="margin-bottom:8px;">${isEn ? `Pediatric Age Chart (${curCfg.ageChartLabel} · <5 Safe)` : `Gráfico Etário Pediátrico (${curCfg.ageChartLabel} · <5 Protegido)`}</p>
                   <div style="display:flex; flex-direction:column; gap:6px;">
                     ${curCfg.ageRows.map(([al, av, ad]) => `
                       <div>

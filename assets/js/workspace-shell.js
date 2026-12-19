@@ -711,7 +711,7 @@
     const originText = cfg.projectOriginConception
       ? esc(cfg.projectOriginConception)
       : (isEn ? `Pending confirmation · Earliest Git commit: ${cfg.firstGitCommitDate}` : `Concepção pendente · Primeiro commit Git: ${cfg.firstGitCommitDate}`);
-    const testTotal = Number(cfg.automatedTestCount || 95);
+    const testTotal = Number(cfg.automatedTestCount || 96);
     const verLabel = esc(cfg.releaseVersion || 'v5.2.0');
     const titlePrefix = isEn ? 'Health Data Science & Engineering' : 'Engenharia & Ciência de Dados em Saúde';
 
@@ -927,7 +927,7 @@
           [isEn ? 'Population' : 'População', isEn ? 'MUNIC_RES = 314330 strictly aged 0–17 (COD_IDADE normalized).' : 'MUNIC_RES = 314330 estritamente de 0–17 anos (COD_IDADE normalizado).'],
           [isEn ? 'Source' : 'Fonte', isEn ? 'data/raw/sihsus/ · 132 RDMG1501..2512.dbc files (2015–2025).' : 'data/raw/sihsus/ · 132 arquivos RDMG1501..2512.dbc (2015–2025).'],
           [isEn ? 'Method' : 'Método', isEn ? 'Stage reconciliation, SIGTAP F012 cross-audit, SQLite Star Schema (SQL == Python), and <5 suppression.' : 'Reconciliação por etapas, auditoria SIGTAP F012, Star Schema SQLite (SQL == Python) e supressão <5.'],
-          [isEn ? 'Real Status' : 'Status Real', isEn ? '132/132 validated and reconciled (46,134 facts; 951 Cap. V).' : '132/132 validadas e reconciliadas (46.134 fatos; 951 Cap. V).']
+          [isEn ? 'Real Status' : 'Status Real', isEn ? '132/132 validated and reconciled (46,134 facts; 715 Cap. V).' : '132/132 validadas e reconciliadas (46.134 fatos; 715 Cap. V).']
         ] : [
           [isEn ? 'What?' : 'O quê?', isEn ? 'Public hospital admissions related to mental and behavioral health in children and adolescents.' : 'Internações na rede pública relacionadas à saúde mental e ao comportamento de crianças e adolescentes.'],
           [isEn ? 'Why?' : 'Por quê?', isEn ? 'Helps managers, teachers, and students understand youth mental health patterns with clarity and responsibility.' : 'Ajuda gestores, professores e estudantes a compreenderem padrões de saúde mental juvenil com clareza e rigor.'],
@@ -938,7 +938,7 @@
         ],
         kpis: [
           { lbl: isEn ? 'Accepted 0–17 AIHs' : 'AIHs 0–17 Aceitas', val: Number(histRec.final_validated || 46134).toLocaleString(), sub: isEn ? '2015–2025 · 132/132m' : '2015–2025 · 132/132m', cls: 'accent-indigo' },
-          { lbl: isEn ? 'Primary Chapter V' : 'Cap. V Principal', val: (histCapV || 951).toLocaleString(), sub: 'F00–F99', cls: 'accent-cyan' },
+          { lbl: isEn ? 'Primary Chapter V' : 'Cap. V Principal', val: (histCapV || 715).toLocaleString(), sub: 'F00–F99', cls: 'accent-cyan' },
           { lbl: isEn ? 'Secondary Cap. V' : 'Cap. V Secundário', val: String(histSecCapV), sub: isEn ? 'Non-primary slots' : 'Outros registros', cls: 'accent-violet' },
           { lbl: isEn ? 'Self-Harm X60–X84' : 'Autolesão X60–X84', val: String(histSelfHarm), sub: isEn ? 'Independent layer' : 'Camada separada', cls: 'accent-rose' }
         ],
@@ -1404,7 +1404,7 @@
     if (key === 'build-journal') {
       const repoBlob = 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main';
       const cfg = global.PROJECT_PROFILE_CONFIG || {};
-      const testTotal = Number(cfg.automatedTestCount || 95);
+      const testTotal = Number(cfg.automatedTestCount || 96);
       const verTag = esc(cfg.releaseVersion || 'v5.2.0');
       const milestones = [
         ['1 · 2026-11-28 → 12-07', isEn ? 'Pre-Git Author Record · Retrospective' : 'Pré-Git (Autor) · Retrospectivo', 'badge-muted', isEn ? 'Smartphone Draft → Desktop & GitHub' : 'Rascunho no Celular → PC & GitHub', isEn ? 'Initial study spreadsheet started on smartphone (Nov 28), migrated to desktop (Dec 3), published to GitHub (Dec 7) alongside DIO/Itaú Java+IA (22%).' : 'Planilha inicial no smartphone (28/11), migração ao PC (03/12) e primeiros commits no GitHub (07/12), conectado ao bootcamp Itaú + DIO (22%).', 'overview/executive-summary'],
@@ -1416,7 +1416,7 @@
         ['7 · 2026-12-13 (v4.0)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'English Repo, SQLite Star Schema, BI & 2015–2025' : 'SQLite Star Schema, Power BI & Série 2015–2025', isEn ? '100% English repo structure (bilingual UI preserved), verified SQL==Python Star Schema, Power BI bi/ package, factorial profile, and 132/132 months (46,134 AIHs).' : 'Estrutura em inglês para recrutadores, Star Schema SQL==Python, pacote Power BI (bi/), análise fatorial e série completa 2015–2025 (46.134 AIHs).', 'engineering/sql'],
         ['8 · 2026-12-14 (v4.1)', isEn ? 'Git-Verified Historical' : 'Histórico Verificado (Git)', 'badge-cyan', isEn ? 'Semantic CID-10 (F012), Child Privacy (<5), Harness Sandbox & Diary Sync' : 'Semântica CID-10 (F012), Privacidade <5, Sandbox & Diário Contínuo', isEn ? 'Added 11-block WHO semantic matrix & forensic F012 SIGTAP audit, Two-Environment LGPD/ECA <5 child protection (zero public CNES/row PII), 6Q Executive UX, 9-stage synthetic Harness sandbox, and mandatory post-verification diary sync.' : 'Matriz semântica de 11 blocos e auditoria forense F012 SIGTAP, proteção infantil LGPD/ECA (<5 sem CNES ou linhas públicas), UX em 6 perguntas, Sandbox de 9 etapas e regra permanente de sincronização do diário.', 'research/icd10'],
         ['9 · 2026-12-18 (v5.0–v5.1)', isEn ? 'Git-Verified Historical · PR #6/#7' : 'Histórico Verificado · PR #6/#7', 'badge-cyan', isEn ? '7 Preventive Barriers, Shared 2015–2025 Bronze, Menu Especial, PBIP & Niche Hub' : '7 Barreiras Preventivas, Bronze Único, Menu Especial, PBIP & Hub de Nichos', isEn ? 'Shipped 7 deterministic barriers, DuckDB/Pandera Layer A Bronze reusing 132 raw DBCs, Menu Especial (0–17y), pre-wired Power BI PBIP (26 DAX, 20 visuals), gzip preview server, and luminous Cover + symmetric Study A/B/C pages with international SVG symbols.' : 'Entregues 7 barreiras determinísticas, Bronze Neutro DuckDB/Pandera reutilizando os 132 DBCs, Menu Especial (0–17a), Power BI PBIP pré-conectado (26 DAX, 20 visuais), servidor gzip e Capa iluminada com páginas simétricas A/B/C e símbolos SVG internacionais.', 'research/niche-mental-health'],
-        ['10 · 2026-12-18 (v5.2)', isEn ? 'Recent Execution · Verified' : 'Execução Recente · Verificada', 'badge-success', isEn ? 'Mobile UX Review: Lens Portal, Clean Exec Prose, Per-Niche Sandbox & Diary Sync' : 'Revisão Mobile: Seletor de Lente, Texto Executivo Limpo, Sandbox por Nicho & Diário', isEn ? 'Placed Executive/Technical switcher above the 3 Niche Cards, hid raw paths/CLI in Executive Mode with upfront methodological callouts, fixed per-niche Menu Especial Sandbox (preserveLens: true + hidden legacy MH charts), added ?v=5.2.0 cache-busting, and synced README, Build Journal, Diary (18 entries), inventory & 95 pytest checks.' : 'Seletor Executivo/Técnico posicionado acima dos 3 cards na Capa, texto executivo sem caminhos/CLI com nota metodológica no topo, correção do Sandbox Menu Especial por nicho (preserveLens: true e legado de Saúde Mental oculto), cache-busting ?v=5.2.0 e sincronização completa de README, Build Journal, Diário (18 entradas), inventário e 95 testes pytest.', 'audit/harness-demo']
+        ['10 · 2026-12-18 (v5.2)', isEn ? 'Recent Execution · Verified' : 'Execução Recente · Verificada', 'badge-success', isEn ? 'Mobile UX Review: Lens Portal, Clean Exec Prose, Per-Niche Sandbox & Diary Sync' : 'Revisão Mobile: Seletor de Lente, Texto Executivo Limpo, Sandbox por Nicho & Diário', isEn ? 'Placed Executive/Technical switcher above the 3 Niche Cards, hid raw paths/CLI in Executive Mode with upfront methodological callouts, fixed per-niche Menu Especial Sandbox (preserveLens: true + hidden legacy MH charts), added ?v=5.2.0 cache-busting, and synced README, Build Journal, Diary (19 entries), inventory & 96 pytest checks.' : 'Seletor Executivo/Técnico posicionado acima dos 3 cards na Capa, texto executivo sem caminhos/CLI com nota metodológica no topo, correção do Sandbox Menu Especial por nicho (preserveLens: true e legado de Saúde Mental oculto), cache-busting ?v=5.2.0 e sincronização completa de README, Build Journal, Diário (19 entradas), inventário e 96 testes pytest.', 'audit/harness-demo']
       ];
       const revisions = [
         ['2026-11-28 → 12-08', isEn ? 'Manual spreadsheet planning -> Integrated Python Extraction Harness' : 'Planilhas manuais -> Extraction Harness integrado em Python', isEn ? 'Ensured SHA-256 verification, duplicate blocking & reproducibility.' : 'Garantiu SHA-256, idempotência anti-duplicidade e reprodutibilidade.'],
@@ -1577,7 +1577,7 @@
         <p class="muted" style="color:var(--text); margin-bottom:14px;">${esc(isEn ? global.WS_ROUTE_INDEX[routeId].descEn : global.WS_ROUTE_INDEX[routeId].descPt)}</p>
         <div class="ws-kpi-grid" style="margin-bottom:14px;">
           <div class="kpi-tile accent-cyan"><p class="kpi-lbl">SHA-256</p><p class="kpi-num">136</p><p class="muted">${isEn ? 'Tracked artifacts in manifest' : 'Artefatos no manifesto'}</p></div>
-          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 95}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
+          <div class="kpi-tile accent-emerald"><p class="kpi-lbl">Pytest QA</p><p class="kpi-num mono">${(global.PROJECT_PROFILE_CONFIG || {}).automatedTestCount || 96}</p><p class="muted">${isEn ? 'Passing automated checks' : 'Checagens automatizadas'}</p></div>
           <div class="kpi-tile accent-indigo"><p class="kpi-lbl">SQL Star Schema</p><p class="kpi-num" style="font-size:16px;">${whFallback.sql_vs_python_reconciled ? 'SQL == Python' : 'Implemented'}</p><p class="muted">SQLite + bi/ DAX &amp; Power Query M</p></div>
           <div class="kpi-tile accent-teal"><p class="kpi-lbl">Mode 3 · 2015–2025</p><p class="kpi-num" style="font-size:16px;">${m.covComplete ? '132/132 VALID' : (m.mode3Locked ? 'LOCKED' : 'CLI GATED')}</p><p class="muted">YAML + CLI confirmation gate</p></div>
         </div>
