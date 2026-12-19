@@ -1,23 +1,22 @@
 version: 2
+# Routine scheduled version-bump PRs are intentionally disabled (limit: 0)
+# because PROJECT_INTEGRITY_MANIFEST.json verifies SHA-256 checksums of both
+# requirements.txt and .github/workflows/*.yml. Dependabot bot PRs cannot
+# regenerate that manifest and therefore always fail the CI integrity gate.
+# GitHub Dependabot security alerts and security-update PRs (for real CVEs)
+# remain enabled in repository Settings; dependency upgrades are applied
+# deliberately with requirements.lock + `python -m acquisition.cli build-manifest`.
 updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 2
-    groups:
-      python-deps:
-        patterns:
-          - "*"
+    open-pull-requests-limit: 0
     ignore:
       - dependency-name: "duckdb"
-        update-types: ["version-update:semver-major"]
+        versions: [">=2.0.0"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 1
-    groups:
-      actions-deps:
-        patterns:
-          - "*"
+    open-pull-requests-limit: 0

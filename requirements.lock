@@ -1,7 +1,7 @@
 # Exact pinned runtime versions verified on Python 3.12 (Windows & CI reference)
 # Regenerate deliberately after upgrading and passing pytest + verify_release_gates.py
 pandas==3.1.2
-pyyaml==6.0.4
+pyyaml==6.0.5
 pytest==9.2.0
 pyarrow==26.0.1
 pyreaddbc==2.0.4

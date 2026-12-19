@@ -316,6 +316,18 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Limitações honestas mantidas:** `duckdb 2.x` permanece intencionalmente fora do merge automático até validação isolada de compatibilidade; os 6 PRs antigos do Dependabot (`#11–#16`) serão fechados com justificativa após o merge desta correção. `[Limitação documental]`
 * **Próximos passos:** Integrar em `main`, encerrar `#11–#16`, sincronizar `main` local e validar paridade total `local == GitHub == Pages`. `[Registro original do autor]`
 
+### Entrada 25 — `2026-12-19` (`fix/v5.4.3-pyyaml-cve-and-dependabot`) · Correção `pyyaml>=6.0.5` (`CVE-2026-142207`), Alinhamento `pyreaddbc>=2.0.4` & Fim Definitivo dos Falsos-Vermelhos do Dependabot
+
+* **Data e identificação da etapa:** `2026-12-19` (branch `fix/v5.4.3-pyyaml-cve-and-dependabot` a partir de `main` `7aee785`, pós-merge do **PR #19**).
+* **Contexto e descoberta:** Apenas 38 segundos após o merge do **PR #19**, o Dependabot executou sobre o `.github/dependabot.yml` agrupado e abriu o **PR #20**, que falhou imediatamente no gate `SHA-256 manifest` e ainda tentou ampliar `duckdb>=1.4.4,<2.0.0` para `>=2.0.1,<3.0.0` mesmo com `ignore: update-types: ["version-update:semver-major"]`. Por outro lado, o próprio PR #20 trouxe um alerta legítimo: `pyyaml 6.0.4 → 6.0.5` corrige o **CVE-2026-142207** (parsing de inteiros base60). `[Registro técnico verificado]`
+* **Solução definitiva implementada:**
+  1. Atualizado `pyyaml` localmente para `6.0.5` e sincronizados `requirements.txt` (`pyyaml>=6.0.5`, `pyreaddbc>=2.0.4`, mantendo `duckdb>=1.4.4,<2.0.0`) e `requirements.lock` (`pyyaml==6.0.5`, `pyreaddbc==2.0.4`).
+  2. Ajustado `.github/dependabot.yml` com `open-pull-requests-limit: 0` para *version updates* agendados de `pip` e `github-actions` (plus `ignore` de `duckdb` com `versions: [">=2.0.0"]`), documentando que PRs automáticos do bot não conseguem regenerar `PROJECT_INTEGRITY_MANIFEST.json`, enquanto alertas e atualizações de **segurança** do GitHub permanecem ativos para triagem deliberada com `build-manifest`.
+  3. Atualizado `R2` em `docs/RISK_REGISTER_AND_MITIGATIONS.md` para refletir o fluxo real.
+  4. Reconstruído `PROJECT_INTEGRITY_MANIFEST.json` em `LF` e validado em `pytest` + `scripts/verify_release_gates.py`. `[Registro técnico verificado]`
+* **Limitações honestas mantidas:** `duckdb 2.x` continua travado fora da produção até avaliação isolada; alertas de segurança (CVEs) futuros exigem revisão manual, atualização de `requirements.lock` e execução de `build-manifest` antes do merge. `[Limitação documental]`
+* **Próximos passos:** Integrar em `main`, encerrar o **PR #20**, confirmar `Open 0` em `/pulls`, revalidar paridade `local == GitHub == Pages` e escolher o novo nome científico/executivo do projeto entre as 5 opções apresentadas. `[Registro original do autor]`
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário
