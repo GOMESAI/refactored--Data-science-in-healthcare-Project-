@@ -4,7 +4,7 @@
 - **Name:** Gabriel Gomes da Silva
 - **Role:** Project Creator, Lead Architect, Health Data Engineering & Epidemiological Pipeline Author
 - **Project:** Health Data Science & Engineering — SIH/SUS (`DATASUS`)
-- **Public Repository:** https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-
+- **Public Repository:** https://github.com/GOMESAI/sihsus-pediatric-observatory
 
 ## Independently Developed Components
 The following architecture, software modules, analytical specifications, and bilingual interfaces were originally authored and integrated under the direction of **Gabriel Gomes da Silva**:

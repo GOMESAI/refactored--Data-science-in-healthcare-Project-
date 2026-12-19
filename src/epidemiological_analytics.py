@@ -14,7 +14,7 @@ import pandas as pd
 
 ANALYTICS_VERSION = "1.2.0"
 REPO_BLOB_BASE_URL = (
-    "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-/blob/main"
+    "https://github.com/GOMESAI/sihsus-pediatric-observatory/blob/main"
 )
 
 AGE_STRATA_ORDER: List[Tuple[str, str]] = [

@@ -1,6 +1,12 @@
 # Changelog
 
-All notable changes to **Health Data Science & Engineering — SIH/SUS** are documented in this single chronological log. Detailed first-person provenance lives in [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md).
+All notable changes to **SIH/SUS Pediatric Hospitalization Observatory (0–17y, 2015–2025)** *(formerly `Health Data Science & Engineering — SIH/SUS`)* are documented in this single chronological log. Detailed first-person provenance lives in [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md).
+
+## [5.5.0] — 2026-12-19 *(Scientific Repositioning & Repository Rename)*
+### Changed
+- Adopted scientific repository name & slug **`sihsus-pediatric-observatory`** — **EN:** *SIH/SUS Pediatric Hospitalization Observatory (0–17y, 2015–2025)* · **PT-BR:** *Observatório Pediátrico de Internações SIH/SUS (0–17 anos, 2015–2025)* — replacing the legacy `refactored--Data-science-in-healthcare-Project-` slug across `PROJECT_METADATA.json`, `CITATION.cff`, `README.md`, `index.html`, `assets/js/project-profile.js`, `assets/js/workspace-shell.js`, `acquisition/services/security_guard.py`, `src/epidemiological_analytics.py`, `AUTHORS.md`, `COPYRIGHT.md`, and `docs/SECURITY_AUDIT.md`.
+- Upgraded `pyyaml>=6.0.5` (`CVE-2026-142207`) and `pyreaddbc>=2.0.4`, restored `duckdb>=1.4.4,<2.0.0`, and set `open-pull-requests-limit: 0` for routine Dependabot version-bump PRs (`v5.4.3`, `95eb3ce`) to preserve SHA-256 manifest parity while keeping security alerts active.
+- Bumped SSOT version to `5.5.0` (including `?v=5.5.0` cache-busting) and recorded **Entry 26** in [docs/AUTHOR_DEVELOPMENT_DIARY.md](./docs/AUTHOR_DEVELOPMENT_DIARY.md).
 
 ## [5.4.0] — 2026-12-19 *(merged PR #8, `6ac1629`; hardened in `feat/v5.4.1-risk-hardening`)*
 ### Added (Risk Hardening — `feat/v5.4.1-risk-hardening`)

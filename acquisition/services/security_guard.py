@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 CREATOR_NAME = "Gabriel Gomes da Silva"
-PROJECT_NAME = "Health Data Science & Engineering — SIH/SUS"
-REPO_URL = "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-"
-PIPELINE_RELEASE_VERSION = "5.4.0"
+PROJECT_NAME = "SIH/SUS Pediatric Hospitalization Observatory (0–17y, 2015–2025)"
+REPO_URL = "https://github.com/GOMESAI/sihsus-pediatric-observatory"
+PIPELINE_RELEASE_VERSION = "5.5.0"
 
 SCANNABLE_EXTENSIONS = {
     ".py",

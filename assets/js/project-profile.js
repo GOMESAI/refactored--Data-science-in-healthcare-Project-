@@ -6,11 +6,11 @@
   'use strict';
 
   const PROJECT_PROFILE_CONFIG = {
-    officialTitle: 'Health Data Science & Engineering — SIH/SUS',
-    officialTitlePt: 'Engenharia & Ciência de Dados em Saúde — SIH/SUS',
-    subtitleEn: 'Healthcare Data Engineering and Epidemiological Analysis Using Brazilian Public Hospital Data.',
-    subtitlePt: 'Engenharia de Dados em Saúde e Análise Epidemiológica com Dados Hospitalares Públicos do Brasil.',
-    releaseVersion: 'v5.4.0',
+    officialTitle: 'SIH/SUS Pediatric Hospitalization Observatory (0–17y, 2015–2025)',
+    officialTitlePt: 'Observatório Pediátrico de Internações SIH/SUS (0–17 anos, 2015–2025)',
+    subtitleEn: 'A reproducible, privacy-preserving data engineering pipeline and descriptive epidemiological observatory for SIH/SUS pediatric hospitalization records (ages 0–17, 2015–2025), integrating neutral Bronze ingestion, automated quality gates, IBGE 2022 denominators (Garwood 95% CI), and LGPD/ECA small-cell suppression (<5).',
+    subtitlePt: 'Pipeline reprodutível de engenharia de dados e observatório epidemiológico descritivo de internações pediátricas do SIH/SUS (0–17 anos, 2015–2025), com ingestão Bronze neutra, portões automatizados de qualidade, denominadores IBGE 2022 (IC 95% de Garwood) e supressão de pequenas células (<5, LGPD/ECA).',
+    releaseVersion: 'v5.5.0',
     automatedTestCount: 102,
     creatorName: 'Gabriel Gomes da Silva',
     creatorHandle: 'GOMESAI',
@@ -30,8 +30,8 @@
     age: null,
     projectOriginConception: '2026-11-28 (Smartphone Draft) · 2026-12-03 (Desktop) · 2026-12-07 (GitHub)',
     firstGitCommitDate: '2026-12-07',
-    repoUrl: 'https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-',
-    liveUrl: 'https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/'
+    repoUrl: 'https://github.com/GOMESAI/sihsus-pediatric-observatory',
+    liveUrl: 'https://gomesai.github.io/sihsus-pediatric-observatory/'
   };
 
   function getSharedVerifiedMetrics(snap) {

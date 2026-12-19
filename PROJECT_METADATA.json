@@ -1,11 +1,12 @@
 {
-  "project_name": "Health Data Science & Engineering — SIH/SUS",
+  "project_name": "SIH/SUS Pediatric Hospitalization Observatory (0–17y, 2015–2025)",
+  "former_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "license": "Apache-2.0",
-  "version": "5.4.0",
-  "release_date": "2026-12-18",
-  "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "live_panel": "https://gomesai.github.io/refactored--Data-science-in-healthcare-Project-/",
+  "version": "5.5.0",
+  "release_date": "2026-12-19",
+  "repository": "https://github.com/GOMESAI/sihsus-pediatric-observatory",
+  "live_panel": "https://gomesai.github.io/sihsus-pediatric-observatory/",
   "scope": {
     "territory": "Montes Claros (MG), Brazil",
     "municipality_ibge_code": "314330",
