@@ -2,9 +2,9 @@
   "project_name": "Health Data Science & Engineering — SIH/SUS",
   "creator": "Gabriel Gomes da Silva",
   "version": "5.4.0",
-  "release_date": "2026-12-19T14:22:30+00:00",
+  "release_date": "2026-12-19T15:00:55+00:00",
   "repository": "https://github.com/GOMESAI/refactored--Data-science-in-healthcare-Project-",
-  "git_commit": "fdfe9f90221be373dedf801de301d3f8a19a02f8",
+  "git_commit": "59a877370e564a43facb3a8b828ec3e647426202",
   "integrity_scope_note": "Cryptographic SHA-256 checksums provide verifiable evidence of artifact integrity and provenance; static checksums do not prevent public repository cloning or confer legal patent rights.",
   "artifact_count": 144,
   "artifacts": [
@@ -30,13 +30,8 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "size_bytes": 1497,
-      "sha256": "9874459a0f455bde8fb82a2b7f9856705f3f21929baae5421ae5edeeb0329aa5"
-    },
-    {
-      "path": ".github/workflows/codeql.yml",
-      "size_bytes": 660,
-      "sha256": "c60ba6305debd45e72cc9212cfa7cfaae54f2c975f2ab4d364be64f703c61ee4"
+      "size_bytes": 765,
+      "sha256": "843111c802e4c0778ba5ee6f2247b54103dec035fdfe962e8d7e8e6beea45d95"
     },
     {
       "path": ".gitignore",
@@ -110,8 +105,8 @@
     },
     {
       "path": "assets/css/workspace.css",
-      "size_bytes": 27438,
-      "sha256": "8471acef92eaf4d5ca3890bc2b50de94dc2e4a75184b65c836bfc0cb0d5f9fde"
+      "size_bytes": 29229,
+      "sha256": "cc48bb95d6a30bc02ffee5382e4e1edb673529e329706a6c9e105d82b2a41dcb"
     },
     {
       "path": "assets/js/navigation-schema.js",
@@ -140,8 +135,8 @@
     },
     {
       "path": "assets/js/workspace-shell.js",
-      "size_bytes": 180016,
-      "sha256": "b8be27118817b5ea558ddf447fd84f7042c2388fe0003f90fe9216cfb4637efd"
+      "size_bytes": 179944,
+      "sha256": "4d943c0ef0640fb2ea0888709224c7c77771e5fadf41a2c5dcf4bedb108a5c1a"
     },
     {
       "path": "AUTHORS.md",
@@ -255,8 +250,8 @@
     },
     {
       "path": "docs/AUTHOR_DEVELOPMENT_DIARY.md",
-      "size_bytes": 78636,
-      "sha256": "edb6bb23f1fb55ce09ca4d6b88b88907b8a7a2089cb3610ef767231c902e5bab"
+      "size_bytes": 83674,
+      "sha256": "da952e9ed82fd03c26172020745ff2c98ac271690bdebb75e3ac255137e5f611"
     },
     {
       "path": "docs/BUILD_JOURNAL.md",
@@ -364,6 +359,11 @@
       "sha256": "a3fc0c9f37375d18d0db331e89655e36f15f3da769360a095c438b0d44aa4ed5"
     },
     {
+      "path": "docs/RISK_REGISTER_AND_MITIGATIONS.md",
+      "size_bytes": 4509,
+      "sha256": "b339c13e7d8a83a89f1edd05ae669f8499c99e152c032e5a546a8f3f0fbd8981"
+    },
+    {
       "path": "docs/SCIENTIFIC_REVALIDATION_P1.md",
       "size_bytes": 7287,
       "sha256": "d79242861c2f3d09f8298eac8b917a4785ab0fea3f3f533f03a622078636f353"
@@ -375,18 +375,18 @@
     },
     {
       "path": "docs/study_plan/notes/week-01.md",
-      "size_bytes": 4537,
-      "sha256": "c6f23708de93d602af0be629aac5d4b695e584bb5dee09a67b89ba99b2ac45cc"
+      "size_bytes": 4413,
+      "sha256": "9fa053b4d4c73a231aa3dbb17cb003f8011fd9e4587aef1c2b240023e7131b51"
     },
     {
       "path": "docs/study_plan/notes/week-02.md",
-      "size_bytes": 4356,
-      "sha256": "5d62470b51787a3099f25fc018969e26a7aeca5f76a823c47c7dfbf55acd50b2"
+      "size_bytes": 4240,
+      "sha256": "a9d140f5fb748b411bb2f0837687c00ba1fd9dbefd24bcd11814e34dc5f9fbd4"
     },
     {
       "path": "docs/study_plan/notes/week-03.md",
-      "size_bytes": 3838,
-      "sha256": "ddf5f8a4bc390584ba46143492ab881d4fbd646e88b6b4d4a87f0a3cf2e10301"
+      "size_bytes": 3738,
+      "sha256": "6bd2640b8bd1d8b000630eec6cc43a3baada23b59a9ad54a59473e85dafa0ed7"
     },
     {
       "path": "docs/study_plan/notes/week-04.md",
@@ -395,18 +395,18 @@
     },
     {
       "path": "docs/study_plan/README.md",
-      "size_bytes": 1496,
-      "sha256": "869ce6a4bce2d8c30a305c47e526f189d0c386e011e8724d0ca0a4d6c29f3826"
+      "size_bytes": 1471,
+      "sha256": "35a5f62f331474a78deb4ed955e7a992ddd2db0c246ca4f6dbf6fc2d33a87963"
     },
     {
       "path": "docs/study_plan/resources.md",
-      "size_bytes": 3655,
-      "sha256": "063477fffe9633fa9484d13068e1a0f948ea63eed835ce4e9d51e47b094bf83b"
+      "size_bytes": 3599,
+      "sha256": "82ea81d9f55c21fe92cc12326c6f22f7f2af45d7be3e1a43d77fed3583f2b0b5"
     },
     {
       "path": "docs/study_plan/schedule.md",
-      "size_bytes": 5747,
-      "sha256": "fef58a131dea9492bac5360ec228699c0756a2a804602ac68714e23a3af5a0df"
+      "size_bytes": 5682,
+      "sha256": "f68c8d93ec19dd4ddede0158a2a49748ab97166833ed1fa9abf128f2c832e54a"
     },
     {
       "path": "docs/system_architecture.md",
@@ -440,8 +440,8 @@
     },
     {
       "path": "manifests/auditable_files_inventory.json",
-      "size_bytes": 108746,
-      "sha256": "8cc3392573a65b7fe41c3f04016fd786ea5f77d204c859d1aaf1303e08784645"
+      "size_bytes": 106206,
+      "sha256": "bbe83834d19786304f26bcaf3652beee64e3babeeb022dfeaa0f3c1fc4c69c97"
     },
     {
       "path": "PROJECT_METADATA.json",
@@ -630,8 +630,8 @@
     },
     {
       "path": "tests/test_coverage.py",
-      "size_bytes": 4284,
-      "sha256": "747de0408095cd1bfbd05fe530218766168be2d3298c4592a588c5ce88fc42c2"
+      "size_bytes": 4554,
+      "sha256": "69c07d78a537ab7d84270e112f287e5e3f876b39ec8d36fa44d9e0b1cd19549b"
     },
     {
       "path": "tests/test_dashboard_sync.py",
@@ -680,8 +680,8 @@
     },
     {
       "path": "tests/test_p0_ssot_and_privacy.py",
-      "size_bytes": 3477,
-      "sha256": "a85713ebf02d249e52dde35ea491cf3c3ee111fbb3b0d28a5fbe35ef7428169f"
+      "size_bytes": 3626,
+      "sha256": "8c8dccbbc8d65c93a163cbd275ba6e8be3827ac2c49fa3e3345be61577823809"
     },
     {
       "path": "tests/test_p1_ibge_rates_and_pages.py",

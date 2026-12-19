@@ -128,7 +128,12 @@ def test_real_project_config_builds_132_competencies_offline(tmp_path: Path) -> 
     assert rep["period"] == "2015-2025"
     assert rep["total_competencies"] == 132
     assert rep["mode3_locked"] is False
-    if rep["counts"][STATUS_AVAILABLE_VALIDATED] == 132:
-        assert rep["full_series_complete"] is True
-    assert rep["counts"][STATUS_AVAILABLE_VALIDATED] >= 1
-    assert "2024-01" in rep["validated_competencies"]
+    has_local_raw = Path("data/raw/sihsus").exists() and any(Path("data/raw/sihsus").glob("*.dbc"))
+    if has_local_raw:
+        if rep["counts"][STATUS_AVAILABLE_VALIDATED] == 132:
+            assert rep["full_series_complete"] is True
+        assert rep["counts"][STATUS_AVAILABLE_VALIDATED] >= 1
+        assert "2024-01" in rep["validated_competencies"]
+    else:
+        # Clean CI checkouts omit gitignored 1.07 GB raw DATASUS DBCs
+        assert rep["full_series_complete"] is False

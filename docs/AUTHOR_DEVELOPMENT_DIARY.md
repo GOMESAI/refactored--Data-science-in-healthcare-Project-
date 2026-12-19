@@ -280,6 +280,31 @@ Decisões anteriores nunca são apagadas deste projeto; quando amadurecem ou mud
 * **Limitações mantidas honestamente:** Taxas utilizam denominador fixo do **Censo 2022** (projeções etárias anuais `0–17a` ainda não disponíveis na Tabela `6579`); validação externa com `SINAN`/`SIVEP-Gripe`/`SIM`, módulo `ICSAP/CSAP` e lote `2015–2025` dos Estudos B/C seguem planejados; nenhuma alteração foi feita em `main`, bio/README do perfil `GOMESAI` ou nome do repositório. `[Limitação documental]`
 * **Próximos passos:** Submeter `feat/v5.4-p1-ibge-exec-public` à revisão; mediante autorização explícita, decidir sobre push/PR para `main`, nome executivo do repositório (**A5**) e aplicação do rascunho pronto do perfil GitHub (**A6**). `[Registro original do autor]`
 
+### Entrada 22 — `2026-12-19` (`feat/v5.4.1-risk-hardening` pós-PR #8 `6ac1629`) · Tratativas de Redução de Riscos, CI/CodeQL 100% Coerentes, `requirements.lock` & Portão Único Automatizado
+
+* **Data e identificação da etapa:** `2026-12-19` (branch `feat/v5.4.1-risk-hardening` a partir de `origin/main` `6ac1629`).
+* **Contexto e objetivo:** Após a publicação do **PR #8 (`v5.4.0`)**, do GitHub Pages ao vivo (`200 OK`) e da reorganização do perfil `GOMESAI` (bio sem `Outlier`, README `102` testes + `IBGE 2022`, descrições/tópicos e pins), inspecionamos diretamente os logs via API do GitHub Actions e encontramos **2 falhas reais nos novos workflows**: (1) `codeql.yml` duplicava o **CodeQL Default Setup** já ativo em `main`; e (2) `ci.yml` falhava em `tests/test_coverage.py::test_real_project_config_builds_132_competencies_offline` porque o checkout limpo no Ubuntu omite os `1,07 GB` de `.dbc` locais (`gitignored`). `[Registro técnico verificado]`
+* **Tratativas implementadas:**
+  1. Removido `.github/workflows/codeql.yml` duplicado (mantendo o **CodeQL Default Setup** nativo do GitHub, já verde em `Push on main`).
+  2. Ajustado `tests/test_coverage.py` com guarda `has_local_raw` (preservando exigência `>= 1` e `2024-01` localmente; verificando `full_series_complete is False` em clones limpos sem `data/raw/sihsus/*.dbc`).
+  3. Criados **`requirements.lock`** (versões exatas verificadas em Python `3.12`), **`scripts/verify_release_gates.py`** (`6` portões determinísticos: `SSOT`, higiene UI/`<5`, privacidade `LGPD`/`ECA`, `security_guard`, links internos Markdown e manifesto `SHA-256`) e **`docs/RISK_REGISTER_AND_MITIGATIONS.md`** (`R1`–`R10` com risco residual honesto).
+  4. Atualizado `.github/workflows/ci.yml` para rodar `pytest` + `python scripts/verify_release_gates.py` a cada push/PR. `[Registro técnico verificado]`
+* **Validação:** `pytest` local e **simulação de clone limpo sem `data/`/`logs/`**, além de `python scripts/verify_release_gates.py` e reconstrução do manifesto `SHA-256` registrados na entrega final.
+* **Limitações honestas mantidas:** Nenhum sistema real zera 100% do risco; permanecem sob acompanhamento o risco interpretativo humano, a dependência do Censo 2022 fixo até projeções anuais/validação externa (`SINAN`/`SIVEP-Gripe`/`SIM`), a decisão sobre `LICENSE` nos 3 repositórios secundários (**R9**) e backup externo `3-2-1` dos DBCs/chave HMAC locais (**R10**). `[Limitação documental]`
+* **Próximos passos:** Submeter `feat/v5.4.1-risk-hardening` para push/PR em `main`, deixando **Actions** totalmente verde em `main` e nos PRs do Dependabot. `[Registro original do autor]`
+
+### Entrada 23 — `2026-12-19` (`feat/v5.4.1-risk-hardening`) · Refinamento Editorial da Capa/Executivo (Cards Numerados `01–06` / `01–08`), Limpeza de Rótulos Internos no Painel Técnico & Correção `HMAC-SHA256`
+
+* **Data e identificação da etapa:** `2026-12-19` (branch `feat/v5.4.1-risk-hardening`, pós-`59a8773`).
+* **Contexto e decisão:** Ao revisar a página ao vivo, notei que o cabeçalho do Resumo Executivo exibia o rótulo interno **`"Resumo Executivo · Padrão em 6 Perguntas"`** — desnecessário para visitantes, gestores e recrutadores — e sugeri substituí-lo por cards numerados mais elegantes e legíveis, além de revisar títulos/subtítulos técnicos com o mesmo cuidado de baixo KB. `[Registro original do autor]`
+* **Alterações realizadas:**
+  1. **Cards numerados refinados (CSS puro, zero libs extras, ~1 KB):** `assets/css/workspace.css` ganhou `.ws-num-head` e `.ws-num-badge` com filete superior semântico por card (`cyan`, `indigo`, `teal`, `emerald`, `amber`, `violet`), hover sutil e adaptação automática Dark/Light em **Resumo Executivo (`01–06`)**, **Visão Geral dos 3 Nichos (`01–06`)** e **Resumo para Governo (`01–08`)**.
+  2. **Limpeza de jargão interno no Executivo & Técnico (`assets/js/workspace-shell.js`):** Removidos `"6-Question Standard"` / `"Padrão em 6 Perguntas"`, `"Axis I & II"` / `"Eixos I & II"`, `"Section 1..6"` verboso, `"Symmetric Niche Navigation"`, `"Stage 2 & Stage 3 Integration"` e `"9-stage Extraction Harness"`, substituídos por microcopy editorial curta.
+  3. **Correção factual no painel técnico (`SQL Star Schema`):** Atualizada descrição de `fact_aih_admissions` de `SHA-256 hash ID` para **`HMAC-SHA256` local** (alinhado ao código implementado em `v5.0.0`).
+  4. **Trava automática no portão CI (`scripts/verify_release_gates.py`):** Impede retorno de `"6-Question Standard"`, `"Padrão em 6 Perguntas"`, `"Axis I & II"` e `"Symmetric Niche Navigation"`. `[Registro técnico verificado]`
+* **Validação:** `Edge CDP` (`1280×900` e `375×812`), `pytest` (`102` testes), `scripts/verify_release_gates.py` (`6/6 PASS`) e manifesto `SHA-256` reconstruído.
+* **Próximos passos:** Submeter `feat/v5.4.1-risk-hardening` (reunindo CI verde + Lockfile + Risk Register + refinamento editorial) para push/PR em `main`. `[Registro original do autor]`
+
 ---
 
 ## 4. Procedimento Permanente — Sincronização Contínua do Diário

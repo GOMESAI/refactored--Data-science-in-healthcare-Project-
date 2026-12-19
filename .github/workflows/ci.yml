@@ -30,21 +30,5 @@ jobs:
       - name: Run automated pytest suite
         run: pytest -q -p no:cacheprovider
 
-      - name: Run defensive security audit
-        run: python -m acquisition.cli security-audit
-
-      - name: Check public artifact child privacy (LGPD Art. 14 / ECA Digital)
-        run: |
-          python -c "
-          from pathlib import Path
-          from src.privacy_filter import audit_public_artifact_privacy
-          targets = [
-              'index.html', 'README.md',
-              'docs/AUTHOR_DEVELOPMENT_DIARY.md', 'docs/BUILD_JOURNAL.md',
-              'assets/js/workspace-shell.js', 'assets/js/niche-icons.js'
-          ]
-          bad = {t: audit_public_artifact_privacy(Path(t).read_text(encoding='utf-8')) for t in targets if Path(t).exists()}
-          bad = {k: v for k, v in bad.items() if v}
-          assert not bad, f'Privacy violations found: {bad}'
-          print('Privacy check OK across', len(targets), 'public artifacts')
-          "
+      - name: Run unified release gates (SSOT, <5, Privacy, Security, Links, SHA-256)
+        run: python scripts/verify_release_gates.py
